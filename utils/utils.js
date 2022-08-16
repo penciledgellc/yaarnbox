@@ -1,0 +1,3 @@
+exports.accountTypes = {
+    clientAccount: "client",
+}
