@@ -15,12 +15,8 @@ password:Joi.string().required().min(5).label("Passsword")
     return schema.validate(newUser?newUser:oldUser)
 } 
 
-exports.generateAuthToken = function(email,name,id,accountType,accountConfigured,userKey){
-    const token = jwt.sign(
-        accountType==="client"?
-        {id,accountType,accountConfigured,name,email}:
-        {id,accountType,name,email},
-        `${process.env.PRIVATE_KEY}_${userkey}`,
+exports.generateAuthToken = function(id,accountType,userKey){
+    const token = jwt.sign({id,accountType},`${process.env.PRIVATE_KEY}_${userkey}`,
     )
 
     return token;
