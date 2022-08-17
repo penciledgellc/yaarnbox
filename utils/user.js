@@ -7,6 +7,10 @@ exports.generateHashedPassword = async function (rawPassword){
 return await bcrypt.hash(rawPassword,10)
 }
 
+exports.comparePasswords = async function(rawPassword,originalPasswrd){
+    return await bcrypt.compare(rawPassword,originalPasswrd)
+}
+
 exports.validateRequestBody = function(newUser,oldUser,emailOnly){
     const schema = Joi.object(newUser?{
 name:Joi.string().min(5).required().label("Name"),
