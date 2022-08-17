@@ -10,7 +10,7 @@ async function userAuth(req,res,next){
     }else{
         try{
 const decoded = jwt.verify(token,`${process.env.PRIVATE_KEY}_${process.env.USER_KEY}`)
-const user = await User.findOne({_id:decoded.id,accountType:"new",accountConfigured:false,accountVerified:false}).select("-password")
+const user = await User.findOne({_id:decoded.id,accountType:"new",accountConfigured:false,accountVerified:true}).select("-password")
 if (!user) return res.status(404).send("User not found !")
 req.user=user;
 next()

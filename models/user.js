@@ -37,7 +37,13 @@ default:"new"
     verificationCodeExpires:{
         type:Date,
         required:true
-    }
+    },
+   resetPasswordToken:{
+        type:String,
+    },
+    resetPasswordTokenExpires:{
+        type:Date,
+    },
 },{timestamps:true})
 
 //creating user model based on already defined user schema

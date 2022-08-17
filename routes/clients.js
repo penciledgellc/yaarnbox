@@ -1,29 +1,38 @@
 const express = require("express");
 const router = express.Router();
-const { clientAuth } = require("../middlewares/auth");
+const { clientAuth,userAuth } = require("../middlewares/auth");
 const { validateNewClient,User:Client} = require("../models/client");
 const User = require("../models/user");
+const {generateAuthToken} = require("../utils/user")
 
-router.post("/signup/:userEmail", async(req, res) => {
+router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewClient(req.body);
     if (error) return res.status(400).send(error.details[0].message);
-
-const user = await User.findByOne({email:req.params.userEmail});
-
-if(user && user.accountVerified && user.accountType==="new"){
+    
     const {companyName,companyType,country,state,userRole} = req.body;
+
+    await User.findByIdAndUpdate(req.user._id,{
+    accountConfigured:true,
+    accountType:"client"
+    },{new:true})
+
 await new Client({
     companyName,
        companyType,
        country,
        state, 
        userRole,
-       user:user._id
+       user:req.user._id
 }).save()
-return res.status(201).send("Account setup was successful!")
-}else{
-    return res.status(404).send("User not found!")
-}
+
+//returns user's JWT
+const token = generateAuthToken(req.user._id,req.user.accountType,process.env.CLIENT_KEY,user.accountConfigured);
+
+return res
+  .header("auth-token", token)
+  .header("access-control-expose-headers", "auth-token")
+  .status(201)
+  .send("Account setup successfully!")
 });
 
 
