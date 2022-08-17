@@ -1,7 +1,8 @@
 const express = require("express");
 const error = require("../middlewares/error");
-  const clients = require("../routes/individuals");
+  const clients = require("../routes/clients");
   const participants = require("../routes/participants");
+  const users = require("../routes/users");
 
 
 module.exports = function (app) {

@@ -11,17 +11,30 @@ exports.comparePasswords = async function(rawPassword,originalPasswrd){
     return await bcrypt.compare(rawPassword,originalPasswrd)
 }
 
-exports.validateRequestBody = function(newUser,oldUser,emailOnly){
-    const schema = Joi.object(newUser?{
-name:Joi.string().min(5).required().label("Name"),
-email:Joi.string().required().min(5).email().label("Email"),
-password:Joi.string().required().min(5).label("Passsword")
-    }:oldUser?{
-        email:Joi.string().required().min(5).email().label("Email"),
-        password:Joi.string().required().min(5).label("Passsword")
-    }:emailOnly?{email:Joi.string().required().min(5).email().label("Email")}:null)
+exports.validateRequestBody = function(newUser,oldUser,emailOnly,passwordOnly){
+    const newUserSchema = Joi.object({
+name:Joi.string().min(5).required(),
+email:Joi.string().required().min(5).email(),
+password:Joi.string().required().min(5)
+    })
 
-    return schema.validate(newUser?newUser:oldUser?oldUser:newUser?newUser:null)
+    const oldUserSchema = Joi.object({
+        email:Joi.string().required().min(5).email(),
+        password:Joi.string().required().min(5)
+            }) 
+
+        const emailSchema = Joi.object({
+            email:Joi.string().required().min(5).email()
+        })
+
+        const passwordSchema = Joi.object({
+            password:Joi.string().required().min(5)
+        })
+
+   if(newUser)return newUserSchema.validate(newUser)
+   if(oldUser) return oldUserSchema.validate(oldUser)
+   if(emailOnly) return emailSchema.validate(emailOnly)
+   if(passwordOnly) return passwordSchema.validate(passwordOnly)
 } 
 
 exports.generateAuthToken = function(id,accountType,userKey,accountConfigured){

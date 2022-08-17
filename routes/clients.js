@@ -26,7 +26,7 @@ await new Client({
 }).save()
 
 //returns user's JWT
-const token = generateAuthToken(req.user._id,req.user.accountType,process.env.CLIENT_KEY,user.accountConfigured);
+const token = generateAuthToken(req.user._id,req.user.accountType,process.env.CLIENT_KEY,req.user.accountConfigured);
 
 return res
   .header("auth-token", token)

@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const User = require("../models/user");
-const {User:ParticipantUser} = require("../models/participants");
+const {User:ParticipantUser} = require("../models/participant");
 const {generateAuthToken} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
@@ -19,7 +18,7 @@ await User.findByIdAndUpdate(req.user._id,{
 },{new:true})
 
 //returns user's JWT
-const token = generateAuthToken(req.user._id,req.user.accountType,process.env.PARTICIPANT_USER,user.accountConfigured);
+const token = generateAuthToken(req.user._id,req.user.accountType,process.env.PARTICIPANT_KEY,req.user.accountConfigured);
 
 return res
   .header("auth-token", token)
@@ -34,3 +33,7 @@ router.get("/profile", participantAuth, async(req, res) => {
         return res.status(200).send(req.user)
     }
 })
+
+
+
+module.exports = router;

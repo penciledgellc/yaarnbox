@@ -1,48 +1,72 @@
 const express = require("express");
 const router = express.Router();
 const User = require("../models/user");
-const {validateRequestBody, generateHashedPassword,generateAuthToken}  = require("../utils/user")
+const {validateRequestBody, generateHashedPassword,
+    generateAuthToken, generateVerificationCode,generateResetPasswordToken}  = require("../utils/user")
 const _ = require("lodash");
+const bcrypt = require("bcrypt")
 
 router.post("/signup",async(req,res)=>{
-    const { error } = validateRequestBody(req.body,null,null);
+    const { error } = validateRequestBody(req.body,null,null,null);
     if (error) return res.status(400).send(error.details[0].message);
   
     //checks if user already exists
     let user = await User.findOne({email: req.body.email});
-    if (user) return res.status(400).send("User already Registered !");
+    if (user) return res.status(400).send("Email already registered !");
   
     //all values of req.body sent to DB
-    user = new User(_.pick(req.body, ["name", "email", "password"]));
+    const { name, email, password} = req.body;
+    
+    user = new User({
+        name, email, password,
+        verificationCode:generateVerificationCode().code,
+        verificationCodeExpires:generateVerificationCode().expires
+
+    })
   
     //hashing passwords
     user.password = await generateHashedPassword(user.password);
-  
     await user.save();
+
+    //mail user
+    console.log("Mail user");
     return res.status(200).send("Account created successfully!")
 })
 
 router.post("/login",async(req,res)=>{
-    const { error } = validateRequestBody(null,req.body,null);
+    const { error } = validateRequestBody(null,req.body,null,null);
     if (error) return res.status(400).send(error.details[0].message);
 
-    const user = await User.findOne({email: req.body.email}).select("-password");
+    const user = await User.findOne({email: req.body.email});
 if(!user) return res.status(404).send("User not found!")
+
+const validPassword = await bcrypt.compare(req.body.password, user.password);
+  if (!validPassword) return res.status(400).send("Invalid email or password");
 else{
     //returns user's JWT
-const token = generateAuthToken(user._id,user.accountType,process.env.PARTICIPANT_USER,user.accountConfigured);
+const token = generateAuthToken(user._id,user.accountType,
+    user.accountType==="new"?process.env.USER_KEY:user.accountType==="client"?
+    process.env.CLIENT_KEY:process.env.PARTICIPANT_KEY,user.accountConfigured);
 
 return res
   .header("auth-token", token)
   .header("access-control-expose-headers", "auth-token")
   .status(201)
-  .send(user)
+  .send({
+    _id:user._id,
+    name:user.name,
+    email:user.email,
+    accountType:user.accountType,
+    accountConfigured:user.accountConfigured,
+    accountVerified:user.accountVerified
+  })
 }
 })
 
 router.get("/verify-account/:verificationCode", async (req, res) => {
 
-    const existingClientWithToken = await User.findOne({ verificationCode: req.params.verificationCode });
+    const existingClientWithToken = await User.findOne({ verificationCode: req.params.verificationCode,
+         verificationCodeExpires: { $gt: Date.now() } });
 
     if (!existingClientWithToken) return res.status(404).send("Invalid token provided or user with token not found");
 
@@ -55,18 +79,18 @@ router.get("/verify-account/:verificationCode", async (req, res) => {
 
 });
 
-router.put("/reset-password/:userEmail", async (req, res) => {
+router.get("/reset-password/:email", async (req, res) => {
 
-    const {error} = validateRequestBody(null,null,req.params.userEmail);
+    const {error} = validateRequestBody(null,null,{email:req.params.email},null)
 
     if (error) return res.status(400).send(error.details[0].message);
 
-    const existingClient = await User.findOne({ email: req.params.userEmail});
+    const existingClient = await User.findOne({ email: req.params.email});
 
     if (!existingClient) return res.status(404).send("Email not registered.");
 
-    existingClient.resetPasswordToken = generatePasswordResetToken().token;
-    existingClient.resetPasswordExpires = generatePasswordResetToken().expires;
+    existingClient.resetPasswordToken = generateResetPasswordToken().token;
+    existingClient.resetPasswordTokenExpires = generateResetPasswordToken().expires;
 
     await existingClient.save();
 
@@ -74,20 +98,19 @@ router.put("/reset-password/:userEmail", async (req, res) => {
 
 });
 
-router.post("/reset-password/:email/:token", async (req, res) => {
+router.put("/reset-password/:token", async (req, res) => {
     
-    const validClientDetails = validateClient({ user: { email: req.params.email, password: req.body.password } });
+    const {error:passwordError} = validateRequestBody(null,null,null,req.body)
+    if (passwordError) return res.status(400).send(passwordError.details[0].message);
 
-    if (validClientDetails.error) return res.status(400).send(validClientDetails.error.details[0].message);
-    
-    const clientWithEmailAndToken = await User.findOne({ email: req.params.email,
+    const clientWithEmailAndToken = await User.findOne({
          resetPasswordToken: req.params.token,
           resetPasswordTokenExpires: { $gt: Date.now() } });
 
     if (!clientWithEmailAndToken) return res.status(404)
     .send("User with token not found or password link has expired.");
 
-    clientWithEmailAndToken.password = await generateHashedPassword(validClientDetails.value.password);
+    clientWithEmailAndToken.password = await generateHashedPassword(req.body.password);
     clientWithEmailAndToken.resetPasswordToken = null;
     clientWithEmailAndToken.resetPasswordExpires = null;
 
@@ -96,3 +119,7 @@ router.post("/reset-password/:email/:token", async (req, res) => {
     return res.status(200).send("Password successfully updated!");
 
 });
+
+
+
+module.exports = router;

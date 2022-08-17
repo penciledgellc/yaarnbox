@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 
 module.exports = function () {
-  const dbUrl = process.env.db;
+  const dbUrl = process.env.MONGO_URL;
   let logs;
   mongoose
     .connect(dbUrl, {
