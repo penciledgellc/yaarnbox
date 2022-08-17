@@ -47,7 +47,7 @@ const clientSchema = new mongoose.Schema({
     },
 })
 
-const Client = mongoose.model("", clientSchema);
+const Client = mongoose.model("client-user", clientSchema);
 
 const validateNewClient = (user) => {
     const schema = Joi.object({
@@ -60,7 +60,27 @@ const validateNewClient = (user) => {
 
 }
 
+const validateClient = ({ user = {}, emailOnly = false } = {}) => {
+    let schema = {};
+
+    if (emailOnly) {
+        schema = Joi.object({
+            email: Joi.string().min(5).required().email(),
+        });
+        
+        return schema.validate(user);
+    }
+    
+    schema = Joi.object({
+        email: Joi.string().min(5).required().email(),
+        password: Joi.string().min(5).required(),
+    });
+
+    return schema.validate(user);
+}
+
 module.exports = {
     Client,
     validateNewClient,
+    validateClient,
 }
