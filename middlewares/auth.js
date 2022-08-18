@@ -2,6 +2,25 @@ const jwt = require("jsonwebtoken");
 const { User:ParticipantUser } = require("../models/participant");
 const { User:ClientUser } = require("../models/client");
 const User = require("../models/user");
+const Admin = require("../models/admin");
+
+async function adminAuth(req,res,next){
+    const token = req.header("auth-token");
+    if(!token){
+     return res.status(401).send("Access denied. No token provided");
+    }else{
+        try{
+const decoded = jwt.verify(token,`${process.env.PRIVATE_KEY}_${process.env.ADMIN_KEY}`)
+const user = await Admin.findById(decoded.id);
+if (!user) return res.status(404).send("User not found !")
+req.user=user;
+next()
+        }catch(ex){
+            console.log(ex)
+            return res.status(401).send("Not authorized !") 
+        }
+    }
+}
 
 async function userAuth(req,res,next){
     const token = req.header("auth-token");
@@ -61,6 +80,7 @@ next()
 module.exports = {
  clientAuth,
  participantAuth,
- userAuth
+ userAuth,
+ adminAuth
 }
 

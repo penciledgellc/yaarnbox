@@ -4,6 +4,7 @@ const { clientAuth,userAuth } = require("../middlewares/auth");
 const { validateNewClient,User:Client} = require("../models/client");
 const User = require("../models/user");
 const {generateAuthToken} = require("../utils/user")
+const _ = require("lodash")
 
 router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewClient(req.body);
@@ -11,7 +12,7 @@ router.post("/signup", userAuth, async(req, res) => {
     
     const {companyName,companyType,country,state,userRole} = req.body;
 
-    await User.findByIdAndUpdate(req.user._id,{
+    await User.findByAndUpdate(req.user._id,{
     accountConfigured:true,
     accountType:"client"
     },{new:true})
@@ -38,7 +39,14 @@ return res
 
 router.get("/profile", clientAuth, async(req, res) => {
     if(req.user){
-        return res.status(200).send(req.user)
+        const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
+        return res.status(200).send({clientId:req.user._id,user})
+        // return res.status(200).send({
+        //     _id:req.user._id,
+        //     name:req.user.name,
+        //     email:req.user.email,
+            
+        // })
     }
 })
 

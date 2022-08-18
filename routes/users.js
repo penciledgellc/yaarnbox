@@ -51,15 +51,8 @@ const token = generateAuthToken(user._id,user.accountType,
 return res
   .header("auth-token", token)
   .header("access-control-expose-headers", "auth-token")
-  .status(201)
-  .send({
-    _id:user._id,
-    name:user.name,
-    email:user.email,
-    accountType:user.accountType,
-    accountConfigured:user.accountConfigured,
-    accountVerified:user.accountVerified
-  })
+  .status(200)
+  .send(_.pick(user,["_id","name","email","accountType","accountConfigured","accountVerified"]))
 }
 })
 

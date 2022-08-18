@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema({
     },
     accountType:{
 type:String,
-enum:["client","participant","admin","new"],
+enum:["client","participant","new"],
 default:"new"
     },
     accountConfigured:{

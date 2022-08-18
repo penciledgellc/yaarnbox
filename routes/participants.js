@@ -4,7 +4,7 @@ const {User:ParticipantUser} = require("../models/participant");
 const {generateAuthToken} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
-
+const _ = require("lodash");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -30,7 +30,8 @@ return res
 //accessible only to exsiting user
 router.get("/profile", participantAuth, async(req, res) => {
     if(req.user){
-        return res.status(200).send(req.user)
+ const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
+        return res.status(200).send({participantId:req.user._id,user})
     }
 })
 
