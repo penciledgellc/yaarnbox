@@ -41,7 +41,7 @@ function returnContent(){
     });
 
   const mailOptions = {
-    from: `Yaarnbox Team <gehikhamhen247@gmail.com>`,
+    from: `Yaarnbox Team <platform@yaarnboxmax.com>`,
     to: email,
     subject: content.subject,
     html: htmlToSend,
