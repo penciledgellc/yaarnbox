@@ -4,7 +4,8 @@ const User = require("../models/user");
 const {validateRequestBody, generateHashedPassword,
     generateAuthToken, generateVerificationCode,generateResetPasswordToken}  = require("../utils/user")
 const _ = require("lodash");
-const bcrypt = require("bcrypt")
+const bcrypt = require("bcrypt");
+const emailService = require("../services/emailService");
 
 router.post("/signup",async(req,res)=>{
     const { error } = validateRequestBody(req.body,null,null,null);
@@ -29,6 +30,11 @@ router.post("/signup",async(req,res)=>{
     await user.save();
 
     //mail user
+    emailService(user.email,{verificationCode:user.verificationCode,
+        subject:"Your account has been created!",
+        template:"verifyAccount",
+        name:user.name
+    })
     console.log("Mail user");
     return res.status(200).send("Account created successfully!")
 })

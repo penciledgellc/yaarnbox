@@ -1,0 +1,57 @@
+const nodemailer = require("nodemailer");
+const mg = require("nodemailer-mailgun-transport");
+const handlebars = require("handlebars");
+const fs = require("fs");
+const path = require("path");
+
+module.exports = function (email, content) {
+  
+function returnContent(){
+    switch(content.template){
+        case "verifyAccount":
+            return {
+                name:content.name,
+                redirectUrl:`${process.env.FRONTEND_URL}/verif-account/${content.verificationCode}`,
+                code:content.verificationCode,
+            }
+    }
+}
+
+  console.log(content);
+  const emailTemplateSource = fs.readFileSync(
+    path.join(__dirname, `../views/templates/${content.template}.hbs`),
+    "utf8"
+  );
+
+
+  const mailgunAuth = {
+    auth: {
+      api_key: process.env.MAILGUN_API_KEY,
+      domain: process.env.MAILGUN_DOMAIN,
+    },
+  };
+
+  const smtpTransport = nodemailer.createTransport(mg(mailgunAuth));
+
+  const template = handlebars.compile(emailTemplateSource);
+
+  const htmlToSend = template({
+      year: new Date().getFullYear(),
+      content:returnContent()
+    });
+
+  const mailOptions = {
+    from: `Yaarnbox Team <gehikhamhen247@gmail.com>`,
+    to: email,
+    subject: content.subject,
+    html: htmlToSend,
+  };
+
+  smtpTransport.sendMail(mailOptions, function (error, response) {
+    if (error) {
+      console.log(error);
+    } else {
+      console.log(`Successfully sent email to ${mailOptions.to}.`);
+    }
+  });
+}
