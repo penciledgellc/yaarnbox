@@ -38,6 +38,7 @@ password:Joi.string().required().min(5)
 } 
 
 exports.generateAuthToken = function(id,accountType,userKey,accountConfigured){
+    console.log(userKey)
     const token = jwt.sign(
         {id,accountType,accountConfigured},`${process.env.PRIVATE_KEY}_${userKey}`,
     )

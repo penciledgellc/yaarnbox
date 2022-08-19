@@ -6,6 +6,7 @@ const {validateRequestBody, generateHashedPassword,
 const _ = require("lodash");
 const bcrypt = require("bcrypt");
 const emailService = require("../services/emailService");
+const {userAuth} = require("../middlewares/auth");
 
 router.post("/signup",async(req,res)=>{
     const { error } = validateRequestBody(req.body,null,null,null);
@@ -36,7 +37,8 @@ router.post("/signup",async(req,res)=>{
         name:user.name
     })
     console.log("Mail user");
-    return res.status(200).send("Account created successfully!")
+    return res.status(200).send(_.pick(user,["_id","name","email",
+    "accountConfigured","accountVerified","accountType"]))
 })
 
 router.post("/login",async(req,res)=>{
@@ -64,17 +66,23 @@ return res
 
 router.get("/verify-account/:verificationCode", async (req, res) => {
 
-    const existingClientWithToken = await User.findOne({ verificationCode: req.params.verificationCode,
+    const user = await User.findOne({ verificationCode: req.params.verificationCode,
          verificationCodeExpires: { $gt: Date.now() } });
 
-    if (!existingClientWithToken) return res.status(404).send("Invalid token provided or user with token not found");
+    if (!user) return res.status(404).send("Invalid token provided or user with token not found");
 
-    existingClientWithToken.verificationCode = null;
-    existingClientWithToken.accountVerified = true;
+    user.verificationCode = null;
+    user.accountVerified = true;
 
-    await existingClientWithToken.save();
+    await user.save();
 
-    return res.status(200).send("Successfully verified account!");
+    const token = generateAuthToken(user._id,user.accountType,process.env.USER_KEY,user.accountConfigured);
+
+    return res
+  .header("auth-token", token)
+  .header("access-control-expose-headers", "auth-token")
+  .status(200)
+    .send("Successfully verified account!");
 
 });
 
@@ -118,6 +126,12 @@ router.put("/reset-password/:token", async (req, res) => {
     return res.status(200).send("Password successfully updated!");
 
 });
+
+router.get("/new/profile",userAuth,async(req,res)=>{
+if(req.user){
+    return res.status(200).send({user:req.user})
+}
+})
 
 
 
