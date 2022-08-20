@@ -48,7 +48,7 @@ const navigate = useNavigate()
                     <h2>Create an account</h2>
                     <span className="small_light"
                     style={{marginTop: "20px"}}>
-                        Some Info
+                        {/* Some Info */}
                     </span>
                     <form onSubmit={handleFormSubmit}>
                         <div className="input_field">
