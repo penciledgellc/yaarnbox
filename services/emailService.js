@@ -11,7 +11,7 @@ function returnContent(){
         case "verifyAccount":
             return {
                 name:content.name,
-                redirectUrl:`${process.env.FRONTEND_URL}/verify-account/${content.verificationCode}`,
+                redirectUrl:`${process.env.FRONTEND_URL}/verify-account`,
                 code:content.verificationCode,
             }
     }
@@ -41,7 +41,7 @@ function returnContent(){
     });
 
   const mailOptions = {
-    from: `Yaarnbox Team <gehikhamhen247@gmail.com>`,
+    from: `Yaarnbox Max <dev@penciledge.net>`,
     to: email,
     subject: content.subject,
     html: htmlToSend,

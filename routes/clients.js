@@ -12,10 +12,14 @@ router.post("/signup", userAuth, async(req, res) => {
     
     const {companyName,companyType,country,state,userRole} = req.body;
 
-    await User.findByAndUpdate(req.user._id,{
-    accountConfigured:true,
-    accountType:"client"
-    },{new:true})
+    // await User.findByIdAndUpdate(req.user._id,{
+    // accountConfigured:true,
+    // accountType:"client"
+    // },{new:true})
+    const user = await User.findById(req.user._id);
+    user.accountConfigured=true;
+    user.accountType="client";
+    await user.save()
 
 await new Client({
     companyName,
@@ -27,7 +31,7 @@ await new Client({
 }).save()
 
 //returns user's JWT
-const token = generateAuthToken(req.user._id,req.user.accountType,process.env.CLIENT_KEY,req.user.accountConfigured);
+const token = generateAuthToken(user._id,user.accountType,process.env.CLIENT_KEY,user.accountConfigured);
 
 return res
   .header("auth-token", token)
@@ -40,7 +44,10 @@ return res
 router.get("/profile", clientAuth, async(req, res) => {
     if(req.user){
         const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
-        return res.status(200).send({clientId:req.user._id,user})
+        console.log(req.user)
+        return res.status(200).send({clientId:req.user._id,user,
+            companyName:req.user.companyName,companyType:req.user.companyType,
+            country:req.user.country,state:req.user.state,userRole:req.user.userRole})
         // return res.status(200).send({
         //     _id:req.user._id,
         //     name:req.user.name,
