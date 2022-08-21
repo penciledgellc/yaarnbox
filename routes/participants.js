@@ -35,6 +35,18 @@ router.get("/profile", participantAuth, async(req, res) => {
     }
 })
 
-
+app.use(function(req, res, next) {
+    res.header("Access-Control-Allow-Origin", "yaarnboxmax-live.d3bio66jg7exa7.amplifyapp.com"); // update to match the domain you will make the request from
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+    next();
+  });
+  
+  app.get('/', function(req, res, next) {
+    // Handle the get for this route
+  });
+  
+  app.post('/', function(req, res, next) {
+   // Handle the post for this route
+  });
 
 module.exports = router;

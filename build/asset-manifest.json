@@ -1,0 +1,22 @@
+{
+  "files": {
+    "main.css": "/static/css/main.fc2260b5.css",
+    "main.js": "/static/js/main.51845ce3.js",
+    "static/js/787.9f958a05.chunk.js": "/static/js/787.9f958a05.chunk.js",
+    "static/media/willowy-man.png": "/static/media/willowy-man.4acaf4000a21a50b2b71.png",
+    "static/media/searching.png": "/static/media/searching.c488ac5e54e79fa767c3.png",
+    "static/media/setting.svg": "/static/media/setting.71f4d8c71cdef8d5a77bd9a6d452543f.svg",
+    "static/media/sync.svg": "/static/media/sync.bf93c1e6675473f98734e8de0074cad2.svg",
+    "static/media/dashboard.svg": "/static/media/dashboard.1a91f93ede1c754aa70a99a91c86a22f.svg",
+    "static/media/projects.svg": "/static/media/projects.49185aaf03a9c60cadb530a9821505bb.svg",
+    "index.html": "/index.html",
+    "static/media/trash.svg": "/static/media/trash.25b9bc341a55f184b26f22662084d79d.svg",
+    "main.fc2260b5.css.map": "/static/css/main.fc2260b5.css.map",
+    "main.51845ce3.js.map": "/static/js/main.51845ce3.js.map",
+    "787.9f958a05.chunk.js.map": "/static/js/787.9f958a05.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.fc2260b5.css",
+    "static/js/main.51845ce3.js"
+  ]
+}
