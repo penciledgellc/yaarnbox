@@ -43,7 +43,7 @@ const navigate = useNavigate()
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <span>yaarnbox</span>
+                        <span>Yaarnbox Max</span>
                     </div>
                     <h2>Create an account</h2>
                     <span className="small_light"

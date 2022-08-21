@@ -18,7 +18,7 @@ const Data = [
         img: sync
     },
     {
-        text: "Trash", link: "#",
+        text: "Analytics", link: "#",
         img: trash
     },
     {
