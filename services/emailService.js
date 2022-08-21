@@ -11,7 +11,7 @@ function returnContent(){
         case "verifyAccount":
             return {
                 name:content.name,
-                redirectUrl:`${process.env.FRONTEND_URL}/verify-account/${content.verificationCode}`,
+                redirectUrl:`${process.env.PROD_FRONTEND_URL}/verify-account/${content.verificationCode}`,
                 code:content.verificationCode,
             }
     }
