@@ -4,7 +4,6 @@ const dotenv = require("dotenv");
 const path = require("path");
 const fs = require("fs");
 
-
 dotenv.config({ path: "./config.env" });
 
 app.use(express.static(path.join(__dirname, 'public')));
