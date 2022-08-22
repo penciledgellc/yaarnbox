@@ -1,4 +1,5 @@
 const { default: mongoose } = require("mongoose");
+const Joi = require("joi");
 
 const surveySchema = new mongoose.Schema({
     project: {

@@ -1,4 +1,5 @@
 const { default: mongoose } = require("mongoose");
+const Joi = require("joi");
 
 const questionSchema = new mongoose.Schema({
     title: {

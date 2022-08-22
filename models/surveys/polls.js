@@ -1,6 +1,7 @@
 const { default: mongoose } = require("mongoose");
+const Joi = require("joi");
 
-const questionSchema = new mongoose.Schema({
+const pollSchema = new mongoose.Schema({
     title: {
         type: String,
         required: true,
@@ -18,9 +19,9 @@ const questionSchema = new mongoose.Schema({
     }
 });
 
-const Question = new mongoose.model("survey-poll", questionSchema);
+const Poll = new mongoose.model("survey-poll", pollSchema);
 
-function validateQuestion(question) {
+function validatePoll(question) {
     let schema;
 
     schema = Joi.object({
@@ -31,6 +32,6 @@ function validateQuestion(question) {
 }
 
 module.exports = {
-    Question,
-    validateQuestion,
+     Poll,
+    validatePoll,
 };

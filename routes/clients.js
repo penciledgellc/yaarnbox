@@ -5,6 +5,7 @@ const { validateNewClient,User:Client} = require("../models/client");
 const User = require("../models/user");
 const {generateAuthToken} = require("../utils/user")
 const _ = require("lodash")
+const {Project,validateProject} = require("../models/projects");
 
 router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewClient(req.body);
@@ -55,6 +56,15 @@ router.get("/profile", clientAuth, async(req, res) => {
             
         // })
     }
+})
+
+router.post("/new-project",clientAuth,async(req,res)=>{
+    const {title,researchType,goal} = req.body;
+    const { error } = validateProject({title,researchType,goal});
+    if (error) return res.status(400).send(error.details[0].message);
+    const project = new Project(req.body);
+    await project.save();
+    return res.status(200).send(project);
 })
 
 
