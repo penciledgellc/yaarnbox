@@ -1,26 +1,27 @@
 const { default: mongoose } = require("mongoose");
 const Joi = require("joi");
 
-const triviaSchema = new mongoose.Schema({
+const questionSchema = new mongoose.Schema({
     title: {
         type: String,
         required: true,
         minLength: 3,
     },
     type: {
-        type: String,
-        enum: ["text"],
-        default:"text",
+        type: String || Boolean,
+        enum: ["singleChoice", "multipleChoice","singleOpen", "multipleOpen"],
+        default:"singleChoice",
     },
-    survey: {
+    project: {
         type:mongoose.Types.ObjectId,
         ref: "survey",
+        required:true
     }
 });
 
-const Trivia = new mongoose.model("survey-trivia", triviaSchema);
+const Question = new mongoose.model("survey-question", questionSchema);
 
-function validateTrivia(question) {
+function validateQuestion(question) {
     let schema;
 
     schema = Joi.object({
@@ -31,6 +32,6 @@ function validateTrivia(question) {
 }
 
 module.exports = {
-     Trivia,
- validateTrivia,
+    Question,
+    validateQuestion,
 };

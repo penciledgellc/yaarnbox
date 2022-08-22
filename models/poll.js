@@ -12,7 +12,7 @@ const pollSchema = new mongoose.Schema({
         enum: ["singleChoice", "text"],
         default:"text",
     },
-    survey: {
+    project: {
         type:mongoose.Types.ObjectId,
         ref: "survey",
         required:true

@@ -5,7 +5,12 @@ const { validateNewClient,User:Client} = require("../models/client");
 const User = require("../models/user");
 const {generateAuthToken} = require("../utils/user")
 const _ = require("lodash")
-const {Project,validateProject} = require("../models/projects");
+const {Project,validateProject} = require("../models/project");
+const {Survey,validateSurvey} = require("../models/survey");
+const {Poll,validatePoll} = require("../models/poll");
+const {Question,validateQuestion} = require("../models/question");
+const {Trivia,validateTrivia} = require("../models/trivia");
+
 
 router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewClient(req.body);
@@ -67,6 +72,60 @@ router.post("/new-project",clientAuth,async(req,res)=>{
     return res.status(200).send(project);
 })
 
+router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
+    const {title} = req.body;
+    const { error } = validateSurvey({title});
+    if (error) return res.status(400).send(error.details[0].message);
+
+const project = await Project.findById(req.params.projectId);
+if(!project) return res.status(404).send("Project not found!")
+
+    const survey = new Survey({...req.body,project:req.params.projectId});
+    await survey.save();
+    return res.status(200).send(survey);
+})
+
+router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
+    const {title} = req.body;
+    const { error } = validatePoll({title});
+    if (error) return res.status(400).send(error.details[0].message);
+
+    
+const project = await Project.findById(req.params.projectId);
+if(!project) return res.status(404).send("Project not found!")
+
+    const poll = new Poll({...req.body,project:req.params.projectId});
+    await poll.save();
+    return res.status(200).send(poll);
+})
+
+router.post("/project-question/:projectId",clientAuth,async(req,res)=>{
+    const {title} = req.body;
+    const { error } = validateQuestion({title});
+    if (error) return res.status(400).send(error.details[0].message);
+
+    
+const project = await Project.findById(req.params.projectId);
+if(!project) return res.status(404).send("Project not found!")
+
+const question = new Question({...req.body,project:req.params.projectId});
+await question.save()
+return res.status(200).send(question)
+});
+
+
+router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
+    const {title} = req.body;
+    const { error } = validateQuestion({title});
+    if (error) return res.status(400).send(error.details[0].message);
+
+    const project = await Project.findById(req.params.projectId);
+    if(!project) return res.status(404).send("Project not found!")
+
+    const trivia = new Trivia({...req.body,project:req.params.projectId});
+    await trivia.save()
+return res.status(200).send(trivia)
+})
 
 
 module.exports = router;

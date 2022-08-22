@@ -5,16 +5,19 @@ const surveySchema = new mongoose.Schema({
     project: {
         type:mongoose.Types.ObjectId,
         ref: "project",
-    },
-    owner: {
-        type:mongoose.Types.ObjectId,
-        ref: "user",
+        required:true
     },
     title: {
         type: String,
         required: true,
         minLength: 3,
-    }
+    },
+    type: {
+        type: String || Boolean,
+        enum: ["singleChoice", "multipleChoice","singleOpen", "multipleOpen"],
+        default:"singleChoice",
+    },
+    options:[]
 })
 
 const Survey = mongoose.model("survey", surveySchema);
