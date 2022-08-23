@@ -11,7 +11,6 @@ const projectSchema = new mongoose.Schema({
         type: String,
         required: true,
         enum: ["qualitative", "quantitative"],
-        default: "qualitative",
     },
     goal: {
         type: String,
@@ -35,6 +34,7 @@ function validateProject(project) {
         title: Joi.string().min(3).required(),
         researchType: Joi.string(),
         goal: Joi.string().min(5).required(),
+        researchType: Joi.string().valid("qualitative", "quantitative").required(),
     });
 
     return schema.validate(project);

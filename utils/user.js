@@ -1,7 +1,8 @@
 const Joi = require("joi");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const bcrypt = require("bcrypt")
+const bcrypt = require("bcrypt");
+const { default: mongoose } = require("mongoose");
 
 exports.generateHashedPassword = async function (rawPassword){
 return await bcrypt.hash(rawPassword,10)
@@ -60,3 +61,18 @@ exports.generateVerificationCode=function(){
         expires: Date.now() + 3600000 //expires in an hour
      }
  }
+
+ exports.isMongooseIdValid = ( passedId ) => {
+    try {
+  
+      let validId = mongoose.Types.ObjectId(passedId);
+  
+      return true;
+  
+    } catch (error) {
+        
+      return false;
+  
+    }
+  }
+  

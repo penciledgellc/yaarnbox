@@ -7,10 +7,10 @@ const triviaSchema = new mongoose.Schema({
         required: true,
         minLength: 3,
     },
-    type: {
+    options: [],
+    answer: {
         type: String,
-        enum: ["text"],
-        default:"text",
+        required: true,
     },
     project: {
         type:mongoose.Types.ObjectId,
@@ -23,9 +23,11 @@ const Trivia = new mongoose.model("survey-trivia", triviaSchema);
 
 function validateTrivia(question) {
     let schema;
-
+    console.log(Object.keys(question))
     schema = Joi.object({
         title: Joi.string().min(3).required(),
+        answer: Joi.string().required(),
+        options: Joi.array().min(2).required(),
     });
 
     return schema.validate(question);

@@ -7,11 +7,22 @@ const pollSchema = new mongoose.Schema({
         required: true,
         minLength: 3,
     },
-    type: {
-        type: String || Boolean,
-        enum: ["singleChoice", "text"],
-        default:"text",
-    },
+    pollChoices: [
+        {
+            countFor: {
+                type: Number,
+                default: 0,
+            },
+            countAgainst: {
+                type: Number,
+                default: 0,
+            },
+            pollOption: {
+                type: String,
+                required: true,
+            }
+        }
+    ],
     project: {
         type:mongoose.Types.ObjectId,
         ref: "survey",
@@ -26,6 +37,9 @@ function validatePoll(question) {
 
     schema = Joi.object({
         title: Joi.string().min(3).required(),
+        pollChoices: Joi.array().min(2).required().items(Joi.object({
+            pollOption: Joi.string().required(),
+        }))
     });
 
     return schema.validate(question);
