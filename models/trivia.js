@@ -23,7 +23,7 @@ const Trivia = new mongoose.model("survey-trivia", triviaSchema);
 
 function validateTrivia(question) {
     let schema;
-    console.log(Object.keys(question))
+    
     schema = Joi.object({
         title: Joi.string().min(3).required(),
         answer: Joi.string().required(),
