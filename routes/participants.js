@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const {User:ParticipantUser} = require("../models/participant");
+const {User:ParticipantUser,validateNewParticipant} = require("../models/participant");
 const {generateAuthToken} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
@@ -8,17 +8,33 @@ const _ = require("lodash");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
+    const {error} = validateNewParticipant(req.body);
+    if (error) return res.status(400).send(error.details[0].message);
+
+    const {dateOfBirth,language,country,state,skills} = req.body;
+
+// await User.findByIdAndUpdate(req.user._id,{
+//     accountConfigured:true,
+//     accountType:"participant"
+// },{new:true})
+const user = await User.findById(req.user._id);
+user.accountConfigured=true;
+user.accountType="participant";
+await user.save()
+
 await new ParticipantUser({
-       user:req.user._id
+       user:req.user._id,
+       dateOfBirth,
+       language,
+       country,
+       state,
+       skills
 }).save()
 
-await User.findByIdAndUpdate(req.user._id,{
-    accountConfigured:true,
-    accountType:"participant"
-},{new:true})
+
 
 //returns user's JWT
-const token = generateAuthToken(req.user._id,req.user.accountType,process.env.PARTICIPANT_KEY,req.user.accountConfigured);
+const token = generateAuthToken(user._id,user.accountType,process.env.PARTICIPANT_KEY,user.accountConfigured);
 
 return res
   .header("auth-token", token)
