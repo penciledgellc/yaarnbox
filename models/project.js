@@ -1,0 +1,46 @@
+const Joi = require("joi");
+const { default: mongoose } = require("mongoose");
+
+const projectSchema = new mongoose.Schema({
+    title: {
+        type: String,
+        required: true,
+        minLength: 3,
+    },
+    researchType: {
+        type: String,
+        required: true,
+        enum: ["qualitative", "quantitative"],
+        default: "qualitative",
+    },
+    goal: {
+        type: String,
+        minLength: 5,
+        required: true,
+    },
+    startDate: {
+        type: Date,
+    },
+    endDate: {
+        type: Date,
+    }
+})
+
+const Project = mongoose.model("project", projectSchema);
+
+function validateProject(project) {
+    let schema;
+
+    schema = Joi.object({
+        title: Joi.string().min(3).required(),
+        researchType: Joi.string(),
+        goal: Joi.string().min(5).required(),
+    });
+
+    return schema.validate(project);
+}
+
+module.exports = {
+    Project,
+    validateProject,
+};
