@@ -64,11 +64,21 @@ router.get("/profile", clientAuth, async(req, res) => {
     }
 })
 
+router.get("/all-projects", clientAuth, async (req, res) => {
+    if (!req.user) return res.status(401).send("Not authenticated!");
+    const allProjects = await Project.find({ owner: req.user.user });
+    return res.status(200).send(allProjects);
+})
+
 router.post("/new-project",clientAuth,async(req,res)=>{
     const {title,researchType,goal} = req.body;
     const { error } = validateProject({title,researchType,goal});
     if (error) return res.status(400).send(error.details[0].message);
-    const project = new Project(req.body);
+
+    const currentClient = await User.findById(req.user.user._id);
+    if(!currentClient) return res.status(404).send("No user found");
+    
+    const project = new Project({...req.body, owner: currentClient._id});
     await project.save();
     return res.status(200).send(project);
 })
