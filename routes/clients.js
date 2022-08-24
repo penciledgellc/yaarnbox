@@ -83,6 +83,26 @@ router.post("/new-project",clientAuth,async(req,res)=>{
     return res.status(200).send(project);
 })
 
+router.put("/edit-project/:projectId", clientAuth, async( req, res) => {
+    const { error } = validateProject({...req.body});
+    if (error) return res.status(400).send(error.details[0].message);
+
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findById(req.params.projectId);
+    if(!existingProject) return res.status(404).send("No project found");
+
+    existingProject.title = req.body.title;
+    existingProject.researchType = req.body.researchType;
+    existingProject.goal = req.body.goal;
+    if (req.body.startDate) existingProject.startDate = req.body.startDate;
+    if (req.body.endDate) existingProject.endDate = req.body.endDate;
+
+    await existingProject.save();
+
+    return res.status(200).send(existingProject);
+})
+
 router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
     const {title} = req.body;
     const { error } = validateSurvey({title});
