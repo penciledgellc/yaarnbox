@@ -11,6 +11,8 @@ const {Poll,validatePoll} = require("../models/poll");
 const {Question,validateQuestion} = require("../models/question");
 const {Trivia,validateTrivia} = require("../models/trivia");
 const { default: mongoose } = require("mongoose");
+const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
+const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
 
 
 router.post("/signup", userAuth, async(req, res) => {
@@ -128,16 +130,22 @@ router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
         return res.status(400).send("All items in 'pollChoices' must be of type 'object'");
     }
 
-    const { error } = validatePoll({title, pollChoices: req.body.pollChoices});
+    const { error } = validatePoll({title});
     if (error) return res.status(400).send(error.details[0].message);
+
+    const { pollChoiceError } = validatePollChoice({ pollChoices: req.body.pollChoices })
+    if (pollChoiceError) return res.status(400).send(pollChoiceError.details[0].message);
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
 const project = await Project.findById(req.params.projectId);
 if(!project) return res.status(404).send("Project not found!")
 
-    const poll = new Poll({...req.body,project:req.params.projectId});
+    const poll = new Poll({title: title, project:req.params.projectId});
+    const pollChoices = new PollChoice({ poll_id: poll._id, pollChoices: req.body.pollChoices });
+
     await poll.save();
+    await pollChoices.save();
     return res.status(200).send(poll);
 })
 
@@ -168,8 +176,11 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
         return res.status(400).send("All items in 'questions' must be of type 'object'");
     }
 
-    const { error } = validateTrivia({title, questions: req.body.questions, answers});
+    const { error } = validateTrivia({title, answers});
     if (error) return res.status(400).send(error.details[0].message);
+
+    const { questionsError } = validateTriviaQuestions({ questions: req.body.questions });
+    if (questionsError) return res.status(400).send(questionsError.details[0].message);
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
@@ -182,8 +193,19 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
 
     if (!checkOfQuestionsWithAnswers.every(check => check)) return res.status(400).send("Please make sure that the 'options' for each question has the answer passed.")
     
-    const trivia = new Trivia({...req.body, project:req.params.projectId});
+    const trivia = new Trivia({ 
+        title: title, 
+        answers: answers,
+        project:req.params.projectId
+    });
+
+    const triviaQuestion = new TriviaQuestion({
+        questions: req.body.questions,
+        trivia_id: trivia._id,
+    });
+
     await trivia.save()
+    await triviaQuestion.save();
 return res.status(200).send(trivia)
 })
 
