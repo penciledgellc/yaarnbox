@@ -202,13 +202,16 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
         project:req.params.projectId
     });
 
-    const triviaQuestion = new TriviaQuestion({
-        questions: req.body.questions,
-        trivia_id: trivia._id,
-    });
+    req.body.questions.forEach(async (question) => {
+        const triviaQuestion = new TriviaQuestion({
+            questions: question,
+            trivia_id: trivia._id,
+        });
 
-    await trivia.save()
-    await triviaQuestion.save();
+        await triviaQuestion.save();
+    })
+
+    await trivia.save();
 return res.status(200).send(trivia)
 })
 
