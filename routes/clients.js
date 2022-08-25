@@ -124,11 +124,12 @@ router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
     const {title} = req.body;
     if (!req.body.pollChoices) return res.status(400).send("'pollChoices' required.");
     
-    try {
-        req.body.pollChoices = req.body.pollChoices.map(pollChoice => JSON.parse(pollChoice));
-    } catch (error) {
-        return res.status(400).send("All items in 'pollChoices' must be of type 'object'");
-    }
+    /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
+    // try {
+    //     req.body.pollChoices = req.body.pollChoices.map(pollChoice => JSON.parse(pollChoice));
+    // } catch (error) {
+    //     return res.status(400).send("All items in 'pollChoices' must be of type 'object'");
+    // }
 
     const { error } = validatePoll({title});
     if (error) return res.status(400).send(error.details[0].message);
@@ -170,11 +171,13 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
     
-    try {
-        req.body.questions = req.body.questions.map(question => JSON.parse(question));
-    } catch (error) {
-        return res.status(400).send("All items in 'questions' must be of type 'object'");
-    }
+    /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
+    // try {
+    //     console.log(req.body.questions)
+    //     req.body.questions = req.body.questions.map(question => JSON.parse(question));
+    // } catch (error) {
+    //     return res.status(400).send("All items in 'questions' must be of type 'object'");
+    // }
 
     const { error } = validateTrivia({title, answers});
     if (error) return res.status(400).send(error.details[0].message);
