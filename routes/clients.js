@@ -143,10 +143,17 @@ const project = await Project.findById(req.params.projectId);
 if(!project) return res.status(404).send("Project not found!")
 
     const poll = new Poll({title: title, project:req.params.projectId});
-    const pollChoices = new PollChoice({ poll_id: poll._id, pollChoices: req.body.pollChoices });
+    
+    req.body.pollChoices.forEach(async (choice) => {
+        const pollChoice = new PollChoice({
+            pollChoices: choice,
+            poll_id: poll._id,
+        });
+
+        await pollChoice.save();
+    })
 
     await poll.save();
-    await pollChoices.save();
     return res.status(200).send(poll);
 })
 
