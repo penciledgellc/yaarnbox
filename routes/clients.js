@@ -134,8 +134,8 @@ router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
     const { error } = validatePoll({title});
     if (error) return res.status(400).send(error.details[0].message);
 
-    const { pollChoiceError } = validatePollChoice({ pollChoices: req.body.pollChoices })
-    if (pollChoiceError) return res.status(400).send(pollChoiceError.details[0].message);
+    const validPollChoices = validatePollChoice({ pollChoices: req.body.pollChoices })
+    if (validPollChoices.error) return res.status(400).send(validPollChoices.error.details[0].message);
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
