@@ -1,5 +1,6 @@
 const { default: mongoose } = require("mongoose");
 const Joi = require("joi");
+const { text } = require("express");
 
 const triviaSchema = new mongoose.Schema({
     title: {
@@ -7,11 +8,15 @@ const triviaSchema = new mongoose.Schema({
         required: true,
         minLength: 3,
     },
-    options: [],
-    answer: {
-        type: String,
-        required: true,
-    },
+    questions: [
+        {
+            text: {
+                type: String,
+            },
+            options: [],
+        }
+    ],
+    answers: [],
     project: {
         type:mongoose.Types.ObjectId,
         ref: "survey",
@@ -26,9 +31,12 @@ function validateTrivia(question) {
     
     schema = Joi.object({
         title: Joi.string().min(3).required(),
-        answer: Joi.string().required(),
-        options: Joi.array().min(2).required(),
-    });
+        questions: Joi.array().min(1).required().items(Joi.object({
+            text: Joi.string().min(3).required(),
+            options: Joi.array().required(),
+        })),
+        answers: Joi.array().min(1).required().items(Joi.string()),
+    })
 
     return schema.validate(question);
 }

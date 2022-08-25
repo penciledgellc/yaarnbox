@@ -158,8 +158,17 @@ return res.status(200).send(question)
 
 
 router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
-    const {title, answer, options} = req.body;
-    const { error } = validateTrivia({title, answer, options});
+    const {title, answers} = req.body;
+
+    if (!req.body.questions) return res.status(400).send("'questions' required.");
+    
+    try {
+        req.body.questions = req.body.questions.map(question => JSON.parse(question));
+    } catch (error) {
+        return res.status(400).send("All items in 'questions' must be of type 'object'");
+    }
+
+    const { error } = validateTrivia({title, questions: req.body.questions, answers});
     if (error) return res.status(400).send(error.details[0].message);
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
@@ -167,9 +176,13 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
     const project = await Project.findById(req.params.projectId);
     if(!project) return res.status(404).send("Project not found!");
     
-    if (!options.includes(answer)) return res.status(400).send(`'${answer}' must be in the 'options' passed.`)
+    // check to make sure that for every question, the answer passed is in the options
+    const checkOfQuestionsWithAnswers = req.body.questions.map((question, index) => question.options && question.options.map(String).includes(answers[index]));
+    console.log(checkOfQuestionsWithAnswers);
+
+    if (!checkOfQuestionsWithAnswers.every(check => check)) return res.status(400).send("Please make sure that the 'options' for each question has the answer passed.")
     
-    const trivia = new Trivia({...req.body,project:req.params.projectId});
+    const trivia = new Trivia({...req.body, project:req.params.projectId});
     await trivia.save()
 return res.status(200).send(trivia)
 })
