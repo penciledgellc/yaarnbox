@@ -1,6 +1,5 @@
 const { default: mongoose } = require("mongoose");
 const Joi = require("joi");
-const { text } = require("express");
 
 const triviaSchema = new mongoose.Schema({
     title: {
@@ -33,7 +32,7 @@ function validateTrivia(question) {
         title: Joi.string().min(3).required(),
         questions: Joi.array().min(1).required().items(Joi.object({
             text: Joi.string().min(3).required(),
-            options: Joi.array().required(),
+            options: Joi.array().required().items(Joi.string()),
         })),
         answers: Joi.array().min(1).required().items(Joi.string()),
     })
