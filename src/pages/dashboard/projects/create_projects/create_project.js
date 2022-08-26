@@ -164,13 +164,16 @@ const CreateProject = ({ viewProgress }) => {
                         return
                     }
 
-                    const title = formData.find(formElem => formElem.element === "Header").content;
+                    const headerElem = formData.find(formElem => formElem.element === "Header");
                     
-                    if(!title) {
+                    if(!headerElem) {
                         setLoading(false);
                         return toast.info("Please add a title for your trivia by adding a 'Header' element")
                     }
+
+                    const title = headerElem.content;
                     const questions = [];
+                    
                     formParagraphs.forEach((paragraph, index) => {
                         let questionFormat = {};
                         questionFormat.options = [];
