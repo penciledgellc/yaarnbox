@@ -87,16 +87,18 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
             
             {
                 showScratchOptions && 
-                <div className="scratch__Options__Container" ref={scratchOptionsRef}>
-                    <span className="report_big_txt">Select Project Type</span>
-                    <span className="report_small_txt">What type of research project will you be working on?</span>
-                
-                    <ul>
-                        <li className="disabled">Customer Surveys</li>
-                        <li onClick={(elem) => handleScratchOptionsSelect(elem, 2, "polls")} style={{ borderColor: scratchListSelect === 2 ? "blue" : "#D9D9D9"}}>Yaarn Box Max Polls</li>
-                        <li className="disabled">Yaarn Box Max Questionnaire</li>
-                        <li onClick={(elem) => handleScratchOptionsSelect(elem, 4, "trivias")} style={{ borderColor: scratchListSelect === 4 ? "blue" : "#D9D9D9"}}>Yaarn Box Max Trivia</li>
-                    </ul>
+                <div className="scratch___Options__Overlay">
+                    <div className="scratch__Options__Container" ref={scratchOptionsRef}>
+                        <span className="report_big_txt">Select Project Type</span>
+                        <span className="report_small_txt">What type of research project will you be working on?</span>
+                    
+                        <ul>
+                            <li className="disabled">Customer Surveys</li>
+                            <li onClick={(elem) => handleScratchOptionsSelect(elem, 2, "polls")} style={{ borderColor: scratchListSelect === 2 ? "blue" : "#D9D9D9"}}>Yaarn Box Max Polls</li>
+                            <li className="disabled">Yaarn Box Max Questionnaire</li>
+                            <li onClick={(elem) => handleScratchOptionsSelect(elem, 4, "trivias")} style={{ borderColor: scratchListSelect === 4 ? "blue" : "#D9D9D9"}}>Yaarn Box Max Trivia</li>
+                        </ul>
+                    </div>
                 </div>
             }
         </div>
