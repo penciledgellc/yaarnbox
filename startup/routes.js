@@ -6,7 +6,7 @@ const error = require("../middlewares/error");
   const users = require("../routes/users");
 
 
-module.exports = function (app) {
+module.exports = function (app,server) {
      app.use(express.urlencoded({ extended: true, limit: "10mb" }));
     app.use(express.json({ limit: "10mb" }));
     app.use("/api/users/clients", clients);

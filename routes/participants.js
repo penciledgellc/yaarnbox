@@ -5,6 +5,8 @@ const {generateAuthToken} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
 const _ = require("lodash");
+const Room = require("../models/room");
+const RoomParticipant = require("../models/roomParticipants");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -49,6 +51,24 @@ router.get("/profile", participantAuth, async(req, res) => {
  const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
         return res.status(200).send({participantId:req.user._id,user})
     }
+})
+
+router.get("/join-room/:roomId",async(req,res)=>{
+const meeting = await Room.findById(req.params.roomId);
+if (meeting){
+    // const roomParticipants = await RoomParticipant.find({roomId:req.params.roomId})
+    // if(roomParticipants){
+    //     return res.status(200).send({roomExists:true,roomFull:false})
+    // }
+        
+    // const checkUser = await Room.findById({room:req.params.roomId,user:req.user.user._id})
+    // if(checkUser){
+    //     return res.status(200).send({roomExists:true,roomFull:false})
+    // }
+    // await new RoomParticipant({room:req.params.roomId,user:req.user.user._id}).save();
+    return res.status(200).send({roomExists:true,roomFull:false})
+}
+return res.status(404).send({roomExists:false})
 })
 
 

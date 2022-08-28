@@ -13,7 +13,7 @@ const {Trivia,validateTrivia} = require("../models/trivia");
 const { default: mongoose } = require("mongoose");
 const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
 const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
-
+const Room = require("../models/room")
 
 router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewClient(req.body);
@@ -77,10 +77,18 @@ router.post("/new-project",clientAuth,async(req,res)=>{
     const { error } = validateProject({title,researchType,goal});
     if (error) return res.status(400).send(error.details[0].message);
 
-    const currentClient = await User.findById(req.user.user._id);
-    if(!currentClient) return res.status(404).send("No user found");
+    // const currentClient = await User.findById(req.user.user._id);
+    // if(!currentClient) return res.status(404).send("No user found");
     
-    const project = new Project({...req.body, owner: currentClient._id});
+    const project = new Project({...req.body, owner: req.user.user._id});
+    if(project.researchType==="qualitative"){
+       const room = await new Room({
+            owner:req.user.user._id,
+            title,
+            dateCreated:Date.now()
+        }).save();
+        console.log(room)
+    }
     await project.save();
     return res.status(200).send(project);
 })
