@@ -1,26 +1,51 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { meetActions, MeetingContext } from '../context/MeetContext';
 import { UserContext } from '../context/UserContext';
-import {useDispatch} from "react-redux"
-import {setIdentity, setIsRoomHost} from "../store/meeting"
 
 const HomePage = () => {
     const {userTokenDetails} = useContext(UserContext)
-    const dispatch = useDispatch()
+    const {meetDispatch} = useContext(MeetingContext)
+    const [meetId,setMeetId] = useState('')
 const navigate = useNavigate()
     function navigateUser(){
 if(userTokenDetails?.accountType==="client"){
-    dispatch(setIsRoomHost(true))
-    dispatch(setIdentity("Godwin"))
+    meetDispatch({
+        type:meetActions.SET_IS_ROOM_HOST,
+        payload:true
+    })
+    meetDispatch({
+        type:meetActions.SET_IDENTITY,
+        payload:"Godwin"
+    })
     return navigate("/meeting?host=true")
 }else{
-    dispatch(setIsRoomHost(false))
-    dispatch(setIdentity("Kelvin"))
+    meetDispatch({
+        type:meetActions.SET_IS_ROOM_HOST,
+        payload:false
+    })
+    meetDispatch({
+        type:meetActions.SET_IDENTITY,
+        payload:"Dillion"
+    })
+
+     meetDispatch({
+        type:meetActions.SET_ROOM_ID,
+        payload:meetId
+     })
     return navigate("/join-meeting")
 }
     }
-    return (  
-        <button onClick={()=>navigateUser()}>{userTokenDetails?.accountType==="client"?"Create room":"Join Room"}</button>
+    return ( 
+        <>
+            {userTokenDetails?.accountType==="client"&&<button onClick={()=>navigateUser()}>Create Meeting</button>}
+            {userTokenDetails?.accountType==="participant"&&<>
+               <input placeholder='Enter meeting id'
+               value={meetId}
+                onChange={(e)=>setMeetId(e.target.value)}/>
+               <button onClick={()=>navigateUser()}>Join Meeting</button> 
+            </>}
+        </> 
     );
 }
  

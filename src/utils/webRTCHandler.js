@@ -1,8 +1,8 @@
-import { setShowOverlay, setMessages } from "../store/meeting";
-import store from "../store";
+// import store from "../store/store";
 import * as wss from "./wss";
 import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
+import { meetActions,meet } from "../context/MeetContext";
 
 const defaultConstraints = {
   audio: true,
@@ -23,25 +23,25 @@ export const getLocalPreviewAndInitRoomConnection = async (
   isRoomHost,
   identity,
   roomId = null,
-  onlyAudio
+  onlyAudio,
+  store
 ) => {
-  await fetchTURNCredentials();
-
+//   await fetchTURNCredentials();
   const constraints = onlyAudio ? onlyAudioConstraints : defaultConstraints;
-
+console.log("control",store)
   navigator.mediaDevices
     .getUserMedia(constraints)
     .then((stream) => {
       console.log("successfuly received local stream");
       localStream = stream;
-      showLocalVideoPreview(localStream);
+      showLocalVideoPreview(localStream,store);
 
       // dispatch an action to hide overlay
-      store.dispatch(setShowOverlay(false));
+    //   store.dispatch(setShowOverlay(false));
 
       isRoomHost
-        ? wss.createNewRoom(identity, onlyAudio)
-        : wss.joinRoom(identity, roomId, onlyAudio);
+        ? wss.createNewRoom(store?.identity, onlyAudio)
+        : wss.joinRoom(store?.identity, store?.roomId, onlyAudio);
     })
     .catch((err) => {
       console.log(
@@ -80,7 +80,7 @@ const getConfiguration = () => {
 
 const messengerChannel = "messenger";
 
-export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
+export const prepareNewPeerConnection = (connUserSocketId, isInitiator,store,dispatch) => {
   const configuration = getConfiguration();
 
   peers[connUserSocketId] = new Peer({
@@ -89,6 +89,8 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
     stream: localStream,
     channelName: messengerChannel,
   });
+
+  console.log(peers)
 
   peers[connUserSocketId].on("signal", (data) => {
     // webRTC offer, webRTC Answer (SDP informations), ice candidates
@@ -104,14 +106,15 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
   peers[connUserSocketId].on("stream", (stream) => {
     console.log("new stream came");
 
-    addStream(stream, connUserSocketId);
+    addStream(stream, connUserSocketId,store);
     streams = [...streams, stream];
   });
 
-  peers[connUserSocketId].on("data", (data) => {
-    const messageData = JSON.parse(data);
-    appendNewMessage(messageData);
-  });
+  //uncoment me below bro!!
+  // peers[connUserSocketId].on("data", (data) => {
+  //   const messageData = JSON.parse(data);
+  //   appendNewMessage(messageData,store,dispatch);
+  // });
 };
 
 export const handleSignalingData = (data) => {
@@ -142,7 +145,7 @@ export const removePeerConnection = (data) => {
 };
 
 ////////////////////////////////// UI Videos //////////////////////////////////
-const showLocalVideoPreview = (stream) => {
+const showLocalVideoPreview = (stream,store) => {
   const videosContainer = document.getElementById("VC_Live_video");
   videosContainer.classList.add("videos_portal_styles");
   const videoContainer = document.createElement("div");
@@ -158,16 +161,16 @@ const showLocalVideoPreview = (stream) => {
 
   videoContainer.appendChild(videoElement);
 
-  if (store.getState().connectOnlyWithAudio) {
+  if (store.connectOnlyWithAudio) {
     videoContainer.appendChild(getAudioOnlyLabel());
   }
 
   videosContainer.appendChild(videoContainer);
 };
 
-const addStream = (stream, connUserSocketId) => {
+const addStream = (stream, connUserSocketId,store) => {
   //display incoming stream
-  const videosContainer = document.getElementById("videos_portal");
+  const videosContainer = document.getElementById("VC_Live_video");
   const videoContainer = document.createElement("div");
   videoContainer.id = connUserSocketId;
 
@@ -192,7 +195,7 @@ const addStream = (stream, connUserSocketId) => {
   videoContainer.appendChild(videoElement);
 
   // check if other user connected only with audio
-  const participants = store.getState().participants;
+  const participants = store.participants;
 
   const participant = participants.find((p) => p.socketId === connUserSocketId);
   console.log(participant);
@@ -212,7 +215,6 @@ const getAudioOnlyLabel = (identity = "") => {
   const label = document.createElement("p");
   label.classList.add("label_only_audio_text");
   label.innerHTML = `Only audio ${identity}`;
-
   labelContainer.appendChild(label);
   return labelContainer;
 };
@@ -259,14 +261,14 @@ const switchVideoTracks = (stream) => {
 };
 
 ////////////////////////////////// Messages /////////////////////////////////////
-const appendNewMessage = (messageData) => {
-  const messages = store.getState().messages;
-  store.dispatch(setMessages([...messages, messageData]));
+const appendNewMessage = (messageData,store,storeDispatch) => {
+  const messages = store.messages;
+  storeDispatch({type:meetActions.SET_MESSAGES,payload:[...messages, messageData]});
 };
 
-export const sendMessageUsingDataChannel = (messageContent) => {
+export const sendMessageUsingDataChannel = (messageContent,store) => {
   // append this message locally
-  const identity = store.getState().identity;
+  const identity = store.identity;
 
   const localMessageData = {
     content: messageContent,

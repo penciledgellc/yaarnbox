@@ -1,36 +1,47 @@
 import io from "socket.io-client";
-import { setRoomId, setParticipants, setSocketId } from "../store/meeting";
-import store from "../store";
 import * as webRTCHandler from "./webRTCHandler";
 import { appendNewMessageToChatHistory } from "./directMessages";
+import api from "../services/config"
+import { meetActions } from "../context/MeetContext";
 
-const SERVER = "http://localhost:6777";
 
 let socket = null;
 
-export const connectWithSocketIOServer = () => {
-  socket = io(SERVER);
+export const connectWithSocketIOServer = (store,dispatch) => {
+  socket = io("http://localhost:6777");
 
   socket.on("connect", () => {
     console.log("successfully connected with socket io server");
     console.log(socket.id);
-    store.dispatch(setSocketId(socket.id));
+    // store.dispatch(setSocketId(socket.id));
+    dispatch({
+        type:meetActions.SET_SOCKET_ID,
+        payload:socket.id
+    })
   });
 
   socket.on("room-id", (data) => {
     const { roomId } = data;
-    store.dispatch(setRoomId(roomId));
+    // store.dispatch(setRoomId(roomId));
+    dispatch({
+        type:meetActions.SET_ROOM_ID,
+        payload:roomId
+    })
   });
 
   socket.on("room-update", (data) => {
     const { connectedUsers } = data;
-    store.dispatch(setParticipants(connectedUsers));
+    // store.dispatch(setParticipants(connectedUsers));
+    dispatch({
+        type:meetActions.SET_PARTICIPANTS,
+        payload:connectedUsers
+    })
   });
 
   socket.on("conn-prepare", (data) => {
     const { connUserSocketId } = data;
 
-    webRTCHandler.prepareNewPeerConnection(connUserSocketId, false);
+    webRTCHandler.prepareNewPeerConnection(connUserSocketId, false,store,dispatch);
 
     // inform the user which just join the room that we have prepared for incoming connection
     socket.emit("conn-init", { connUserSocketId: connUserSocketId });
@@ -42,7 +53,7 @@ export const connectWithSocketIOServer = () => {
 
   socket.on("conn-init", (data) => {
     const { connUserSocketId } = data;
-    webRTCHandler.prepareNewPeerConnection(connUserSocketId, true);
+    webRTCHandler.prepareNewPeerConnection(connUserSocketId, true,store,dispatch);
   });
 
   socket.on("user-disconnected", (data) => {
@@ -71,6 +82,7 @@ export const joinRoom = (identity, roomId, onlyAudio) => {
     identity,
     onlyAudio,
   };
+  console.log(data)
 
   socket.emit("join-room", data);
 };

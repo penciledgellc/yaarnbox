@@ -12,7 +12,7 @@ const initialState={
     messages: [],
     activeConversation: null,
     directChatHistory: [],
-    socketId: null
+    socketId: null,
 }
 
 export const meetActions = Object.freeze({
@@ -26,6 +26,8 @@ export const meetActions = Object.freeze({
     SET_ACTIVE_CONVERSATION: 'SET_ACTIVE_CONVERSATION',
     SET_DIRECT_CHAT_HISTORY: 'SET_DIRECT_CHAT_HISTORY',
     SET_SOCKET_ID: 'SET_SOCKET_ID',
+    SET_MUTE_MIC:'SET_MUTE_MIC',
+    'SET_MUTE_CAMERA':'SET_MUTE_CAMERA'
 })
 
 function meetReducer(state,action){
@@ -38,7 +40,7 @@ case meetActions.SET_IS_ROOM_HOST:
 case meetActions.SET_PARTICIPANTS:
     return {
         ...state,
-        participants:[...state.participants,...action.payload]
+        participants:action.payload 
     }
 case meetActions.SET_MESSAGES:
       return {

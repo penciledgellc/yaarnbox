@@ -5,21 +5,23 @@ import Onboarding from "./pages/onboarding/onboarding";
 import Dashboard from "./pages/dashboard/dashboard";
 import AccountSetup from "./pages/account_setup/account_setup";
 import EmailVerify from "./pages/email_verification/email_verification";
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import { useContext, useEffect } from "react";
-import { getUserProfile } from "./services/userService";
-import { UserContext, yaarnBoxMaxToken, USER_PROFILE } from "./context/UserContext";
 import WorkspaceSetup from "./pages/workspace_setup/workspace_setup";
 import { ProjectsContextProvider } from "./context/ProjectsContext";
 import VideoConferencing from "./pages/dashboard/videoConferencing/VC";
-import MeetContextProvider, { MeetingContext } from "./context/MeetContext";
+import { MeetingContext } from "./context/MeetContext";
 import { connectWithSocketIOServer } from "./utils/wss";
 import HomePage from "./pages/HomePage";
 
 function App() {
+const {meetDispatch,meet} = useContext(MeetingContext);
+
   useEffect(()=>{
-connectWithSocketIOServer()
-  },[])
+    if(!meet?.socketId){
+connectWithSocketIOServer(meet,meetDispatch)
+}
+  },[meet?.socketId&&meet?.socketId])
 
   return (
     <BrowserRouter>

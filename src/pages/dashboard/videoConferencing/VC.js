@@ -5,18 +5,17 @@ import Data from "./VC_data";
 import VCSide from "./VC_Side/VC_Side";
 import VCLive from "./VC_Main/VCLive";
 import {useLocation,useParams} from "react-router-dom";
+import { joinRoomMeeting } from "../../../services/userService";
+import { meetActions, MeetingContext } from "../../../context/MeetContext";
 import * as webRTCHandler from "../../../utils/webRTCHandler";
-import {useSelector,useDispatch} from "react-redux"
-import { setRoomId } from "../../../store/meeting";
 
 const VideoConferencing = () => {
 const {search,pathname} = useLocation()
-const {meetId} = useParams()
     const [participants, setParticipants] = useState(Data.participants);
     const [gcMessages, setGcMessages] = useState(Data.GC);
     const [showSide, setShowSide] = useState(false);
-const {isRoomHost,identity,roomId} = useSelector(state=>state)
-const dispatch = useDispatch()
+    const {meet,meetDispatch} = useContext(MeetingContext)
+
     const updateParticipants = () => {
         // const updatedArray = 
     }
@@ -27,9 +26,15 @@ const dispatch = useDispatch()
         setShowSide(false);
     }
 
+    const getLocalInitConn = async () => { 
+        await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet) 
+        console.log(meet)
+    }
+
     useEffect(()=>{
-     
+      getLocalInitConn()
     },[])
+    
     return (
         <div className="VC">
             <VCTop participants={participants} />
@@ -42,7 +47,7 @@ const dispatch = useDispatch()
                 <VCSide 
                 hideSideView={hideSideView}
                 showSide={showSide}
-                participants={participants} 
+                participants={meet.participants} 
                 participantsMessages={gcMessages} 
                 />
             </div>

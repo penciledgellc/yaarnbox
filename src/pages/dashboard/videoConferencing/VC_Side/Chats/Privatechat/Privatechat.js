@@ -4,7 +4,7 @@ import "../Chat.css";
 import SVGs from "../../../../../../assets/SVGs";
 
 const Privatechat = ({ personalMessage, handleHide, hide }) => {
-
+console.log(personalMessage)
     return (
         //!hide ? "PC_div_in":"PC_div_out"}>
         <div className={"PC_div"}
@@ -15,7 +15,7 @@ const Privatechat = ({ personalMessage, handleHide, hide }) => {
                 onClick={() => handleHide()}>
                     {SVGs.arrowDownBlue}
                 </div>
-                <span>{personalMessage.Name}</span>
+                <span>{personalMessage?.identity?personalMessage?.identity:""}</span>
             </div>
             <div className="PC_message_lists">
                 <ul>

@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import SVGs from "../../../../../assets/SVGs";
 import "./Participants.css";
 
 
-const Participants = ({ participants }) => {
-
+const Participants = ({participants}) => {
     const [showParticipants, setShowParticipants] = useState(true);
 
     return (
@@ -28,22 +27,22 @@ const Participants = ({ participants }) => {
                                 <div className="participant_div">
                                     <div className="participant_dets">
                                         <img src={val.img} />
-                                        <span>{val.Name}</span>
+                                        <span>{val.identity}</span>
                                     </div>
-                                    <div className="participant_mode">
+                                    {/* <div className="participant_mode">
                                         <div className="participant_microphone">
-                                            {val.isMute ? 
+                                            {muteMic ? 
                                                 SVGs.microphoneRedSlash :
                                                 SVGs.microphoneBlue
                                             }
                                         </div>
                                         <div className="participant_video">
-                                            {val.videoOn ?
-                                                SVGs.videoBlue :
-                                                SVGs.videoRedSlash
+                                            {muteCamera ?
+                                                SVGs.videoRedSlash:
+                                                SVGs.videoBlue 
                                             }
                                         </div>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </li>
                         ))}
