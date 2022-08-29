@@ -1,0 +1,100 @@
+import "./css/bootstrap.min.css";
+import "./css/tether.min.css";
+import "./css/form_builder.min.css";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import useExternalScript from "../../../../../../hooks/useExternalScripts";
+
+
+const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
+    
+    const [ toolbarItems, setToolbarItems ] = useState([]);
+    const [ updateForm, setUpdateForm ] = useState(false);
+    const previewRef = useRef(null);
+    
+    useEffect(() => {
+        updateCreateData("formData", null);
+        updateNextRoute("/dashboard/projects/create/invite");
+    }, [])
+
+    const pollItems = useMemo(() => [
+        { class: "title", text: "Heading" },
+        { class: "radio", text: "Radio Button" },
+    ], []);
+
+    const triviaItems = useMemo(() => [
+        { class: "title", text: "Heading" },
+        { class: "radio", text: "Radio Button" },
+    ], []);
+
+    const allItems = useMemo(() => [
+        { class: "title", text: "Heading" },
+        { class: "paragraph", text: "Paragraph"},
+        { class: "textfield", text: "Text Field" },
+        { class: "textarea", text: "Text Area" },
+        { class: "select", text: "Select" },
+        { class: "range", text: "Rating" },
+        { class: "radio", text: "Radio Button" },
+        { class: "checkbox", text: "Checkbox" },
+        { class: "email", text: "Email"},
+        { class: "number", text: "Number" },
+        { class: "password", text: "Password" },
+        { class: "date", text: "Date" },
+        { class: "button", text: "Button" },
+    ], [])
+
+    useExternalScript("/js/jquery.min.js");
+    useExternalScript("/js/jquery-ui.min.js");
+    useExternalScript("/js/tether.min.js");
+    useExternalScript("/js/bootstrap.min.js");
+    useExternalScript("/js/form_builder.min.js");
+
+    useEffect(() => {
+        
+        if (formType === "polls") return setToolbarItems(pollItems);
+        if (formType === "trivia") return setToolbarItems(triviaItems);
+
+        setToolbarItems(allItems);
+
+    }, [formType, allItems, pollItems, triviaItems])
+
+    useEffect(() => {
+
+        if (!previewRef.current) return;
+        
+        updateCreateData("formData", Array.from(previewRef.current.childNodes));
+        
+    }, [updateForm])
+
+    return <>
+        <div className="form_builder_1" style={{ marginTop: "25px" }}>
+            <div className="row">
+                <div className="col-sm-3">
+                    <nav className="nav-sidebar">
+                        <ul className="nav">
+                            {
+                                React.Children.toArray(toolbarItems.map(item => {
+                                    return <li className={`form_bal_${item.class}`}>
+                                        <span>{item.text} <i className="fa fa-plus-circle pull-right"></i></span>
+                                    </li>
+                                }))
+                            }
+                        </ul>
+                    </nav>
+                </div>
+                <div className="col-md-5 bal_builder" onMouseOver={() => setUpdateForm(!updateForm)}>
+                    <div className="form_builder_area"></div>
+                </div>
+                <div className="col-md-4">
+                    <div className="col-md-12">
+                        <form className="form-horizontal">
+                            <div className="preview" ref={previewRef} onMouseOver={() => setUpdateForm(!updateForm)}></div>
+                            <div style={{ display: "none" }} className="form-group plain_html"><textarea rows="50" className="form-control"></textarea></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </>
+}
+
+export default NewForm;

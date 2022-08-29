@@ -15,8 +15,7 @@ import { yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { toast } from "react-toastify";
 import FormTemplate from "./createPages/formTemplate";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
-import ScratchPollForm from "./createPages/pollForm";
-import ScratchTriviaForm from "./createPages/triviaForm";
+import NewForm from "./createPages/newForm/newForm";
 
 
 const CreateProject = ({ viewProgress }) => {
@@ -123,34 +122,52 @@ const CreateProject = ({ viewProgress }) => {
                 if (createData.projectType === "trivias" || createData.projectType === "polls") {
                     if (!createData.project_id) {
                         setLoading(false);
+                        toast.info("No project selected.");
                         return navigate("/dashboard/projects/create");
                     }
 
+                    const formData = createData.formData;
+                    
                     if (!createData.formData) {
                         setLoading(false);
                         return toast.info("Please create a form before proceeding");
                     }
 
-                    const formData = createData.formData;
-                    const formParagraphs = formData.filter(formElem => formElem.element === "Paragraph").map(elem => elem.content);
-                    const formOptions = formData.filter(formElem => formElem.element === "RadioButtons").map(elem => elem.options).flat();
-                    const options = formOptions.map(option => option.text);
+                    const headers = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "H1")).flat();
+                    const paragraphs = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "P")).flat();
+                    const options = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "DIV")).flat();
+                    const radioOptions = options.map(option => Array.from(option.childNodes)).flat().map(childNode => Array.from(childNode.childNodes)).flat().filter(node => node.type === "radio");
+                    const labelElems = formData.map(elem => Array.from(elem.childNodes).find(elem => elem.nodeName === "LABEL")).flat().map(elem => elem !== undefined ? elem : "");
                     
+                    function getIndexes(arr, val) {
+                        var indexes = [], i;
+                        for(i = 0; i < arr.length; i++) {
+                            if (arr[i] !== val)
+                            indexes.push(i);
+                        }
+                        return indexes;
+                    }
+
+                    const foundIndexes = getIndexes(labelElems, "")
+                    const formElemWithLabels = formData.filter((elem, index) => foundIndexes.includes(index));
+                    
+                    if(headers.length === 0) {
+                        setLoading(false);
+                        if (createData.projectType === "polls") return toast.info("Please add a title for your poll by adding a 'Heading' element.");
+                        return toast.info("Please add a title for your trivia by adding a 'Heading' element")
+                    }
+
+                    if (headers.length > 1) {
+                        setLoading(false);
+                        if (createData.projectType === "polls") return toast.info("You can only have one 'Heading' element per poll.");
+                        return toast.info("You can only have one 'Heading' element per trivia.");
+                    }
+
                     if (createData.projectType === "polls") {
 
-                        if (formParagraphs.length === 0) {
-                            setLoading(false);
-                            return toast.info("Please add a title for your poll by adding a 'paragraph' element.");
-                        }
-
-                        if (formParagraphs.length > 1) {
-                            setLoading(false);
-                            return toast.info("You can only have one 'paragraph' element per poll.");
-                        }
-                        
                         const newPoll = {
-                            title: formParagraphs[0],
-                            pollChoices: options.map(option => ({ pollOption: option })),
+                            title: headers[0].innerText,
+                            pollChoices: radioOptions.map(option => ({ pollOption: option.value })),
                         }
                         createNewPoll(newPoll, token, createData.project_id).then(res => {
                             console.log(res);
@@ -164,24 +181,32 @@ const CreateProject = ({ viewProgress }) => {
                         return
                     }
 
-                    const headerElem = formData.find(formElem => formElem.element === "Header");
-                    
-                    if(!headerElem) {
-                        setLoading(false);
-                        return toast.info("Please add a title for your trivia by adding a 'Header' element")
-                    }
-
-                    const title = headerElem.content;
+                    const title = headers[0].innerText;
                     const questions = [];
-                    
-                    formParagraphs.forEach((paragraph, index) => {
+                    const answers = [];
+
+                    formElemWithLabels.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+
                         let questionFormat = {};
                         questionFormat.options = [];
-                        questionFormat.text = paragraph;
-                        questionFormat.options.push(options[index]);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        questionFormat.text = question;
+
+                        const options = elemNodes.filter(node => node.nodeName === "DIV").map(option => Array.from(option.childNodes)).flat().map(child => Array.from(child.childNodes)).flat().filter(elem => elem.type === "radio");
+                        const questionOptions = options.map(option => option.value);
+                        const questionAnswer = options.filter(option => option.checked).map(option => option.value);
+                        
+                        if (questionAnswer[0]) answers.push(questionAnswer[0]);
+                        
+                        questionOptions.forEach(option => questionFormat.options.push(option));
                         questions.push(questionFormat);
                     })
-                    const answers = formOptions.filter(option => option.correct).map(elem => elem.text);
+
+                    if (questions.length !== answers.length) {
+                        setLoading(false);
+                        return toast.info("Please select an answer for each question simply by selecting an option");
+                    }
                     
                     const newTrivia = {
                         title: title,
@@ -251,7 +276,7 @@ const CreateProject = ({ viewProgress }) => {
                             <Route 
                                 path="/form" 
                                 element={
-                                    <CreateForm 
+                                    <NewForm 
                                     updateCreateData={updateCreateData}
                                     updateNextRoute={updateNextRoute}  
                                     createData={createData}
@@ -280,18 +305,18 @@ const CreateProject = ({ viewProgress }) => {
                             />
                             <Route
                                 path="/scratchTriviaForm"
-                                element={<ScratchTriviaForm 
+                                element={<NewForm
+                                    formType={"trivia"}
                                     updateCreateData={updateCreateData}
-                                    updateNextRoute={updateNextRoute}  
-                                    createData={createData}
+                                    updateNextRoute={updateNextRoute}
                                 />} 
                             />
                             <Route
                                 path="/scratchPollForm"
-                                element={<ScratchPollForm 
+                                element={<NewForm 
+                                    formType={"polls"}
                                     updateCreateData={updateCreateData}
-                                    updateNextRoute={updateNextRoute}  
-                                    createData={createData}
+                                    updateNextRoute={updateNextRoute}
                                 />} 
                             />
                             <Route 
