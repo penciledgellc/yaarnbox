@@ -51,7 +51,8 @@ const createNewRoomHandler = (data, socket) => {
 
 const joinRoomHandler = (data, socket) => {
   const { identity, roomId, onlyAudio } = data;
-
+console.log("room-->",rooms)
+console.log("data-->",data)
   const newUser = {
     identity,
     id: uuidv4(),
