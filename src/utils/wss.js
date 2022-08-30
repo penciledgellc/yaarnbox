@@ -61,7 +61,7 @@ export const connectWithSocketIOServer = (store,dispatch) => {
   });
 
   socket.on("direct-message", (data) => {
-    appendNewMessageToChatHistory(data);
+    appendNewMessageToChatHistory(data,store,dispatch);
   });
 };
 
@@ -92,5 +92,6 @@ export const signalPeerData = (data) => {
 };
 
 export const sendDirectMessage = (data) => {
-  socket.emit("direct-message", data);
+  console.log(data)
+  socket?.emit("direct-message", data);
 };

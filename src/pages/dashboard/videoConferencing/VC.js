@@ -48,7 +48,7 @@ const {search,pathname} = useLocation()
                 hideSideView={hideSideView}
                 showSide={showSide}
                 participants={meet.participants} 
-                participantsMessages={gcMessages} 
+                participantsMessages={meet.messages} 
                 />
             </div>
         </div>

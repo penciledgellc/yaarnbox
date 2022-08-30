@@ -41,11 +41,16 @@ const Chat = ({ Groupmessages, participants }) => {
             </div>
             <div className="Chats_type"
             style={{height: showChat?"calc(100% - 70px)":"0px"}}>
+                {/* {chatSelect=="Group" ?
+                    <Groupchat Groupmessages={Groupmessages}/> : null
+                } */}
+
                 {chatSelect=="Group" ?
-                    <Groupchat Groupmessages={Groupmessages}/> :
-                    <PrivateChartMain participants={participants} />
+                    <Groupchat Groupmessages={Groupmessages}/> : 
+                    <PrivateChartMain/>
                 }
             </div>
+
         </div>
     )
 }

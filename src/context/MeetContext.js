@@ -10,9 +10,9 @@ const initialState={
     showOverlay: true,
     participants: [],
     messages: [],
-    activeConversation: null,
-    directChatHistory: [],
-    socketId: null,
+  activeConversation: {},
+  directChatHistory: [],
+  socketId: null
 }
 
 export const meetActions = Object.freeze({
@@ -62,6 +62,21 @@ case meetActions.SET_IDENTITY:
     return {
         ...state,
         identity:action.payload
+    }
+case meetActions.SET_MESSAGES:
+    return {
+        ...state,
+        messages:action.payload
+    }
+case meetActions.SET_ACTIVE_CONVERSATION:
+    return{
+        ...state,
+        activeConversation:action.payload
+    }
+case meetActions.SET_DIRECT_CHAT_HISTORY:
+    return {
+        ...state,
+        directChatHistory:action.payload
     }
 default:
     return state;

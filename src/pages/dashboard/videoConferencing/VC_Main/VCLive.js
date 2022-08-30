@@ -65,8 +65,6 @@ const handleCameraToggle = () => {
             <div className="VC_live_content">
                 <div className="VC_Live_video" id={!isScreenSharingActive&&"VC_Live_video"}>
              {isScreenSharingActive&& <Video stream={screenSharingStream}/>}
-             {meet.isRoomHost}
-             {meet?.participants.map(data=><p>{data?.identity}</p>)}
                 </div>
             </div>
             <div className="VC_live_bottom">

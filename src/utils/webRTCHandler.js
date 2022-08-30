@@ -111,10 +111,10 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator,store,dis
   });
 
   //uncoment me below bro!!
-  // peers[connUserSocketId].on("data", (data) => {
-  //   const messageData = JSON.parse(data);
-  //   appendNewMessage(messageData,store,dispatch);
-  // });
+  peers[connUserSocketId].on("data", (data) => {
+    const messageData = JSON.parse(data);
+    appendNewMessage(messageData,store,dispatch);
+  });
 };
 
 export const handleSignalingData = (data) => {
@@ -266,7 +266,7 @@ const appendNewMessage = (messageData,store,storeDispatch) => {
   storeDispatch({type:meetActions.SET_MESSAGES,payload:[...messages, messageData]});
 };
 
-export const sendMessageUsingDataChannel = (messageContent,store) => {
+export const sendMessageUsingDataChannel = (messageContent,store,dispatch) => {
   // append this message locally
   const identity = store.identity;
 
@@ -276,7 +276,7 @@ export const sendMessageUsingDataChannel = (messageContent,store) => {
     messageCreatedByMe: true,
   };
 
-  appendNewMessage(localMessageData);
+  appendNewMessage(localMessageData,store,dispatch);
 
   const messageData = {
     content: messageContent,

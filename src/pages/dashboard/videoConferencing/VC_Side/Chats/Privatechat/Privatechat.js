@@ -1,10 +1,42 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import "./Privatechat.css";
 import "../Chat.css";
 import SVGs from "../../../../../../assets/SVGs";
+import { MeetingContext } from "../../../../../../context/MeetContext";
+import * as wss from "../../../../../../utils/wss";
 
-const Privatechat = ({ personalMessage, handleHide, hide }) => {
-console.log(personalMessage)
+const getDirectChatHistory = (directChatHistory, socketId = null) => {
+    console.log(directChatHistory);
+    console.log(socketId);
+    if (!socketId || !directChatHistory) {
+      return [];
+    }
+    const history = directChatHistory.find((h) => h.socketId === socketId);
+
+    return history ? history.chatHistory : [];
+}
+
+const Privatechat = ({personalMessage,handleHide, hide }) => {
+    const {meet:{identity,activeConversation, directChatHistory,socketId}} = useContext(MeetingContext)
+    console.log(personalMessage)
+const [messages,setMessages] = useState([])
+const [newMessage,setNewMessage] =useState('')
+
+useEffect(()=>{
+setMessages(getDirectChatHistory(
+directChatHistory,
+activeConversation?activeConversation.socketId:null
+))
+},[activeConversation, directChatHistory])
+
+    function sendMessage(){
+        if(activeConversation.socketId.length>1){
+        wss.sendDirectMessage({
+            receiverSocketId:activeConversation.socketId,
+            identity,
+            messageContent:newMessage,
+        })}
+    }
     return (
         //!hide ? "PC_div_in":"PC_div_out"}>
         <div className={"PC_div"}
@@ -15,15 +47,15 @@ console.log(personalMessage)
                 onClick={() => handleHide()}>
                     {SVGs.arrowDownBlue}
                 </div>
-                <span>{personalMessage?.identity?personalMessage?.identity:""}</span>
+                <span>{activeConversation?.identity}</span>
             </div>
             <div className="PC_message_lists">
                 <ul>
-                    {personalMessage.chats.map((val, idx) => (
+                    {messages.map((message, idx) => (
                         <li className="PC_message_list" key={idx}
                         style={{
                             display: "flex",
-                            justifyContent: val.sender=="You"?"flex-end":"flex-start"
+                            justifyContent: message.isAuthor?"flex-end":"flex-start"
                         }}>
                             <div className="message_content">
                                 {/* {((idx==0)||(idx>0 && personalMessages[Math.max(0,idx-1)].sender!==val.sender)) &&
@@ -32,8 +64,8 @@ console.log(personalMessage)
                                         {val.sender}
                                     </span>
                                 } */}
-                                <span className="message_value">{val.message}</span>
-                                <div className="message_time"><span>{val.time}</span></div>
+                                <span className="message_value">{message.messageContent}</span>
+                                <div className="message_time"><span>{Date.now()}</span></div>
                             </div>
                         </li>
                     ))}
@@ -43,8 +75,8 @@ console.log(personalMessage)
                 <div className="sendmessage_wrapper">
                     <div className="sendmessage_content">
                         {SVGs.paperClip}
-                        <input placeholder="Type Something..." />
-                        <div className="sendmessage_button">
+                        <input placeholder="Type Something..." value={newMessage} onChange={(e)=>setNewMessage(e.target.value)}/>
+                        <div className="sendmessage_button" onClick={sendMessage}>
                             {SVGs.sendMessage} 
                         </div>
                     </div>

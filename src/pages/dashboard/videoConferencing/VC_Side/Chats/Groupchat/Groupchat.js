@@ -1,10 +1,17 @@
-import React from "react";
+import React, { useContext,useState } from "react";
 import SVGs from "../../../../../../assets/SVGs";
 import "./Groupchat.css";
 import "../Chat.css";
+import { sendMessageUsingDataChannel } from "../../../../../../utils/webRTCHandler";
+import { MeetingContext } from "../../../../../../context/MeetContext";
 
 const Groupchat = ({ Groupmessages }) => {
+    const [message,setMessage] = useState('')
+const {meet,meetDispatch} = useContext(MeetingContext)
 
+function handleSendGroupMessage(){
+sendMessageUsingDataChannel(message,meet,meetDispatch)
+}
     const Colors = [
         "#A8A8A8", "#0060FF","#EB5757"
     ]
@@ -18,7 +25,7 @@ const Groupchat = ({ Groupmessages }) => {
                             <li className="GC_message_list" key={idx}
                             style={{
                                 display: "flex",
-                                justifyContent: val.sender=="You"?"flex-end":"flex-start"
+                                justifyContent: val?.messageCreatedByMe?"flex-end":"flex-start"
                             }}>
                                 <div className="message_content">
                                     {((idx==0)||(idx>0 && Groupmessages[Math.max(0,idx-1)].sender!==val.sender)) &&
@@ -27,8 +34,8 @@ const Groupchat = ({ Groupmessages }) => {
                                             {val.sender}
                                         </span>
                                     }
-                                    <span className="message_value">{val.message}</span>
-                                    <div className="message_time"><span>{val.time}</span></div>
+                                    <span className="message_value">{val.content}</span>
+                                    <div className="message_time"><span>{Date.now().toLocaleString('en-US')}</span></div>
                                 </div>
                             </li>
                         ))}
@@ -40,8 +47,8 @@ const Groupchat = ({ Groupmessages }) => {
                 <div className="sendmessage_wrapper">
                     <div className="sendmessage_content">
                         {SVGs.paperClip}
-                        <input placeholder="Type Something..." />
-                        <div className="sendmessage_button">
+                        <input placeholder="Type Something..." value={message} onChange={(e)=>setMessage(e.target.value)}/>
+                        <div className="sendmessage_button" onClick={handleSendGroupMessage}>
                             {SVGs.sendMessage} 
                         </div>
                     </div>
