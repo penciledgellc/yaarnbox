@@ -117,7 +117,7 @@ const ProjectsView = ({ viewProgress }) => {
                                             {Val.map((val, idx) => (
                                                 <li className="Projects_list" key={idx}>
                                                     <ProjectsComponent data={val} 
-                                                    link={"/dashboard/projects/video-conference"} />
+                                                    link={"/dashboard/projects/view"} />
                                                 </li>
                                             ))}
                                         </ul>

@@ -6,6 +6,8 @@ import "../create_project.css";
 
 const CreateForm = ({ updateCreateData, updateNextRoute }) => {
 
+    // const [valueData, setValueData] = useState([]);
+
     const [valueData, setValueData] = useState([]);
     useEffect(() => {
         updateNextRoute("/dashboard/projects/create/invite");
@@ -117,9 +119,16 @@ const CreateForm = ({ updateCreateData, updateNextRoute }) => {
             </span>
             <div className="form_builder">
                 <ReactFormBuilder
-                    // data={valueData}
+                    data={valueData}
+                    edit
                     toolbarItems={toolbarItems}
                     onPost={handleUpdate}
+
+                    renderEditForm={props => {
+                            console.log({...props})
+                            return <div>Form Element Edit</div>
+                        }
+                    }
                     // submitButton={<button className="form_build_button">Submit</button>}
                 /> 
             </div>

@@ -8,6 +8,7 @@
     height: 100%;
     /* display: flex; */
     position: relative;
+    overflow: hidden;
 }
 .PC_wrapper .PC_list_container {
     height: 100%;
@@ -24,6 +25,7 @@
     list-style: none;
     padding: 0;
     overflow-y: scroll;
+    margin: 0px !important;
 }
 .PC_lists::-webkit-scrollbar {
     width: 4px;

@@ -1,0 +1,158 @@
+.dashboard_contents .Settings, 
+.dashboard_contents .Settings_full {
+    height: 100%;
+    background-color: #DDE9F6;
+    transition: width 1s ease-in-out;
+    overflow-x: hidden;
+    display: flex;
+}
+.Settings {  
+    width: calc(100% - 250px);
+}
+.Settings_full {
+    width: calc(100% - 100px);
+}
+.Settings .Settings_wrapper,
+.Settings_full .Settings_wrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    overflow-y: scroll;
+    box-sizing: border-box;
+    /* padding: 30px 0px; */
+}
+.Settings_wrapper .Settings_content {
+    width: 90%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 20px 0px;
+}
+/* .Settings, */
+.Settings_main_wrapper {  
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.Settings_content, .Settings_main,
+.Settings_main_content { 
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.Settings_content .Settings_main,
+.Settings_content .Settings_main_wrapper {
+    width: 100%;
+    height: auto;
+}
+.Settings_breadcrumb {
+    width: auto;
+    height: auto;
+}
+.Settings_main_wrapper {
+    margin-top: 30px;
+}
+.Settings_main {
+    /* background: red; */
+    box-sizing: border-box;
+    padding: 30px 0px;
+}
+.Settings_main h1 {
+    font-size: 25px;
+    font-weight: 550;
+    /* line-height: 1.5rem; */
+}
+/* .big {
+
+} */
+.Settings_main_wrapper {
+    border-radius: 10px;
+    background-color: #FFFFFF;
+}
+.Settings_main_wrapper .Settings_main_content {
+    width: 95%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 30px 0px;
+}
+.Settings_main_content .Settings_routes {
+    width: 100%;
+    display: flex;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px 0px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.Settings_route-1false, .Settings_routefalse,
+.Settings_routetrue, .Settings_route-1true {
+    width: auto;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px 40px;
+    border-radius: 20px;
+    font-size: 17px;
+    cursor: pointer;
+    text-decoration: none;
+    /* text */
+}
+
+.Settings_routetrue, .Settings_routefalse {
+    margin-left: 20px;
+}
+.Settings_routefalse, .Settings_route-1false {  
+    color: #7D8083;
+    background: #F9F9F9;
+    text-decoration: none;
+}
+
+.Settings_routetrue, .Settings_route-1true {
+    background: #DDE9F6;
+    color: #0076F7;
+    text-decoration: none;
+}
+.Settings_main_content .Settings_route_content {
+    width: 100%;
+    margin-top: 20px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #e2ef80;
+    box-sizing: border-box;
+    padding: 25px 20px;
+}
+.Settings_routes_content {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    align-items: center;
+}
+.Settings_routes_content .Settings_button_div {
+    width: 100%;
+    height: auto;
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+}
+.Settings_button_div .Settings_button {
+    width: 49%;
+}
+@media screen and (max-width: 770px) {
+    .dashboard_contents .Settings, 
+    .dashboard_contents .Settings_full {
+        transition: display 1s ease-in-out;
+    }
+    .Settings {
+        display: none;
+        width: 0%;
+    }
+    .dashboard .Settings_full {
+        width: 100%;
+    }
+    .Settings .Settings_wrapper {
+        width: 0px;
+        display: none;
+    }
+    .Settings_content {
+        box-sizing: border-box;
+        padding: 20px 0px;
+    }
+}
