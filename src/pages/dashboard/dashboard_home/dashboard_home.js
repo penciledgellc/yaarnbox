@@ -28,6 +28,18 @@ const DashboardHome = ({ full }) => {
         {
             title: "Dano vs Peak",
             desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
         }
     ];
     const Doughnutdata = {
@@ -62,14 +74,16 @@ const DashboardHome = ({ full }) => {
                                         <span className="big">My Research</span>
                                         <span className="light_thin">See all</span>
                                     </div>
-                                    <ul className="withcontents_main">
-                                        {Data.map((val, idx) => (
-                                            <li key={idx}>
-                                                <ProjectsComponent data={val} />
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <div className="withcontents_base"></div>
+                                    <div className="WT_scroll">
+                                        <ul className="withcontents_main">
+                                            {Data.map((val, idx) => (
+                                                <li key={idx}>
+                                                    <ProjectsComponent data={val} />
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    {/* <div className="withcontents_base"></div> */}
                                 </div>
                             }
                         </div>

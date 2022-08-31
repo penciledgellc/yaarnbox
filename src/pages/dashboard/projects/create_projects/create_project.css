@@ -491,6 +491,13 @@
         width: 98%;
         margin-top : 10px;
     } 
+    .create_projects_content > h1 {
+        font-size: 25px;
+        line-height: 1.5rem;
+    }
+    .create_projects .big {
+        font-size: 15px;
+    }
 }
 .react-form-builder .react-form-builder-toolbar {
     bottom: 0px !important;

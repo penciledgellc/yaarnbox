@@ -155,4 +155,27 @@
         box-sizing: border-box;
         padding: 20px 0px;
     }
+    .Settings_main h1 {
+        font-size: 25px;
+        font-weight: 550;
+        line-height: 1.5rem;
+    }
+    .Settings_main .big {
+        font-size: 15px;
+        line-height: 1.5rem;
+    }
+}
+@media screen and (max-width: 530px) {
+    .Settings_route-1false, .Settings_routefalse,
+    .Settings_routetrue, .Settings_route-1true {
+        padding: 10px 20px;
+    }
+}
+@media screen and (max-width: 390px) {
+    .Settings_route-1false, .Settings_routefalse,
+    .Settings_routetrue, .Settings_route-1true {
+        padding: 10px 12px;
+        font-size: 14px;
+        border-radius: 18px;
+    }
 }

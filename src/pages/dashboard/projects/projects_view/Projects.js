@@ -126,7 +126,7 @@ const ProjectsView = ({ viewProgress }) => {
                             </div>
                         </div>
                     </div>
-                    <div className="pagination">
+                    <div className="my_pagination">
                         <CustomPagination len={currentData.length} handleScroll={handleScroll} />
                     </div>
                 </div>
