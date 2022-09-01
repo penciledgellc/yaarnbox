@@ -3,7 +3,7 @@ const router = express.Router();
 const { clientAuth,userAuth } = require("../middlewares/auth");
 const { validateNewClient,User:Client} = require("../models/client");
 const User = require("../models/user");
-const {generateAuthToken, isMongooseIdValid} = require("../utils/user")
+const {generateAuthToken, isMongooseIdValid,uploadFile,deleteUploadedFile,deleteFile} = require("../utils/user")
 const _ = require("lodash")
 const {Project,validateProject} = require("../models/project");
 const {Survey,validateSurvey} = require("../models/survey");
@@ -14,6 +14,7 @@ const { default: mongoose } = require("mongoose");
 const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
 const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
 const Room = require("../models/room")
+const upload = require("../middlewares/upload")
 
 router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewClient(req.body);
@@ -228,6 +229,38 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
 
     await trivia.save();
 return res.status(200).send(trivia)
+})
+
+router.put("/edit-profile", clientAuth, async(req,res)=>{
+    const {error} =validateNewClient(req.body)
+    if(error) return res.status(400).send(error.details[0].message)
+
+const client = await Client.findByIdAndUpdate(req.user._id,req.body,{new:true})
+return res.status(201).send(client);
+})
+
+
+router.put("/edit-image",[clientAuth, upload.single('logo')],async(req,res)=>{
+const client = await Client.findById(req.user._id);
+if(!req.file) return res.status(400).send('Please upload a file!')
+if(client.image){
+    deleteUploadedFile(user.image_id)
+    const {Key,Location} = await uploadFile(req.file.path)
+    client.image=req.file.filename
+    client.image_id=Key
+    client.image_url=Location
+    await client.save()
+    await deleteFile(req.file.filename)
+    return res.status(200).send("Successfully uploaded file!")
+}else{
+    const {Key,Location} = await uploadFile(req.file.path)
+    client.image=req.file.filename
+    client.image_id=Key
+    client.image_url=Location
+    await client.save()
+    await deleteFile(req.file.filename)
+    return res.status(200).send("Successfully uploaded file!")
+}
 })
 
 

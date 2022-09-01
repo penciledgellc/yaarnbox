@@ -3,6 +3,13 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const { default: mongoose } = require("mongoose");
+const AWS  = require("aws-sdk");
+const fs = require("fs")
+
+const s3 = new AWS.S3({
+  accessKeyId:process.env.AWS_SECRET_KEY_ID,
+  secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY
+})
 
 exports.generateHashedPassword = async function (rawPassword){
 return await bcrypt.hash(rawPassword,10)
@@ -74,5 +81,33 @@ exports.generateVerificationCode=function(){
       return false;
   
     }
+  }
+
+
+  exports.uploadFile = async function(filePath,uniqueKey){
+    const blob = fs.readFileSync(filePath)
+    return await s3.upload({
+      Bucket:"yaarnbox",
+      Key:uniqueKey,
+      Body:blob,
+    }).promise()
+  }
+  
+  
+  exports.deleteUploadedFile = function(key){
+  return s3.deleteObject({
+    Bucket:"yaarnbox",
+    Key:key
+  },function(err,data){
+    if (err) console.log(err);  // error
+    else console.log("Deleted item on s3!");                 
+  })
+  }
+
+  exports.deleteFile = async (file) =>{  
+    await unlink(`uploads/${file}`, function (err) {
+      if(err) console.log(err)
+      else console.log(`${file} deleted!`)
+        });
   }
   

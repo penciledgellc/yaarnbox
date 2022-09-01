@@ -1,10 +1,11 @@
 const express = require("express");
 const router = express.Router();
 const {User:ParticipantUser,validateNewParticipant} = require("../models/participant");
-const {generateAuthToken} = require("../utils/user")
+const {generateAuthToken,uploadFile,deleteUploadedFile,deleteFile} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
 const _ = require("lodash");
+const upload = require("../middlewares/upload")
 const Room = require("../models/room");
 const RoomParticipant = require("../models/roomParticipants");
 
@@ -71,6 +72,37 @@ if (meeting){
 return res.status(404).send({roomExists:false})
 })
 
+
+router.put("/edit-participant", participantAuth, async(req,res)=>{
+    const {error} =validateNewParticipant(req.body)
+    if(error) return res.status(400).send(error.details[0].message)
+
+const participant = await ParticipantUser.findByIdAndUpdate(req.user._id,req.body,{new:true})
+return res.status(201).send(participant);
+})
+
+router.put("/edit-image",[participantAuth, upload.single('logo')],async(req,res)=>{
+    const participant = await ParticipantUser.findById(req.user._id);
+    if(!req.file) return res.status(400).send('Please upload a file!')
+    if(participant.image){
+        deleteUploadedFile(user.image_id)
+        const {Key,Location} = await uploadFile(req.file.path)
+        participant.image=req.file.filename
+        participant.image_id=Key
+        participant.image_url=Location
+        await client.save()
+        await deleteFile(req.file.filename)
+        return res.status(200).send("Successfully uploaded file!")
+    }else{
+        const {Key,Location} = await uploadFile(req.file.path)
+        participant.image=req.file.filename
+        participant.image_id=Key
+        participant.image_url=Location
+        await client.save()
+        await deleteFile(req.file.filename)
+        return res.status(200).send("Successfully uploaded file!")
+    }
+    })
 
 
 module.exports = router;

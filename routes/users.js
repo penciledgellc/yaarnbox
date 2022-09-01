@@ -2,11 +2,14 @@ const express = require("express");
 const router = express.Router();
 const User = require("../models/user");
 const {validateRequestBody, generateHashedPassword,
-    generateAuthToken, generateVerificationCode,generateResetPasswordToken}  = require("../utils/user")
+    generateAuthToken, generateVerificationCode,
+    generateResetPasswordToken, deleteUploadedFile, uploadFile}  = require("../utils/user")
 const _ = require("lodash");
 const bcrypt = require("bcrypt");
 const emailService = require("../services/emailService");
-const {userAuth} = require("../middlewares/auth");
+const {userAuth, clientAuth, participantAuth} = require("../middlewares/auth");
+const upload = require("../middlewares/upload")
+
 
 router.post("/signup",async(req,res)=>{
     const { error } = validateRequestBody(req.body,null,null,null);
@@ -132,6 +135,8 @@ if(req.user){
     return res.status(200).send({user:req.user})
 }
 })
+
+
 
 
 
