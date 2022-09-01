@@ -11,11 +11,22 @@ const {meet,meetDispatch} = useContext(MeetingContext)
 
 function handleSendGroupMessage(){
 sendMessageUsingDataChannel(message,meet,meetDispatch)
+setMessage('')
 }
+
+const handleKeyPressed = (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleSendGroupMessage();
+    }
+  };
     const Colors = [
         "#A8A8A8", "#0060FF","#EB5757"
     ]
 
+    var today =  Date.now();
+    console.log(today);
+var time = today.getHours() + ":" + today.getMinutes();
     return (
         <div className="groupchat">
             <div className="GC_messages_wrapper">
@@ -35,19 +46,20 @@ sendMessageUsingDataChannel(message,meet,meetDispatch)
                                         </span>
                                     }
                                     <span className="message_value">{val.content}</span>
-                                    <div className="message_time"><span>{Date.now().toLocaleString('en-US')}</span></div>
+                                    <div className="message_time"><span></span></div>
                                 </div>
                             </li>
                         ))}
                     </ul>
                 </div>
-                <div className="isTyping">{"Paul is typing..."}</div>
             </div>
             <div className="sendmessage">
                 <div className="sendmessage_wrapper">
                     <div className="sendmessage_content">
                         {SVGs.paperClip}
-                        <input placeholder="Type Something..." value={message} onChange={(e)=>setMessage(e.target.value)}/>
+                        <input placeholder="Type Something..."
+                         onKeyDown={handleKeyPressed}
+                         value={message} onChange={(e)=>setMessage(e.target.value)}/>
                         <div className="sendmessage_button" onClick={handleSendGroupMessage}>
                             {SVGs.sendMessage} 
                         </div>

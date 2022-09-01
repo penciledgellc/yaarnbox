@@ -27,6 +27,7 @@ const PrivateChartMain = () => {
             <div className="PC_wrapper">
             <div className="PC_list_container">
                 <ul className="PC_lists">
+                {newPariticipants?.length===0&&<p style={{textAlign:"center"}}>No Participants</p>}
                     {newPariticipants.map((val, idx) => (
                         <li className="PC_list" key={idx}
                         onClick={() => changeState(val)}>

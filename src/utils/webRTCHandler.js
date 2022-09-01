@@ -105,8 +105,8 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator,store,dis
 
   peers[connUserSocketId].on("stream", (stream) => {
     console.log("new stream came");
-
-    addStream(stream, connUserSocketId,store);
+console.log("store-->",store)
+    addStream(stream,connUserSocketId, store);
     streams = [...streams, stream];
   });
 
@@ -146,10 +146,7 @@ export const removePeerConnection = (data) => {
 
 ////////////////////////////////// UI Videos //////////////////////////////////
 const showLocalVideoPreview = (stream,store) => {
-  const videosContainer = document.getElementById("VC_Live_video");
-  videosContainer.classList.add("videos_portal_styles");
-  const videoContainer = document.createElement("div");
-  videoContainer.classList.add("video_track_container");
+
   const videoElement = document.createElement("video");
   videoElement.autoplay = true;
   videoElement.muted = true;
@@ -158,23 +155,23 @@ const showLocalVideoPreview = (stream,store) => {
   videoElement.onloadedmetadata = () => {
     videoElement.play();
   };
-
-  videoContainer.appendChild(videoElement);
-
-  if (store.connectOnlyWithAudio) {
-    videoContainer.appendChild(getAudioOnlyLabel());
+ 
+  //check if user is the host
+  //then display user's stream in the main div
+  if(store?.isRoomHost){
+    const mainContainer = document.getElementById("main-video");
+    mainContainer.appendChild(videoElement);
+  }else{
+    const galleryContainer = document.getElementById("video-gallery");
+    galleryContainer.appendChild(videoElement);
   }
 
-  videosContainer.appendChild(videoContainer);
 };
 
-const addStream = (stream, connUserSocketId,store) => {
-  //display incoming stream
-  const videosContainer = document.getElementById("VC_Live_video");
-  const videoContainer = document.createElement("div");
-  videoContainer.id = connUserSocketId;
 
-  videoContainer.classList.add("video_track_container");
+const addStream = (stream,connUserSocketId,store) => {
+  console.log("stream-->",stream)
+  console.log("store-->",store)
   const videoElement = document.createElement("video");
   videoElement.autoplay = true;
   videoElement.srcObject = stream;
@@ -184,6 +181,9 @@ const addStream = (stream, connUserSocketId,store) => {
     videoElement.play();
   };
 
+  const mainVideo = document.createElement("video")
+  
+
   videoElement.addEventListener("click", () => {
     if (videoElement.classList.contains("full_screen")) {
       videoElement.classList.remove("full_screen");
@@ -192,20 +192,17 @@ const addStream = (stream, connUserSocketId,store) => {
     }
   });
 
-  videoContainer.appendChild(videoElement);
-
-  // check if other user connected only with audio
-  const participants = store.participants;
-
-  const participant = participants.find((p) => p.socketId === connUserSocketId);
-  console.log(participant);
-  if (participant?.onlyAudio) {
-    videoContainer.appendChild(getAudioOnlyLabel(participant.identity));
-  } else {
-    videoContainer.style.position = "static";
+//check if user is the host
+  //then display user's stream in the main div
+  console.log("stream-->",store)
+  if(""){
+    const mainContainer = document.getElementById("main-video");
+    mainContainer.appendChild(videoElement);
+  }else{
+    const galleryContainer = document.getElementById("video-gallery");
+    galleryContainer.appendChild(videoElement);
   }
 
-  videosContainer.appendChild(videoContainer);
 };
 
 const getAudioOnlyLabel = (identity = "") => {

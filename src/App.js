@@ -18,10 +18,8 @@ function App() {
 const {meetDispatch,meet} = useContext(MeetingContext);
 
   useEffect(()=>{
-    if(!meet?.socketId){
 connectWithSocketIOServer(meet,meetDispatch)
-}
-  },[meet?.socketId&&meet?.socketId])
+  },[])
 
   return (
     <BrowserRouter>

@@ -15,7 +15,7 @@ const VCLive = ({ participants, showSide, showSideView }) => {
     const {meet,meetDispatch} = useContext(MeetingContext)
     const navigate = useNavigate();
     const {meetId} = useParams()
-    let data=[1,2,3]
+
     const [screenSharingStream, setScreenSharingStream] = useState(null);
     const [isScreenSharingActive, setIsScreenSharingActive] = useState(false);
     const [isMicMuted,setIsMicMuted] = useState(false);
@@ -59,27 +59,43 @@ const handleCameraToggle = () => {
   setIsCameraMuted(!isCameraMuted)
   toggleCamera(isCameraMuted)
 }
+
+
+
+const data  = [1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8,9]
+
+const handleRoomDisconnection = () => {
+  const siteUrl = window.location.origin;
+  window.location.href = siteUrl;
+};
     return ( 
         <div 
         className={`VC_live_container${showSide?"_hide":""}`}>
             <div className="VC_live_content">
                 <div className="VC_Live_video" id={!isScreenSharingActive&&"VC_Live_video"}>
-             {isScreenSharingActive&& <Video stream={screenSharingStream}/>}
+             {isScreenSharingActive&& <Video stream={screenSharingStream} />}
+<div className="main-video" id="main-video">
+{/* <video src="./video.mp4" autoPlay muted/> */}
+</div>
+
+             <div className="video-gallery" id="video-gallery">
+
+             </div>
                 </div>
             </div>
             <div className="VC_live_bottom">
                 <div className="VC_live_bottom_div">
                     <div className="VC_live_bottom_icons">
-                        <div className="VC_live_icon_blue" style={{background:isMicMuted&&"red"}} onClick={handleMicToggle}>{SVGs.microphoneWhite}</div>
-                        <div className="VC_live_icon_blue"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>{SVGs.videoWhite}</div>
+                        <div className="VC_live_icon_blue" style={{background:isMicMuted&&"red"}} onClick={handleMicToggle}>{isMicMuted?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}</div>
+                        <div className="VC_live_icon_blue"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>{isCameraMuted?SVGs.videoBlackSlash:SVGs.videoWhite}</div>
                         <div className="VC_live_icon_lightblue" onClick={handleScreenShareToggle}>{SVGs.sendSquare}</div>
                         <div className="VC_live_record">{SVGs.recordCircleRed}</div>
                         <div className="VC_live_icon_lightblue"
                         onClick={() => showSideView()}>{SVGs.messageBlue}</div>
-                        <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div>
+                        {/* <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div> */}
                     </div>
                 </div>
-                <div className="end_call" onClick={() => navigate("/dashboard/projects")}>End Call</div>
+                <div className="end_call" onClick={handleRoomDisconnection}>End Call</div>
             </div>
         </div>
     )
