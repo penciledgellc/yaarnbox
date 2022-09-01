@@ -24,9 +24,7 @@ const handleKeyPressed = (event) => {
         "#A8A8A8", "#0060FF","#EB5757"
     ]
 
-    var today =  Date.now();
-    console.log(today);
-var time = today.getHours() + ":" + today.getMinutes();
+   
     return (
         <div className="groupchat">
             <div className="GC_messages_wrapper">

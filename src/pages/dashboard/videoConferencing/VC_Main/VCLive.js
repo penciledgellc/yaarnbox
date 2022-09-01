@@ -79,7 +79,7 @@ const handleRoomDisconnection = () => {
 </div>
 
              <div className="video-gallery" id="video-gallery">
-
+{/* {data.map(d=>(<video src="./video.mp4" autoPlay muted/>))} */}
              </div>
                 </div>
             </div>

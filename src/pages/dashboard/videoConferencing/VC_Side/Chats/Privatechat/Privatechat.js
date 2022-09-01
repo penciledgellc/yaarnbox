@@ -45,9 +45,6 @@ activeConversation?activeConversation.socketId:null
           sendMessage();
         }
       };
-
-var today = new Date();
-var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
     return (
         //!hide ? "PC_div_in":"PC_div_out"}>
         <div className={"PC_div"}
