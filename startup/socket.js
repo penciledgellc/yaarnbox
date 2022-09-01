@@ -21,6 +21,7 @@ const createNewRoomHandler = (data, socket) => {
   // create new user
   const newUser = {
     identity,
+    isRoomHost:true,
     id: uuidv4(),
     socketId: socket.id,
     roomId,
