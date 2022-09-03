@@ -5,6 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const http = require("http");
 const twilio = require("twilio");
+const { yaarnSocketIO } = require("./utils/user");
 
 
 dotenv.config({ path: "./config.env" });
@@ -25,51 +26,51 @@ let connectedUsers = [];
 let rooms = [];
 
 
-
+app.set(yaarnSocketIO,io)
 require("./startup/cors")(app);
 require("./startup/logging")();
-require("./startup/routes")(app);
+require("./startup/routes")(app,io);
 require("./startup/config")();
 require("./startup/db")();
 require("./startup/prod")(app);
-require("./startup/socket")(io,rooms,connectedUsers)
+require("./startup/socket")(io)
 
 // create route to check if room exists
-app.get("/api/room-exists/:roomId", (req, res) => {
-  const { roomId } = req.params;
-  console.log(rooms)
-  const room = rooms.find((room) => room.id === roomId);
+// app.get("/api/room-exists/:roomId", (req, res) => {
+//   const { roomId } = req.params;
+//   console.log(rooms)
+//   const room = rooms.find((room) => room.id === roomId);
 
-  if (room) {
-    // send reponse that room exists
-    if (room.connectedUsers.length > 3) {
-      return res.send({ roomExists: true, full: true });
-    } else {
-      return res.send({ roomExists: true, full: false });
-    }
-  } else {
-    // send response that room does not exists
-    return res.send({ roomExists: false });
-  }
-});
+//   if (room) {
+//     // send reponse that room exists
+//     if (room.connectedUsers.length > 3) {
+//       return res.send({ roomExists: true, full: true });
+//     } else {
+//       return res.send({ roomExists: true, full: false });
+//     }
+//   } else {
+//     // send response that room does not exists
+//     return res.send({ roomExists: false });
+//   }
+// });
 
-app.get("/api/get-turn-credentials", (req, res) => {
-  const accountSid = "AC7cff1792ce0f8d410f4790a5048eeeb7";
-  const authToken = "c9f5e65fe22c2e6764d5ca5530d4970c";
+// app.get("/api/get-turn-credentials", (req, res) => {
+//   const accountSid = "AC7cff1792ce0f8d410f4790a5048eeeb7";
+//   const authToken = "c9f5e65fe22c2e6764d5ca5530d4970c";
 
-  const client = twilio(accountSid, authToken);
+//   const client = twilio(accountSid, authToken);
 
-  res.send({ token: null });
-  try {
-    client.tokens.create().then((token) => {
-      res.send({ token });
-    });
-  } catch (err) {
-    console.log("error occurred when fetching turn server credentials");
-    console.log(err);
-    res.send({ token: null });
-  }
-});
+//   res.send({ token: null });
+//   try {
+//     client.tokens.create().then((token) => {
+//       res.send({ token });
+//     });
+//   } catch (err) {
+//     console.log("error occurred when fetching turn server credentials");
+//     console.log(err);
+//     res.send({ token: null });
+//   }
+// });
 
 
 const port = process.env.PORT || 6777;

@@ -1,15 +1,22 @@
 const mongoose = require('mongoose')
 
 const RoomParticipant = mongoose.model('room-participant',{
-    room:{
+    roomId:{
         required:true,
         type:mongoose.Types.ObjectId,
         ref:"meeting"
     },
-    user:{
+    userId:{
         required:true,
         type:mongoose.Types.ObjectId,
         ref:"user"
+    },
+    isRoomHost:{
+        type:Boolean,
+        default:false
+    },
+    socketId:{
+        required:true
     }
 })
 

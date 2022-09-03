@@ -5,11 +5,14 @@ const bcrypt = require("bcrypt");
 const { default: mongoose } = require("mongoose");
 const AWS  = require("aws-sdk");
 const fs = require("fs")
+const  User = require("../models/user")
 
 const s3 = new AWS.S3({
   accessKeyId:process.env.AWS_SECRET_KEY_ID,
   secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY
 })
+
+exports.yaarnSocketIO = 'yaarn-socketio';
 
 exports.generateHashedPassword = async function (rawPassword){
 return await bcrypt.hash(rawPassword,10)
@@ -104,10 +107,18 @@ exports.generateVerificationCode=function(){
   })
   }
 
-  exports.deleteFile = async (file) =>{  
+  exports.deleteFile = async (file) => {  
     await unlink(`uploads/${file}`, function (err) {
       if(err) console.log(err)
       else console.log(`${file} deleted!`)
         });
   }
+
+
+  exports.isUserAllowed = async (id) =>{
+    const user = await User.findOne({_id:id,accountVerified:true,accountConfigured:true})
+    if(user) return {status:true, user}
+    else  return {status:false,message:"Not Authorized!"}
+  }
+
   

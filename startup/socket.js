@@ -1,54 +1,51 @@
 const Room = require("../models/room");
+const  {User:Client} = require("../models/client")
 const RoomParticipants = require("../models/roomParticipants");
 const { v4: uuidv4 } = require("uuid");
+const { isUserAllowed } = require("../utils/user");
 
 
 
 module.exports = async function(io,rooms,connectedUsers){
   // const rooms = await Room.find({})
   // const roomUsers = await RoomParticipants.find({})
-// socket.io handlers
+
 // socket.io handlers
 
-const createNewRoomHandler = (data, socket) => {
+const createNewRoomHandler = async (data, socket) => {
   console.log("host is creating new room");
-  console.log(data);
-  const { identity, onlyAudio } = data;
-
+const {userId,title} = data
+ const userAllowed = await isUserAllowed(userId)
+if(userAllowed.status === false) socket.emit("server-message",userAllowed.message)
   // const roomId = 1234567;
-  const roomId = uuidv4();
+  
+  const client =  await Client.findOne({user:userId})
+if(!client) socket.emit("server-message",userAllowed.message)
 
-  // create new user
-  const newUser = {
-    identity,
-    isRoomHost:true,
-    id: uuidv4(),
-    socketId: socket.id,
-    roomId,
-    onlyAudio,
-  };
+const room = await new Room({owner:userId,title,dateCreated:Date.now()}).save()
+console.log("room-->",room)
 
-  // push that user to connectedUsers
-  connectedUsers = [...connectedUsers, newUser];
+const roomParticipant = await new RoomParticipants({roomId:room._id,userId,isRoomHost:true,socketId:socket.id}).save()
 
-  //create new room
-  const newRoom = {
-    id: roomId,
-    connectedUsers: [newUser],
-  };
+const roomParticipants = await RoomParticipants.find({roomId:room._id})
+
   // join socket.io room
-  socket.join(roomId);
+  socket.join(room._id);
 
-  rooms = [...rooms, newRoom];
 
   // emit to that client which created that room roomId
-  socket.emit("room-id", { roomId });
+  socket.emit("room-id", { roomId:room._id });
 
   // emit an event to all users connected
   // to that room about new users which are right in this room
-  console.log(newRoom)
-  socket.emit("room-update", { connectedUsers: newRoom.connectedUsers });
+  console.log("room-->",room)
+  console.log("roomParticipants-->",roomParticipants)
+  console.log("roomParticipant-->",roomParticipant)
+
+  socket.emit("room-update", { connectedUsers: roomParticipants });
 };
+
+
 
 const joinRoomHandler = (data, socket) => {
   const { identity, roomId, onlyAudio } = data;
@@ -155,10 +152,6 @@ const directMessageHandler = (data, socket) => {
     socket.emit("direct-message", authorData);
   }
 };
-
-
-
-
 
 
     io.on("connection", (socket) => {
