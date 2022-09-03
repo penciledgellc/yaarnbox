@@ -3,7 +3,7 @@ const  {User:Client} = require("../models/client")
 const RoomParticipants = require("../models/roomParticipants");
 const { v4: uuidv4 } = require("uuid");
 const { isUserAllowed } = require("../utils/user");
-
+const DirectMessage = require("../models/directMessage") 
 
 
 module.exports = async function(io,rooms,connectedUsers){
@@ -25,9 +25,10 @@ if(!client) socket.emit("server-message",userAllowed.message)
 const room = await new Room({owner:userId,title,dateCreated:Date.now()}).save()
 console.log("room-->",room)
 
-const roomParticipant = await new RoomParticipants({roomId:room._id,userId,isRoomHost:true,socketId:socket.id}).save()
+const roomParticipant = await new RoomParticipants({roomId:room._id,userId,
+  isRoomHost:true,socketId:socket.id,connected:true}).save()
 
-const roomParticipants = await RoomParticipants.find({roomId:room._id})
+const roomParticipants = await RoomParticipants.find({roomId:room._id,connected:true})
 
   // join socket.io room
   socket.join(room._id);
@@ -48,29 +49,14 @@ const roomParticipants = await RoomParticipants.find({roomId:room._id})
 
 
 const joinRoomHandler = (data, socket) => {
-  const { identity, roomId, onlyAudio } = data;
-console.log("room-->",rooms)
-console.log("data-->",data)
-  const newUser = {
-    identity,
-    id: uuidv4(),
-    socketId: socket.id,
-    roomId,
-    onlyAudio,
-  };
-
-  // join room as user which just is trying to join room passing room id
-  const room = rooms.find((room) => room.id === roomId);
-  room.connectedUsers = [...room.connectedUsers, newUser];
+  const { roomId,roomParticipants } = data;
 
   // join socket.io room
   socket.join(roomId);
 
-  // add new user to connected users array
-  connectedUsers = [...connectedUsers, newUser];
 
   // emit to all users which are already in this room to prepare peer connection
-  room.connectedUsers.forEach((user) => {
+  roomParticipants.forEach((user) => {
     if (user.socketId !== socket.id) {
       const data = {
         connUserSocketId: socket.id,
@@ -80,20 +66,23 @@ console.log("data-->",data)
     }
   });
 
-  io.to(roomId).emit("room-update", { connectedUsers: room.connectedUsers });
+  io.to(roomId).emit("room-update", { connectedUsers: roomParticipants });
 };
 
-const disconnectHandler = (socket) => {
+const disconnectHandler = async (socket) => {
   // find if user has been registered - if yes remove him from room and connected users array
-  const user = connectedUsers.find((user) => user.socketId === socket.id);
+  //const user = connectedUsers.find((user) => user.socketId === socket.id);
+  const user = await RoomParticipants.findOne({socketId:socket.id})
 
   if (user) {
     // remove user from room in server
-    const room = rooms.find((room) => room.id === user.roomId);
+    //const room = rooms.find((room) => room.id === user.roomId);
 
-    room.connectedUsers = room.connectedUsers.filter(
-      (user) => user.socketId !== socket.id
-    );
+    // room.connectedUsers = room.connectedUsers.filter(
+    //   (user) => user.socketId !== socket.id
+    // );
+
+    await RoomParticipants.findOneAndUpdate(user.roomId,{connected:false},{new:true})
 
     // leave socket io room
     socket.leave(user.roomId);
@@ -101,14 +90,16 @@ const disconnectHandler = (socket) => {
     // close the room if amount of the users which will stay in room will be 0
     if (room.connectedUsers.length > 0) {
       // emit to all users which are still in the room that user disconnected
-      io.to(room.id).emit("user-disconnected", { socketId: socket.id });
+      io.to(user.roomId).emit("user-disconnected", { socketId: socket.id });
 
+      const roomParticipants =  await RoomParticipants.find({roomId:user.roomId,connected:true})
       // emit an event to rest of the users which left in the toom new connectedUsers in room
-      io.to(room.id).emit("room-update", {
-        connectedUsers: room.connectedUsers,
+      io.to(user.roomId).emit("room-update", {
+        connectedUsers: roomParticipants,
       });
     } else {
-      rooms = rooms.filter((r) => r.id !== room.id);
+      const rooms = await Room.find({})
+     return rooms.filter((r) => r._id !== user.roomId);
     }
   }
 };
@@ -128,28 +119,51 @@ const initializeConnectionHandler = (data, socket) => {
   io.to(connUserSocketId).emit("conn-init", initData);
 };
 
-const directMessageHandler = (data, socket) => {
-  if (
-    connectedUsers.find(
-      (connUser) => connUser.socketId === data.receiverSocketId
-    )
-  ) {
-    const receiverData = {
-      authorSocketId: socket.id,
-      messageContent: data.messageContent,
-      isAuthor: false,
-      identity: data.identity,
-    };
-    socket.to(data.receiverSocketId).emit("direct-message", receiverData);
+const directMessageHandler = async (data, socket) => {
 
-    const authorData = {
-      receiverSocketId: data.receiverSocketId,
-      messageContent: data.messageContent,
-      isAuthor: true,
-      identity: data.identity,
-    };
+  const {receiverId,receiverSocketId,messageContent,name,roomId,senderId,senderSocketId} = data;
+  const roomParticipant = await RoomParticipants.findOne({roomId,socketId:receiverSocketId})
 
-    socket.emit("direct-message", authorData);
+
+  const directMessage = await new DirectMessage({
+    name,
+    receiver:{userId:receiverId,socketId:receiverSocketId},
+    sender:{userId:senderId, socketId:senderSocketId},
+  })
+
+  if (roomParticipant) {
+
+    // const receiverData = {
+    //   authorSocketId: socket.id,
+    //   content: data.messageContent,
+    //   isAuthor: false,
+    //   identity: data.identity,
+    // };
+    const receiverDirectMessage = await new DirectMessage({
+      name,
+      receiver:{userId:receiverId,socketId:receiverSocketId},
+      sender:{userId:senderId, socketId:senderSocketId},
+      isAuthor:false
+    }).save()
+
+  
+    socket.to(receiverSocketId).emit("direct-message", directMessage);
+
+    // const authorData = {
+    //   receiverSocketId: data.receiverSocketId,
+    //   messageContent: data.messageContent,
+    //   isAuthor: true,
+    //   identity: data.identity,
+    // };
+   
+    const senderDirectMessage = await new DirectMessage({
+      name,
+      receiver:{userId:receiverId,socketId:receiverSocketId},
+      sender:{userId:senderId, socketId:senderSocketId},
+      isAuthor:true
+    }).save()
+
+    socket.emit("direct-message", senderDirectMessage);
   }
 };
 

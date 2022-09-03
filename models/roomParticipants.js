@@ -17,6 +17,10 @@ const RoomParticipant = mongoose.model('room-participant',{
     },
     socketId:{
         required:true
+    },
+    connected:{
+        type:Boolean,
+        default:false
     }
 })
 
