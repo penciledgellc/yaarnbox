@@ -8,6 +8,7 @@ import {useLocation,useParams} from "react-router-dom";
 import { joinRoomMeeting } from "../../../services/userService";
 import { meetActions, MeetingContext } from "../../../context/MeetContext";
 import * as webRTCHandler from "../../../utils/webRTCHandler";
+import { UserContext } from "../../../context/UserContext";
 
 const VideoConferencing = () => {
 const {search,pathname} = useLocation()
@@ -15,6 +16,7 @@ const {search,pathname} = useLocation()
     const [gcMessages, setGcMessages] = useState(Data.GC);
     const [showSide, setShowSide] = useState(false);
     const {meet,meetDispatch} = useContext(MeetingContext)
+    const {userTokenDetails} = useContext(UserContext)
 
     const updateParticipants = () => {
         // const updatedArray = 
@@ -27,7 +29,7 @@ const {search,pathname} = useLocation()
     }
 
     const getLocalInitConn = async () => { 
-        await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet) 
+        await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id) 
         console.log(meet)
     }
 

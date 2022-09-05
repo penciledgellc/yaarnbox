@@ -24,7 +24,8 @@ export const getLocalPreviewAndInitRoomConnection = async (
   identity,
   roomId = null,
   onlyAudio,
-  store
+  store,
+  userId
 ) => {
 //   await fetchTURNCredentials();
   const constraints = onlyAudio ? onlyAudioConstraints : defaultConstraints;
@@ -40,8 +41,8 @@ console.log("control",store)
     //   store.dispatch(setShowOverlay(false));
 
       isRoomHost
-        ? wss.createNewRoom(store?.identity, onlyAudio)
-        : wss.joinRoom(store?.identity, store?.roomId, onlyAudio);
+        ? wss.createNewRoom(store?.identity, onlyAudio,userId)
+        : wss.joinRoom(store?.identity, store?.roomId, onlyAudio,userId);
     })
     .catch((err) => {
       console.log(

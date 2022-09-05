@@ -31,11 +31,13 @@ export const connectWithSocketIOServer = (store,dispatch) => {
 
   socket.on("room-update", (data) => {
     const { connectedUsers } = data;
+    console.log("room-update-->",connectedUsers)
     // store.dispatch(setParticipants(connectedUsers));
     dispatch({
         type:meetActions.SET_PARTICIPANTS,
         payload:connectedUsers
     })
+
   });
 
   socket.on("conn-prepare", (data) => {
@@ -52,6 +54,7 @@ export const connectWithSocketIOServer = (store,dispatch) => {
   });
 
   socket.on("conn-init", (data) => {
+    console.log("conn-init-->",data)
     const { connUserSocketId } = data;
     webRTCHandler.prepareNewPeerConnection(connUserSocketId, true,store,dispatch);
   });
@@ -65,22 +68,24 @@ export const connectWithSocketIOServer = (store,dispatch) => {
   });
 };
 
-export const createNewRoom = (identity, onlyAudio) => {
+export const createNewRoom = (identity, onlyAudio,userId) => {
   // emit an event to server that we would like to create new room
   const data = {
     identity,
     onlyAudio,
+    userId
   };
 
   socket.emit("create-new-room", data);
 };
 
-export const joinRoom = (identity, roomId, onlyAudio) => {
+export const joinRoom = (identity, roomId, onlyAudio,userId) => {
   //emit an event to server that we would to join a room
   const data = {
     roomId,
     identity,
     onlyAudio,
+    userId
   };
   console.log(data)
 
