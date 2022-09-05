@@ -1,0 +1,8 @@
+Flask~=2.2.2
+python-dotenv~=0.21.0
+wordcloud~=1.8.2.2
+numpy~=1.23.2
+matplotlib~=3.5.3
+seaborn~=0.11.2
+Pillow~=9.2.0
+pandas~=1.4.4
