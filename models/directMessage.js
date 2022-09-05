@@ -15,25 +15,15 @@ const DirectMessage = mongoose.model('direct-message',{
         required:true,
     },
     sender:{
-      userId:{
         type:mongoose.Types.ObjectId,
         required:true,
         ref:"room-participant"
-      },
-      socketId:{
-        required:true
-      }
     },
     receiver:{
-        userId:{
           type:mongoose.Types.ObjectId,
           required:true,
           ref:"room-participant"
-        },
-        socketId:{
-          required:true
         }
-      },
 })
 
 module.exports = DirectMessage;

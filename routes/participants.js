@@ -54,22 +54,12 @@ router.get("/profile", participantAuth, async(req, res) => {
     }
 })
 
-router.get("/join-room/:roomId",async(req,res)=>{
-const meeting = await Room.findById(req.params.roomId);
-if (meeting){
-    // const roomParticipants = await RoomParticipant.find({roomId:req.params.roomId})
-    // if(roomParticipants){
-    //     return res.status(200).send({roomExists:true,roomFull:false})
-    // }
-        
-    // const checkUser = await Room.findById({room:req.params.roomId,user:req.user.user._id})
-    // if(checkUser){
-    //     return res.status(200).send({roomExists:true,roomFull:false})
-    // }
-    // await new RoomParticipant({room:req.params.roomId,user:req.user.user._id}).save();
-    return res.status(200).send({roomExists:true,roomFull:false})
+router.get("/join-room/:roomId",participantAuth,async(req,res)=>{
+const room = await Room.findById(req.params.roomId);
+if (room){
+   return res.status(200).send({roomExists:true})
 }
-return res.status(404).send({roomExists:false})
+return res.status(404).send('Room not found!')
 })
 
 

@@ -1,12 +1,12 @@
 const mongoose = require('mongoose')
 
-const RoomParticipant = mongoose.model('room-participant',{
-    roomId:{
+const RoomParticipant = new mongoose.model('room-participant',{
+    room:{
         required:true,
         type:mongoose.Types.ObjectId,
         ref:"meeting"
     },
-    userId:{
+    user:{
         required:true,
         type:mongoose.Types.ObjectId,
         ref:"user"
@@ -16,7 +16,8 @@ const RoomParticipant = mongoose.model('room-participant',{
         default:false
     },
     socketId:{
-        required:true
+        type:String,
+        required:false
     },
     connected:{
         type:Boolean,
