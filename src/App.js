@@ -5,6 +5,7 @@ import Dashboard from "./pages/dashboard/dashboard";
 import AccountSetup from "./pages/account_setup/account_setup";
 import EmailVerify from "./pages/email_verification/email_verification";
 import WorkspaceSetup from "./pages/workspace_setup/workspace_setup";
+import LandingPage from "./pages/landing-page/LandingPage";
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
       <Routes>
         <Route path="/signup" element={<Signup />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/*" element={<LandingPage />} />
         <Route path="/dashboard/*" element={<Dashboard />} />
         <Route path="/account_setup" element={<AccountSetup />} />
         <Route path="/email" element={<EmailVerify />} />

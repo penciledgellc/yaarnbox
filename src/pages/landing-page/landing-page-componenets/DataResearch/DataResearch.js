@@ -1,0 +1,58 @@
+import React, { useState } from "react";
+import "../landingpage.css";
+import "./DR.css";
+import "../../LandingPage.css";
+import { useNavigate } from "react-router-dom";
+import illustrate from "../../../../assets/Illustration.png";
+import cards from "../../../../assets/Cards.png";
+
+const DataResearch = () => {
+    const navigate = useNavigate();
+    return (
+        <div className="LP_DR" id="data-research">
+            <div className="LP_DR_content">
+                <span className="LP_big">Data research made easy</span>
+                <div className="LP_DR_lists">
+                    <div className="LP_DR_img">
+                        <img src={illustrate} />
+                    </div>
+                    <div>
+                        <div className="LP_DR_txt">
+                            <span className="LP_small_thick">ALL IN ONE PLATFORM</span>
+                            <span className="LP_med_thick">
+                                Create qualitative &
+                                quickly from anywhere
+                            </span>
+                            <span className="LP_small_thin">
+                                Why kept very ever home mrs. Considered sympathize ten uncommonly 
+                                occasional assistance sufficient not. 
+                                Letter of on become he tended active enable to. 
+                            </span>
+                        </div>
+                    </div>
+                    <div id="data_mining">
+                        <div className="LP_DR_txt">
+                            <span className="LP_small_thick">DATA MINING</span>
+                            <span className="LP_med_thick">Analytics</span>
+                            <span className="LP_small_thin">
+                                Why kept very ever home mrs. Considered sympathize ten uncommonly 
+                                occasional assistance sufficient not. Letter of on become he tended active enable to. 
+                            </span>
+                            <div className="LP_buttons"
+                            onClick={() => navigate("/signup")}
+                            style={{marginTop: "30px", padding: "15px 30px",width:"max-content"}}
+                            >
+                                Sign Up
+                            </div>
+                        </div>
+                    </div>
+                    <div className="LP_DR_img" id="sec_img">
+                        <img src={cards} />
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default DataResearch;

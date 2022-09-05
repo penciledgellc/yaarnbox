@@ -1,0 +1,258 @@
+.LP_Nav {
+    padding: 30px 0px;
+    background: #F4F5F7;
+}
+.LP_Banner {
+    background: #F4F5F7;
+}
+.LP_DF {
+    background: #FFFFFF;
+    padding: 50px 0px;
+    overflow-x: hidden;
+    /* width: 90vw; */
+}
+.LP_DF {
+    background: #F4F5F6;
+}
+.LP_Nav .LP_Nav_content,
+.LP_DF .LP_DF_content,
+.LP_Banner .LP_Banner_content {
+    width: 90%;
+    height: auto;
+}
+.LP_Nav_content, .LP_Nav_trans, .LP_links, .LP_DF_lists,
+.LP_signin_signup, .LP_Banner_content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.products_dropdowns, .LP_Banner_left,
+.LP_DF_content, .LP_DF_txt {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.yaarnlogo {
+    width: 160px;
+    height: 50px;
+}
+.yaarnlogo img {
+    width: 100%;
+    height: 100%;
+}
+.LP_links, .LP_link,
+.LP_signin_signup {
+    width: auto;
+    height: auto;
+}
+#products-id {
+    position: relative;
+}
+.LP_link span, .LP_signin {
+    box-sizing: border-box;
+    padding: 10px 10px;
+    cursor: pointer;
+    font-weight: 550;
+}
+.LP_signin {
+    margin-right: 20px;
+}
+.LP_hamburger {
+    display: none;
+    width: auto;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 50%;
+    background: #0076F7;
+}
+.LP_hamburger svg {
+    color: white;
+    height: 15px;
+    width: 15px;
+}
+.LP_link > span {
+    display: flex;
+}
+.LP_link > span svg {
+    margin-left: 15px;
+}
+.LP_links .products_dropdowns {
+    position: absolute;
+    align-items: center;
+    top: 35px;
+    left: -30px;
+    z-index: 200;
+    width: 150px;
+    box-sizing: border-box;
+    padding: 10px 0px;
+    border-radius: 7px;
+    transition: height .6s ease-in-out;
+    background-color: #FFFFFF;
+    box-shadow: 5px 5px 20px rgba(0,0,0,0.05), -5px -5px 20px rgba(0,0,0,0.05);
+}
+.products_dropdowns .products_dropdown {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 0px;
+    text-align: center;
+    text-transform: capitalize;
+}
+.LP_Banner_content > div {
+    width: 50%;
+}
+.LP_video {
+    display: flex;
+    margin-top: 15px;
+}
+.LP_video img {
+    width: 80px;
+    height: 90px;
+}
+.LP_video span {
+    margin-left: -15px;
+    z-index: 10;
+}
+.LP_Banner_right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+.LP_Banner_right img {
+    width: 90%;
+    height: 400px;
+    /* object-fit: fill; */
+}
+
+.LP_DF_content {
+    align-items: center;
+}
+.LP_DF_lists {
+    margin-top: 40px;
+}
+.LP_DF_lists .LP_DF_list {
+    width: 30%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 30px 15px 50px 15px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+}
+.LP_DF_img {
+    width: 120px;
+    height: 60px;
+    border-radius: 50%;
+    background: pink;
+}
+.LP_DF_txt {
+    margin-left: 15px;
+}
+@media screen and (max-width: 770px) {
+    .LP_Nav_content .yaarnlogo {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0px 15px;
+    }
+    
+    /* .LandingPage_Navbarfalse .LP_links,
+    .LandingPage_Navbarfalse .LP_signin_signup {
+        display: none;
+    } */
+    .LandingPage_Navbartrue .LP_Nav {
+        height: 100vh;
+    }
+    /* .LandingPage_Navbarfalse .LP_Nav {
+        height: 110px;
+    } */
+    .LP_links, .LP_signin_signup {
+        transition: height 1s ease-in-out;
+    }
+    /* .LandingPage_Navbartrue .LP_links,
+    .LandingPage_Navbartrue .LP_signin_signup {
+        display: none;
+    } */
+    .LandingPage_Navbarfalse .LP_links, .LandingPage_Navbarfalse .LP_signin_signup {
+        display: none;
+    }
+    /* .LandingPage_Navbarfalse .LP_links div,
+    .LandingPage_Navbarfalse .LP_signin_signup span {
+        display: none;
+        height: 0px;
+        margin: 0px;
+        padding: 0px;
+    } */
+    .yaarnlogo img {
+        width: 150px;
+    }
+    .LP_hamburger {
+        display: block;
+    }
+    .yaarnlogo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .LP_Nav_content .LP_links,
+    .LP_Nav_content .LP_signin_signup {     
+        width: 100%;
+    }
+    .LP_Nav_content, .LP_Nav_trans, .LP_links, .LP_DF_lists,
+    .LP_signin_signup, .LP_Banner_content {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+        align-items: center;
+    }
+    .LP_DF_lists .LP_DF_list {
+        width: 100%;
+    }
+    .LP_Banner_content > div {
+        width: 100%;
+        margin-top: 20px;
+        justify-content: center;
+        align-items: center;
+    }
+    .LP_link {
+        display: flex;
+        justify-content: center;
+        /* background-color: red; */
+    }
+    .LP_Nav_content > div,
+    .LP_Nav_content > div > div {
+        margin-top: 20px;
+    }
+    .LP_links, .LP_Nav_content {
+        justify-content: flex-start;
+    }
+    .LP_links {
+        margin-top: 30px !important;
+    }
+    .LP_Nav_content .LP_link {
+        margin-top: 5px;
+    }
+    .LP_signin {
+        margin-right: 0px;
+    }
+    .LP_DF_list {
+        margin-top: 20px;
+    }
+    .LP_DF_img {
+        height: 90px;
+    }
+    .LP_DF_list .LP_DF_img {
+        width: 100px;
+    }
+    .LP_DF_list .LP_DF_txt {
+        width: 70%;
+    }
+    .LP_DF_lists {
+        padding: 30px 20px 50px 20px;
+        margin-top: 0px;
+    }
+}
+@media screen and (max-width: 360px) {
+    .LP_DF_list .LP_DF_img {
+        width: 35%;
+    }
+}

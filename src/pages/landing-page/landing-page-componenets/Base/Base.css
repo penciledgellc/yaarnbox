@@ -1,0 +1,203 @@
+.LP_Base, .LP_Base_txt, .Base_two_imgs,
+.LP_Footer, .LP_Footer_divs,
+.LP_Footer_divs_lists {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.LP_Base .Base_one,
+.LP_Base .Base_two,
+.LP_Base .LP_Footer {
+    width: 100%;
+    height: auto;
+}
+.LP_Base > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
+.LP_Footer {
+    background: #1B1C31;
+}
+.LP_Footer_Main .LP_Footer_main_content {
+    width: 100%;
+    height: auto;
+}
+.Base_one_content, .Base_two_content,
+.LP_Footer_main_content, .LP_Footer_Base {
+    display: flex;
+    justify-content: space-between;
+}
+.LP_Base > div > div {
+    width: 90%;
+    height: auto;
+}
+.Base_one {
+    padding: 80px 0px;
+    background: #DDE9F6;
+}
+.Base_two {
+    padding: 50px 0px;
+    background: #042E5C;
+}
+
+.LP_Footer .LP_Footer_Base,
+.LP_Footer .LP_Footer_Main {
+    width: 100% !important;
+}
+.LP_Footer_Main {
+    padding: 100px 5%;
+}
+.LP_Footer_Base {
+    padding: 30px 5%;
+}
+.Base_one_content {
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-sizing: border-box;
+    padding: 0px 0px 0px 40px;
+    position: relative;
+}
+.Base_one_content .Base_one_left {
+    width: 60%;
+    display: flex;
+    align-items: center;
+}
+.Base_two_content > div {
+    width: 50%;
+}
+.Base_two_content .Base_two_left {
+    display: flex;
+    align-items: center;
+}
+.Base_one_content .Base_one_img {
+    width: 40%;
+    height: 470px;
+    /* position: relative; */
+}
+.Base_one_img img {
+    width: 40%;
+    height: 470px;
+    z-index: 20;
+    /* top: -17px;
+    right: 0px;
+    position: absolute; */
+    object-fit: contain;
+}
+.Base_two_imgs {
+    align-items: center;
+    justify-content: center;
+}
+.Base_two_content a {
+    text-decoration: none;
+    margin-top: 20px;
+    width: auto;
+    height: auto;
+}
+.Base_two_content img {
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+.Base_two_content span,
+.LP_Footer span, .LP_Footer_link {
+    color: white;
+    text-decoration: none !important;
+}
+.LP_Footer_link:hover {
+    color: #bdbbbb;
+}
+.get_started {
+    margin-top: 30px;
+}
+.LP_Footer_divs {
+    width: auto;
+    max-width: 350px;
+    height: auto;
+}
+.LP_Footer_divs_lists {
+    margin-top: 30px;
+    width: max-content;
+    height: auto;
+}
+.LP_Footer_Base {
+    border-top: 1px solid #404444;;
+}
+@media screen and (min-width: 1024px) {
+    .Base_one_img img {
+        /* width: 40%; */
+        height: 470px;
+        z-index: 20;
+        top: -17px;
+        right: 0px;
+        position: absolute;
+        object-fit: contain;
+    }
+}
+@media screen and (max-width: 1023px) {
+    .Base_one_img img {
+        width: 90%;
+    }
+}
+@media screen and (max-width: 770px) {
+    .Base_one {
+        padding: 50px 0px;
+        background: #DDE9F6;
+    }
+    .Base_one_content {
+        padding: 0px 0px 0px 40px;
+    }
+    .Base_one_content, .Base_two_content, .LP_Footer_Base {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+        align-items: center;
+    }
+    .LP_Footer_main_content {
+        margin-left: 20px;
+    }
+    .LP_Footer_main_content {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+    }
+    .Base_one_content > div, .Base_two_content > div,
+    .LP_Footer_main_content > div, .LP_Footer_Base > div {
+        width: 90%;
+        margin-top: 0px;
+    }
+    .Base_one_content {
+        padding: 30px 20px 10px 20px;
+    }
+    .Base_one_img {
+        height: auto;
+    }
+    .Base_one_img img {
+        width: 90%;
+        height: auto;
+        margin-top: 40px;
+        position: relative;
+    }
+    .Base_one_img {
+        margin-top: 0px;
+    }
+    .Base_one_content .Base_one_left,
+    .Base_one_content .Base_one_img {
+        width: 95%;
+        display: flex;
+        align-items: center;
+    }
+    .Base_one_content .Base_one_img {
+        height: auto;
+    }
+    .LP_Footer_Main {
+        padding: 50px 5%;
+    }
+    .LP_Footer_divs {
+        margin-top: 40px !important;
+    }
+    .Base_two_imgs {
+        margin-top: 30px !important;
+    }
+}
