@@ -18,15 +18,15 @@ def analyze(selection):
         uploaded_file = request.files['file']
     except KeyError:
         # no 'file' key present
-        return jsonify({"message": "'file' required"})
+        return jsonify({"message": "'file' required"}), 400
     else:
         # no file was uploaded
         if uploaded_file == "" or uploaded_file.filename == "":
-            return jsonify({"message": "Please upload a file"})
+            return jsonify({"message": "Please upload a file"}), 400
 
         # checking the file is a .txt file
         if uploaded_file.filename.split(".")[1].lower() != "txt":
-            return jsonify({"message": "Only .txt files are allowed"})
+            return jsonify({"message": "Only .txt files are allowed"}), 400
 
         # saving the file before proceeding
         uploaded_file.save(uploaded_file.filename)
