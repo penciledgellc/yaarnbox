@@ -26,7 +26,7 @@ let connectedUsers = [];
 let rooms = [];
 
 
-app.set(yaarnSocketIO,io)
+// app.set(yaarnSocketIO,io)
 require("./startup/cors")(app);
 require("./startup/logging")();
 require("./startup/routes")(app,io);

@@ -52,14 +52,16 @@ const roomParticipants = await RoomParticipants.find({room:room._id,connected:tr
 const joinRoomHandler = async (data, socket) => {
   const { roomId,userId } = data;
   console.log(data)
-const roomParticipants  = await RoomParticipants.find({room:roomId})
 
-const roomParticipant = roomParticipants.find(user=>user.user===userId)
+
+const roomParticipant = await RoomParticipants.findOne({user:userId,room:roomId})
 if(roomParticipant){
   await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
 }else{
   await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true}).save()
 }
+
+const roomParticipants  = await RoomParticipants.find({room:roomId,connected:true})
 
 
   // join socket.io room
@@ -68,7 +70,7 @@ if(roomParticipant){
 
   console.log(roomParticipants)
   // emit to all users which are already in this room to prepare peer connection
-  roomParticipants.map((user) => {
+  roomParticipants.forEach((user) => {
     if (user.socketId !== socket.id) {
       const data = {
         connUserSocketId: socket.id,
@@ -80,6 +82,8 @@ if(roomParticipant){
 
   io.to(roomId).emit("room-update", { connectedUsers: roomParticipants });
 };
+
+
 
 const disconnectHandler = async (socket) => {
   const roomParticipants = await RoomParticipants.find({})
