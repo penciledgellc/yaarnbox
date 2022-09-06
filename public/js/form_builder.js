@@ -1,4 +1,4 @@
-let parentFieldRef = null;
+var parentFieldRef = null;
 $(document).ready(function () {
     $(".form_bal_textfield").draggable({
         helper: function () {
@@ -344,7 +344,7 @@ $(document).ready(function () {
             
             parentElement.html(parentElement.html() + html)
             const inputSelected = Array.from(parentElement.find('.selection_')).find(input => input.value === "answered");
-            inputSelected.checked = true;
+            if (inputSelected) inputSelected.checked = true;
 
             parentFieldRef = field;
             return $('.scratch___Options__Overlay').show();
@@ -353,7 +353,7 @@ $(document).ready(function () {
         html = '<input type="hidden" value="off" data-field=' + field +'>';
         parentElement.html(parentElement.html() + html)
         const inputSelected = Array.from(parentElement.find('.selection_')).find(input => input.value === "not answered");
-        inputSelected.checked = true;
+        if (inputSelected) inputSelected.checked = true;
 
         parentFieldRef = field
         return $('.scratch___Options__Overlay').show();
@@ -367,7 +367,7 @@ $(document).ready(function () {
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
-        $('.form_builder_area').append(newHtml);
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
         getPreview();
         parentFieldRef = null;
     });
@@ -380,7 +380,7 @@ $(document).ready(function () {
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
-        $('.form_builder_area').append(newHtml);
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
         getPreview();
         parentFieldRef = null;
     });
@@ -394,7 +394,7 @@ $(document).ready(function () {
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
-        $('.form_builder_area').append(newHtml);
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
         getPreview();
         parentFieldRef = null;
     });
@@ -408,7 +408,7 @@ $(document).ready(function () {
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
-        $('.form_builder_area').append(newHtml);
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
         getPreview();
         parentFieldRef = null;
     });
@@ -422,7 +422,7 @@ $(document).ready(function () {
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
-        $('.form_builder_area').append(newHtml);
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
         getPreview();
         parentFieldRef = null;
     });
@@ -435,7 +435,7 @@ $(document).ready(function () {
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
-        $('.form_builder_area').append(newHtml);
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
         getPreview();
         parentFieldRef = null;
     });
