@@ -37,7 +37,6 @@ export const connectWithSocketIOServer = (store,dispatch) => {
         type:meetActions.SET_PARTICIPANTS,
         payload:connectedUsers
     })
-
   });
 
   socket.on("conn-prepare", (data) => {
