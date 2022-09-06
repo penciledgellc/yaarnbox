@@ -10,7 +10,8 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     const [ toolbarItems, setToolbarItems ] = useState([]);
     const [ updateForm, setUpdateForm ] = useState(false);
     const previewRef = useRef(null);
-    
+    const questionsRef = useRef(null);
+
     useEffect(() => {
         updateCreateData("formData", null);
         updateNextRoute("/dashboard/projects/create/invite");
@@ -26,9 +27,18 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         { class: "radio", text: "Radio Button" },
     ], []);
 
+    const inputFormItems = useMemo(() => [
+        { class: "textfield", text: "Text Field" },
+        { class: "textarea", text: "Text Area" },
+        { class: "select", text: "Select" },
+        { class: "radio", text: "Radio Button" },
+        { class: "checkbox", text: "Checkbox" },
+        { class: "number", text: "Number" },
+    ], []);
+
     const allItems = useMemo(() => [
         { class: "title", text: "Heading" },
-        { class: "paragraph", text: "Paragraph"},
+        // { class: "paragraph", text: "Paragraph"},
         { class: "textfield", text: "Text Field" },
         { class: "textarea", text: "Text Area" },
         { class: "select", text: "Select" },
@@ -65,6 +75,24 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         
     }, [updateForm])
 
+    const handleFormItemClick = (el, item) => {
+        if (!questionsRef.current) return
+
+        if (!questionsRef.current.children[2]) return
+
+        const removeChildrenBorderColors = () => Array.from(questionsRef.current.children[2].childNodes).forEach(child => child.style.borderColor = "#D9D9D9");
+
+        removeChildrenBorderColors();
+
+        if (el.nodeName !== "SPAN" || el.nodeName !== "I") el.style.borderColor = "blue";
+        if (el.nodeName === "SPAN") el.parentElement.style.borderColor = "blue";
+        if (el.nodeName === "I") el.parentElement.style.borderColor = "blue";
+
+        questionsRef.current.parentElement.style.display = "none";
+
+        setTimeout(1200, removeChildrenBorderColors());
+    }
+
     return <>
         <div className="form_builder_1" style={{ marginTop: "25px" }}>
             <div className="row">
@@ -91,6 +119,22 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                             <div style={{ display: "none" }} className="form-group plain_html"><textarea rows="50" className="form-control"></textarea></div>
                         </form>
                     </div>
+                </div>
+            </div>
+            <div className="scratch___Options__Overlay">
+                <div className="scratch__Options__Container" ref={questionsRef}>
+                    <span className="report_big_txt">Select Question Type</span>
+                    <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>What type of question will you be adding?</span>
+                
+                    <ul>
+                        {
+                            React.Children.toArray(inputFormItems.map(item => {
+                                return <li className={`form_bal_mini_${item.class}`} onClick={(e) => handleFormItemClick(e.target, item)}>
+                                    <span>{item.text} <i className="fa fa-plus-circle pull-right"></i></span>
+                                </li>
+                            }))
+                        }
+                    </ul>
                 </div>
             </div>
         </div>

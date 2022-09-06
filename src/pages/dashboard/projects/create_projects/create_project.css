@@ -509,6 +509,8 @@
     border-radius: 10px;
     box-shadow: 0 4px 2px #F2F2F2;
     animation: fadeIn 0.4s ease-in-out;
+    max-height: 90%;
+    overflow-y: auto;
 }
 .scratch__Options__Container span {
     display: block;

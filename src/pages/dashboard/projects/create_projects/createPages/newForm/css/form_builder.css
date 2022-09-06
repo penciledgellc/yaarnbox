@@ -175,3 +175,6 @@ input[type="range"].rating {
 .rating-label {
     margin-block-end: 1rem;
 }
+.form_builder_1 .scratch___Options__Overlay {
+    display: none;
+}

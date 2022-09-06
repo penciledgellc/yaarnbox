@@ -93,9 +93,9 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
                         <span className="report_small_txt">What type of research project will you be working on?</span>
                     
                         <ul>
-                            <li className="disabled">Customer Surveys</li>
+                            <li onClick={(elem) => handleScratchOptionsSelect(elem, 1, "surveys")} style={{ borderColor: scratchListSelect === 1 ? "blue" : "#D9D9D9"}}>Customer Surveys</li>
                             <li onClick={(elem) => handleScratchOptionsSelect(elem, 2, "polls")} style={{ borderColor: scratchListSelect === 2 ? "blue" : "#D9D9D9"}}>Yaarn Box Max Polls</li>
-                            <li className="disabled">Yaarn Box Max Questionnaire</li>
+                            <li onClick={(elem) => handleScratchOptionsSelect(elem, 3, "questionnaire")} style={{ borderColor: scratchListSelect === 3 ? "blue" : "#D9D9D9"}}>Yaarn Box Max Questionnaire</li>
                             <li onClick={(elem) => handleScratchOptionsSelect(elem, 4, "trivias")} style={{ borderColor: scratchListSelect === 4 ? "blue" : "#D9D9D9"}}>Yaarn Box Max Trivia</li>
                         </ul>
                     </div>
