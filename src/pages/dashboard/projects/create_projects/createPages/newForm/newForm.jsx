@@ -33,7 +33,6 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         { class: "select", text: "Select" },
         { class: "radio", text: "Radio Button" },
         { class: "checkbox", text: "Checkbox" },
-        { class: "number", text: "Number" },
     ], []);
 
     const allItems = useMemo(() => [
@@ -45,11 +44,11 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         { class: "range", text: "Rating" },
         { class: "radio", text: "Radio Button" },
         { class: "checkbox", text: "Checkbox" },
-        { class: "email", text: "Email"},
-        { class: "number", text: "Number" },
-        { class: "password", text: "Password" },
-        { class: "date", text: "Date" },
-        { class: "button", text: "Button" },
+        // { class: "email", text: "Email"},
+        // { class: "number", text: "Number" },
+        // { class: "password", text: "Password" },
+        // { class: "date", text: "Date" },
+        // { class: "button", text: "Button" },
     ], [])
 
     useExternalScript("/js/jquery.min.js");
@@ -75,7 +74,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         
     }, [updateForm])
 
-    const handleFormItemClick = (el, item) => {
+    const handleFormItemClick = (el) => {
         if (!questionsRef.current) return
 
         if (!questionsRef.current.children[2]) return
@@ -91,6 +90,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         questionsRef.current.parentElement.style.display = "none";
 
         setTimeout(1200, removeChildrenBorderColors());
+        setUpdateForm(!updateForm);
     }
 
     return <>
@@ -101,7 +101,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                         <ul className="nav">
                             {
                                 React.Children.toArray(toolbarItems.map(item => {
-                                    return <li className={`form_bal_${item.class}`}>
+                                    return <li className={`form_bal_${item.class}`} onClick={() => setUpdateForm(!updateForm)}>
                                         <span>{item.text} <i className="fa fa-plus-circle pull-right"></i></span>
                                     </li>
                                 }))
@@ -129,7 +129,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                     <ul>
                         {
                             React.Children.toArray(inputFormItems.map(item => {
-                                return <li className={`form_bal_mini_${item.class}`} onClick={(e) => handleFormItemClick(e.target, item)}>
+                                return <li className={`form_bal_mini_${item.class}`} onClick={(e) => handleFormItemClick(e.target)}>
                                     <span>{item.text} <i className="fa fa-plus-circle pull-right"></i></span>
                                 </li>
                             }))
