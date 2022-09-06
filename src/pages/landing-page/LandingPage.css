@@ -5,7 +5,7 @@
     display: flex;
     flex-direction: column;
     align-content: space-around;
-    font-family: 'Poppins';
+    font-family: Light;
     height: 100vh;
 }
 .LandingPage_view .LandingPage_Mainfalse,
@@ -39,33 +39,36 @@
     background: #68aef8;
 }
 .LP_big {
-    font-size: 50px;
+    font-size: 60px;
     font-weight: 800;
-    font-family: sans-serif;
+    font-family: Bold;
     color: black;
-    line-height: 6rem;
+    line-height: 7rem;
 }
+.LP_heading {
+    font-weight: 800;
+    line-height: 5rem;
+    color: black;
+    font-family: Bold;
+    font-size: 45px;
+}
+
 .LP_med_thin {
+    font-family: Medium;
     font-size: 22px;
     font-weight: 550;
     color: #64607D;
     margin-top: 15px;
 }
 .LP_med_thick {
+    font-family: Medium;
     font-weight: 700;
     line-height: 4rem;
     color: black;
     font-size: 23px;
 }
-.LP_heading {
-    font-weight: 800;
-    line-height: 4rem;
-    color: black;
-    font-family: sans-serif;
-    font-size: 33px;
-}
 .LP_small_thin {
-    font-size: 16px;
+    font-size: 17px;
     color: #64607D;
     font-weight: 550;
 }
@@ -74,14 +77,46 @@
     color: #3734A9;
     font-weight: 600;
 }
+@media screen and (max-width: 1080px) {
+    .LP_big {
+        font-size: 40px;
+        line-height: 5rem;
+    }
+
+    .LP_heading {
+        font-size: 40px;
+        /* text-align: center; */
+    }
+}
+@media scren and (max-width: 1024px) {
+    .LP_heading {
+        font-size: 30px;
+    }
+}
+@media screen and (min-width: 771px) and (max-width: 1024px) {
+    .LP_heading {
+        margin-top: 10px !important;
+        font-size: 30px;
+        line-height: 4rem;
+    }
+}
+@media screen and (max-width: 908px) {
+    .LP_big {
+        font-size: 40px;
+        line-height: 5rem;
+    }
+    .LP_heading {
+        font-size: 28px;
+        line-height: 3.7rem;
+    }
+}
+@media screen and (max-width: 840px) {
+    .LP_big {
+        font-size: 35px;
+        
+    }
+}
 @media screen and (max-width: 770px) {
-    /* .LandingPage_view {
-        width: 100vw;
-        background-color: green;
-        display: flex;
-        flex-direction: column;
-        align-content: space-around;
-    } */
     .LandingPage_Navbartrue,
     .LandingPage_Navbarfalse,
     .LandingPage_Maintrue,
@@ -94,35 +129,35 @@
     .LandingPage_Navbartrue {
         height: 100vh;
     }
-    
     .LP_big {
-        font-size: 40px;
         text-align: center;
+        font-size: 45px;
+    }
+    .LP_heading {
+        font-size: 35px;
+        line-height: 4.5rem;
+        /* text-align: center; */
+    }
+    
+    .LP_med_thick {
+        font-size: 23px;
+        line-height: 3rem;
     }
     .LP_med_thin {
+        font-size: 20px;
         text-align: center;
-        font-size: 19px;
+    }
+    .Base_one_left .LP_small_thin {
+        margin-top: 15px !important;
     }
 }
 @media screen and (max-width: 500px) {
     .LP_big {
+        line-height: 4.5rem;
+        font-size: 35px;
+    }
+    .LP_heading {
         font-size: 30px;
         line-height: 4rem;
     }
-}
-@media screen and (max-width: 500px) {
-    .LP_med_thick {
-        font-size: 23px;
-        margin-top: 3px !important;
-    }
-}
-@media screen and (max-width: 359px) {
-    .LP_heading {
-        font-size: 28px;
-        line-height: 3rem;
-    }
-    .LP_small_thin {
-        font-size: 15px;
-    }
-    
 }

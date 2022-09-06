@@ -32,12 +32,12 @@
 }
 .TTC_txt_top span {
     text-align: center;
-    font-size: 30px;
+    font-size: 23px;
     font-style: italic;
     font-weight: 550;
-    line-height: 3rem;
+    line-height: 3.5rem;
     color: rgba(0, 0, 0, 0.87);
-    font-family: 'Poppins';
+    font-family: Light;
 }
 .TTC_txt_base {
     display: flex;
@@ -45,16 +45,16 @@
     margin-top: 40px;
 }
 .testimonial_name {
-    font-size: 30px;
+    font-size: 23px;
     font-weight: bold;
     color: #673AB7;
-    font-family: 'Poppins';
+    font-family: Light;
 }
 .testimonial_job {
-    font-size: 33px;
+    font-size: 22px;
     font-weight: 500;
     color: #673AB7;
-    font-family: 'Poppins';
+    font-family: Light;
     margin-left: 15px;
 }
 .Testimonials_img_container {
@@ -66,17 +66,17 @@
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
 }
-/* .LP_Testimonials_base .slick-track {
-    width: 2400px !important;
-} */
 .LP_Testimonials_base .slick-slide > div {
     padding: 25px 8px !important;
+    opacity: 0.5;
 }
 .LP_Testimonials_base .slick-center > div {
     margin: 0px 0px !important;
     padding: 0px 0px !important;
+    opacity: 1 !important;
 }
 /* .slick-center {
     transform: scale(1.20);
@@ -90,10 +90,23 @@
 .testimonial_slider {
     display: none;
 }
+@media screen and (max-width: 1024px) { 
+    .TTC_txt_top span {
+        font-size: 20px;
+        line-height: 3rem;
+    }
+    .testimonial_name {
+        font-size: 20px;
+    }
+    .testimonial_job {
+        font-size: 19px;
+        margin-top: 2px;
+    }
+}
 @media screen and (max-width: 770px) {
     .TTC_txt_top span, .testimonial_job, .testimonial_name {
         text-align: center;
-        font-size: 25px;
+        font-size: 20px;
     }
 }
 @media screen and (max-width: 480px) {

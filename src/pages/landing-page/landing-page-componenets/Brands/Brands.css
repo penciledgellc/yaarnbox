@@ -47,7 +47,7 @@
     height: auto;
     padding: 15px 18px;
     border-radius: 15px;
-    background-color: #F4F5F7;
+    /* background-color: #F4F5F7; */
     color: #0076F7;
     font-size: 20px;
     top: 50%;
@@ -66,6 +66,9 @@
     }
     .LP_Brands_content .Brands_lists_div {
         width: 100%;
+    }
+    .Brands_lists {
+        padding: 0px 10px !important;
     }
 }
 @media screen and (max-width: 770px) {
@@ -93,5 +96,8 @@
         width: 100%;
         height: 100%;
         object-fit: contain;
+    }
+    .Brands_lists {
+        padding: 0px 45px !important;
     }
 }

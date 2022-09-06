@@ -22,8 +22,13 @@ const BaseTwo = () => {
                         </span>
                         <Link to="/signup" className="get_started"
                         style={{textDecoration: "none"}}>
-                            <span className="LP_med_thin">Get Started {">"}</span>
-                            {/* <span>{"->"}</span> */}
+                            <span className="LP_med_thin">Get Started </span>
+                            <svg width="28" height="17" viewBox="0 0 31 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M29.4445 11.1821L1.00001 11.1821" stroke="white" 
+                                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                <path d="M18.7778 22.3333L29.4445 11.6667L18.7778 0.999999" 
+                                stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
                         </Link>
                     </div>
                 </div>

@@ -11,7 +11,7 @@ const DataResearch = () => {
     return (
         <div className="LP_DR" id="data-research">
             <div className="LP_DR_content">
-                <span className="LP_big">Data research made easy</span>
+                <span className="LP_heading" style={{textAlign: "center"}}>Data research made easy</span>
                 <div className="LP_DR_lists">
                     <div className="LP_DR_img">
                         <img src={illustrate} />
@@ -40,7 +40,7 @@ const DataResearch = () => {
                             </span>
                             <div className="LP_buttons"
                             onClick={() => navigate("/signup")}
-                            style={{marginTop: "30px", padding: "15px 30px",width:"max-content"}}
+                            style={{marginTop: "30px", fontSize: "19px", padding: "15px 35px",width:"max-content"}}
                             >
                                 Sign Up
                             </div>

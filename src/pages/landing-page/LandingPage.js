@@ -11,7 +11,7 @@ import "./LandingPage.css";
 import VideoPopup from "./videoPopup/videoPopup";
 
 const LandingPage = () => {
-    const [full, setFull] = useState(true);
+    const [full, setFull] = useState(false);
     const toggleNav = () => {
         setFull(!full);
     }

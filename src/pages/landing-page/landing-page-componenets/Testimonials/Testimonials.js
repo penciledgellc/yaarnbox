@@ -3,10 +3,10 @@ import "./Testimonials.css";
 import "../../LandingPage.css";
 import Slider from "react-slick";
 import ibukun from "../../../../assets/ibukun_new.png";
-import mruyi from "../../../../assets/mr_uyi.png";
-import oluseyi from "../../../../assets/Oluseyi.png";
-import lady from "../../../../assets/Lady.png";
-import paul from "../../../../assets/Paul.png";
+// import mruyi from "../../../../assets/mr_uyi.png";
+// import oluseyi from "../../../../assets/Oluseyi.png";
+// import lady from "../../../../assets/Lady.png";
+// import paul from "../../../../assets/Paul.png";
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 
@@ -20,38 +20,38 @@ const Testimonials = () => {
         setNavOne(slider1.current);
         setNavTwo(slider2.current);
     }, []);
-    const images = [ibukun,mruyi,oluseyi,lady,paul,ibukun];
+    const images = new Array(7).fill(ibukun);
 
     const list = [
         {
             text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
             name: "Ibukun",
-            job: "Founder - XYZ"
+            job: "- Founder XYZ"
         },
         {
             text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
             name: "Mr Uyi",
-            job: "Founder - XYZ"
+            job: "- Founder XYZ"
         },
         {
             text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
             name: "Oluseyi",
-            job: "Founder - XYZ"
+            job: "- Founder XYZ"
         },
         {
             text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
             name: "Grace",
-            job: "Founder - XYZ"
+            job: "- Founder XYZ"
         },
         {
             text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
             name: "Paul",
-            job: "Founder - XYZ"
+            job: "- Founder XYZ"
         },
         {
             text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
             name: "Ibukun",
-            job: "Founder - XYZ"
+            job: "- Founder XYZ"
         }
     ]
 
