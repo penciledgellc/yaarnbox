@@ -98,12 +98,12 @@ $(document).ready(function () {
     }
     function getTextFieldHTML() {
         var field = generateField();
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="text" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="Placeholder"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div>';
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="text" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="Placeholder"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field + '" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field + '" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getNumberFieldHTML() {
         var field = generateField();
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="number" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="Placeholder"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div></div>';
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="number" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="Placeholder"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getEmailFieldHTML() {
@@ -123,30 +123,30 @@ $(document).ready(function () {
     }
     function getTextAreaFieldHTML() {
         var field = generateField();
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="textarea" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="Placeholder"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div></div>';
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="textarea" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="Placeholder"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getSelectFieldHTML() {
         var field = generateField();
         var opt1 = generateField();
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="select" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-group"><select name="select_' + field + '" class="form-control"><option data-opt="' + opt1 + '" value="Value">Option</option></select></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row select_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="s_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="s_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_select" data-field="' + field + '"></i></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div></div></div></div></div>';
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="select" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-group"><select name="select_' + field + '" class="form-control"><option data-opt="' + opt1 + '" value="Value">Option</option></select></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row select_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield '+ field +'" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="s_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="s_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_select" data-field="' + field + '"></i></div></div></div></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getRadioFieldHTML() {
         var field = generateField();
         var opt1 = generateField();
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="r_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div></div></div></div></div>';
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="r_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getCheckboxFieldHTML() {
         var field = generateField();
         var opt1 = generateField();
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="checkbox" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-checkbox-list checkbox_list_' + field + '"><label class="mt-checkbox mt-checkbox-outline"><input data-opt="' + opt1 + '" type="checkbox" name="checkbox_' + field + '" value="Value"> <p class="c_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row checkbox_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="c_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="c_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_checkbox" data-field="' + field + '"></i></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div></div></div></div></div>';
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="checkbox" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="text_' + field + '" class="form-control form_input_name" placeholder="Name"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-checkbox-list checkbox_list_' + field + '"><label class="mt-checkbox mt-checkbox-outline"><input data-opt="' + opt1 + '" type="checkbox" name="checkbox_' + field + '" value="Value"> <p class="c_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field + '" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row checkbox_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="c_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="c_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_checkbox" data-field="' + field + '"></i></div></div></div></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getRangeFieldHTML() {
         var field = generateField();
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="range" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Rating title" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div>';
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="range" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Rating title" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="answered">Add question if answered</label></div><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field + '" class="form-check-input form_input_req selection_" value="not answered">Add question if not answered</label></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getHeadingFieldHTML() {
@@ -440,6 +440,19 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
+    $(document).on('click', '.scratch__Options__Container .form_bal_mini_range', function () {
+        let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
+
+        let field = generateField();
+        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="range" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Rating title" data-field="' + field + '"/></div></div></div>';
+        let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
+        
+        // generate html referencing the previous question
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
+        getPreview();
+        parentFieldRef = null;
+    });
+
     $(document).on('keyup', '.form_input_button_class', function () {
         getPreview();
         updateChildRefs();
@@ -483,56 +496,110 @@ $(document).ready(function () {
             var name = $(this).find('.form_input_name').val();
             if (data_type === 'text') {
                 var placeholder = $(this).find('.form_input_placeholder').val();
-                var checkbox = $(this).find('.form-check-input');
-                var required = '';
-                if (checkbox.is(':checked')) {
-                    required = 'required';
-                }
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" ' + required + '/></div>';
+                var field = $(this).data('field');
+                var parentField = null;
+                var checkboxes = Array.from($(this).find('.selection_'));
+                var child = false;
+                var hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).find('.ref-to-prev-elem').attr('id');
+
+                    return html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField +'></div>';
+                };
+
+                html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
             }
             if (data_type === 'number') {
-                var placeholder = $(this).find('.form_input_placeholder').val();
-                var checkbox = $(this).find('.form-check-input');
-                var required = '';
-                if (checkbox.is(':checked')) {
-                    required = 'required';
+                let placeholder = $(this).find('.form_input_placeholder').val();
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).find('.ref-to-prev-elem').attr('id');
+                    
+                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
                 }
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" ' + required + '/></div>';
+                
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
             }
             if (data_type === 'email') {
-                var placeholder = $(this).find('.form_input_placeholder').val();
-                var checkbox = $(this).find('.form-check-input');
-                var required = '';
-                if (checkbox.is(':checked')) {
-                    required = 'required';
+                let placeholder = $(this).find('.form_input_placeholder').val();
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).find('.ref-to-prev-elem').attr('id');
+                    
+                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +'></div>';
                 }
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" ' + required + '/></div>';
+                
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +'></div>';
             }
             if (data_type === 'password') {
-                var placeholder = $(this).find('.form_input_placeholder').val();
-                var checkbox = $(this).find('.form-check-input');
-                var required = '';
-                if (checkbox.is(':checked')) {
-                    required = 'required';
+                let placeholder = $(this).find('.form_input_placeholder').val();
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).find('.ref-to-prev-elem').attr('id');
+                    
+                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
                 }
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" ' + required + '/></div>';
+                
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
             }
             if (data_type === 'textarea') {
-                var placeholder = $(this).find('.form_input_placeholder').val();
-                var checkbox = $(this).find('.form-check-input');
-                var required = '';
-                if (checkbox.is(':checked')) {
-                    required = 'required';
+                let placeholder = $(this).find('.form_input_placeholder').val();
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).find('.ref-to-prev-elem').attr('id');
+                    
+                    return html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '" data-parent-field="' + parentField + '"></textarea></div>';
                 }
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" ' + required + '/></div>';
+                
+                html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '"></textarea></div>';
             }
             if (data_type === 'date') {
-                var checkbox = $(this).find('.form-check-input');
-                var required = '';
-                if (checkbox.is(':checked')) {
-                    required = 'required';
-                }
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="date" name="' + name + '" class="form-control" ' + required + '/></div>';
+                let field = $(this).data('field');
+                let checkboxes = Array.from($(this).find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                if (checkboxes.length === 0) child = true;
+                
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="date" name="' + name + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
             }
             if (data_type === 'button') {
                 var btn_class = $(this).find('.form_input_button_class').val();
@@ -541,39 +608,100 @@ $(document).ready(function () {
             }
             if (data_type === 'select') {
                 var option_html = '';
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).parent().find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+
                 $(this).find('select option').each(function () {
                     var option = $(this).html();
                     var value = $(this).val();
                     option_html += '<option value="' + value + '">' + option + '</option>';
                 });
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
+
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+
+                    return html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField + '/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
+                }
+
+                html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +'/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
             }
             if (data_type === 'radio') {
                 var option_html = '';
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).parent().find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                
                 $(this).find('.mt-radio').each(function () {
                     var option = $(this).find('p').html();
                     var value = $(this).find('input[type=radio]').val();
                     option_html += '<div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="' + name + '" value="' + value + '">' + option + '</label></div>';
                 });
-                html += '<div class="form-group"><label class="control-label">' + label + '</label>' + option_html + '</div>';
+
+                if (checkboxes.length === 0) {
+                    child = true; 
+                    parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+
+                    return html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                }
+
+                html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
             }
             if (data_type === 'checkbox') {
                 var option_html = '';
+                let field = $(this).data('field');
+                let parentField =  null;
+                let checkboxes = Array.from($(this).parent().find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                
                 $(this).find('.mt-checkbox').each(function () {
                     var option = $(this).find('p').html();
                     var value = $(this).find('input[type=checkbox]').val();
                     option_html += '<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="' + name + '[]" value="' + value + '">' + option + '</label></div>';
                 });
-                html += '<div class="form-group"><label class="control-label">' + label + '</label>' + option_html + '</div>';
+
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+
+                    return html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                }
+
+                html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
             }
             if (data_type === 'range') {
-                var placeholder = $(this).find('.form_input_placeholder').val();
-                var checkbox = $(this).find('.form-check-input');
-                var required = '';
-                if (checkbox.is(':checked')) {
-                    required = 'required';
+                let field = $(this).data('field');
+                let parentField = null;
+                let placeholder = $(this).find('.form_input_placeholder').val();
+                let checkboxes = Array.from($(this).find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                if (hasChildQuestion) hasChild = true;
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+
+                    return html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +'></div>';
                 }
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" ' + required + '/></div>';
+                
+                html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +'></div>';
             }
             if (data_type === 'heading') {
                 html += '<div class="form-group"><h1 class="text-dark">' + label + '</h1></div>';    

@@ -11,8 +11,12 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
     const [showScratchOptions, setShowScratchOptions] = useState(null);
     const navigate = useNavigate();
     const scratchOptionsRef = useRef(null);
+    const optionsBgOverlayRef = useRef(null);
 
-    useClickOutside(scratchOptionsRef, () => setShowScratchOptions(false));
+    useClickOutside(scratchOptionsRef, () => {
+        setShowScratchOptions(false);
+        setListSelect(null);
+    });
 
     const handleListSelect = (val, item) => {
         setListSelect(val);
@@ -26,9 +30,21 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
     const removeBorderOverlay = (elem) => elem.target.classList.remove("unactive", "active");
     
     const handleScratchOptionsSelect = (elem, val, item) => {
+        if((!optionsBgOverlayRef.current) || (!scratchOptionsRef.current)) return
+        
+        // disallow other selections if an item is already selected
+        if (scratchListSelect) return
+
         let maxCount = 5;
         setScratchListSelect(val);
         updateCreateData("projectType", item);
+
+        const listOptions = Array.from(scratchOptionsRef.current.children).filter(elem => elem.tagName === "UL").map(node => Array.from(node.children)).flat();
+        
+        // show progress indicator while border animation runs
+        listOptions.forEach(listItem => listItem.style.cursor = "progress");
+        optionsBgOverlayRef.current.style.cursor = "progress";
+        scratchOptionsRef.current.style.cursor = "progress";
 
         function animateBorderChange() {
             if (maxCount < 1) {
@@ -48,7 +64,7 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
             setTimeout(() => removeBorderOverlay(elem), 500);
             setTimeout(() => addBorderOverlay(elem), 700);
 
-            setTimeout(() => animateBorderChange(), 400);
+            setTimeout(() => animateBorderChange(), 500);
             
         }
         animateBorderChange()
@@ -72,22 +88,22 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
                             stroke="#0076F7" strokeWidth="4" strokeLinecap="round" 
                             strokeLinejoin="round"/>
                         </svg>
-                        <span>Create from scratch</span>
+                        <span>Create</span>
                     </div>
                 </li>
-                <li className="report_content_list"
+                {/* <li className="report_content_list"
                 onClick={() => handleListSelect(2, "template")}
                 style={{border: `1px solid ${listSelect==2?"blue":"#AAAAAA"}`}}>
                     <div>
                         <img src={letter} />
                         <span>Create from template</span>
                     </div>
-                </li>
+                </li> */}
             </ul>
             
             {
                 showScratchOptions && 
-                <div className="scratch___Options__Overlay">
+                <div className="scratch___Options__Overlay" ref={optionsBgOverlayRef}>
                     <div className="scratch__Options__Container" ref={scratchOptionsRef}>
                         <span className="report_big_txt">Select Project Type</span>
                         <span className="report_small_txt">What type of research project will you be working on?</span>

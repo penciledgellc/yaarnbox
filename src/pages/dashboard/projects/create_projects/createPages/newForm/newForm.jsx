@@ -30,9 +30,10 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     const inputFormItems = useMemo(() => [
         { class: "textfield", text: "Text Field" },
         { class: "textarea", text: "Text Area" },
-        { class: "select", text: "Select" },
+        // { class: "select", text: "Select" },
         { class: "radio", text: "Radio Button" },
         { class: "checkbox", text: "Checkbox" },
+        { class: "range", text: "Rating" },
     ], []);
 
     const allItems = useMemo(() => [
@@ -40,7 +41,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         // { class: "paragraph", text: "Paragraph"},
         { class: "textfield", text: "Text Field" },
         { class: "textarea", text: "Text Area" },
-        { class: "select", text: "Select" },
+        // { class: "select", text: "Select" },
         { class: "range", text: "Rating" },
         { class: "radio", text: "Radio Button" },
         { class: "checkbox", text: "Checkbox" },
@@ -94,7 +95,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     }
 
     return <>
-        <div className="form_builder_1" style={{ marginTop: "25px" }}>
+        <div className="form_builder_1" style={{ marginTop: "25px" }} onMouseOver={() => setUpdateForm(!updateForm)}>
             <div className="row">
                 <div className="col-sm-3">
                     <nav className="nav-sidebar">
