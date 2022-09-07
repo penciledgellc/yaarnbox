@@ -149,7 +149,7 @@ const initializeConnectionHandler = (data, socket) => {
 
 const directMessageHandler = async (data, socket) => {
 
-    const {receiverId,receiverSocketId,content,room,senderId,senderSocketId} = data;
+    const {receiverId,receiverSocketId,content,room,senderId,senderSocketId,name} = data;
   const roomParticipant = await RoomParticipants.findOne({room,socketId:receiverSocketId}).populate("user",["name"])
 
 
@@ -175,20 +175,12 @@ const directMessageHandler = async (data, socket) => {
       content,
       isAuthor:false,
     }).save()
+    const {isAuthor:isAuthor_1,content:content_1,name:name_1} = receiverDirectMessage;
+        socket.to(receiverSocketId).emit("direct-message", 
+        {chatHistory:{isAuthor:isAuthor_1,content:content_1,name:name_1,userSocketId:senderSocketId}});
 
-  
-   // const messages1 = await DirectMessage.find({room})
-   //socket.to(receiverSocketId).emit("direct-message", {chatHistory:messages1});
-
-    // const authorData = {
-    //   receiverSocketId: data.receiverSocketId,
-    //   messageContent: data.messageContent,
-    //   isAuthor: true,
-    //   identity: data.identity,
-    // };
-   
-    const senderDirectMessage = await new DirectMessage({
-      name:roomParticipant.user.name,
+      const senderDirectMessage = await new DirectMessage({
+      name:"name",
       receiver:receiverId,
       sender:senderId,
       room,
@@ -196,8 +188,11 @@ const directMessageHandler = async (data, socket) => {
       isAuthor:true 
     }).save()
 
-   
-    //socket.to(senderSocketId).emit("direct-message", {chatHistory:messages2});
+    const messages = await DirectMessage.find({room,sender:senderId,receiver:receiverId})
+
+
+const {isAuthor:isAuthor_2,content:content_2,name:name_2} = senderDirectMessage;
+    socket.emit("direct-message", {chatHistory: {isAuthor:isAuthor_2,content:content_2,name:name_2,userSocketId:receiverSocketId}});
   }
 };
 
@@ -229,9 +224,12 @@ const directMessageHandler = async (data, socket) => {
       
         socket.on("direct-message", async (data) => {
           console.log("direct-message-->",data)
-          socket.to(data.senderSocketId).emit("direct-message", {chatHistory:data});
          await directMessageHandler(data, socket);
         });
+
+        socket.on("get-messages", async data=>{
+          await getMessages(data,socket.id)
+        })
       });
 
      
