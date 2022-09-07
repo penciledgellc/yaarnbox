@@ -10,10 +10,10 @@ const triviaSchema = new mongoose.Schema({
     answers: [],
     project: {
         type:mongoose.Types.ObjectId,
-        ref: "survey",
+        ref: "project",
         required:true
     }
-});
+}, {timestamps: true});
 
 const Trivia = new mongoose.model("survey-trivia", triviaSchema);
 

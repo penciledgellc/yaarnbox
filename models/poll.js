@@ -9,10 +9,10 @@ const pollSchema = new mongoose.Schema({
     },
     project: {
         type:mongoose.Types.ObjectId,
-        ref: "survey",
+        ref: "project",
         required:true
     }
-});
+}, {timestamps: true});
 
 const Poll = new mongoose.model("survey-poll", pollSchema);
 

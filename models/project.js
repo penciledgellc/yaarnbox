@@ -28,7 +28,7 @@ const projectSchema = new mongoose.Schema({
         ref: "client",
         required: true,
     }
-})
+}, {timestamps: true})
 
 const Project = mongoose.model("project", projectSchema);
 
