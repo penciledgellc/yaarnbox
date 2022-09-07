@@ -17,7 +17,7 @@ const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
 const Room = require("../models/room")
 const RoomParticipant = require("../models/roomParticipants");
 const upload = require("../middlewares/upload")
-
+const DirectMessage = require('../models/directMessage');
 
         router.post("/signup", userAuth, async (req, res) => {
             const { error } = validateNewClient(req.body);
@@ -301,6 +301,12 @@ const upload = require("../middlewares/upload")
             }
         })
 
+        router.get("/direct-message/:roomId/:otherUser",clientAuth,async(req,res)=>{
+            const user = await RoomParticipant.findOne({user:req.user.user._id,room:req.params.roomId});
+            if(!user) return;
+            const message = await DirectMessage.find({sender:user._id,receiver:otherUser,room:req.params.roomId})
+            if(message) return res.status(200).send(message)
+        })
     module.exports = router;
 
 

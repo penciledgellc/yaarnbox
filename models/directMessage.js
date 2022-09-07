@@ -5,14 +5,18 @@ const DirectMessage = mongoose.model('direct-message',{
         type:String,
         required:true,
     },
-    roomId:{
+    room:{
         type:mongoose.Types.ObjectId,
         required:true,
         ref:"room"
     },
-    messageContent:{
+    content:{
         type:String,
         required:true,
+    },
+    isAuthor:{
+type:Boolean,
+default:false
     },
     sender:{
         type:mongoose.Types.ObjectId,

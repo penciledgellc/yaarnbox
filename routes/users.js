@@ -9,6 +9,7 @@ const bcrypt = require("bcrypt");
 const emailService = require("../services/emailService");
 const {userAuth, clientAuth, participantAuth} = require("../middlewares/auth");
 const upload = require("../middlewares/upload")
+const RoomParticipant = require("../models/roomParticipants")
 
 
 router.post("/signup",async(req,res)=>{
@@ -135,6 +136,14 @@ if(req.user){
     return res.status(200).send({user:req.user})
 }
 })
+
+function authUser(req,res,next){
+    if(req.params.accountType==="client") return clientAuth(req,res,next)
+    else return participantAuth(req,res,next)
+}
+
+
+
 
 
 

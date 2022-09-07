@@ -8,6 +8,7 @@ const _ = require("lodash");
 const upload = require("../middlewares/upload")
 const Room = require("../models/room");
 const RoomParticipant = require("../models/roomParticipants");
+const DirectMessage = require('../models/directMessage');
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -92,6 +93,14 @@ router.put("/edit-image",[participantAuth, upload.single('logo')],async(req,res)
         await deleteFile(req.file.filename)
         return res.status(200).send("Successfully uploaded file!")
     }
+    })
+
+
+    router.get("/direct-message/:roomId/:otherUser",participantAuth,async(req,res)=>{
+        const user = await RoomParticipant.findOne({user:req.user.user._id,room:req.params.roomId});
+        if(!user) return;
+        const message = await DirectMessage.find({sender:user._id,receiver:otherUser,room:req.params.roomId})
+        if(message) return res.status(200).send(message)
     })
 
 
