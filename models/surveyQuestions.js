@@ -41,7 +41,6 @@ function validateSurveyQuestion(question) {
     let schema;
 
     schema = Joi.object({
-        title: Joi.string().min(3).required(),
         type: Joi.string().valid("singleChoice", "multipleChoice","singleOpen", "multipleOpen","rating").required(),
         text: Joi.string().min(3).required(),
     });

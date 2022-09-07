@@ -111,6 +111,8 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
     const {title} = req.body;
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
+
+    if (req.body.questions.length === 0) return res.status(400).send("No questions included.")
     
     /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
     // try {
@@ -123,19 +125,19 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
     if (error) return res.status(400).send(error.details[0].message);
 
     const allValidQuestions = req.body.questions.every(question => {
-        const validQuestion = validateSurveyQuestion({ title: question.title, type: question.type, text: question.text });
+        const validQuestion = validateSurveyQuestion({ type: question.type, text: question.text });
         if (validQuestion.error) return false;
 
         if (question.hasChildQuestion) {
             if (!question.childQuestion) return false;
-            const validChildQuestion = validateSurveyQuestion({ title: question.childQuestion.title, type: question.childQuestion.type, text: question.childQuestion.text });
+            const validChildQuestion = validateSurveyQuestion({ type: question.childQuestion.type, text: question.childQuestion.text });
             if (validChildQuestion.error) return false;
         }
         
         return true;
     })
 
-    if (!allValidQuestions) return res.status(400).send("Each question must have a 'text', a 'title' both at least 3 characters long, a 'type' which must be one of ['singleChoice', 'multipleChoice', 'singleOpen', 'multipleOpen', 'rating']")
+    if (!allValidQuestions) return res.status(400).send("Each question must have a 'text' at least 3 characters long and a 'type' which must be one of ['singleChoice', 'multipleChoice', 'singleOpen', 'multipleOpen', 'rating']")
     
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
@@ -232,6 +234,8 @@ router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
     const {title} = req.body;
     if (!req.body.pollChoices) return res.status(400).send("'pollChoices' required.");
     
+    if (req.body.pollChoices.length === 0) return res.status(400).send("No polls included.")
+    
     /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
     // try {
     //     req.body.pollChoices = req.body.pollChoices.map(pollChoice => JSON.parse(pollChoice));
@@ -270,6 +274,8 @@ router.post("/project-questionnaire/:projectId",clientAuth,async(req,res)=>{
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
     
+    if (req.body.questions.length === 0) return res.status(400).send("No questions included.")
+    
     /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
     // try {
     //     req.body.questions = req.body.questions.map(question => JSON.parse(question));
@@ -281,19 +287,19 @@ router.post("/project-questionnaire/:projectId",clientAuth,async(req,res)=>{
     if (error) return res.status(400).send(error.details[0].message);
 
     const allValidQuestions = req.body.questions.every(question => {
-        const validQuestion = validateQuestionnaireQuestion({ title: question.title, type: question.type, text: question.text });
+        const validQuestion = validateQuestionnaireQuestion({ type: question.type, text: question.text });
         if (validQuestion.error) return false;
 
         if (question.hasChildQuestion) {
             if (!question.childQuestion) return false;
-            const validChildQuestion = validateQuestionnaireQuestion({ title: question.childQuestion.title, type: question.childQuestion.type, text: question.childQuestion.text });
+            const validChildQuestion = validateQuestionnaireQuestion({ type: question.childQuestion.type, text: question.childQuestion.text });
             if (validChildQuestion.error) return false;
         }
         
         return true;
     })
 
-    if (!allValidQuestions) return res.status(400).send("Each question must have a 'text', a 'title' both at least 3 characters long, a 'type' which must be one of ['singleChoice', 'multipleChoice', 'singleOpen', 'multipleOpen', 'rating']")
+    if (!allValidQuestions) return res.status(400).send("Each question must have a 'text' at least 3 characters long and a 'type' which must be one of ['singleChoice', 'multipleChoice', 'singleOpen', 'multipleOpen', 'rating']")
     
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
@@ -391,6 +397,8 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
     const {title, answers} = req.body;
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
+    
+    if (req.body.questions.length === 0) return res.status(400).send("No questions included.")
     
     /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
     // try {
