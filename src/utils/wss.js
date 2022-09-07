@@ -116,3 +116,7 @@ export const sendDirectMessage = (data) => {
   console.log(data)
   socket?.emit("direct-message", data);
 };
+
+// export const getMessages = data => {
+//   socket.emit("get-messages",data)
+// }

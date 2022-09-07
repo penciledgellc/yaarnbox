@@ -10,7 +10,7 @@ const initialState={
     showOverlay: true,
     participants: [],
     messages: [],
-  activeConversation: {},
+  activeConversation: null,
   directChatHistory: [],
   socketId: null
 }
@@ -76,7 +76,7 @@ case meetActions.SET_ACTIVE_CONVERSATION:
 case meetActions.SET_DIRECT_CHAT_HISTORY:
     return {
         ...state,
-        directChatHistory:action.payload
+        directChatHistory:[...state.directChatHistory, action.payload]
     }
 default:
     return state;

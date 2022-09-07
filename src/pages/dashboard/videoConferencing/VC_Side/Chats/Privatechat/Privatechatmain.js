@@ -9,6 +9,7 @@ const PrivateChartMain = () => {
     const [hide, setHide] = useState(true);
 
     const changeState = (val) => {
+        console.log(val)
         meetDispatch({
             type:meetActions.SET_ACTIVE_CONVERSATION,
             payload:val

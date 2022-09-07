@@ -7,19 +7,19 @@ import * as wss from "../../../../../../utils/wss";
 import { getUsersDirectMessage } from "../../../../../../services/userService";
 import { UserContext } from "../../../../../../context/UserContext";
 
-const getDirectChatHistory = (directChatHistory, receiverId = null) => {
+const getDirectChatHistory = (directChatHistory, userSocketId = null) => {
     console.log(directChatHistory);
-    if (!receiverId || !directChatHistory) {
+    if (!userSocketId || !directChatHistory) {
       return [];
     }
-    const chatHistory = directChatHistory.find((h) => h.receiver === receiverId);
+    const chatHistory = directChatHistory?.filter((h) => h.userSocketId === userSocketId);
 
     return chatHistory ? chatHistory : [];
 }
 
 const Privatechat = ({personalMessage,handleHide, hide }) => {
     const {meet:{activeConversation, directChatHistory,participants,roomId}} = useContext(MeetingContext)
-    const {userTokenDetails}= useContext(UserContext);
+    const {userTokenDetails,user:userInfo}= useContext(UserContext);
     console.log(personalMessage)
 const [messages,setMessages] = useState([])
 const [newMessage,setNewMessage] =useState('')
@@ -27,8 +27,9 @@ const [newMessage,setNewMessage] =useState('')
 useEffect(()=>{
 setMessages(getDirectChatHistory(
 directChatHistory,
-activeConversation?activeConversation._id:null
+activeConversation?activeConversation.socketId:null
 ))
+console.log("messages-->",messages)
 },[activeConversation, directChatHistory])
 
 const user = participants.find(p=>p.user===userTokenDetails.id);
