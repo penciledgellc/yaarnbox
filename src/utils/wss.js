@@ -7,7 +7,7 @@ import { meetActions } from "../context/MeetContext";
 
 let socket = null;
 
-export const connectWithSocketIOServer = (store,dispatch) => {
+export const connectWithSocketIOServer = (store,dispatch,user) => {
   socket = io("http://localhost:6777");
 
   socket.on("connect", () => {
@@ -39,10 +39,18 @@ export const connectWithSocketIOServer = (store,dispatch) => {
     })
   });
 
+  socket.on("get-messages", (data) => {
+    const {chatHistory} = data
+    dispatch({
+      type:meetActions.SET_DIRECT_CHAT_HISTORY,
+      payload:chatHistory
+    })
+  })
+
   socket.on("conn-prepare", (data) => {
     const { connUserSocketId } = data;
 
-    webRTCHandler.prepareNewPeerConnection(connUserSocketId, false,store,dispatch);
+    webRTCHandler.prepareNewPeerConnection(connUserSocketId, false,store,dispatch,user);
 
     // inform the user which just join the room that we have prepared for incoming connection
     socket.emit("conn-init", { connUserSocketId: connUserSocketId });
@@ -55,16 +63,25 @@ export const connectWithSocketIOServer = (store,dispatch) => {
   socket.on("conn-init", (data) => {
     console.log("conn-init-->",data)
     const { connUserSocketId } = data;
-    webRTCHandler.prepareNewPeerConnection(connUserSocketId, true,store,dispatch);
+    webRTCHandler.prepareNewPeerConnection(connUserSocketId, true,store,dispatch,user);
   });
 
   socket.on("user-disconnected", (data) => {
     webRTCHandler.removePeerConnection(data);
   });
 
+
   socket.on("direct-message", (data) => {
-    appendNewMessageToChatHistory(data,store,dispatch);
-  });
+    console.log("direct-message-->",data)
+    const {chatHistory} = data
+    dispatch({
+      type:meetActions.SET_DIRECT_CHAT_HISTORY,
+      payload:chatHistory
+    })
+  })
+
+
+
 };
 
 export const createNewRoom = (identity, onlyAudio,userId) => {

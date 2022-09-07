@@ -4,20 +4,22 @@ import "../Chat.css";
 import SVGs from "../../../../../../assets/SVGs";
 import { MeetingContext } from "../../../../../../context/MeetContext";
 import * as wss from "../../../../../../utils/wss";
+import { getUsersDirectMessage } from "../../../../../../services/userService";
+import { UserContext } from "../../../../../../context/UserContext";
 
-const getDirectChatHistory = (directChatHistory, socketId = null) => {
+const getDirectChatHistory = (directChatHistory, receiverId = null) => {
     console.log(directChatHistory);
-    console.log(socketId);
-    if (!socketId || !directChatHistory) {
+    if (!receiverId || !directChatHistory) {
       return [];
     }
-    const history = directChatHistory.find((h) => h.socketId === socketId);
+    const chatHistory = directChatHistory.find((h) => h.receiver === receiverId);
 
-    return history ? history.chatHistory : [];
+    return chatHistory ? chatHistory : [];
 }
 
 const Privatechat = ({personalMessage,handleHide, hide }) => {
-    const {meet:{identity,activeConversation, directChatHistory,socketId}} = useContext(MeetingContext)
+    const {meet:{activeConversation, directChatHistory,participants,roomId}} = useContext(MeetingContext)
+    const {userTokenDetails}= useContext(UserContext);
     console.log(personalMessage)
 const [messages,setMessages] = useState([])
 const [newMessage,setNewMessage] =useState('')
@@ -25,16 +27,23 @@ const [newMessage,setNewMessage] =useState('')
 useEffect(()=>{
 setMessages(getDirectChatHistory(
 directChatHistory,
-activeConversation?activeConversation.socketId:null
+activeConversation?activeConversation._id:null
 ))
 },[activeConversation, directChatHistory])
 
+const user = participants.find(p=>p.user===userTokenDetails.id);
+console.log("user",user)
+
     function sendMessage(){
-        if(activeConversation.socketId.length>1&&newMessage.length>=1){
+        if(activeConversation._id.length>1&&newMessage.length>=1){
         wss.sendDirectMessage({
-            receiverSocketId:activeConversation.socketId,
-            identity,
-            messageContent:newMessage,
+            senderId: user._id,
+            receiverId:activeConversation._id,
+            content:newMessage,
+            room:roomId,
+            senderSocketId:user.socketId,
+            receiverSocketId:activeConversation.socketId
+
         })}
         setNewMessage("");
     }
@@ -55,7 +64,7 @@ activeConversation?activeConversation.socketId:null
                 onClick={() => handleHide()}>
                     {SVGs.arrowDownBlue}
                 </div>
-                <span>{activeConversation?.identity}</span>
+                <span>{activeConversation?.name}</span>
             </div>
             <div className="PC_message_lists">
                 <ul>
@@ -72,8 +81,8 @@ activeConversation?activeConversation.socketId:null
                                         {val.sender}
                                     </span>
                                 } */}
-                                <span className="message_value">{message.messageContent}</span>
-                                <div className="message_time"><span></span></div>
+                                <span className="message_value">{message.content}</span>
+                                <div className="message_time"><span>{message.name}</span></div>
                             </div>
                         </li>
                     ))}

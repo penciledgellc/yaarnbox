@@ -53,6 +53,10 @@ export async function createNewPoll(data, token, projectId){
 
 export const joinRoomMeeting = async (roomId,token) => await http.get(`/users/participants/join-room/${roomId}`,headers(token))
 
+export const getUsersDirectMessage = async(accountType,roomId,otherUser,token) =>
+ await http.get(`/users/${accountType}/direct-message/${roomId}/${otherUser}`,headers(token))
+
+
 export const getTURNCredentials = async () => await http.get(`/get-turn-credentials`);
     
     export function decodeUserToken(token){

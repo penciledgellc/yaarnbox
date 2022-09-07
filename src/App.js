@@ -13,12 +13,14 @@ import VideoConferencing from "./pages/dashboard/videoConferencing/VC";
 import { MeetingContext } from "./context/MeetContext";
 import { connectWithSocketIOServer } from "./utils/wss";
 import HomePage from "./pages/HomePage";
+import { UserContext } from "./context/UserContext";
 
 function App() {
 const {meetDispatch,meet} = useContext(MeetingContext);
+const {user} = useContext(UserContext)
 
   useEffect(()=>{
-connectWithSocketIOServer(meet,meetDispatch)
+connectWithSocketIOServer(meet,meetDispatch,user)
   },[])
 
   return (

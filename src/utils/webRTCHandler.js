@@ -3,6 +3,7 @@ import * as wss from "./wss";
 import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
 import { meetActions,meet } from "../context/MeetContext";
+import { checkUserRoom } from "../services/userService";
 
 const defaultConstraints = {
   audio: true,
@@ -98,7 +99,7 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator,store,dis
 
     const signalData = {
       signal: data,
-      connUserSocketId: connUserSocketId,
+      connUserSocketId: connUserSocketId
     };
 
     wss.signalPeerData(signalData);
@@ -170,7 +171,7 @@ const showLocalVideoPreview = (stream,store) => {
 };
 
 
-const addStream = (stream,connUserSocketId,store) => {
+const addStream = async (stream,connUserSocketId,store,user) => {
   console.log("stream-->",stream)
   console.log("store-->",store)
   const videoElement = document.createElement("video");
@@ -195,8 +196,9 @@ const addStream = (stream,connUserSocketId,store) => {
 
 //check if user is the host
   //then display user's stream in the main div
-  console.log("stream-->",store)
-  if(""){
+  console.log("stream-->",stream)
+
+  if(stream.isRoomHost){
     const mainContainer = document.getElementById("main-video");
     mainContainer.appendChild(videoElement);
   }else{
