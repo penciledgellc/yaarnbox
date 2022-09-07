@@ -12,13 +12,7 @@ const surveySchema = new mongoose.Schema({
         required: true,
         minLength: 3,
     },
-    type: {
-        type: String || Boolean,
-        enum: ["singleChoice", "multipleChoice","singleOpen", "multipleOpen"],
-        default:"singleChoice",
-    },
-    options:[]
-})
+}, {timestamps: true})
 
 const Survey = mongoose.model("survey", surveySchema);
 

@@ -8,11 +8,13 @@ const _ = require("lodash")
 const {Project,validateProject} = require("../models/project");
 const {Survey,validateSurvey} = require("../models/survey");
 const {Poll,validatePoll} = require("../models/poll");
-const {Question,validateQuestion} = require("../models/question");
+const { Questionnaire, validateQuestionnaire } = require("../models/questionnaire");
 const {Trivia,validateTrivia} = require("../models/trivia");
 const { default: mongoose } = require("mongoose");
 const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
 const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
+const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../models/questionnaireQuestions");
+const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
 
 
 router.post("/signup", userAuth, async(req, res) => {
@@ -107,17 +109,123 @@ router.put("/edit-project/:projectId", clientAuth, async( req, res) => {
 
 router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
     const {title} = req.body;
+
+    if (!req.body.questions) return res.status(400).send("'questions' required.");
+    
+    /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
+    // try {
+    //     req.body.questions = req.body.questions.map(question => JSON.parse(question));
+    // } catch (error) {
+    //     return res.status(400).send("All items in 'questions' must be of type 'object'");
+    // }
+
     const { error } = validateSurvey({title});
     if (error) return res.status(400).send(error.details[0].message);
 
+    const allValidQuestions = req.body.questions.every(question => {
+        const validQuestion = validateSurveyQuestion({ title: question.title, type: question.type, text: question.text });
+        if (validQuestion.error) return false;
+
+        if (question.hasChildQuestion) {
+            if (!question.childQuestion) return false;
+            const validChildQuestion = validateSurveyQuestion({ title: question.childQuestion.title, type: question.childQuestion.type, text: question.childQuestion.text });
+            if (validChildQuestion.error) return false;
+        }
+        
+        return true;
+    })
+
+    if (!allValidQuestions) return res.status(400).send("Each question must have a 'text', a 'title' both at least 3 characters long, a 'type' which must be one of ['singleChoice', 'multipleChoice', 'singleOpen', 'multipleOpen', 'rating']")
+    
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
-const project = await Project.findById(req.params.projectId);
-if(!project) return res.status(404).send("Project not found!")
+    const project = await Project.findById(req.params.projectId);
+    if(!project) return res.status(404).send("Project not found!")
 
-    const survey = new Survey({...req.body,project:req.params.projectId});
-    await survey.save();
-    return res.status(200).send(survey);
+    const areSingleChoiceQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'singleChoice') {
+            if (!question.options) return false
+
+            if (!Array.isArray(question.options)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
+            if (!question.childQuestion.options) return false
+
+            if (!Array.isArray(question.childQuestion.options)) return false
+        }
+        return true
+    })
+    if (!areSingleChoiceQuestionsValid) return res.status(400).send("Each 'singleChoice' question must have an array of 'options'.");
+
+    const allSingleChoiceQuestionsHaveOptions = req.body.questions.every(question => {
+        if (question.type === 'singleChoice') {
+            if (question.options.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
+            if (question.childQuestion.options.length < 1) return false
+        }
+        return true
+    })
+    if (!allSingleChoiceQuestionsHaveOptions) return res.status(400).send("Each 'singleChoice' question should have at least one option.");
+
+    const areMultiChoiceQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'multipleChoice'){
+            if (!question.options) return false
+
+            if (!Array.isArray(question.options)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
+            if (!question.childQuestion.options) return false
+
+            if (!Array.isArray(question.childQuestion.options)) return false
+        }
+        return true
+    })
+    if (!areMultiChoiceQuestionsValid) return res.status(400).send("Each 'multipleChoice' question must have an array of 'options'.");
+    
+    const allMultiChoiceQuestionsHaveOptions = req.body.questions.every(question => {
+        if (question.type === 'multipleChoice') {
+            if (question.options.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
+            if (question.childQuestion.options.length < 1) return false
+        }
+        return true
+    })
+    if (!allMultiChoiceQuestionsHaveOptions) return res.status(400).send("Each 'multipleChoice' question should have at least one option.");
+
+    const survey = new Survey({title: title, project:req.params.projectId});
+    req.body.questions.forEach(async (question) => {
+        const newQuestion = new SurveyQuestion({
+            surveyId: survey._id,
+            text: question.text,
+            type: question.type,
+            options: null,
+        });
+        
+        if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+
+        if (question.hasChildQuestion) {
+            const newChildQuestion = new SurveyQuestion({
+                surveyId: survey._id,
+                text: question.childQuestion.text,
+                type: question.childQuestion.type,
+                options: null,
+                isChildQuestion: true,
+            });
+
+            if (question.childQuestion.type === 'singleChoice' || question.childQuestion.type === 'multipleChoice') newChildQuestion.options = question.childQuestion.options;
+
+            newQuestion.hasChildQuestion = true;
+            newQuestion.childQuestionId = newChildQuestion._id;
+
+            await newChildQuestion.save();
+        }
+        await newQuestion.save();
+    });
+    
+    await survey.save()
+    return res.status(200).send(survey)
 })
 
 router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
@@ -157,19 +265,125 @@ if(!project) return res.status(404).send("Project not found!")
     return res.status(200).send(poll);
 })
 
-router.post("/project-question/:projectId",clientAuth,async(req,res)=>{
+router.post("/project-questionnaire/:projectId",clientAuth,async(req,res)=>{
     const {title} = req.body;
-    const { error } = validateQuestion({title});
+
+    if (!req.body.questions) return res.status(400).send("'questions' required.");
+    
+    /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
+    // try {
+    //     req.body.questions = req.body.questions.map(question => JSON.parse(question));
+    // } catch (error) {
+    //     return res.status(400).send("All items in 'questions' must be of type 'object'");
+    // }
+
+    const { error } = validateQuestionnaire({title});
     if (error) return res.status(400).send(error.details[0].message);
 
+    const allValidQuestions = req.body.questions.every(question => {
+        const validQuestion = validateQuestionnaireQuestion({ title: question.title, type: question.type, text: question.text });
+        if (validQuestion.error) return false;
+
+        if (question.hasChildQuestion) {
+            if (!question.childQuestion) return false;
+            const validChildQuestion = validateQuestionnaireQuestion({ title: question.childQuestion.title, type: question.childQuestion.type, text: question.childQuestion.text });
+            if (validChildQuestion.error) return false;
+        }
+        
+        return true;
+    })
+
+    if (!allValidQuestions) return res.status(400).send("Each question must have a 'text', a 'title' both at least 3 characters long, a 'type' which must be one of ['singleChoice', 'multipleChoice', 'singleOpen', 'multipleOpen', 'rating']")
+    
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
-const project = await Project.findById(req.params.projectId);
-if(!project) return res.status(404).send("Project not found!")
+    const project = await Project.findById(req.params.projectId);
+    if(!project) return res.status(404).send("Project not found!")
 
-const question = new Question({...req.body,project:req.params.projectId});
-await question.save()
-return res.status(200).send(question)
+    const areSingleChoiceQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'singleChoice') {
+            if (!question.options) return false
+
+            if (!Array.isArray(question.options)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
+            if (!question.childQuestion.options) return false
+
+            if (!Array.isArray(question.childQuestion.options)) return false
+        }
+        return true
+    })
+    if (!areSingleChoiceQuestionsValid) return res.status(400).send("Each 'singleChoice' question must have an array of 'options'.");
+
+    const allSingleChoiceQuestionsHaveOptions = req.body.questions.every(question => {
+        if (question.type === 'singleChoice') {
+            if (question.options.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
+            if (question.childQuestion.options.length < 1) return false
+        }
+        return true
+    })
+    if (!allSingleChoiceQuestionsHaveOptions) return res.status(400).send("Each 'singleChoice' question should have at least one option.");
+
+    const areMultiChoiceQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'multipleChoice'){
+            if (!question.options) return false
+
+            if (!Array.isArray(question.options)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
+            if (!question.childQuestion.options) return false
+
+            if (!Array.isArray(question.childQuestion.options)) return false
+        }
+        return true
+    })
+    if (!areMultiChoiceQuestionsValid) return res.status(400).send("Each 'multipleChoice' question must have an array of 'options'.");
+    
+    const allMultiChoiceQuestionsHaveOptions = req.body.questions.every(question => {
+        if (question.type === 'multipleChoice') {
+            if (question.options.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
+            if (question.childQuestion.options.length < 1) return false
+        }
+        return true
+    })
+    if (!allMultiChoiceQuestionsHaveOptions) return res.status(400).send("Each 'multipleChoice' question should have at least one option.");
+
+    const questionnaire = new Questionnaire({title: title, project:req.params.projectId});
+    req.body.questions.forEach(async (question) => {
+        const newQuestion = new QuestionnaireQuestion({
+            questionnaireId: questionnaire._id,
+            text: question.text,
+            type: question.type,
+            options: null,
+        });
+        
+        if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+
+        if (question.hasChildQuestion) {
+            const newChildQuestion = new QuestionnaireQuestion({
+                questionnaireId: questionnaire._id,
+                text: question.childQuestion.text,
+                type: question.childQuestion.type,
+                options: null,
+                isChildQuestion: true,
+            });
+
+            if (question.childQuestion.type === 'singleChoice' || question.childQuestion.type === 'multipleChoice') newChildQuestion.options = question.childQuestion.options;
+
+            newQuestion.hasChildQuestion = true;
+            newQuestion.childQuestionId = newChildQuestion._id;
+
+            await newChildQuestion.save();
+        }
+        await newQuestion.save();
+    });
+
+    await questionnaire.save()
+    return res.status(200).send(questionnaire)
 });
 
 

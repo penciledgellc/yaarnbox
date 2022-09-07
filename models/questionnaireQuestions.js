@@ -1,0 +1,55 @@
+const { default: mongoose, SchemaTypes } = require("mongoose");
+const Joi = require("joi");
+
+const surveyQuestionnaireSchema = new mongoose.Schema({
+    questionnaireId: {
+        type: mongoose.Types.ObjectId,
+        ref: "survey-questionnaire",
+        required: true,
+    },
+    text: {
+        type: String,
+        required: true,
+        minLength: 3,
+    },
+    type: {
+        type: String,
+        enum: ["singleChoice", "multipleChoice","singleOpen", "multipleOpen", "rating"],
+        default:"singleChoice",
+        required: true,
+    },
+    options: {
+        type: SchemaTypes.Mixed,
+    },
+    hasChildQuestion: {
+        type: Boolean,
+        default: false,
+    },
+    childQuestionId: {
+        type: mongoose.Types.ObjectId,
+        ref: "survey-questionnaire-question",
+    },
+    isChildQuestion: {
+        type: Boolean,
+        default: false,
+    },
+}, {timestamps: true})
+
+const QuestionnaireQuestion = mongoose.model("survey-questionnaire-question", surveyQuestionnaireSchema);
+
+function validateQuestionnaireQuestion(question) {
+    let schema;
+
+    schema = Joi.object({
+        title: Joi.string().min(3).required(),
+        type: Joi.string().valid("singleChoice", "multipleChoice","singleOpen", "multipleOpen", "rating").required(),
+        text: Joi.string().min(3).required(),
+    });
+
+    return schema.validate(question);
+}
+
+module.exports = {
+    QuestionnaireQuestion,
+    validateQuestionnaireQuestion,
+};
