@@ -4,7 +4,8 @@ import "./DR.css";
 import "../../LandingPage.css";
 import { useNavigate } from "react-router-dom";
 import illustrate from "../../../../assets/Illustration.png";
-import cards from "../../../../assets/Cards.png";
+// import cards from "../../../../assets/Cards.png";
+import cards from "../../../../assets/new_card.png";
 
 const DataResearch = () => {
     const navigate = useNavigate();
@@ -20,23 +21,21 @@ const DataResearch = () => {
                         <div className="LP_DR_txt">
                             <span className="LP_small_thick">ALL IN ONE PLATFORM</span>
                             <span className="LP_med_thick">
-                                Create qualitative &
-                                quickly from anywhere
+                                Qualitative & quantitative data research
                             </span>
                             <span className="LP_small_thin">
-                                Why kept very ever home mrs. Considered sympathize ten uncommonly 
-                                occasional assistance sufficient not. 
-                                Letter of on become he tended active enable to. 
+                                Create custom data source forms - surveys, polls, trivias and more.
+                                And use focused groups chats with audio and video conferencing to pull data from users. 
                             </span>
                         </div>
                     </div>
                     <div id="data_mining">
                         <div className="LP_DR_txt">
                             <span className="LP_small_thick">DATA MINING</span>
-                            <span className="LP_med_thick">Analytics</span>
+                            <span className="LP_med_thick">Analytics & Visualization</span>
                             <span className="LP_small_thin">
-                                Why kept very ever home mrs. Considered sympathize ten uncommonly 
-                                occasional assistance sufficient not. Letter of on become he tended active enable to. 
+                                Mine and make sense of your research data effectively and export 
+                                with visualization in charts, graphs, heatmap, wordcloud and translation tools.  
                             </span>
                             <div className="LP_buttons"
                             onClick={() => navigate("/signup")}

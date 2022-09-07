@@ -65,11 +65,11 @@ const Navbar = ({ full, toggleNav }) => {
                                 <g><path d="M7 10l5 5 5-5"/></g>
                             </svg>
                         </span>
-                        {products && <div className="products_dropdowns">
+                        <div className="products_dropdowns">
                                 {list.map((val, idx) => (
                                     <div className="products_dropdown" key={idx}>{val}</div>
                                 ))}
-                        </div>}
+                        </div>
                         
                     </div>
                     <div className="LP_link" onClick={() => scrollToDiv("data-research")}>

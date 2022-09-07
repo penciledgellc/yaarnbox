@@ -8,6 +8,10 @@
   src: url(./assets/fonts/Poppins-Medium.ttf);
 }
 @font-face {
+  font-family: SemiBold;
+  src: url(./assets/fonts/Poppins-SemiBold.ttf);
+}
+@font-face {
   font-family: Light;
   src: url(./assets/fonts/Poppins-Light.ttf);
 }

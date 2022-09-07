@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Banner from "../../components/Banner/Banner";
+import logo from "../../assets/yaarnbox-dark.png";
 import { Link } from "react-router-dom";
 import "./signup.css";
 
@@ -15,7 +16,7 @@ const Signup = () => {
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <span>yaarnbox</span>
+                        <img src={logo} />
                     </div>
                     <h2>Create an account</h2>
                     <span className="small_light"

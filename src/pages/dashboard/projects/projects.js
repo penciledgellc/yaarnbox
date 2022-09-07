@@ -7,6 +7,7 @@ import Views from "./View/View";
 import CreateProject from "./create_projects/create_project";
 import ProjectsView from "./projects_view/Projects";
 import VC from "../videoConferencing/VC";
+import QualView from "./Qualitative_view/qualView";
 
 
 const Projects = ({ full }) => {
@@ -27,6 +28,10 @@ const Projects = ({ full }) => {
                 <Route
                 path="/view/*"
                 element={<Views />}
+                />
+                <Route
+                path="/qualitative-view/*"
+                element={<QualView />}
                 />
                 <Route
                 path="/video-conference"

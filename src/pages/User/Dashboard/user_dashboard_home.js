@@ -1,0 +1,135 @@
+import React from "react";
+import "./user_dashboard_home.css";
+import manSearching from "../../../assets/man_and_woman.png";
+import "../Index.css";
+import { Link } from "react-router-dom";
+import ProjectsComponent from "../../../components/projects_component/ProjectsComponent";
+import LineChart from "../../../components/LineChart";
+
+const UserDashboardHome = ({ full }) => {
+    const val = ["morning","afternoon","evening","night"];
+    const getGreeting = () => {
+        const hr = new Date().getHours();
+        if(hr < 12) return 0;
+        else if(hr >= 12 && hr < 17) return 1;
+        else if(hr >= 17 && hr < 21) return 2;
+        else return 3;
+    }
+    const greeting = val[getGreeting()];
+    const Data = [
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand...",
+            points: 200,
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand...",
+            points: 200,
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand...",
+            points: 200,
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand...",
+            points: 200,
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand...",
+            points: 200,
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand...",
+            points: 200,
+        }
+    ];
+    const Bardata = {
+        labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+        data: [18,22,16,24,2,12,17,3,5,10,8,9],
+        label: "Earnings"
+    }
+    return (
+        <div className={full ? "user_dash_home" : "user_dash_home_full"}>
+            <div className="user_dash_home_wrapper">
+                <div className="user_dash_home_content">
+                    <h1>Hi, Ibukun 👋🏼</h1>
+                    <span className="big" style={{marginTop: "15px", color: "#8E8E8E"}}>
+                        Good {greeting}, Welcome to Yaarnbox Max
+                    </span>
+                    <div className="user_dash_home_nocontent">
+                        <div className="user_dash_main_contents">
+                            {!Data && 
+                                <div className="home_nocontent">
+                                    <img src={manSearching} />
+                                    <span>No Research</span>
+                                </div>
+                            }
+                            {Data && 
+                                <div className="user_dash_home_withcontents">
+                                    <div className="withcontents_top">
+                                        <span className="big">My Research invitations</span>
+                                        <Link to="/user-dashboard/research" className="light_thin"
+                                        style={{textDecoration: "none"}}>See all</Link>
+                                    </div>
+                                    <div className="WT_scroll">
+                                        <ul className="withcontents_main">
+                                            {Data.map((val, idx) => (
+                                                <li key={idx}>
+                                                    <ProjectsComponent 
+                                                    data={val} type={"user"} 
+                                                    link={"/user-dashboard/research/participate"}
+                                                    />
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    {/* <div className="withcontents_base"></div> */}
+                                </div>
+                            }
+                        </div>
+                        <div className="user_dash_main_contents">
+                            {Data && 
+                                <div className="user_dash_home_charts">
+                                    <div className="user_dash_home_charts_top">
+                                        <span className="big">My Earning</span>
+                                        <Link to="/user-dashboard/wallet" className="light_thin"
+                                        style={{textDecoration: "none"}}>
+                                            Go to wallet
+                                        </Link>
+                                    </div>
+                                    <div className="user_dash_home_charts_main">
+                                        <div className="user_dash_chart_top">
+                                            <div className="total_earnings">
+                                                <span style={{color: "#0B1354"}}>598</span>
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <circle cx="12" cy="12" r="12" fill="#BDBDBD"/>
+                                                    <rect x="10" y="9.33337" width="3.99999" height="10.6666" rx="2" fill="white"/>
+                                                    <rect x="10" y="4" width="3.99999" height="3.99999" rx="2" fill="white"/>
+                                                </svg>
+                                                {/* <span style={{marginLeft: "15px"}}>inf</span> */}
+                                            </div>
+                                            <span className="earning_small">
+                                                Total points earned
+                                            </span>
+                                        </div>
+                                        <div className="user_dash_chart">
+                                            <LineChart type="line" data={Bardata} />
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        {/* <div className="user_dash_main_contents"></div> */}
+                    </div> 
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default UserDashboardHome;

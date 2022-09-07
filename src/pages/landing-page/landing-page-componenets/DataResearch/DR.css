@@ -1,6 +1,6 @@
 .LP_DR {
     background: #FFFFFF;
-    padding: 30px 0px;
+    padding: 60px 0px;
     overflow-x: hidden;
     /* width: 90vw; */
 }
@@ -22,7 +22,7 @@
     display: grid;
     grid-template-columns: 45% 45%;
     grid-template-rows: auto auto;
-    row-gap: 0px;
+    row-gap: 50px;
     column-gap: 10%;
 }
 .LP_DR_lists > div,
@@ -32,10 +32,10 @@
 }
 .LP_DR_img img {
     width: auto;
-    height: 350px;
+    height: 300px;
     object-fit: cover;
     padding: 0px;
-    margin-left: -40px;
+    margin-left: 0px;
 }
 div .LP_DR_txt {
     width: 100%;
@@ -53,7 +53,7 @@ div .LP_DR_txt {
 
 @media screen and (min-width: 1025px) {
     .LP_DR_txt .LP_buttons {
-        margin-top: 100px !important;
+        margin-top: 80px !important;
     }
     .LP_DR_txt .LP_small_thick {
         font-size: 17px !important;
@@ -76,7 +76,7 @@ div .LP_DR_txt {
     }
     .LP_DR_img img {
         width: auto;
-        height: auto;
+        height: 300px;
     }
     .LP_DR .LP_DR_lists {
         display: flex;
@@ -92,7 +92,7 @@ div .LP_DR_txt {
     }
     div .LP_DR_txt {
         width: 100%;
-        margin-top: 20px;
+        margin-top: 40px;
     }
     .LP_DR_txt {
         margin-top: 50px;
@@ -103,9 +103,9 @@ div .LP_DR_txt {
         margin-left: 10px;
         margin-top: 30px;
     }
-    #data_mining {
+    /* #data_mining {
         margin-top: 30px;
-    }
+    } */
     #sec_img {
         margin-top: 40px;
     }
