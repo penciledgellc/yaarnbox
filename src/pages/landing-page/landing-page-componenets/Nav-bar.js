@@ -8,7 +8,7 @@ const Navbar = ({ full, toggleNav }) => {
     const [products, setProducts] = useState(false);
     const list = [
         "Survey & Questionnaire forms", "Polls and trivia forms",
-        "Polls and trivia forms", "Video conferencing ",
+        "Video conferencing ",
         "Chat rooms ", "Data analytics"
     ];
     const navigate = useNavigate();

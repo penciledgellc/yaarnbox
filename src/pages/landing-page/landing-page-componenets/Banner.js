@@ -15,7 +15,7 @@ const LP_Banner = () => {
             <div className="LP_Banner_content">
                 <div className="LP_Banner_left">
                     <h1 className="LP_big">1-single platform to ease consumer data research</h1>
-                    <span className="LP_med_thin">
+                    <span className="LP_med_thin thin__Font">
                         A fully automated market research tool, 
                         for easy and seamless data collection, translation & analytics.
                     </span>
