@@ -351,7 +351,7 @@ const CreateProject = ({ viewProgress }) => {
                     console.log(data)
 
                     if (createData.projectType === "surveys") {
-                        createNewSurvey(data, token, "6307f0983afa764846f7754e").then(res => {
+                        createNewSurvey(data, token, createData.project_id).then(res => {
                             console.log(res.data);
                             setLoading(false);
                             toast.success("Successfully created survey!");
