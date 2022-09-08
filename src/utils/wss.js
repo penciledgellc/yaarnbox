@@ -80,6 +80,15 @@ export const connectWithSocketIOServer = (store,dispatch,user) => {
     })
   })
 
+  socket.on("group-message",data=>{
+    const {messageHistory} = data;
+    console.log("group-message-->",messageHistory)
+    dispatch({
+      type:meetActions.SET_MESSAGES,
+      payload:messageHistory
+    })
+  })
+
 
 
 };
@@ -116,6 +125,8 @@ export const sendDirectMessage = (data) => {
   console.log(data)
   socket?.emit("direct-message", data);
 };
+
+export const sendGroupMessage = data => socket.emit("group-message",data)
 
 // export const getMessages = data => {
 //   socket.emit("get-messages",data)

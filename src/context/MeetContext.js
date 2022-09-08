@@ -42,11 +42,6 @@ case meetActions.SET_PARTICIPANTS:
         ...state,
         participants:action.payload 
     }
-case meetActions.SET_MESSAGES:
-      return {
-        ...state,
-        messages: action.payload,
-      };
 case meetActions.SET_SOCKET_ID:
     return {
         ...state,
@@ -64,9 +59,10 @@ case meetActions.SET_IDENTITY:
         identity:action.payload
     }
 case meetActions.SET_MESSAGES:
+    console.log(action.payload)
     return {
         ...state,
-        messages:action.payload
+        messages:[...state.messages,action.payload]
     }
 case meetActions.SET_ACTIVE_CONVERSATION:
     return{

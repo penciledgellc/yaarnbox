@@ -4,13 +4,31 @@ import "./Groupchat.css";
 import "../Chat.css";
 import { sendMessageUsingDataChannel } from "../../../../../../utils/webRTCHandler";
 import { MeetingContext } from "../../../../../../context/MeetContext";
+import { useEffect } from "react";
+import { sendGroupMessage } from "../../../../../../utils/wss";
+import { UserContext } from "../../../../../../context/UserContext";
 
 const Groupchat = ({ Groupmessages }) => {
     const [message,setMessage] = useState('')
-const {meet,meetDispatch} = useContext(MeetingContext)
+     //const [messages,setMessages] = useState([])
+const {meet:{roomId,messages,participants},meetDispatch} = useContext(MeetingContext)
+const {userTokenDetails} = useContext(UserContext)
+
+// useEffect(()=>{
+//     if(stateMessages.length>=0){
+//         setMessages(stateMessages)
+//     }
+// },[stateMessages])
+
+
+const user = participants.find(p=>p.user===userTokenDetails.id);
 
 function handleSendGroupMessage(){
-sendMessageUsingDataChannel(message,meet,meetDispatch)
+sendGroupMessage({
+    content:message,
+    room:roomId,
+user:user.user
+})
 setMessage('')
 }
 
@@ -30,17 +48,17 @@ const handleKeyPressed = (event) => {
             <div className="GC_messages_wrapper">
                 <div className="GC_messages_content">
                     <ul className="GC_messages_lists">
-                        {Groupmessages.map((val, idx) => (
+                        {messages.map((val, idx) => (
                             <li className="GC_message_list" key={idx}
                             style={{
                                 display: "flex",
-                                justifyContent: val?.messageCreatedByMe?"flex-end":"flex-start"
+                                justifyContent: val?.user===user.user?"flex-end":"flex-start"
                             }}>
                                 <div className="message_content">
-                                    {((idx==0)||(idx>0 && Groupmessages[Math.max(0,idx-1)].sender!==val.sender)) &&
+                                    {((idx==0)||(idx>0 && messages[Math.max(0,idx-1)].user!==val.user)) &&
                                         <span className="message_sender"
                                         style={{color: Colors[Math.floor(Math.random()*2)]}}>
-                                            {val.sender}
+                                            {val.name}
                                         </span>
                                     }
                                     <span className="message_value">{val.content}</span>
