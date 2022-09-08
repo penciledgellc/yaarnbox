@@ -1,0 +1,112 @@
+.LP_DR {
+    background: #FFFFFF;
+    padding: 60px 0px;
+    overflow-x: hidden;
+    /* width: 90vw; */
+}
+.LP_DR .LP_DR_content {
+    width: 90%;
+    height: auto;
+}
+.LP_DR_content, .LP_DR_txt {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.LP_DR_content {
+    align-items: center;
+}
+.LP_DR .LP_DR_lists {
+    width: 100%;
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 45% 45%;
+    grid-template-rows: auto auto;
+    row-gap: 50px;
+    column-gap: 10%;
+}
+.LP_DR_lists > div,
+.LP_DR_img {
+    display: flex;
+    justify-content: flex-start;
+}
+.LP_DR_img img {
+    width: auto;
+    height: 300px;
+    object-fit: cover;
+    padding: 0px;
+    margin-left: 0px;
+}
+div .LP_DR_txt {
+    width: 100%;
+    height: auto;
+}
+.LP_DR_content .LP_big {
+    font-size: 45px;
+}
+.LP_DR_txt .LP_med_thick {
+    margin-top: 15px;
+}
+.LP_DR_txt .LP_small_thin {
+    margin-top: 15px !important;
+}
+
+@media screen and (min-width: 1025px) {
+    .LP_DR_txt .LP_buttons {
+        margin-top: 80px !important;
+    }
+    .LP_DR_txt .LP_small_thick {
+        font-size: 17px !important;
+        /* 16 */
+    }
+    .LP_DR_txt .LP_small_thin {
+        margin-top: 8px !important;
+        font-size: 16px;
+        /* 15 */
+    }
+    .LP_DR_txt .LP_med_thick {
+        font-size: 28px !important;
+        /* 21 */
+        line-height: 4rem;
+    }
+}
+@media screen and (max-width: 770px) {
+    .LP_DR_txt .LP_med_thick {
+        text-align: center;
+    }
+    .LP_DR_img img {
+        width: auto;
+        height: 300px;
+    }
+    .LP_DR .LP_DR_lists {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+        align-items: center;
+    }
+    .LP_DR_lists > div {
+        width: 90%;
+    }
+    .LP_DR_lists {
+        margin-top: 20px;
+    }
+    div .LP_DR_txt {
+        width: 100%;
+        margin-top: 40px;
+    }
+    .LP_DR_txt {
+        margin-top: 50px;
+        align-items: center;
+    }
+    .LP_DR_img img {
+        width: 100%;
+        margin-left: 10px;
+        margin-top: 30px;
+    }
+    /* #data_mining {
+        margin-top: 30px;
+    } */
+    #sec_img {
+        margin-top: 40px;
+    }
+}

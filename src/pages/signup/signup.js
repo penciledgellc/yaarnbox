@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Banner from "../../components/Banner/Banner";
 import { Link, useNavigate } from "react-router-dom";
+import logo from "../../assets/yaarnbox-dark.png";
 import "./signup.css";
 import {register} from "../../services/userService";
 import { toast } from "react-toastify";
@@ -27,6 +28,7 @@ const navigate = useNavigate()
 
     function handleFormSubmit(e){
         e.preventDefault()
+        return toast.info("Still in development")
         register(user).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")
@@ -43,7 +45,7 @@ const navigate = useNavigate()
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <span>Yaarnbox</span>
+                        <img src={logo} />
                     </div>
                     <h2>Create an account</h2>
                     <span className="small_light"

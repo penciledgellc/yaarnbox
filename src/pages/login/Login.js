@@ -5,6 +5,7 @@ import "./styles.css";
 import {login} from "../../services/userService";
 import {UserContext, USER_TOKEN, yaarnBoxMaxToken} from "../../context/UserContext"
 import { toast } from "react-toastify";
+import logo from "../../assets/yaarnbox-dark.png";
 
 const Login = () => {
 
@@ -29,8 +30,9 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
         setUser(details)
     }
 
-    function handleFormSubmit(e){
+    function handleFormSubmit(e){    
         e.preventDefault()
+        return toast.info("Still in development")
         login(user).then(res=>{
             console.log(res)
 
@@ -64,7 +66,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <span>Yaarnbox</span>
+                        <img src={logo} />
                     </div>
                     <h2>Login to your account</h2>
                     <span className="small_light"

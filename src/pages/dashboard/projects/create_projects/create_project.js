@@ -1,6 +1,8 @@
 import React, { useState, useRef } from "react";
 import "./create_project.css";
+import "../projects.css";
 import Breadcrumb from "../../../../components/Breadcrumb/Breadcrumb";
+import ProgressSidebar from "../../../../layout/progress_sidebar/progress_sidebar";
 import { Routes, Route, Link, useNavigate } from "react-router-dom";
 import Button from "../../../../components/Button/Button";
 import CreatePage1 from "./createPages/Page1";
@@ -10,7 +12,7 @@ import CreateForm from "./createPages/Page4";
 import CreateInvite from "./createPages/Invite";
 import CreateSuccess from "./createPages/Success";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
-import { createNewPoll, createNewProject, createNewTrivia } from "../../../../services/userService";
+import { createNewPoll, createNewProject, createNewQuestionnaire, createNewSurvey, createNewTrivia } from "../../../../services/userService";
 import { yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { toast } from "react-toastify";
 import FormTemplate from "./createPages/formTemplate";
@@ -18,7 +20,7 @@ import { useProjectsContext } from "../../../../context/ProjectsContext";
 import NewForm from "./createPages/newForm/newForm";
 
 
-const CreateProject = ({ viewProgress }) => {
+const CreateProject = () => {
     
     const path = window.location.pathname;
     const navigate = useNavigate();
@@ -34,6 +36,10 @@ const CreateProject = ({ viewProgress }) => {
             ...createData,
             [name]: value
         })
+    }
+    const [viewProgress, setViewProgress] = useState(true);
+    const toggleProgressView = () => {
+        setViewProgress(!viewProgress);
     }
     const updateNextRoute = (val) => {
         setNextRoute(val);
@@ -101,7 +107,7 @@ const CreateProject = ({ viewProgress }) => {
                 return
 
             case "/dashboard/projects/create/3":
-                toast.info("Still currently in development");
+                // toast.info("Still currently in development");
                 setLoading(false);
                 return
 
@@ -119,49 +125,264 @@ const CreateProject = ({ viewProgress }) => {
                     return navigate(-1);
                 }
 
-                if (createData.projectType === "trivias" || createData.projectType === "polls") {
-                    if (!createData.project_id) {
-                        setLoading(false);
-                        toast.info("No project selected.");
-                        return navigate("/dashboard/projects/create");
-                    }
+                if (!createData.project_id) {
+                    setLoading(false);
+                    toast.info("No project selected.");
+                    return navigate("/dashboard/projects/create");
+                }
 
-                    const formData = createData.formData;
-                    
-                    if (!createData.formData) {
-                        setLoading(false);
-                        return toast.info("Please create a form before proceeding");
+                const formData = createData.formData;
+                const headers = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "H1")).flat();
+                const options = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "DIV")).flat();
+                const radioOptions = options.map(option => Array.from(option.childNodes)).flat().map(childNode => Array.from(childNode.childNodes)).flat().filter(node => node.type === "radio");
+                const labelElems = formData.map(elem => Array.from(elem.childNodes).find(elem => elem.nodeName === "LABEL")).flat().map(elem => elem !== undefined ? elem : "");
+                const textElems = formData.filter(elem => elem.classList[1] === "text");
+                const textAreaElems = formData.filter(elem => elem.classList[1] === "textarea");
+                const ratingElems = formData.filter(elem => elem.classList[1] === "range");
+                const checkboxElems = formData.filter(elem => elem.classList[1] === "checkbox");
+                const newRadioElems = formData.filter(elem => elem.classList[1] === "radio");
+                
+                function getIndexes(arr, val) {
+                    var indexes = [], i;
+                    for(i = 0; i < arr.length; i++) {
+                        if (arr[i] !== val)
+                        indexes.push(i);
                     }
+                    return indexes;
+                }
 
-                    const headers = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "H1")).flat();
-                    const paragraphs = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "P")).flat();
-                    const options = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "DIV")).flat();
-                    const radioOptions = options.map(option => Array.from(option.childNodes)).flat().map(childNode => Array.from(childNode.childNodes)).flat().filter(node => node.type === "radio");
-                    const labelElems = formData.map(elem => Array.from(elem.childNodes).find(elem => elem.nodeName === "LABEL")).flat().map(elem => elem !== undefined ? elem : "");
+                const foundIndexes = getIndexes(labelElems, "")
+                const formElemWithLabels = formData.filter((elem, index) => foundIndexes.includes(index));
+                
+                if (headers.length === 0) {
+                    setLoading(false);
+                    if (createData.projectType === "polls") return toast.info("Please add a title for your poll by adding a 'Heading' element.");
+                    if (createData.projectType === "surveys") return toast.info("Please add a title for your survey by adding a 'Heading' element.");
+                    if (createData.projectType === "questionnaire") return toast.info("Please add a title for your questionnaire by adding a 'Heading' element.");
                     
-                    function getIndexes(arr, val) {
-                        var indexes = [], i;
-                        for(i = 0; i < arr.length; i++) {
-                            if (arr[i] !== val)
-                            indexes.push(i);
+                    return toast.info("Please add a title for your trivia by adding a 'Heading' element")
+                }
+
+                if (headers.length > 1) {
+                    setLoading(false);
+                    if (createData.projectType === "polls") return toast.info("You can only have one 'Heading' element per poll.");
+                    if (createData.projectType === "surveys") return toast.info("You can only have one 'Heading' element per survey.");
+                    if (createData.projectType === "questionnaire") return toast.info("You can only have one 'Heading' element per questionnaire.");
+                    
+                    return toast.info("You can only have one 'Heading' element per trivia.");
+                }
+                
+                if (!createData.formData) {
+                    setLoading(false);
+                    return toast.info("Please create a form before proceeding");
+                }
+
+                if (createData.projectType === "surveys" || createData.projectType === "questionnaire") {
+                    const allQuestions = [];
+                    let questionFormat = {};
+
+                    const checkForChildElem = (parentField) => {
+                        const childQuestionFormat = {};
+
+                        const isChildQuestionTextArea = textAreaElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.nodeName === "TEXTAREA" && elem.dataset.parentField === parentField && elem);
+                        const isChildQuestionText = textElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "text" && elem.dataset.parentField === parentField && elem);
+                        const isChildQuestionRating = ratingElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "range" && elem.dataset.parentField === parentField && elem);
+                        const isChildQuestionRadio = newRadioElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
+                        const isChildQuestionCheckbox = checkboxElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
+                        
+                        if (isChildQuestionText.length !== 0) {
+                            const question = Array.from(isChildQuestionText[0].parentElement.childNodes)[0].innerText;
+                            childQuestionFormat.text = question;
+                            childQuestionFormat.type = "singleOpen";
+                            return childQuestionFormat;
                         }
-                        return indexes;
+                        if (isChildQuestionTextArea.length !== 0) {
+                            const question = Array.from(isChildQuestionTextArea[0].parentElement.childNodes)[0].innerText;
+                            childQuestionFormat.text = question;
+                            childQuestionFormat.type = "multipleOpen";
+                            return childQuestionFormat;
+                        }
+                        if (isChildQuestionRating.length !== 0) {
+                            const question = Array.from(isChildQuestionRating[0].parentElement.childNodes)[0].innerText;
+                            childQuestionFormat.text = question;
+                            childQuestionFormat.type = "rating";
+                            return childQuestionFormat;
+                        }
+                        if (isChildQuestionRadio.length !== 0) {
+                            const radioItems = Array.from(isChildQuestionRadio[0].parentElement.childNodes);
+                            const question = radioItems[1].innerText;
+                            const options = Array.from(radioItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
+                            childQuestionFormat.text = question;
+                            childQuestionFormat.type = "singleChoice";
+                            childQuestionFormat.options = options;
+                            return childQuestionFormat;
+                        }
+                        if (isChildQuestionCheckbox.length !== 0) {
+                            const checkboxItems = Array.from(isChildQuestionCheckbox[0].parentElement.childNodes);
+                            const question = checkboxItems[1].innerText;
+                            const options = Array.from(checkboxItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "checkbox").map(item => item.value);
+                            childQuestionFormat.text = question;
+                            childQuestionFormat.type = "multipleChoice";
+                            childQuestionFormat.options = options;
+                            return childQuestionFormat;
+                        }
+                        return childQuestionFormat;
                     }
 
-                    const foundIndexes = getIndexes(labelElems, "")
-                    const formElemWithLabels = formData.filter((elem, index) => foundIndexes.includes(index));
+                    textAreaElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const textarea = elemNodes.filter(node => node.nodeName === "TEXTAREA")[0]
+                        const hasChildQuestion = textarea.dataset.hasChild;
+                        const isChildQuestion = textarea.dataset.isChild;
+                        const field = textarea.dataset.field;
+
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "multipleOpen";
+
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestion = checkForChildElem(field);
+                            questionFormat.childQuestion = foundChildQuestion;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    });
+
+                    textElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const textInput = elemNodes.filter(node => node.type === "text")[0];
+                        const hasChildQuestion = textInput.dataset.hasChild;
+                        const isChildQuestion = textInput.dataset.isChild;
+                        const field = textInput.dataset.field;
+
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "singleOpen";
+
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestion = checkForChildElem(field);
+                            questionFormat.childQuestion = foundChildQuestion;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    });
+
+                    ratingElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const ratingInput = elemNodes.filter(node => node.type === "range")[0];
+                        const hasChildQuestion = ratingInput.dataset.hasChild;
+                        const isChildQuestion = ratingInput.dataset.isChild;
+                        const field = ratingInput.dataset.field;
+
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "rating";
+
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestion = checkForChildElem(field);
+                            questionFormat.childQuestion = foundChildQuestion;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    });
+
+                    newRadioElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const hiddenInput = elemNodes.filter(node => node.type === "hidden")[0];
+                        const hasChildQuestion = hiddenInput.dataset.hasChild;
+                        const isChildQuestion = hiddenInput.dataset.isChild;
+                        const field = hiddenInput.dataset.field;
+                        const options = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
+                        
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "singleChoice";
+                        questionFormat.options = options;
+
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestion = checkForChildElem(field);
+                            questionFormat.childQuestion = foundChildQuestion;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    })
+
+                    checkboxElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const hiddenInput = elemNodes.filter(node => node.type === "hidden")[0];
+                        const hasChildQuestion = hiddenInput.dataset.hasChild;
+                        const isChildQuestion = hiddenInput.dataset.isChild;
+                        const field = hiddenInput.dataset.field;
+                        const options = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "checkbox").map(item => item.value);
+                        
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "multipleChoice";
+                        questionFormat.options = options;
+
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestion = checkForChildElem(field);
+                            questionFormat.childQuestion = foundChildQuestion;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    });
                     
-                    if(headers.length === 0) {
-                        setLoading(false);
-                        if (createData.projectType === "polls") return toast.info("Please add a title for your poll by adding a 'Heading' element.");
-                        return toast.info("Please add a title for your trivia by adding a 'Heading' element")
+                    const data = {
+                        title: headers[0].innerText,
+                        questions: allQuestions,
                     }
 
-                    if (headers.length > 1) {
-                        setLoading(false);
-                        if (createData.projectType === "polls") return toast.info("You can only have one 'Heading' element per poll.");
-                        return toast.info("You can only have one 'Heading' element per trivia.");
+                    console.log(data)
+
+                    if (createData.projectType === "surveys") {
+                        createNewSurvey(data, token, createData.project_id).then(res => {
+                            console.log(res.data);
+                            setLoading(false);
+                            toast.success("Successfully created survey!");
+                            navigate(forwardPath);
+                        }).catch(err => {
+                            toast.error(err.response.data ? err.response.data : err.message);
+                            setLoading(false);
+                        })
+                        return
                     }
+
+                    // questionnaires
+                    createNewQuestionnaire(data, token, createData.project_id).then(res => {
+                        console.log(res.data);
+                        setLoading(false);
+                        toast.success("Successfully created questionnaire!");
+                        navigate(forwardPath);
+                    }).catch(err => {
+                        toast.error(err.response.data ? err.response.data : err.message);
+                        setLoading(false);
+                    })
+                    return
+                }
+
+                if (createData.projectType === "trivias" || createData.projectType === "polls") {
 
                     if (createData.projectType === "polls") {
 
@@ -175,7 +396,7 @@ const CreateProject = ({ viewProgress }) => {
                             toast.success("Successfully created poll!");
                             navigate(forwardPath);
                         }).catch(err => {
-                            toast.error(err.response.data);
+                            toast.error(err.response.data ? err.response.data : err.message);
                             setLoading(false);
                         })
                         return
@@ -221,7 +442,7 @@ const CreateProject = ({ viewProgress }) => {
                         toast.success("Successfully created trivia!");
                         navigate(forwardPath);
                     }).catch(err => {
-                        toast.error(err.response.data);
+                        toast.error(err.response.data ? err.response.data : err.message);
                         setLoading(false);
                     })
                 }
@@ -236,8 +457,8 @@ const CreateProject = ({ viewProgress }) => {
     }
     
     return (
-        <div className={viewProgress ? "create_projects" : "create_projects_full"}>
-            <div className="create_projects_wrapper">
+        <div className="create_projects">
+            <div className={`create_projects_wrapper${viewProgress?"":"_full"}`}>
                 <div className="create_projects_content">
                     <Breadcrumb clicked={"new"} />
                     <h1>Create a project</h1>
@@ -396,9 +617,19 @@ const CreateProject = ({ viewProgress }) => {
                     </div>
                 </div>
             </div>
-            {/* // <div className="create_projects_PS">
-            //     <ProgressSidebar />
-            // </div> */}
+            <div 
+            className={viewProgress ? "PSD_toggler_full" : "PSD_toggler"}
+            onClick={() => setViewProgress(!viewProgress)}>
+                <svg width="25" height="20" viewBox="0 0 25 20" fill="none" 
+                xmlns="http://www.w3.org/2000/svg">
+                    <rect width="20" height="2" fill="white"/>
+                    <rect y="8" width="20" height="2" fill="white"/>
+                    <rect y="16" width="20" height="2" fill="white"/>
+                </svg>
+            </div>
+            {viewProgress &&
+                <ProgressSidebar viewProgress={viewProgress} />
+            }
         </div>
     )
 }

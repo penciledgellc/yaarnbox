@@ -3,18 +3,18 @@ header {
     position: relative;
     z-index: 1;
     /* overflow-x: hidden; */
-    box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 3px 3px rgba(0, 0, 0, 0.2);
 }
 .header {
     width: 100%;
-    height: auto;
+    height: 100px;
     box-sizing: border-box;
     padding: 20px 40px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: #FEFEFE;
-    box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.2);
 }
 .notifications {
     width: 300px;
@@ -111,7 +111,17 @@ header {
     display: flex;
     align-items: center;
 }
-.header_left .message, .header_right .avatar {
+.header_left .message {
+    width: 150px;
+    /* background-color: red; */
+    height: 90px;
+}
+.message img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.header_right .avatar {
     width: 50px;
     height: 50px;
     border-radius: 50%;
@@ -175,14 +185,30 @@ header {
     height: 80%;
 }
 @media screen and (max-width: 500px) {
+    .header_left .message {
+        width: 120px;
+    }
     .header {
         padding: 20px 10px;
     }
     .header_input {
-        width: 9rem;
+        width: 13rem;
+    }
+}
+@media screen and (max-width: 429px) {
+    .header_left .message {
+        width: 100px;
+        /* background-color: red; */
+        height: 90px;
+    }
+    .header_input, .hamburger {
+        margin-left: 5px;
     }
 }
 @media screen and (max-width: 380px) {
+    .header_left .message {
+        width: 100px;
+    }
     .header_input {
         width: 6rem;
     }

@@ -118,7 +118,8 @@ const ProjectsView = ({ viewProgress }) => {
                                         className={gridForm?"Projects_lists":"Projects_lists_full"}>
                                             {Val.map((val, idx) => (
                                                 <li className="Projects_list" key={idx}>
-                                                    <ProjectsComponent data={val} />
+                                                    <ProjectsComponent data={val} 
+                                                    link={"/dashboard/projects/view"} />
                                                 </li>
                                             ))}
                                         </ul>
@@ -127,7 +128,7 @@ const ProjectsView = ({ viewProgress }) => {
                             </div>
                         </div>
                     </div>
-                    <div className="pagination">
+                    <div className="my_pagination">
                         <CustomPagination len={currentData.length} handleScroll={handleScroll} />
                     </div>
                 </div>

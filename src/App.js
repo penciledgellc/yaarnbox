@@ -11,6 +11,8 @@ import { getUserProfile } from "./services/userService";
 import { UserContext,yaarnBoxMaxToken,USER_PROFILE} from "./context/UserContext";
 import WorkspaceSetup from "./pages/workspace_setup/workspace_setup";
 import { ProjectsContextProvider } from "./context/ProjectsContext";
+import LandingPage from "./pages/landing-page/LandingPage";
+import UserDashboard from "./pages/User/Index";
 
 function App() {
 // const {userDispatch,userTokenDetails} = useContext(UserContext)
@@ -34,11 +36,13 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/*" element={<LandingPage />} />
         <Route path="/dashboard/*" element={ 
           <ProjectsContextProvider>
             <Dashboard />
           </ProjectsContextProvider>
         } />
+        <Route path="/user-dashboard/*" element={<UserDashboard />} />
         <Route path="/account_setup" element={<AccountSetup />} />
         <Route path="/verify-account" element={<EmailVerify />}>
           <Route path=":verificationCode" element={<EmailVerify />} />

@@ -3,8 +3,11 @@ import ProgressSidebar from "../../../layout/progress_sidebar/progress_sidebar";
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import "../dashboard.css";
 import "./projects.css";
+import Views from "./View/View";
 import CreateProject from "./create_projects/create_project";
 import ProjectsView from "./projects_view/Projects";
+import VC from "../videoConferencing/VC";
+import QualView from "./Qualitative_view/qualView";
 
 
 const Projects = ({ full }) => {
@@ -29,26 +32,25 @@ const Projects = ({ full }) => {
             <Routes>
                 <Route 
                 path="/" 
-                element={<ProjectsView viewProgress={viewProgress}/>} 
+                element={<ProjectsView />} 
                 />
                 <Route 
                 path="/create/*" 
-                element={<CreateProject viewProgress={viewProgress} />} 
+                element={<CreateProject />} 
+                />
+                <Route
+                path="/view/*"
+                element={<Views />}
+                />
+                <Route
+                path="/qualitative-view/*"
+                element={<QualView />}
+                />
+                <Route
+                path="/video-conference"
+                element={<VC />}
                 />
             </Routes>
-            <div 
-            className={viewProgress ? "PSD_toggler_full" : "PSD_toggler"}
-            onClick={() => setViewProgress(!viewProgress)}>
-                <svg width="25" height="20" viewBox="0 0 25 20" fill="none" 
-                xmlns="http://www.w3.org/2000/svg">
-                    <rect width="20" height="2" fill="white"/>
-                    <rect y="8" width="20" height="2" fill="white"/>
-                    <rect y="16" width="20" height="2" fill="white"/>
-                </svg>
-            </div>
-            {viewProgress &&
-                <ProgressSidebar viewProgress={viewProgress} />
-            }
         </div>
     )
 }
