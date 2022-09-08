@@ -28,23 +28,23 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     ], []);
 
     const inputFormItems = useMemo(() => [
-        { class: "textfield", text: "Text Field" },
-        { class: "textarea", text: "Text Area" },
+        { class: "textfield", text: "Single Open" },
+        { class: "textarea", text: "Multiple Open" },
         // { class: "select", text: "Select" },
-        { class: "radio", text: "Radio Button" },
-        { class: "checkbox", text: "Checkbox" },
+        { class: "radio", text: "Single Choice" },
+        { class: "checkbox", text: "Multiple Choice" },
         { class: "range", text: "Rating" },
     ], []);
 
     const allItems = useMemo(() => [
         { class: "title", text: "Heading" },
         // { class: "paragraph", text: "Paragraph"},
-        { class: "textfield", text: "Text Field" },
-        { class: "textarea", text: "Text Area" },
+        { class: "textfield", text: "Single Open" },
+        { class: "textarea", text: "Multiple Open" },
         // { class: "select", text: "Select" },
         { class: "range", text: "Rating" },
-        { class: "radio", text: "Radio Button" },
-        { class: "checkbox", text: "Checkbox" },
+        { class: "radio", text: "Single Choice" },
+        { class: "checkbox", text: "Multiple Choice" },
         // { class: "email", text: "Email"},
         // { class: "number", text: "Number" },
         // { class: "password", text: "Password" },
