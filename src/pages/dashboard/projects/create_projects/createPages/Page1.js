@@ -121,6 +121,14 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
                 <div className="rich_text_editor_div"> 
                     <Editor
                     editorState={editorState}
+                    toolbar={{
+                        options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'history', 'colorPicker', 'fontFamily'],
+                        inline: { inDropdown: true },
+                        list: { inDropdown: true },
+                        textAlign: { inDropdown: true },
+                        link: { inDropdown: true },
+                        history: { inDropdown: true },
+                    }}
                     toolBarClassName="toolbarClassName"
                     wrapperClassName="wrapperClassName"
                     editorClassName="editorClassName"

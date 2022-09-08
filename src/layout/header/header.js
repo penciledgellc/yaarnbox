@@ -2,9 +2,9 @@ import React, { useContext, useState } from "react";
 import "./header.css";
 import { Link, useNavigate } from "react-router-dom";
 import image from "../../assets/Ellipse 5.png";
+import { toast } from "react-toastify";
+import { LOGOUT_USER, UserContext } from "../../context/UserContext";
 import logo from "../../assets/yaarnbox-dark.png";
-import {toast} from "react-toastify";
-import {UserContext,LOGOUT_USER} from "../../context/UserContext"
 
 const Header = ({ toggleSidebar, full }) => {
 

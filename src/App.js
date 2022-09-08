@@ -33,12 +33,12 @@ connectWithSocketIOServer(meet,meetDispatch,user)
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/dashboard/*" element={
+        <Route path="/*" element={<LandingPage />} />
+        <Route path="/dashboard/*" element={ 
           <ProjectsContextProvider>
             <Dashboard />
           </ProjectsContextProvider>
         } />
-        <Route path="/*" element={<LandingPage />} />
         <Route path="/user-dashboard/*" element={<UserDashboard />} />
         <Route path="/account_setup" element={<AccountSetup />} />
         <Route path="/verify-account" element={<EmailVerify />}>

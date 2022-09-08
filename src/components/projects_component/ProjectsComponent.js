@@ -14,13 +14,6 @@ const ProjectsComponent = ({ data, link, type }) => {
         <div className="PCs_container">
             <div className="PCs_content">
                 <span className="PCs_big">{data.title}</span>
-                {
-                    data.goal?.includes("<") ? 
-                    <span className="PCs_small" dangerouslySetInnerHTML={{__html: data.goal}}></span> :
-                    <span className="PCs_small">{data.goal}</span>
-                }
-                
-                <div className="PCs_button">View</div>
                 <span className="PCs_small">{data.desc}</span>
                 <div className="PCs_button" onClick={() => handleNav()}>
                     {type=="user"?"Participate":"View"}

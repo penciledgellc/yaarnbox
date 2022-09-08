@@ -59,6 +59,14 @@ export const getUsersDirectMessage = async(accountType,roomId,otherUser,token) =
 
 export const getTURNCredentials = async () => await http.get(`/get-turn-credentials`);
     
+export async function createNewQuestionnaire(data, token, projectId){
+    return await http.post(`/users/clients/project-questionnaire/${projectId}`, data, headers(token))
+}
+
+export async function createNewSurvey(data, token, projectId){
+    return await http.post(`/users/clients/project-survey/${projectId}`, data, headers(token))
+}
+
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}

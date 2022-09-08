@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Banner from "../../components/Banner/Banner";
-import { Link,useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import logo from "../../assets/yaarnbox-dark.png";
 import "./signup.css";
 import {register} from "../../services/userService";
 import { toast } from "react-toastify";
@@ -27,6 +28,7 @@ const navigate = useNavigate()
 
     function handleFormSubmit(e){
         e.preventDefault()
+        return toast.info("Still in development")
         register(user).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")

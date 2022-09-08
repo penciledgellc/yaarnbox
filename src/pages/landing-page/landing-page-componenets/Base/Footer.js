@@ -39,14 +39,14 @@ const Footer = () => {
                         </div>
                     </div>
                     <div className="LP_Footer_divs">
-                        <span className="LP_small_thick">Resources</span>
+                        {/* <span className="LP_small_thick">Resources</span>
                         <div className="LP_Footer_divs_lists">
                             <Link to="#" className="LP_Footer_link">Survery Template</Link>
                             <Link to="#" className="LP_Footer_link">Questionnaire Template</Link>
                             <Link to="#" className="LP_Footer_link">Trivia Templates</Link>
                             <Link to="#" className="LP_Footer_link">Polls Template</Link>
                             <Link to="#" className="LP_Footer_link">Blogs</Link>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>

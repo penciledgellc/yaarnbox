@@ -304,10 +304,10 @@
     list-style: none;
     padding: 0;
     margin-top: 15px;
-    display: grid !important;
+    /* display: grid !important;
     grid-template-columns: calc(50% - 19px) calc(50% - 19px);
     column-gap: 20px;
-    row-gap: 20px;
+    row-gap: 20px; */
 }
 .report_content_lists li {
     height: auto;
@@ -315,9 +315,13 @@
     justify-content: center;
     align-items: center;
     box-sizing: border-box;
-    padding: 40px;
+    padding: 60px 40px;
     border-radius: 10px;
     cursor: pointer;
+}
+.report_content_lists li:hover,
+.report_content_lists li:focus {
+    border-color: #0076F7 !important;
 }
 .report_content_list div {
     display: flex;
@@ -478,6 +482,17 @@
     height: 200px;
     margin-top: 20px;
 }
+.scratch___Options__Overlay {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    z-index: 9999;
+}
 .scratch__Options__Container {
     position: absolute;
     background-color: #fff;
@@ -490,6 +505,8 @@
     border-radius: 10px;
     box-shadow: 0 4px 2px #F2F2F2;
     animation: fadeIn 0.4s ease-in-out;
+    max-height: 90%;
+    overflow-y: auto;
 }
 .scratch__Options__Container span {
     display: block;
@@ -506,6 +523,10 @@
     margin-bottom: 4%;
     cursor: pointer;
     transition: 0.3s ease-in-out;
+}
+.scratch__Options__Container ul li:hover,
+.scratch___Options__Overlay ul li:focus {
+    border-color: #0076F7 !important;
 }
 .scratch__Options__Container ul li.disabled {
     cursor: not-allowed;
@@ -533,6 +554,10 @@
         width: 98%;
         margin-top : 10px;
     } 
+    .scratch__Options__Container {
+        padding: 4%;
+        width: 90%;
+    }
     .create_projects_content > h1 {
         font-size: 25px;
         line-height: 1.5rem;

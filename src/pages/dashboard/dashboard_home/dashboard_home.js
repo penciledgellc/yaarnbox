@@ -37,32 +37,6 @@ const DashboardHome = ({ full }) => {
     //         desc: "This research is for qualitative analysis of both brand..."
     //     }
     // ];
-    const Data = [
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        }
-    ];
     const Doughnutdata = {
         labels: ["Dano", "Peak", "Others"],
         data: [5, 12, 19],
@@ -110,7 +84,7 @@ const DashboardHome = ({ full }) => {
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
-                                            {Data.map((val, idx) => (
+                                            {projects.map((val, idx) => (
                                                 <li key={idx}>
                                                     <ProjectsComponent data={val} />
                                                 </li>

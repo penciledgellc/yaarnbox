@@ -8,7 +8,7 @@ const Navbar = ({ full, toggleNav }) => {
     const [products, setProducts] = useState(false);
     const list = [
         "Survey & Questionnaire forms", "Polls and trivia forms",
-        "Polls and trivia forms", "Video conferencing ",
+        "Video conferencing ",
         "Chat rooms ", "Data analytics"
     ];
     const navigate = useNavigate();
@@ -83,7 +83,7 @@ const Navbar = ({ full, toggleNav }) => {
                     </div>
                 </div>
                 <div className="LP_signin_signup">
-                    <div className="LP_signin">Signin</div>
+                    <div className="LP_signin" onClick={() => navigate("/login")}>Signin</div>
                     <div className="LP_buttons" onClick={() => navigate("/signup")}>Signup</div>
                 </div>
                 {/* </div> */}

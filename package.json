@@ -13,9 +13,15 @@
     "chart.js": "^3.9.1",
     "draft-js": "^0.11.7",
     "draftjs-to-html": "^0.9.1",
+<<<<<<< HEAD
     "jwt-decode": "^3.1.2",
     "moment": "^2.29.4",
     "process": "^0.11.10",
+=======
+    "jquery": "^3.6.1",
+    "jwt-decode": "^3.1.2",
+    "moment": "^2.29.4",
+>>>>>>> faf20165d08199c1fb2f3f61ee3074bad58f9f68
     "react": "^18.2.0",
     "react-chartjs-2": "^4.3.1",
     "react-context-devtool": "^2.0.3",
@@ -31,10 +37,14 @@
     "react-select": "^5.4.0",
     "react-slick": "^0.29.0",
     "react-toastify": "^9.0.8",
+<<<<<<< HEAD
     "redux-toolkit": "^1.1.2",
     "simple-peer": "^9.11.1",
     "slick-carousel": "^1.8.1",
     "socket.io-client": "^4.5.1",
+=======
+    "slick-carousel": "^1.8.1",
+>>>>>>> faf20165d08199c1fb2f3f61ee3074bad58f9f68
     "state-country": "^1.0.8",
     "web-vitals": "^2.1.4"
   },
