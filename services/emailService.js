@@ -14,6 +14,14 @@ function returnContent(){
                 redirectUrl:`${process.env.PROD_FRONTEND_URL}/verify-account/${content.verificationCode}`,
                 code:content.verificationCode,
             }
+        case "addParticipantMeeting":
+          return {
+            participant_name:content.participant_name,
+            redirectUrl:`${process.env.PROD_FRONTEND_URL}/join-meeting`,
+            roomId:content.roomId,
+            title:content.title,
+            moderator:content.moderator
+          }
     }
 }
 

@@ -18,6 +18,7 @@ const Room = require("../models/room")
 const RoomParticipant = require("../models/roomParticipants");
 const upload = require("../middlewares/upload")
 const DirectMessage = require('../models/directMessage');
+const emailService = require("../services/emailService")
 
         router.post("/signup", userAuth, async (req, res) => {
             const { error } = validateNewClient(req.body);
@@ -301,12 +302,41 @@ const DirectMessage = require('../models/directMessage');
             }
         })
 
-        router.get("/direct-message/:roomId/:otherUser",clientAuth,async(req,res)=>{
-            const user = await RoomParticipant.findOne({user:req.user.user._id,room:req.params.roomId});
-            if(!user) return;
-            const message = await DirectMessage.find({sender:user._id,receiver:otherUser,room:req.params.roomId})
-            if(message) return res.status(200).send(message)
+router.get("/get-participants/:email", clientAuth,async(req,res)=>{
+
+    const email = {
+        $regex:req.params.email,
+        $options:"i"
+     }
+     
+const users =await User.find({accountConfigured:true,accountVerified:true,accountType:"participant",email})
+if(!users) return res.status(404).send('User not found!')
+return res.status(200).send(users)
+})
+
+        router.post("/invite-to-room",clientAuth,async(req,res)=>{
+const {roomId,users} = req.body;
+
+const room = await Room.find({room:roomId}).populate("user",['name']);
+
+if(room){
+    users.map(user=>{
+        emailService(user.email,{ 
+            participant_name:user.name,
+            roomId,
+            title:room.title,
+            moderator: room.user.name
         })
+    })
+
+    return res.status(201).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
+}
+else{
+    return res.status(404).send('Room not found!')
+}
+        })
+
+
     module.exports = router;
 
 
