@@ -51,6 +51,10 @@ function closeModal() {
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 const {user:userInfo} = useContext(UserContext)
 // console.log(user)
+
+const emails = ["ddkdkd@fmff.com",
+"ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com",
+"ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com"]
     return (
         <>
         <div className="VC_top_container">
@@ -106,7 +110,33 @@ const {user:userInfo} = useContext(UserContext)
         style={customStyles}
         contentLabel="Example Modal"    
       >
-      <h1>invite participant</h1>
+          <h1>invite participant</h1>
+
+      <div  className="invite-section-1">
+      {emails.map(email=>
+      <div className="email-container">
+            <span>{email}</span>
+            <i>X</i>
+      </div>
+      )}
+      </div>
+
+<div className="invite-section-2">
+<input /> <button>Search</button>
+<br/>
+
+<div className="emails-list">
+<p>Search results: </p>
+{emails.map(email=>
+      <span>{email}</span>
+      )}
+</div>
+     
+</div>
+ 
+
+      
+      
       </Modal>
         </>
     )

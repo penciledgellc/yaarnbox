@@ -5,11 +5,7 @@ import "./styles.css";
 import {login} from "../../services/userService";
 import {UserContext, USER_TOKEN, yaarnBoxMaxToken} from "../../context/UserContext"
 import { toast } from "react-toastify";
-<<<<<<< HEAD
-import logo from "../../assets/logo.png";
-=======
 import logo from "../../assets/yaarnbox-dark.png";
->>>>>>> faf20165d08199c1fb2f3f61ee3074bad58f9f68
 
 const Login = () => {
 
@@ -70,12 +66,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-<<<<<<< HEAD
-                       <img src={logo} alt="" style={{width:"300px",marginLeft:"-25px"}}/>
-                        <span>Yaarnbox</span>
-=======
                         <img src={logo} />
->>>>>>> faf20165d08199c1fb2f3f61ee3074bad58f9f68
                     </div>
                     <h2>Login to your account</h2>
                     <span className="small_light"
