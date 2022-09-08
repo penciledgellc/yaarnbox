@@ -19,6 +19,16 @@ const RoomParticipant = require("../models/roomParticipants");
 const upload = require("../middlewares/upload")
 const DirectMessage = require('../models/directMessage');
 const emailService = require("../services/emailService")
+const {Project,validateProject} = require("../models/project");
+const {Survey,validateSurvey} = require("../models/survey");
+const {Poll,validatePoll} = require("../models/poll");
+const { Questionnaire, validateQuestionnaire } = require("../models/questionnaire");
+const {Trivia,validateTrivia} = require("../models/trivia");
+const { default: mongoose } = require("mongoose");
+const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
+const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
+const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../models/questionnaireQuestions");
+const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
 
         router.post("/signup", userAuth, async (req, res) => {
             const { error } = validateNewClient(req.body);
@@ -104,7 +114,17 @@ const emailService = require("../services/emailService")
                     isRoomHost: true
                 }).save()
 
-                console.log("roomParticipant-->", roomParticipant)
+    if (!req.body.questions) return res.status(400).send("'questions' required.");
+    
+    if (req.body.questions.length === 0) return res.status(400).send("No questions included.")
+    
+    /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
+    // try {
+    //     console.log(req.body.questions)
+    //     req.body.questions = req.body.questions.map(question => JSON.parse(question));
+    // } catch (error) {
+    //     return res.status(400).send("All items in 'questions' must be of type 'object'");
+    // }
 
                 const roomParticipants = await RoomParticipant.find({ roomId: room._id })
 

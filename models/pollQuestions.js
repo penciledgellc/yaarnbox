@@ -21,7 +21,7 @@ const pollChoiceSchema = new mongoose.Schema({
             required: true,
         }
     },
-});
+}, {timestamps: true});
 
 const PollChoice = new mongoose.model("survey-poll-choice", pollChoiceSchema);
 

@@ -13,7 +13,7 @@ const triviaQuestionsSchema = new mongoose.Schema({
         },
         options: [],
     },
-});
+}, {timestamps: true});
 
 const TriviaQuestion = new mongoose.model("survey-trivia-question", triviaQuestionsSchema);
 
