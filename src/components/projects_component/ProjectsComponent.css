@@ -18,7 +18,7 @@
     box-sizing: border-box;
     padding: 30px 0px;
 }
-.PCs_content {
+.PCs_content, .PCs_points {
     display: flex;
     flex-direction: column;
     align-content: space-around;
@@ -32,7 +32,7 @@
 }
 .PCs_button {
     justify-content: center;
-    padding: 15px 0px;
+    padding: 10px 0px;
     background: #D9D9D9;
     color: #8E8E8E;
     font-size: 15px;
@@ -85,4 +85,24 @@
     font-weight: 500;
     color: #8E8E8E;
     margin-top: 10px;
+    text-align: center;
+    line-height: 2rem !important;
+}
+.PCs_points {
+    align-items: center;
+    margin-top: 20px;
+}
+.PC_points_txt {
+    font-size: 16px;
+    font-family: SemiBold;
+}
+.PC_points_flex {
+    display: flex;
+    margin-top: 15px !important;
+} 
+.PC_points_flex span {
+    font-size: 15px;
+    margin-left: 0px;
+    margin-top: 3px;
+    font-weight: 600 !important;
 }

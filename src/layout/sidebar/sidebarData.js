@@ -22,7 +22,7 @@ const Data = [
         img: analytics
     },
     {
-        text: "Settings", link: "#",
+        text: "Settings", link: "/dashboard/settings",
         img: settings
     }
 ]
