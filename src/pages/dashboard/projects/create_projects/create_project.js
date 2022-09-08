@@ -119,11 +119,11 @@ const CreateProject = ({ viewProgress }) => {
                     return navigate(-1);
                 }
 
-                // if (!createData.project_id) {
-                //     setLoading(false);
-                //     toast.info("No project selected.");
-                //     return navigate("/dashboard/projects/create");
-                // }
+                if (!createData.project_id) {
+                    setLoading(false);
+                    toast.info("No project selected.");
+                    return navigate("/dashboard/projects/create");
+                }
 
                 const formData = createData.formData;
                 const headers = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "H1")).flat();
