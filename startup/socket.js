@@ -5,7 +5,7 @@ const { v4: uuidv4 } = require("uuid");
 const { isUserAllowed } = require("../utils/user");
 const DirectMessage = require("../models/directMessage"); 
 const RoomParticipant = require("../models/roomParticipants");
-
+const GroupMessage = require("../models/groupMessage")
 
 module.exports = async function(io,rooms,connectedUsers){
   // const rooms = await Room.find({})
@@ -197,6 +197,20 @@ const {isAuthor:isAuthor_2,content:content_2,name:name_2} = senderDirectMessage;
 };
 
 
+const groupMessageHandler = async (data,socket) =>{
+  const {content,room,user} = data;
+const roomParticipant = await RoomParticipant.findOne({user,room}).populate("user",["name"])
+if(roomParticipant){
+  const message = await new GroupMessage({content,room,user,isAuthor:true,name:roomParticipant.user.name}).save()
+  // socket.emit("group-message", {messageHistory:message})
+  const roomId = Object(room).toString()
+  io.to(roomId).emit("group-message", {messageHistory:message});
+  console.log("message--->",message)
+}else{
+  console.log("user-not-found")
+}
+}
+
 
 
     io.on("connection", (socket) => {
@@ -229,6 +243,11 @@ const {isAuthor:isAuthor_2,content:content_2,name:name_2} = senderDirectMessage;
 
         socket.on("get-messages", async data=>{
           await getMessages(data,socket.id)
+        })
+
+        socket.on("group-message",async(data)=>{
+          console.log("group-message-->",data)
+          await groupMessageHandler(data,socket)
         })
       });
 
