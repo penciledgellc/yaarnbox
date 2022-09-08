@@ -14,6 +14,8 @@ import { MeetingContext } from "./context/MeetContext";
 import { connectWithSocketIOServer } from "./utils/wss";
 import HomePage from "./pages/HomePage";
 import { UserContext } from "./context/UserContext";
+import LandingPage from "./pages/landing-page/LandingPage";
+import UserDashboard from "./pages/User/Index";
 
 function App() {
 const {meetDispatch,meet} = useContext(MeetingContext);
@@ -36,6 +38,8 @@ connectWithSocketIOServer(meet,meetDispatch,user)
             <Dashboard />
           </ProjectsContextProvider>
         } />
+        <Route path="/*" element={<LandingPage />} />
+        <Route path="/user-dashboard/*" element={<UserDashboard />} />
         <Route path="/account_setup" element={<AccountSetup />} />
         <Route path="/verify-account" element={<EmailVerify />}>
           <Route path=":verificationCode" element={<EmailVerify />} />

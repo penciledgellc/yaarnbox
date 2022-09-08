@@ -20,6 +20,8 @@ const onlyAudioConstraints = {
 
 let localStream;
 
+ export const toggleFullScreen = async (id) => await document.getElementById(id).requestFullscreen()
+
 export const getLocalPreviewAndInitRoomConnection = async (
   isRoomHost,
   identity,
@@ -153,10 +155,21 @@ const showLocalVideoPreview = (stream,store) => {
   videoElement.autoplay = true;
   videoElement.muted = true;
   videoElement.srcObject = stream;
+  videoElement.id = `${store?.socketId}-video`;
 
   videoElement.onloadedmetadata = () => {
     videoElement.play();
   };
+
+  // videoElement.addEventListener("click", () => {
+  //   if (videoElement.classList.contains("full_screen")) {
+  //     videoElement.classList.remove("full_screen");
+  //   } else {
+  //     videoElement.classList.add("full_screen");
+  //   }
+  // });
+
+  videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
  
   //check if user is the host
   //then display user's stream in the main div
@@ -186,13 +199,17 @@ const addStream = async (stream,connUserSocketId,store,user) => {
   const mainVideo = document.createElement("video")
   
 
-  videoElement.addEventListener("click", () => {
-    if (videoElement.classList.contains("full_screen")) {
-      videoElement.classList.remove("full_screen");
-    } else {
-      videoElement.classList.add("full_screen");
-    }
-  });
+  // videoElement.addEventListener("click", () => {
+  //   if (videoElement.classList.contains("full_screen")) {
+  //     videoElement.classList.remove("full_screen");
+  //   } else {
+  //     videoElement.classList.add("full_screen");
+  //   }
+  // });
+
+  videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
+
+  //videoElement.addEventListener("click",e=>toggleFullScreen())
 
 //check if user is the host
   //then display user's stream in the main div

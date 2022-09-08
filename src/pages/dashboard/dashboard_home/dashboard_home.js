@@ -37,6 +37,32 @@ const DashboardHome = ({ full }) => {
     //         desc: "This research is for qualitative analysis of both brand..."
     //     }
     // ];
+    const Data = [
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        },
+        {
+            title: "Dano vs Peak",
+            desc: "This research is for qualitative analysis of both brand..."
+        }
+    ];
     const Doughnutdata = {
         labels: ["Dano", "Peak", "Others"],
         data: [5, 12, 19],
@@ -82,14 +108,16 @@ const DashboardHome = ({ full }) => {
                                         <span className="big">My Research</span>
                                         <Link to={'/dashboard/projects'} className="light_thin">See all</Link>
                                     </div>
-                                    <ul className="withcontents_main">
-                                        {projects.map((val, idx) => (
-                                            <li key={idx}>
-                                                <ProjectsComponent data={val} />
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <div className="withcontents_base"></div>
+                                    <div className="WT_scroll">
+                                        <ul className="withcontents_main">
+                                            {Data.map((val, idx) => (
+                                                <li key={idx}>
+                                                    <ProjectsComponent data={val} />
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    {/* <div className="withcontents_base"></div> */}
                                 </div>
                             }
                         </div>

@@ -3,6 +3,7 @@
     height: 100vh;
     background: #DDE9F6;
     overflow-x: hidden;
+    font-family: Light;
 }
 .workspace_setup {
     display: flex;
@@ -24,7 +25,8 @@
     align-items: center;
     margin-top: 40px;
 }
-.workspace_setup_top .message, .workspace_setup_top .avatar {
+/* .workspace_setup_top .message,  */
+.workspace_setup_top .avatar {
     width: 50px;
     height: 50px;
     border-radius: 50%;

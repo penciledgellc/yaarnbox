@@ -68,12 +68,14 @@ const handleRoomDisconnection = () => {
   const siteUrl = window.location.origin;
   window.location.href = siteUrl;
 };
+
+
     return ( 
         <div 
         className={`VC_live_container${showSide?"_hide":""}`}>
             <div className="VC_live_content">
                 <div className="VC_Live_video" id={!isScreenSharingActive&&"VC_Live_video"}>
-             {isScreenSharingActive&& <Video stream={screenSharingStream} />}
+             {isScreenSharingActive&& <Video socketId={meet?.socketId} stream={screenSharingStream}/>}
 <div className="main-video" id="main-video">
 {/* <video src="./video.mp4" autoPlay muted/> */}
 </div>

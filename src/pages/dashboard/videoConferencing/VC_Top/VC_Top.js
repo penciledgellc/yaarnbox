@@ -8,13 +8,51 @@ import Oluseyi from "../../../../assets/Oluseyi.png";
 import SVGs from "../../../../assets/SVGs"; 
 import "./VC_Top.css";
 import { UserContext } from "../../../../context/UserContext";
+import Modal from 'react-modal';
+
 
 const VCTop = ({ participants }) => {
+    const customStyles = {
+        content: {
+          top: '50%',
+          left: '50%',
+          right: 'auto',
+          bottom: 'auto',
+          marginRight: '-50%',
+          width:"70%",
+          minHeight:"70%",
+          transform: 'translate(-50%, -50%)',
+          borderRadius: "10px",
+          overflowY:"scroll"
+        },
+        
+        overlay: {
+          background: "rgba(0, 0, 0, 0.4)",
+          position: "fixed",
+          zIndex: "1000000"
+      },
+      };
 
+        
+  Modal.setAppElement('#root');
+
+  const [modalOpen, setModalOpen] = React.useState(false);
+
+//     useEffect(()=>{
+// setModalOpen(true)
+//     },[])
+  function openModal() {
+setModalOpen(true)
+}
+
+function closeModal() {
+    setModalOpen(false);
+  }
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 const {user:userInfo} = useContext(UserContext)
 // console.log(user)
     return (
+        <>
         <div className="VC_top_container">
             <div className="VC_top_wrapper">
                 <div className="VC_top_content">
@@ -51,7 +89,7 @@ const {user:userInfo} = useContext(UserContext)
                                 </div>
                             </div>
                         </div>
-                        <div className="add_participants">
+                        <div className="add_participants" onClick={openModal}>
                             <span>Add Participants</span>
                             {SVGs.addParticipant}
                         </div>
@@ -59,6 +97,18 @@ const {user:userInfo} = useContext(UserContext)
                 </div>
             </div>
         </div>
+
+
+        <Modal
+        isOpen={modalOpen}
+        // onAfterOpen={afterOpenModal}
+        onRequestClose={closeModal}
+        style={customStyles}
+        contentLabel="Example Modal"    
+      >
+      <h1>invite participant</h1>
+      </Modal>
+        </>
     )
 }
 

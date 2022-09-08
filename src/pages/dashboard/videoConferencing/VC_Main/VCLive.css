@@ -55,6 +55,14 @@ width: 200px;
     border-radius: 20px;
 }
 
+video.share-screen-video{
+    width: 200px;
+    padding: 10px;
+    border-style: hidden;
+    border-radius: 20px;
+
+}
+
 .VC_Live_video .video-gallery::-webkit-scrollbar {
     /* width: 4px; */
     width: 216px;

@@ -1,8 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300&display=swap');
-
+/* @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap'); */
+@font-face {
+  font-family: Bold;
+  src: url(./assets/fonts/Poppins-Bold.ttf);
+}
+@font-face {
+  font-family: Medium;
+  src: url(./assets/fonts/Poppins-Medium.ttf);
+}
+@font-face {
+  font-family: SemiBold;
+  src: url(./assets/fonts/Poppins-SemiBold.ttf);
+}
+@font-face {
+  font-family: Light;
+  src: url(./assets/fonts/Poppins-Light.ttf);
+}
 body {
   margin: 0;
-  font-family: 'Poppins', sans-serif;
+  font-family: Light;
   /* font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif; */
@@ -13,6 +28,15 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+/* dont touch */
+.full_screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  top: 0%;
+  left: 0%;
 }
 
 .videos_portal_styles {

@@ -82,12 +82,12 @@
 .projects_views_content .PV_top,
 .projects_views_content .projects_ul,
 .project_ul .slider_projects,
-.projects_view_content .pagination,
+.projects_view_content .my_pagination,
 .projects_ul .Projects_lists,
 .projects_ul .Projects_lists_full {
     width: 100%;
 }
-.pagination {
+.my_pagination {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -225,5 +225,13 @@
     .projects_full .projects_view {
         width: 0px;
         display: none;
+    }
+    .projects_view_content h1 {
+        margin-top: 25px;
+        font-size: 25px;
+        line-height: 1.5rem;
+    }
+    .projects_view_content > span {
+        font-size: 15px;
     }
 }

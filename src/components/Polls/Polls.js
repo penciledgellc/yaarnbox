@@ -1,0 +1,43 @@
+import React, { useState, useEffect } from "react";
+import "./Polls.css";
+
+const CustomPolls = ({ data }) => {
+    const [grow, setGrow] = useState(false);
+
+    useEffect(() => {
+        setGrow(true);
+    }, []);
+
+    return (
+        <div className="custom_polls">
+            <span>{data.title}</span>
+            <div className="polls_display">
+                {data.data.map((val, idx) => (
+                    <div className="polls_bars" key={idx}>
+                        <div className="polls_details">
+                            <div className="polls_bar_width"
+                            style={{width: grow ? `${((val/data.total)*100).toFixed(2)}%`:"0%"}}
+                            >
+                                <span className="poll_index">{idx+1}.</span>
+                                <span className="polls_name">{data.labels[idx]}</span>
+                            </div>
+                            <div className="polls_right">
+                                <div className="polls_score">
+                                    <span className="votes">{val} votes</span>
+                                    <span className="percentage">
+                                        {`${((val/data.total)*100).toFixed(2)}%`}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {/* <div className="polls_bar_width"
+                        style={{width: `${Math.floor((val/data.total)*100)}%`}}></div> */}
+                    </div>
+                ))}
+            </div>
+            <span className="polls_total">{data.total} votes</span>
+        </div>
+    )
+}
+
+export default CustomPolls;

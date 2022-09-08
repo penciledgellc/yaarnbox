@@ -3,6 +3,7 @@
     height: 100vh;
     overflow: hidden;
     display: flex;
+    font-family: Light;
 }
 .signup .signup_fields {
     width: 50%;
