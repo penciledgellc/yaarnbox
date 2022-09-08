@@ -30,8 +30,9 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
         setUser(details)
     }
 
-    function handleFormSubmit(e){
+    function handleFormSubmit(e){    
         e.preventDefault()
+        return toast.info("Still in development")
         login(user).then(res=>{
             console.log(res)
 

@@ -172,8 +172,8 @@
     width: auto;
 }
 .LP_DF_img {
-    width: 120px;
-    height: 60px;
+    width: 50%;
+    height: 60%;
     border-radius: 50%;
     display: flex;
     align-items: center;
