@@ -77,6 +77,7 @@ const CreateProject = () => {
 
         switch (forwardPath) {
             case "/dashboard/projects/create/2":
+                console.log(createData)
                 if (!createData.researchType) {
                     toast.info("Please select a research type");
                     return setLoading(false);

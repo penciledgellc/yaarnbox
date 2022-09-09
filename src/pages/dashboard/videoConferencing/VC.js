@@ -31,14 +31,20 @@ const navigate = useNavigate()
     }
 
     const getLocalInitConn = async () => { 
-        if(userTokenDetails?.accountType==="participant"){
-            await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id) 
-        }else if(userTokenDetails?.accountType==="client"){
-            if(!state.projectId || !state.title) return navigate("/dashboard/projects") 
-           else{
-           await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id,state.projectId,state.title) 
-           }
-        }
+        // if(userTokenDetails?.accountType==="participant"){
+        //     await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id) 
+        // }else if(userTokenDetails?.accountType==="client"){
+        //     if(!state.projectId || !state.title) return navigate("/dashboard/projects") 
+        //    else{
+        //    await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id,state.projectId,state.title) 
+        //    }
+        // }
+        await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id,
+            // state.projectId,
+            // state.title
+            "63033f995587ad4638acb223",
+            "jjjjjj"
+            )
    
         console.log(meet)
     }
@@ -48,10 +54,10 @@ const navigate = useNavigate()
     },[])
     
 
-    useEffect(()=>{
-if(!meet?.isRoomHost && userTokenDetails?.accountType==="client") return navigate("/dashboard/projects")
-if(!meet?.isRoomHost && userTokenDetails?.accountType==="participant") return navigate("/login")
-    },[])
+//     useEffect(()=>{
+// if(!meet?.isRoomHost && userTokenDetails?.accountType==="client") return navigate("/dashboard/projects")
+// if(!meet?.isRoomHost && userTokenDetails?.accountType==="participant") return navigate("/login")
+//     },[])
     return (
         <div className="VC">
             <VCTop participants={participants} />

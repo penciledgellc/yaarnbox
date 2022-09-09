@@ -32,6 +32,7 @@ if(userTokenDetails?.accountType==="client"){
         payload:"Dillion"
     })
 
+    console.log(userTokenDetails?.token)
 joinRoomMeeting(meetId,userTokenDetails?.token).then(res=>{
     meetDispatch({
         type:meetActions.SET_ROOM_ID,

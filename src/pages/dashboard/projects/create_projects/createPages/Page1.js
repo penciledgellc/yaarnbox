@@ -54,7 +54,8 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
 
     const handleSelection = (val) => {
         setSelected(val);
-        updateCreateData("research_type", val);
+        console.log(val)
+        updateCreateData("researchType", val);
     }
 
     return (
