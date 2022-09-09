@@ -1,8 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
-import reducer from "./reducer";
+import {meetReducer} from "./meeting";
 
 export const store = configureStore({
-  reducer: reducer,
+  reducer: {meet:meetReducer},
 });
 
 export default store;

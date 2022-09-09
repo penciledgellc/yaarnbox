@@ -6,6 +6,7 @@ import { MeetingContext } from "../../../../../../context/MeetContext";
 import * as wss from "../../../../../../utils/wss";
 import { getUsersDirectMessage } from "../../../../../../services/userService";
 import { UserContext } from "../../../../../../context/UserContext";
+import { useSelector } from "react-redux";
 
 const getDirectChatHistory = (directChatHistory, userSocketId = null) => {
     console.log(directChatHistory);
@@ -17,10 +18,10 @@ const getDirectChatHistory = (directChatHistory, userSocketId = null) => {
     return chatHistory ? chatHistory : [];
 }
 
-const Privatechat = ({personalMessage,handleHide, hide }) => {
-    const {meet:{activeConversation, directChatHistory,participants,roomId}} = useContext(MeetingContext)
+const Privatechat = ({handleHide, hide }) => {
+    const {activeConversation, directChatHistory,participants,roomId} = useSelector(state=>state.meet)
     const {userTokenDetails,user:userInfo}= useContext(UserContext);
-    console.log(personalMessage)
+
 const [messages,setMessages] = useState([])
 const [newMessage,setNewMessage] =useState('')
 

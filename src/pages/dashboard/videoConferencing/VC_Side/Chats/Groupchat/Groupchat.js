@@ -7,11 +7,12 @@ import { MeetingContext } from "../../../../../../context/MeetContext";
 import { useEffect } from "react";
 import { sendGroupMessage } from "../../../../../../utils/wss";
 import { UserContext } from "../../../../../../context/UserContext";
+import { useSelector } from "react-redux";
 
-const Groupchat = ({ Groupmessages }) => {
+const Groupchat = () => {
     const [message,setMessage] = useState('')
      //const [messages,setMessages] = useState([])
-const {meet:{roomId,messages,participants},meetDispatch} = useContext(MeetingContext)
+const {roomId,messages,participants} = useSelector(state=>state.meet)
 const {userTokenDetails} = useContext(UserContext)
 
 // useEffect(()=>{

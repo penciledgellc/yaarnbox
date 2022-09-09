@@ -3,6 +3,8 @@ import * as wss from "./wss";
 import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
 import { meetActions,meet } from "../context/MeetContext";
+import store from "../store";
+import { setMessages } from "../store/meeting"
 import { checkUserRoom } from "../services/userService";
 
 const defaultConstraints = {
@@ -24,13 +26,11 @@ let localStream;
 
 export const getLocalPreviewAndInitRoomConnection = async (
   isRoomHost,
-  identity,
   roomId = null,
-  onlyAudio,
-  store,
   userId,
   projectId,
-  title
+  title,
+  onlyAudio,
 ) => {
 //   await fetchTURNCredentials();
   const constraints = onlyAudio ? onlyAudioConstraints : defaultConstraints;
@@ -47,7 +47,7 @@ console.log("control",store)
 
       isRoomHost
         ? wss.createNewRoom(projectId,userId,title)
-        : wss.joinRoom(store?.identity, store?.roomId, onlyAudio,userId);
+        : wss.joinRoom(roomId,userId);
     })
     .catch((err) => {
       console.log(
@@ -86,7 +86,7 @@ const getConfiguration = () => {
 
 const messengerChannel = "messenger";
 
-export const prepareNewPeerConnection = (connUserSocketId, isInitiator,store,dispatch) => {
+export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
   const configuration = getConfiguration();
 
   peers[connUserSocketId] = new Peer({
@@ -111,15 +111,18 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator,store,dis
 
   peers[connUserSocketId].on("stream", (stream) => {
     console.log("new stream came");
-console.log("store-->",store)
-    addStream(stream,connUserSocketId, store);
+    console.log("current-store-->",store.getState())
+    //looking for the participant
+    const participant = store.getState().meet.participants.find(user=>user.socketId===connUserSocketId)
+
+    addStream(stream,connUserSocketId,participant);
     streams = [...streams, stream];
   });
 
   //uncoment me below bro!!
   peers[connUserSocketId].on("data", (data) => {
     const messageData = JSON.parse(data);
-    appendNewMessage(messageData,store,dispatch);
+    appendNewMessage(messageData);
   });
 };
 
@@ -152,13 +155,13 @@ export const removePeerConnection = (data) => {
 };
 
 ////////////////////////////////// UI Videos //////////////////////////////////
-const showLocalVideoPreview = (stream,store) => {
+const showLocalVideoPreview = (stream) => {
 
   const videoElement = document.createElement("video");
   videoElement.autoplay = true;
   videoElement.muted = true;
   videoElement.srcObject = stream;
-  videoElement.id = `${store?.socketId}-video`;
+  videoElement.id = `${store.getState().meet.socketId}-video`;
 
   videoElement.onloadedmetadata = () => {
     videoElement.play();
@@ -176,7 +179,7 @@ const showLocalVideoPreview = (stream,store) => {
  
   //check if user is the host
   //then display user's stream in the main div
-  if(store?.isRoomHost){
+  if(store.getState().meet.isRoomHost){
     const mainContainer = document.getElementById("main-video");
     mainContainer.appendChild(videoElement);
   }else{
@@ -187,7 +190,7 @@ const showLocalVideoPreview = (stream,store) => {
 };
 
 
-const addStream = async (stream,connUserSocketId,store,user) => {
+const addStream = async (stream,connUserSocketId,participant) => {
   console.log("stream-->",stream)
   console.log("store-->",store)
   const videoElement = document.createElement("video");
@@ -218,7 +221,7 @@ const addStream = async (stream,connUserSocketId,store,user) => {
   //then display user's stream in the main div
   console.log("stream-->",stream)
 
-  if(stream.isRoomHost){
+  if(participant.isRoomHost){
     const mainContainer = document.getElementById("main-video");
     mainContainer.appendChild(videoElement);
   }else{
@@ -281,12 +284,12 @@ const switchVideoTracks = (stream) => {
 };
 
 ////////////////////////////////// Messages /////////////////////////////////////
-const appendNewMessage = (messageData,store,storeDispatch) => {
-  const messages = store.messages;
-  storeDispatch({type:meetActions.SET_MESSAGES,payload:[...messages, messageData]});
+const appendNewMessage = (messageData) => {
+  //storeDispatch({type:meetActions.SET_MESSAGES,payload:[...messages, messageData]});
+  store.dispatch(setMessages(messageData))
 };
 
-export const sendMessageUsingDataChannel = (messageContent,store,dispatch) => {
+export const sendMessageUsingDataChannel = (messageContent) => {
   // append this message locally
   const identity = store.identity;
 
@@ -296,7 +299,7 @@ export const sendMessageUsingDataChannel = (messageContent,store,dispatch) => {
     messageCreatedByMe: true,
   };
 
-  appendNewMessage(localMessageData,store,dispatch);
+  appendNewMessage(localMessageData);
 
   const messageData = {
     content: messageContent,

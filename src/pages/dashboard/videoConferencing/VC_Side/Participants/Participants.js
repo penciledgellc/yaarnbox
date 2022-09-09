@@ -1,11 +1,12 @@
 import React, { useContext, useState } from "react";
+import { useSelector } from "react-redux";
 import SVGs from "../../../../../assets/SVGs";
 import "./Participants.css";
 
 
-const Participants = ({participants}) => {
+const Participants = () => {
     const [showParticipants, setShowParticipants] = useState(true);
-
+const {participants} = useSelector(state=>state.meet);
     return (
         <div className="Participants">
             <div className="participants">

@@ -46,7 +46,7 @@ const Chat = ({ Groupmessages, participants }) => {
                 } */}
 
                 {chatSelect=="Group" ?
-                    <Groupchat Groupmessages={Groupmessages}/> : 
+                    <Groupchat/> : 
                     <PrivateChartMain/>
                 }
             </div>

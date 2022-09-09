@@ -18,11 +18,11 @@ import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 
 function App() {
-const {meetDispatch,meet} = useContext(MeetingContext);
+// const {meetDispatch,meet} = useContext(MeetingContext);
 const {user} = useContext(UserContext)
 
   useEffect(()=>{
-connectWithSocketIOServer(meet,meetDispatch,user)
+connectWithSocketIOServer(user)
   },[])
 
   return (

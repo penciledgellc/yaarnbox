@@ -2,18 +2,22 @@ import React, { useState,useContext } from "react";
 import "./Privatechartmain.css";
 import Privatechat from "./Privatechat";
 import { meetActions, MeetingContext } from "../../../../../../context/MeetContext";
+import { useDispatch, useSelector } from "react-redux";
+import { setActiveConversation } from "../../../../../../store/meeting";
 
 const PrivateChartMain = () => {
-    const {meet:{activeConversation,participants,socketId},meetDispatch} = useContext(MeetingContext);
+    const {activeConversation,participants,socketId} = useSelector(state=>state.meet);
     const [personalChat, setPersonalChat] = useState({});
     const [hide, setHide] = useState(true);
+const dispatch = useDispatch()
 
     const changeState = (val) => {
         console.log(val)
-        meetDispatch({
-            type:meetActions.SET_ACTIVE_CONVERSATION,
-            payload:val
-        })
+        // meetDispatch({
+        //     type:meetActions.SET_ACTIVE_CONVERSATION,
+        //     payload:val
+        // })
+dispatch(setActiveConversation(val))
         setHide(false);
     }
 
@@ -42,7 +46,7 @@ const PrivateChartMain = () => {
                     ))}
                 </ul>
             </div>
-            <Privatechat personalMessage={newPariticipants} handleHide={handleHide} hide={hide} />
+            <Privatechat handleHide={handleHide} hide={hide} />
             </div>
         </div>
     )

@@ -1,17 +1,19 @@
 import { meetActions } from "../context/MeetContext";
+import store from "../store";
+import { setDirectChatHistory } from "../store/meeting";
 
-export const appendNewMessageToChatHistory = (data,store,storeDispatch) => { 
+export const appendNewMessageToChatHistory = (data) => { 
   console.log(data)
   const { isAuthor, receiverSocketId, authorSocketId } = data;
 
   if (isAuthor) {
-    appendMessageToChatHistory(receiverSocketId, data,store,storeDispatch);
+    appendMessageToChatHistory(receiverSocketId, data);
   } else {
-    appendMessageToChatHistory(authorSocketId, data,store,storeDispatch);
+    appendMessageToChatHistory(authorSocketId, data);
   }
 };
 
-const appendMessageToChatHistory = (userSocketId, data,store,storeDispatch) => {
+const appendMessageToChatHistory = (userSocketId, data) => {
   const chatHistory = [...store.directChatHistory];
 
   const userChatHistory = chatHistory.find((h) => h.socketId === userSocketId);
@@ -33,11 +35,7 @@ const appendMessageToChatHistory = (userSocketId, data,store,storeDispatch) => {
       newUserChatHistory,
     ];
 
-    // store.dispatch(setDirectChatHistory(newChatHistory));
-    storeDispatch({
-        type:meetActions.SET_DIRECT_CHAT_HISTORY,
-        payload:newChatHistory
-    })
+    store.dispatch(setDirectChatHistory(newChatHistory));
   } else {
     const newUserChatHistory = {
       socketId: userSocketId,
@@ -52,10 +50,6 @@ const appendMessageToChatHistory = (userSocketId, data,store,storeDispatch) => {
 
     const newChatHistory = [...chatHistory, newUserChatHistory];
 
-    // store.dispatch(setDirectChatHistory(newChatHistory));
-    storeDispatch({
-        type:meetActions.SET_DIRECT_CHAT_HISTORY,
-        payload:newChatHistory
-    })
+    store.dispatch(setDirectChatHistory(newChatHistory));
   }
 };

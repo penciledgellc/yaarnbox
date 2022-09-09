@@ -27,7 +27,8 @@ export const meetActions = Object.freeze({
     SET_DIRECT_CHAT_HISTORY: 'SET_DIRECT_CHAT_HISTORY',
     SET_SOCKET_ID: 'SET_SOCKET_ID',
     SET_MUTE_MIC:'SET_MUTE_MIC',
-    'SET_MUTE_CAMERA':'SET_MUTE_CAMERA'
+    'SET_MUTE_CAMERA':'SET_MUTE_CAMERA',
+    'GET_STATE':'GET_STATE'
 })
 
 function meetReducer(state,action){
@@ -74,6 +75,8 @@ case meetActions.SET_DIRECT_CHAT_HISTORY:
         ...state,
         directChatHistory:[...state.directChatHistory, action.payload]
     }
+case meetActions.GET_STATE:
+    return state;
 default:
     return state;
 }

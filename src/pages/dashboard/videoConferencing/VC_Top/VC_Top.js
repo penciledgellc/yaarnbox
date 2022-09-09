@@ -13,6 +13,7 @@ import Modal from 'react-modal';
 import { getParticipantsEmail, inviteUserToRoom } from "../../../../services/userService";
 import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 
 const VCTop = ({ participants }) => {
@@ -54,7 +55,7 @@ function closeModal() {
   }
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 const {user:userInfo,userTokenDetails} = useContext(UserContext)
-const {meet:{roomId}} = useContext(MeetingContext)
+const {roomId} = useSelector(state=>state.meet)
 // console.log(user)
 
 const emails = ["ddkdkd@fmff.com",

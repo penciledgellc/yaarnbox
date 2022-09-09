@@ -6,13 +6,14 @@ import * as webRTCHandler from "../../../../utils/webRTCHandler";
 import Video from "./Video";
 import { MeetingContext,meetActions } from "../../../../context/MeetContext";
 import { toggleMic,toggleCamera } from "../../../../utils/webRTCHandler";
+import { useSelector } from "react-redux";
 
 const constraints = {
     audio: false,
     video: true,
   };
 const VCLive = ({ participants, showSide, showSideView }) => {
-    const {meet,meetDispatch} = useContext(MeetingContext)
+    const {socketId} = useSelector(state=>state.meet)
     const navigate = useNavigate();
     const {meetId} = useParams()
 
@@ -75,7 +76,7 @@ const handleRoomDisconnection = () => {
         className={`VC_live_container${showSide?"_hide":""}`}>
             <div className="VC_live_content">
                 <div className="VC_Live_video" id={!isScreenSharingActive&&"VC_Live_video"}>
-             {isScreenSharingActive&& <Video socketId={meet?.socketId} stream={screenSharingStream}/>}
+             {isScreenSharingActive&& <Video socketId={socketId} stream={screenSharingStream}/>}
 <div className="main-video" id="main-video">
 {/* <video src="./video.mp4" autoPlay muted/> */}
 </div>
