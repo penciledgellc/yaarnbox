@@ -1,19 +1,55 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./qualView.css";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 import { useLocation, useNavigate } from "react-router-dom";
+import { MeetingContext,meetActions } from "../../../../context/MeetContext";
+import { checkRoom } from "../../../../services/userService";
+import { UserContext } from "../../../../context/UserContext";
 
 const QualView = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const [currentData, setCurrentData] = useState({});
+    const {meetDispatch} = useContext(MeetingContext);
+    const {userTokenDetails} = useContext(UserContext)
+    const [room,setRoom] = useState({
+        _id:""
+    })
+const [roomId,setRoomId] = useState('')
 
     useEffect(() => {
         if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
 
         setCurrentData(location.state.currentProject);
+        console.log(location.state)
 
+        if(userTokenDetails?.token){
+            checkRoom(location.state.currentProject._id,userTokenDetails?.token).then(res=>{
+                console.log(res)
+                setRoom(res.data)
+            }).catch(err=>{
+                console.log(err)
+            })
+        }
     }, [location]);
+
+    function handleStartSession() {
+        meetDispatch({
+        type:meetActions.SET_IS_ROOM_HOST,
+        payload:true
+    }) 
+return navigate("/meeting",{state:{
+    projectId:currentData._id,
+    title:currentData.title,
+}})
+    }
+
+    // function joinRoomHandler(){
+    //     meetDispatch({
+    //         type:meetActions.SET_IS_ROOM_HOST,
+    //         payload:true
+    //     }) 
+    // }
 
     return (
         <div className="qualview">
@@ -56,10 +92,17 @@ const QualView = () => {
                                     <div className="LS_div">
                                         <div className="LS_div_top">
                                             <div className="session_div">
-                                                <span className="qualview_big">
+                                              {!room._id&&<span className="qualview_big">
                                                     No active session
-                                                </span>
-                                                <div className="session_button">Start Session Now</div>
+                                                </span>}
+                                                {!room._id&&<div className="session_button"
+                                                 onClick={handleStartSession}>
+                                                 Start Session Now</div>}
+
+                                                 {room._id&&
+                                                 <button className="roomId-join-btn" onClick={handleStartSession}>Join Room</button>
+                                                 }
+                                                 
                                             </div>
                                         </div>
                                         <div className="LS_div_base">

@@ -72,6 +72,7 @@ export const getParticipantsEmail = async (email,token) => await http.get(`/user
 
 export const inviteUserToRoom = async (roomId,users,token) => await http.post(`/users/clients/invite-to-room`,{roomId,users},headers(token))
 
+export const checkRoom = async (projectId,token) => await http.get(`/users/clients/check-room/${projectId}`,headers(token))
  
     export function decodeUserToken(token){
         try{

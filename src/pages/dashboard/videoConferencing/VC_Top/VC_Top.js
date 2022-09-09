@@ -12,6 +12,7 @@ import { MeetingContext } from "../../../../context/MeetContext";
 import Modal from 'react-modal';
 import { getParticipantsEmail, inviteUserToRoom } from "../../../../services/userService";
 import { toast } from "react-toastify";
+import { useLocation } from "react-router-dom";
 
 
 const VCTop = ({ participants }) => {

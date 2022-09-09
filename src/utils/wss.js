@@ -93,12 +93,10 @@ export const connectWithSocketIOServer = (store,dispatch,user) => {
 
 };
 
-export const createNewRoom = (identity, onlyAudio,userId) => {
+export const createNewRoom = (projectId,userId,title) => {
   // emit an event to server that we would like to create new room
   const data = {
-    identity,
-    onlyAudio,
-    userId
+    projectId,userId,title
   };
 
   socket.emit("create-new-room", data);
