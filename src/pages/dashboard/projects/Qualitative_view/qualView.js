@@ -1,8 +1,19 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./qualView.css";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const QualView = () => {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [currentData, setCurrentData] = useState({});
+
+    useEffect(() => {
+        if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
+
+        setCurrentData(location.state.currentProject);
+
+    }, [location]);
 
     return (
         <div className="qualview">
@@ -11,7 +22,7 @@ const QualView = () => {
                     <div className="projects_breadcrumb">
                         <BreadCrumb lists={["Projects"]} />
                     </div>
-                    <h1>Dano Vs Peak</h1>
+                    <h1>{currentData.title}</h1>
                     <span className="qualview_big" style={{marginTop: "5px"}}>
                         See how your research is doing
                     </span>
@@ -30,11 +41,12 @@ const QualView = () => {
                                 </span>
                                 <div className="qualview_field_box">
                                     {/* <span> */}
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
+                                    {
+                                        !currentData.goal ? <></> :
+                                        currentData.goal.includes("<") ? 
+                                        <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
+                                        <>{currentData.goal}</>
+                                    }
                                     {/* </span> */}
                                 </div>
                             </div>

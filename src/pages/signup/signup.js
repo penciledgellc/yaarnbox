@@ -28,7 +28,7 @@ const navigate = useNavigate()
 
     function handleFormSubmit(e){
         e.preventDefault()
-        return toast.info("Still in development")
+        // return toast.info("Still in development")
         register(user).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")

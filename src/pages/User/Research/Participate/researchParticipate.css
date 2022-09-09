@@ -1,5 +1,5 @@
-.projects_full .research,
-.projects .research {
+.projects_full .research.participant,
+.projects .research.participant {
     width: 100%;
     background: #DDE9F6;
     box-sizing: border-box;

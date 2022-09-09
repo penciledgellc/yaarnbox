@@ -18,6 +18,7 @@ import { toast } from "react-toastify";
 import FormTemplate from "./createPages/formTemplate";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
 import NewForm from "./createPages/newForm/newForm";
+import data from "../View/data";
 
 
 const CreateProject = () => {
@@ -80,23 +81,40 @@ const CreateProject = () => {
                     toast.info("Please select a research type");
                     return setLoading(false);
                 }
-                if (createData.researchType === "qualitative") {
-                    toast.info("Still currently in development");
-                    return setLoading(false);
-                }
+
                 const newProject = {
                     title: createData.title,
                     researchType: createData.researchType,
                     goal: createData.goal,
-                    startDate: createData.date && createData.date.start_date.split("-").reverse().join("-"),
-                    endDate: createData.date && createData.date.end_date.split("-").reverse().join("-"),
+                }
+
+                if (createData.researchType === "qualitative") {
+                    newProject.date = createData.date.split("-").reverse().join("-");;
+                    newProject.duration = createData.duration;
+
+                    createNewProject(newProject, token).then(res => {
+                        toast.success("Project successfully created!");
+                        setLoading(false);
+                        setProjects(prevProjects => { return [ res.data, ...prevProjects ]});
+                        
+                        navigate("/dashboard/projects/create/invite");
+                    }).catch(err => {
+                        toast.error(err.response.data);
+                        setLoading(false);
+                    })
+                    return
+                }
+                
+                if (createData.date) {
+                    newProject.startDate = createData.date.start_date.split("-").reverse().join("-");
+                    newProject.endDate = createData.date.end_date.split("-").reverse().join("-");
                 }
 
                 createNewProject(newProject, token).then(res => {
                     updateCreateData("project_id", res.data._id);
                     toast.success("Project successfully created!");
                     setLoading(false);
-                    setProjects(prevProjects => { return [ ...prevProjects, res.data ]});
+                    setProjects(prevProjects => { return [ res.data, ...prevProjects ]});
                     
                     navigate(forwardPath);
                 }).catch(err => {
