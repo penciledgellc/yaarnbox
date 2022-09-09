@@ -7,12 +7,14 @@ import EmailVerify from "./pages/email_verification/email_verification";
 import WorkspaceSetup from "./pages/workspace_setup/workspace_setup";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
+import Signin from "./pages/signin/signin";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/signup" element={<Signup />} />
+        <Route path="/signin" element={<Signin />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/*" element={<LandingPage />} />
         <Route path="/dashboard/*" element={<Dashboard />} />

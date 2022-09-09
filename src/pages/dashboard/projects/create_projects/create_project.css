@@ -7,6 +7,8 @@
     background-color: #DDE9F6;
     transition: width .5s ease-in-out;
     overflow-x: hidden;
+    font-family: Light;
+    position: relative;
     /* align-items: center; */
 }
 /* .projects .create_projects, 
@@ -16,6 +18,7 @@
 .create_projects .create_projects_wrapper,
 .create_projects .create_projects_wrapper_full {
     height: 100%;
+    transition: width .5s ease-in-out;
     box-sizing: border-box;
     padding: 50px 0px;
     overflow-y: scroll;
@@ -475,12 +478,19 @@
     height: 200px;
     margin-top: 20px;
 }
-@media screen and (max-width: 770px) {
-    .projects .create_projects, 
-    .projects_full .create_projects {
+@media screen and (min-width: 461px) and (max-width: 951px) {
+    .create_projects .create_projects_wrapper { 
+        width: 100%;
+    }
+}
+@media screen and (max-width: 460px) {
+    .create_projects .create_projects_wrapper {
         width: 0px;
         display: none;
     }
+}
+@media screen and (max-width: 770px) {
+    
     .date_duration_div {
         display: flex;
         flex-direction: column;

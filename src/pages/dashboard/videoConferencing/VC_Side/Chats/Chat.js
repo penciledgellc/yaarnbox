@@ -4,13 +4,24 @@ import "./Chat.css";
 import Groupchat from "./Groupchat/Groupchat";
 import PrivateChartMain from "./Privatechat/Privatechatmain";
 
-const Chat = ({ Groupmessages, participants }) => {
+const Chat = ({ Groupmessages, participants, changeToggled, toggleContent }) => {
 
     const [chatSelect, setChatSelect] = useState("Personal");
     const [showChat, setShowChat] = useState(true);
+    const bothToggled = () => {
+        return toggleContent["participants"] && toggleContent["chats"];
+    }
+    const isChat = () => {
+        return toggleContent["chats"]
+    }
+    const handleToggler = () => {
+        setShowChat(!showChat);
+        changeToggled("chats");
+    }
 
     return (
-        <div className="Chat">
+        <div 
+        className={`Chat ${bothToggled()?"mid":isChat()?"max":"min"}`}>
             <div className="chat_select">
                 <span>Chat</span>
                 <div className="chat_select_right">
@@ -34,13 +45,13 @@ const Chat = ({ Groupmessages, participants }) => {
                     </div>
                     <div className="chat_toggler"
                     style={{transform: `rotate(${showChat?"0deg":"180deg"})`}}
-                    onClick={() => setShowChat(!showChat)}>
+                    onClick={() => handleToggler()}>
                         {SVGs.arrowDownBlue}
                     </div>
                 </div>
             </div>
             <div className="Chats_type"
-            style={{height: showChat?"calc(100% - 70px)":"0px"}}>
+            style={{height: showChat?"calc(100% - 61px)":"0px"}}>
                 {chatSelect=="Group" ?
                     <Groupchat Groupmessages={Groupmessages}/> :
                     <PrivateChartMain participants={participants} />

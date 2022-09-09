@@ -161,7 +161,7 @@
     width: 30%;
     height: auto;
     box-sizing: border-box;
-    padding: 30px 15px 50px 15px;
+    padding: 30px 20px 50px 20px;
     border-radius: 20px;
     background: #FFFFFF;
     display: flex;
@@ -172,7 +172,7 @@
     width: auto;
 }
 .LP_DF_img {
-    width: 120px;
+    width: 60px;
     height: 60px;
     border-radius: 50%;
     display: flex;
@@ -183,6 +183,7 @@
 }
 .LP_DF_txt {
     margin-left: 15px;
+    width: calc(100% - 60px);
 }
 @media screen and (min-width: 1101px) {
     .LP_hide {
@@ -278,6 +279,7 @@
     }
     .LP_hide .LP_DF_list {
         width: 100% !important;
+        padding: 30px !important;
     }
     .LP_Banner_content > div {
         width: 100%;
@@ -311,22 +313,23 @@
     }
     .LP_DF_list {
         margin-top: 20px;
+        margin-left: 0px;
     }
     .LP_DF_img {
-        height: 90px;
+        height: 70px;
     }
     .LP_DF_list .LP_DF_img {
-        width: 100px;
+        width: 70px;
     }
     .LP_DF_list .LP_DF_txt {
-        width: 70%;
+        width: calc(100% - 75px);
     }
     .LP_DF_lists {
         padding: 30px 20px 50px 20px;
         margin-top: 0px;
     }
     .LP_DF_txt .LP_small_thin {
-        font-size: 14px;
+        font-size: 15px !important;
     }
 }
 @media screen and (max-width: 360px) {

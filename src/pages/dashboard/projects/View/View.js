@@ -71,8 +71,8 @@ const Views = () => {
                     <div className="projects_breadcrumb">
                         <BreadCrumb lists={["Projects"]} />
                     </div>
-                    <h1>Dano Vs Peak</h1>
-                    <span className="big">
+                    <h1 className="big_h1">Dano Vs Peak</h1>
+                    <span className="big_span">
                         See how your research is doing
                     </span>
                     <div className="projects_views">

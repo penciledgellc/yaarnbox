@@ -1,10 +1,12 @@
 import React from "react";
 import "./dashboard_home.css";
+import { Link } from "react-router-dom";
 import manSearching from "../../../assets/searching.png";
 import "../dashboard.css";
 import ProjectsComponent from "../../../components/projects_component/ProjectsComponent";
 import BarChart from "../../../components/BarChart";
 import DoughnutChart from "../../../components/Doughnuts";
+import data from "../projects/projects_view/data";
 
 const DashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -16,32 +18,7 @@ const DashboardHome = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
-    const Data = [
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand..."
-        }
-    ];
+    const Data = data.slice(0, 6);
     const Doughnutdata = {
         labels: ["Dano", "Peak", "Others"],
         data: [5, 12, 19],
@@ -56,8 +33,8 @@ const DashboardHome = ({ full }) => {
         <div className={full ? "dash_home" : "dash_home_full"}>
             <div className="dash_home_wrapper">
                 <div className="dash_home_content">
-                    <h1>Hi, Emmanuel 👋🏼</h1>
-                    <span className="big">
+                    <h1 className="big_h1">Hi, Emmanuel 👋🏼</h1>
+                    <span className="big_span" style={{marginTop: "10px"}}>
                         Good {greeting}, see how your research is doing
                     </span>
                     <div className="dash_home_nocontent">
@@ -72,13 +49,19 @@ const DashboardHome = ({ full }) => {
                                 <div className="dash_home_withcontents">
                                     <div className="withcontents_top">
                                         <span className="big">My Research</span>
-                                        <span className="light_thin">See all</span>
+                                        <Link to="projects" className="light_thin"
+                                        style={{textDecoration: "none"}}>
+                                            See all
+                                        </Link>
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
                                             {Data.map((val, idx) => (
                                                 <li key={idx}>
-                                                    <ProjectsComponent data={val} />
+                                                    <ProjectsComponent 
+                                                        data={val}
+                                                        link={`/dashboard/projects/${val.research_type}-view`}
+                                                    />
                                                 </li>
                                             ))}
                                         </ul>

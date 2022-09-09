@@ -3,6 +3,14 @@
     width: 400px;
     height: auto;
 }
+
+.VC_mid .VC_side,
+.VC_mid .VC_side_hide,
+.VC_side .VC_side_content,
+.VC_side_hide .VC_side_content {
+    width: 400px;
+    height: 100%;
+}
 .VC_side .VC_side_content {
     width: 100%;
     height: auto;
@@ -31,5 +39,13 @@
         color: rgb(0, 96, 255);
         justify-content: flex-end;
         background: #FFFFFF;
+    }
+}
+@media screen and (min-height: 730px) {
+    .VC_mid .VC_side,
+    .VC_mid .VC_side_hide,
+    .VC_side .VC_side_content,
+    .VC_side_hide .VC_side_content {
+        height: 100%;
     }
 }

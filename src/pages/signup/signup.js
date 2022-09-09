@@ -1,14 +1,27 @@
 import React, { useState } from "react";
 import Banner from "../../components/Banner/Banner";
 import logo from "../../assets/yaarnbox-dark.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./signup.css";
 
 
 const Signup = () => {
 
     const [show, setShow] = useState(false);
-    // const [focused, setFocused] = useState(null);
+    const [details, setDetails] = useState({});
+    const navigate = useNavigate();
+
+    const handleChange = (e, name) => {
+        setDetails({
+            ...details,
+            [name]: e.target.value
+        })
+    }
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        navigate("/signin");
+    }
 
     return (
         <div className="signup">
@@ -23,11 +36,12 @@ const Signup = () => {
                     style={{marginTop: "20px"}}>
                         Some Info
                     </span>
-                    <form>
+                    <form onSubmit={handleSubmit}>
                         <div className="input_field">
                             <label>Full name</label>
                             <div className="input">
-                                <input placeholder="Enter full name" 
+                                <input placeholder="Enter full name"
+                                onChange={(e) => handleChange(e, "full_name")} 
                                 type="text"
                                 required />
                             </div>
@@ -36,6 +50,7 @@ const Signup = () => {
                             <label>Email</label>
                             <div className="input">
                                 <input placeholder="Enter email address" 
+                                onChange={(e) => handleChange(e, "email")}
                                 type="email" 
                                 required />
                             </div>
@@ -44,6 +59,7 @@ const Signup = () => {
                             <label>Password</label>
                             <div className="input_password">
                                 <input placeholder="Enter password" 
+                                onChange={(e) => handleChange(e, "password")}
                                 type={!show?"password":"text"}
                                 required />
                                 {

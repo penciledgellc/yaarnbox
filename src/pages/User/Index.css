@@ -7,7 +7,7 @@
 }
 .user_dashboard .user_dashboard_contents {
     width: 100%;
-    height: calc(100% - 100px);
+    height: calc(100% - 80px);
     display: flex;
 }
 

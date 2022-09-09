@@ -22,7 +22,7 @@
 .PSD_toggler, .PSD_toggler_full {
     position: absolute;
     z-index: 23;
-    top: 110px;
+    top: 30px;
     width: max-content;
     height: auto;
     cursor: pointer;
@@ -166,6 +166,11 @@
         display: none;
     }
     .PSD_toggler_full {
-        right: calc(100vw - 50px)
+        right: 420px;
+    }
+}
+@media screen and (max-width: 450px) {
+    .PSD_toggler_full {
+        right: calc(100vw - 55px);
     }
 }

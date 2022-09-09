@@ -69,8 +69,8 @@ const ProjectsView = ({ viewProgress }) => {
                     <div className="projects_breadcrumb">
                         <Breadcrumb clicked={"projects"} />
                     </div>
-                    <h1>Projects</h1>
-                    <span className="big">
+                    <h1 className="big_h1">Projects</h1>
+                    <span className="big_span">
                         Good {greeting}, see how your research is doing
                     </span>
                     <div className="projects_views">
@@ -117,7 +117,7 @@ const ProjectsView = ({ viewProgress }) => {
                                             {Val.map((val, idx) => (
                                                 <li className="Projects_list" key={idx}>
                                                     <ProjectsComponent data={val} 
-                                                    link={"/dashboard/projects/view"} />
+                                                    link={`/dashboard/projects/${val.research_type}-view`} />
                                                 </li>
                                             ))}
                                         </ul>

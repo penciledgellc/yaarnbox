@@ -7,10 +7,16 @@ const Sidebar = ({ full }) => {
 
     const [id, setId] = useState(0);
     const [dropdown, setDropdown] = useState(false);
+    const path = window.location.pathname;
     // const [isMobile, setIsMobile] = useState(false);
     const workspace = ["My Researches", "My Projects", "My Progress"];
     const handleRoute = (val) => {
         return;
+    }
+
+    const checkRoute = (index, val) => {
+        if(index===0) return path === val;
+        else return path.includes(val);
     }
 
     return (
@@ -51,9 +57,10 @@ const Sidebar = ({ full }) => {
                             className={full ? "sidebar_route_full" : "sidebar_route"}
                             style={{textDecoration: "none"}}
                             onClick={() => setId(idx)}>
-                                <img src={val.img} 
-                                style={{filter: idx===id&&"brightness(0) invert(1)"}} />
-                                <span className="route_txt">{val.text}</span>
+                                <img src={val.img}  />
+                                <span className="route_txt"
+                                style={{color: (checkRoute(idx,val.link))?"white":"rgba(255, 255, 255, 0.7)"}}>
+                                    {val.text}</span>
                             </Link>
                         </li>
                     ))}

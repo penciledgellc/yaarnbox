@@ -1,38 +1,21 @@
 .PS_in, .PS_out {
     width: 400px;
+    /* margin-left: calc(100vw - 400px); */
+    font-family: Light;
+    transition: transform .5s ease-in-out;
+}
+.create_projects .PS_in {
     height: 100%;
-}
-.PS_in {
-    animation: slideIn .5s ease-in-out;
-}
-.PS_out {
-    animation: slideOut .5s ease-in-out;
-}
-@keyframes slideIn {
-    from {
-        transform: translateX(100vw);
-    }
-    to {
-        transform: translateX(0px);
-    }
-}
-@keyframes slideOut {
-    from {
-        transform: translateX(0px);
-    }
-    to {
-        transform: translateX(100vw);
-    }
 }
 .PS_in, .PS_out {
     display: flex;
     justify-content: center;
     box-sizing: border-box;
     padding: 50px 0px;
-    transition: width 1s ease-in-out;
+    /* transition: width 1s ease-in-out; */
     background: #0076F7;
     position: relative;
-    font-family: 'Fira Sans';
+    /* font-family: 'Fira Sans'; */
 }
 .PS_in .PS_wrapper,
 .PS_out .PS_wrapper {
@@ -49,8 +32,9 @@
 }
 .PS_content h1 {
     font-size: 25px;
-    font-weight: bold;
+    /* font-weight: bold; */
     line-height: 1rem;
+    font-family: Bold;
 }
 .PS_progress {
     display: flex;
@@ -107,41 +91,44 @@
 .PS_span {
     font-size: 16px;
     /* font-family: "Poppins"; */
-    font-family: 'Inter';
+    font-family: SemiBold;
     font-weight: 550;
     color: white;
 }
 @media screen and (max-width: 770px) {
     .PS_in, .PS_out {
-        width: calc(100% - 60px);
         margin-left: 60px;
         height: 100%;
     }
+}
+@media screen and (min-width: 461px) and (max-width: 951px) {
     .PS_in {
-        animation: slideIn .5s ease-in-out;
-    }
-    .PS_out {
-        animation: slideOut .5s ease-in-out;
-    }
-    @keyframes slideIn {
-        from {
-            margin-left: 100vw;
-        }
-        to {
-            margin-left: 0px;
-        }
-    }
-    @keyframes slideOut {
-        from {
-            margin-left: 0px;
-        }
-        to {
-            margin-left: 100vw;
-        }
+        position: absolute;
+        z-index: 20;
+        /* left: calc(100vw - 400px); */
+        right: 0px;
     }
 }
-/* @media screen and (min-width: 1071px) {
-    .PS_in, .PS_out {
-        animation: none;
+@media screen and (max-width: 460px) {
+    .PS_in {
+        width: calc(100vw - 60px);
+        padding: 20px 0px;
+        position: absolute;
     }
-} */
+}
+@media screen and (max-width: 381px) {
+    .PS_in {
+        padding: 20px 0px;
+        /* position: relative; */
+    }
+    .PS_span {
+        font-size: 13px;
+    }
+    .PS_content h1 {
+        font-size: 20px;
+        line-height: 2.5rem;
+    }
+    .PS_progression span, .PS_progress_info {
+        font-size: 13px;
+    }
+}

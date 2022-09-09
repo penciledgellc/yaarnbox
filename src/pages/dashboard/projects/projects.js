@@ -26,7 +26,7 @@ const Projects = ({ full }) => {
                 element={<CreateProject />} 
                 />
                 <Route
-                path="/view/*"
+                path="/quantitative-view/*"
                 element={<Views />}
                 />
                 <Route

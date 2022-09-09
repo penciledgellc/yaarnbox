@@ -5,6 +5,7 @@ import "../Index.css";
 import { Link } from "react-router-dom";
 import ProjectsComponent from "../../../components/projects_component/ProjectsComponent";
 import LineChart from "../../../components/LineChart";
+import data from "../Research/ViewResearch/data"
 
 const UserDashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -16,38 +17,8 @@ const UserDashboardHome = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
-    const Data = [
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        }
-    ];
+    const Data = data.slice(0, 6);
+    
     const Bardata = {
         labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
         data: [18,22,16,24,2,12,17,3,5,10,8,9],
@@ -82,7 +53,7 @@ const UserDashboardHome = ({ full }) => {
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                     data={val} type={"user"} 
-                                                    link={"/user-dashboard/research/participate"}
+                                                    link={`/user-dashboard/research/${val.research_type==="quantitative"?"participate":"video-conference"}`}
                                                     />
                                                 </li>
                                             ))}

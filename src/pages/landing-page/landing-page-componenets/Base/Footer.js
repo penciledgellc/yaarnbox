@@ -38,7 +38,7 @@ const Footer = () => {
                             <Link to="#" className="LP_Footer_link">Data analytics</Link>
                         </div>
                     </div>
-                    <div className="LP_Footer_divs">
+                    {/* <div className="LP_Footer_divs">
                         <span className="LP_small_thick">Resources</span>
                         <div className="LP_Footer_divs_lists">
                             <Link to="#" className="LP_Footer_link">Survery Template</Link>
@@ -47,7 +47,7 @@ const Footer = () => {
                             <Link to="#" className="LP_Footer_link">Polls Template</Link>
                             <Link to="#" className="LP_Footer_link">Blogs</Link>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
             </div>
             <div className="LP_Footer_Base">

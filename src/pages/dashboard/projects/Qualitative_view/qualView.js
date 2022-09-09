@@ -1,8 +1,11 @@
 import React from "react";
 import "./qualView.css";
+import { useNavigate } from "react-router-dom";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 
 const QualView = () => {
+
+    const navigate = useNavigate();
 
     return (
         <div className="qualview">
@@ -30,11 +33,11 @@ const QualView = () => {
                                 </span>
                                 <div className="qualview_field_box">
                                     {/* <span> */}
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
-                                        This qualview is for qualitative analysis of both brands.
+                                        This research is for qualitative analysis of both brands.
+                                        This research is for qualitative analysis of both brands.
+                                        This research is for qualitative analysis of both brands.
+                                        This research is for qualitative analysis of both brands.
+                                        This research is for qualitative analysis of both brands.
                                     {/* </span> */}
                                 </div>
                             </div>
@@ -47,7 +50,10 @@ const QualView = () => {
                                                 <span className="qualview_big">
                                                     No active session
                                                 </span>
-                                                <div className="session_button">Start Session Now</div>
+                                                <div className="session_button"
+                                                onClick={() => navigate("/dashboard/projects/video-conference")}>
+                                                    Start Session Now
+                                                </div>
                                             </div>
                                         </div>
                                         <div className="LS_div_base">

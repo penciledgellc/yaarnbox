@@ -50,6 +50,7 @@
 .PV_field > span {
     font-size: 19px;
     color: #b9b9b9;
+    font-family: SemiBold;
 }
 .Participants_pics {
     display: flex;
@@ -153,6 +154,7 @@
     padding: 15px 0px 5px 0px;
     font-weight: 550;
     cursor: pointer;
+    font-family: SemiBold;
 }
 .Data_insight_span-1true,
 .Data_insight_span-1false {

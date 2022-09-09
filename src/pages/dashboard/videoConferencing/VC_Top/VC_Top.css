@@ -57,6 +57,7 @@
     font-size: 18px;
     font-weight: 530;
     line-height: 0px;
+    font-family: SemiBold;
     margin-top: 5px;
 }
 .VC_top_title span {
@@ -122,7 +123,7 @@
 }
 .moderator_name {
     font-size: 15px;
-    font-weight: 550;
+    font-weight: 600;
 }
 .moderator_desc {
     font-size: 13px;

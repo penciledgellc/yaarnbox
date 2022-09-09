@@ -79,6 +79,7 @@
 .PCs_big {
     font-size: 19px;
     font-weight: 600;
+    line-height: 2rem !important;
 }
 .PCs_small {
     font-size: 14px;
