@@ -23,6 +23,9 @@ const projectSchema = new mongoose.Schema({
     endDate: {
         type: Date,
     },
+    duration: {
+        type: String,
+    },
     owner: {
         type: mongoose.Types.ObjectId,
         ref: "client",
