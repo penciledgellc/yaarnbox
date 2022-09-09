@@ -82,6 +82,11 @@ const CreateProject = () => {
                     return setLoading(false);
                 }
 
+                if (!createData.date) {
+                    toast.info("Please select a date for your project.");
+                    return setLoading(false);
+                }
+
                 const newProject = {
                     title: createData.title,
                     researchType: createData.researchType,
@@ -89,9 +94,15 @@ const CreateProject = () => {
                 }
 
                 if (createData.researchType === "qualitative") {
+                    
+                    if (!createData.duration) {
+                        toast.info("Please select a duration");
+                        return setLoading(false);
+                    }
+                    
                     newProject.date = createData.date.split("-").reverse().join("-");;
-                    newProject.duration = createData.duration;
-
+                    newProject.duration = createData.duration.value;
+                    
                     createNewProject(newProject, token).then(res => {
                         toast.success("Project successfully created!");
                         setLoading(false);
@@ -105,11 +116,9 @@ const CreateProject = () => {
                     return
                 }
                 
-                if (createData.date) {
-                    newProject.startDate = createData.date.start_date.split("-").reverse().join("-");
-                    newProject.endDate = createData.date.end_date.split("-").reverse().join("-");
-                }
-
+                newProject.startDate = createData.date.start_date.split("-").reverse().join("-");
+                newProject.endDate = createData.date.end_date.split("-").reverse().join("-");
+                
                 createNewProject(newProject, token).then(res => {
                     updateCreateData("project_id", res.data._id);
                     toast.success("Project successfully created!");
