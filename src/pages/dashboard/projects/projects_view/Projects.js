@@ -48,7 +48,7 @@ const ProjectsView = ({ viewProgress }) => {
     const projectsdropdowns = ["All", "Ongoing", "Completed"];
     const handleFilter = (value) => {
         if(value == "All") {
-            setCurrentData(projects);
+            setCurrentData(breakDown(projects));
         }
         else {
             const update = projects.filter(val => val.type == value);
