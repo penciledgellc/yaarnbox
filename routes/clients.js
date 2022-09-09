@@ -220,6 +220,7 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
 
             newQuestion.hasChildQuestion = true;
             newQuestion.childQuestionId = newChildQuestion._id;
+            newQuestion.showChildIfAnswered = question.childQuestion.whenToShow;
 
             await newChildQuestion.save();
         }
@@ -382,6 +383,7 @@ router.post("/project-questionnaire/:projectId",clientAuth,async(req,res)=>{
 
             newQuestion.hasChildQuestion = true;
             newQuestion.childQuestionId = newChildQuestion._id;
+            newQuestion.showChildIfAnswered = question.childQuestion.whenToShow;
 
             await newChildQuestion.save();
         }

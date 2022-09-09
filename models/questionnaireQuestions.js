@@ -33,6 +33,9 @@ const surveyQuestionnaireSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     },
+    showChildIfAnswered: {
+        type: SchemaTypes.Mixed,
+    },
 }, {timestamps: true})
 
 const QuestionnaireQuestion = mongoose.model("survey-questionnaire-question", surveyQuestionnaireSchema);
