@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 module.exports = function (email, content) {
-  
+  console.log("content-->",content) 
 function returnContent(){
     switch(content.template){
         case "verifyAccount":
@@ -13,14 +13,16 @@ function returnContent(){
                 name:content.name,
                 redirectUrl:`${process.env.PROD_FRONTEND_URL}/verify-account/${content.verificationCode}`,
                 code:content.verificationCode,
+                subject:content.subject
             }
         case "addParticipantMeeting":
           return {
             participant_name:content.participant_name,
-            redirectUrl:`${process.env.PROD_FRONTEND_URL}/join-meeting`,
+            redirectUrl:`${process.env.PROD_FRONTEND_URL}/login`,
             roomId:content.roomId,
             title:content.title,
-            moderator:content.moderator
+            moderator:content.moderator,
+            subject:content.subject
           }
     }
 }

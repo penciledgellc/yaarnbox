@@ -9,7 +9,7 @@ const _ = require("lodash")
 const { Project, validateProject } = require("../models/project");
 const { Survey, validateSurvey } = require("../models/survey");
 const { Poll, validatePoll } = require("../models/poll");
-const { Question, validateQuestion } = require("../models/question");
+// const { Question, validateQuestion } = require("../models/question");
 const { Trivia, validateTrivia } = require("../models/trivia");
 const { default: mongoose } = require("mongoose");
 const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
@@ -19,14 +19,7 @@ const RoomParticipant = require("../models/roomParticipants");
 const upload = require("../middlewares/upload")
 const DirectMessage = require('../models/directMessage');
 const emailService = require("../services/emailService")
-const {Project,validateProject} = require("../models/project");
-const {Survey,validateSurvey} = require("../models/survey");
-const {Poll,validatePoll} = require("../models/poll");
 const { Questionnaire, validateQuestionnaire } = require("../models/questionnaire");
-const {Trivia,validateTrivia} = require("../models/trivia");
-const { default: mongoose } = require("mongoose");
-const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
-const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
 const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
 
@@ -330,6 +323,7 @@ router.get("/get-participants/:email", clientAuth,async(req,res)=>{
      }
      
 const users =await User.find({accountConfigured:true,accountVerified:true,accountType:"participant",email})
+//const users =await User.find({email})
 if(!users) return res.status(404).send('User not found!')
 return res.status(200).send(users)
 })
@@ -337,15 +331,18 @@ return res.status(200).send(users)
         router.post("/invite-to-room",clientAuth,async(req,res)=>{
 const {roomId,users} = req.body;
 
-const room = await Room.find({room:roomId}).populate("user",['name']);
+const room = await Room.findOne({room:roomId}).populate("owner",['name']);
 
+console.log("room-->",room)
 if(room){
     users.map(user=>{
         emailService(user.email,{ 
             participant_name:user.name,
             roomId,
             title:room.title,
-            moderator: room.user.name
+            moderator: room.owner.name,
+            template:"addParticipantMeeting",
+            subject:"Invitation to research project"
         })
     })
 
