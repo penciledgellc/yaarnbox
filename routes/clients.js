@@ -82,68 +82,17 @@ const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQues
             return res.status(200).send(allProjects);
         })
 
-        router.post("/new-project", clientAuth, async (req, res) => {
-            const { title, researchType, goal } = req.body;
-            const { error } = validateProject({ title, researchType, goal });
+        router.post("/new-project",clientAuth,async(req,res)=>{
+            const {title,researchType,goal} = req.body;
+            const { error } = validateProject({title,researchType,goal});
             if (error) return res.status(400).send(error.details[0].message);
-
+        
             // const currentClient = await User.findById(req.user.user._id);
             // if(!currentClient) return res.status(404).send("No user found");
-
-            const project = new Project({ ...req.body, owner: req.user.user._id });
-            if (project.researchType === "qualitative") {
-                const room = await new Room({
-                    owner: req.user.user._id,
-                    title,
-                    dateCreated: Date.now()
-                }).save();
-                console.log("room-->",room)
-
-
-                const roomParticipant = new RoomParticipant({
-                    userId: req.user.user._id,
-                    roomId: room._id,
-                    socketId: socket.id,
-                    isRoomHost: true
-                }).save()
-
-    if (!req.body.questions) return res.status(400).send("'questions' required.");
-    
-    if (req.body.questions.length === 0) return res.status(400).send("No questions included.")
-    
-    /**UNCOMMENT THESE LINES BELOW WHEN TESTING WITH POSTMAN */
-    // try {
-    //     console.log(req.body.questions)
-    //     req.body.questions = req.body.questions.map(question => JSON.parse(question));
-    // } catch (error) {
-    //     return res.status(400).send("All items in 'questions' must be of type 'object'");
-    // }
-
-                const roomParticipants = await RoomParticipant.find({ roomId: room._id })
-
-                console.log("roomParticipants-->",roomParticipants)
-
-                // socket.on("create-new-room", async data => {
-
-                //     // join socket.io room
-                //     socket.join(room._id)
-
-                //     // emit to that client which created that room roomId
-                //     socket.emit("room-id", { roomId: room._id });
-
-                //     // emit an event to all users connected
-                //     // to that room about new users which are right in this room
-                //     console.log(room)
-                //     socket.emit("room-update", { connectedUsers: roomParticipants });
-                // })
-
-                await project.save();
-                return res.status(201).send(project)
-            } else {
-                await project.save();
-                return res.status(200).send(project);
-            }
-
+            
+            const project = new Project({...req.body, owner: req.user.user._id});
+            await project.save();
+            return res.status(200).send(project);
         })
 
         router.put("/edit-project/:projectId", clientAuth, async (req, res) => {
@@ -314,6 +263,17 @@ const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQues
                 return res.status(200).send("Successfully uploaded file!")
             }
         })
+
+    router.get("/check-room/:projectId",clientAuth,async(req,res)=>{
+const project = await Project.findById(req.params.projectId);
+if(project) {
+    const room = await Room.findOne({project:req.params.projectId})
+ if(room) return res.status(200).send(room)
+ else return;
+}else{
+    return res.status(404).send('Project not found!');
+}
+    })
 
 router.get("/get-participants/:email", clientAuth,async(req,res)=>{
 

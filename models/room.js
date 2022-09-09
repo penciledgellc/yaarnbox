@@ -14,6 +14,11 @@ const Room = mongoose.model("room",{
     dateCreated:{
         type:Date,
         required:true
+    },
+    project:{
+        type:mongoose.Types.ObjectId,
+        ref:"project",
+        required:true 
     }
 })
 

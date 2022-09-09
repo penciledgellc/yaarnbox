@@ -21,7 +21,7 @@ io.to(socketId).emit("get-messages",{chatHistory:messages})
 
 const createNewRoomHandler = async (data, socket) => {
   console.log("host is creating new room");
-const {userId,title="Nice title"} = data
+const {userId,title,projectId} = data
  const userAllowed = await isUserAllowed(userId)
 if(!userAllowed.status) socket.emit("server-message",userAllowed.message)
   // const roomId = 1234567;  
@@ -29,7 +29,10 @@ if(!userAllowed.status) socket.emit("server-message",userAllowed.message)
   const client =  await Client.findOne({user:userId})
 if(!client) socket.emit("server-message",userAllowed.message)
 
-const room = await new Room({owner:userId,title,dateCreated:Date.now()}).save()
+const checksRoom = await Room.findOne({project:projectId})
+
+if(!checksRoom){
+const room = await new Room({owner:userId,title,dateCreated:Date.now(),project:projectId}).save()
 console.log("room-->",room)
 
 const roomParticipant = await new RoomParticipants({room:room._id,userId,
@@ -53,6 +56,15 @@ const roomParticipants = await RoomParticipants.find({room:room._id,connected:tr
   console.log("roomParticipant-->",roomParticipant)
 
   socket.emit("room-update", { connectedUsers: roomParticipants });
+}else{
+  const roomParticipants = await RoomParticipants.find({room:checksRoom._id,connected:true})
+   // join socket.io room
+   const roomId = Object(checksRoom._id).toString()
+   socket.join(roomId);
+
+  socket.emit("room-id", { roomId });
+  socket.emit("room-update", { connectedUsers: roomParticipants });
+}
   //getMessages({userId:roomParticipant._id, roomId},socket.id)
 };
 
