@@ -70,7 +70,7 @@ router.get("/profile", clientAuth, async(req, res) => {
 
 router.get("/all-projects", clientAuth, async (req, res) => {
     if (!req.user) return res.status(401).send("Not authenticated!");
-    const allProjects = await Project.find({ owner: req.user.user });
+    const allProjects = await Project.find({ owner: req.user.user }).sort({ createdAt: 'desc' });
     return res.status(200).send(allProjects);
 })
 
