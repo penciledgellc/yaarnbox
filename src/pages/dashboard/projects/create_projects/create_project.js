@@ -152,11 +152,11 @@ const CreateProject = () => {
                     return navigate(-1);
                 }
 
-                if (!createData.project_id) {
-                    setLoading(false);
-                    toast.info("No project selected.");
-                    return navigate("/dashboard/projects/create");
-                }
+                // if (!createData.project_id) {
+                //     setLoading(false);
+                //     toast.info("No project selected.");
+                //     return navigate("/dashboard/projects/create");
+                // }
 
                 const formData = createData.formData;
                 const headers = formData.map(elem => Array.from(elem.childNodes).filter(node => node.nodeName === "H1")).flat();
@@ -208,7 +208,7 @@ const CreateProject = () => {
                     const allQuestions = [];
                     let questionFormat = {};
 
-                    const checkForChildElem = (parentField) => {
+                    const checkForChildElem = (parentField, whenToShowChildValue) => {
                         const childQuestionFormat = {};
 
                         const isChildQuestionTextArea = textAreaElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.nodeName === "TEXTAREA" && elem.dataset.parentField === parentField && elem);
@@ -221,18 +221,27 @@ const CreateProject = () => {
                             const question = Array.from(isChildQuestionText[0].parentElement.childNodes)[0].innerText;
                             childQuestionFormat.text = question;
                             childQuestionFormat.type = "singleOpen";
+                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                            
                             return childQuestionFormat;
                         }
                         if (isChildQuestionTextArea.length !== 0) {
                             const question = Array.from(isChildQuestionTextArea[0].parentElement.childNodes)[0].innerText;
                             childQuestionFormat.text = question;
                             childQuestionFormat.type = "multipleOpen";
+                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                            
                             return childQuestionFormat;
                         }
                         if (isChildQuestionRating.length !== 0) {
                             const question = Array.from(isChildQuestionRating[0].parentElement.childNodes)[0].innerText;
                             childQuestionFormat.text = question;
                             childQuestionFormat.type = "rating";
+                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                            
                             return childQuestionFormat;
                         }
                         if (isChildQuestionRadio.length !== 0) {
@@ -242,6 +251,9 @@ const CreateProject = () => {
                             childQuestionFormat.text = question;
                             childQuestionFormat.type = "singleChoice";
                             childQuestionFormat.options = options;
+                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                            
                             return childQuestionFormat;
                         }
                         if (isChildQuestionCheckbox.length !== 0) {
@@ -251,6 +263,9 @@ const CreateProject = () => {
                             childQuestionFormat.text = question;
                             childQuestionFormat.type = "multipleChoice";
                             childQuestionFormat.options = options;
+                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                            
                             return childQuestionFormat;
                         }
                         return childQuestionFormat;
@@ -264,7 +279,7 @@ const CreateProject = () => {
                         const hasChildQuestion = textarea.dataset.hasChild;
                         const isChildQuestion = textarea.dataset.isChild;
                         const field = textarea.dataset.field;
-
+                        const showChildValue = textarea.dataset.showChildValue;
                         if (isChildQuestion === "true") return;
 
                         questionFormat.text = question;
@@ -272,7 +287,7 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field);
+                            const foundChildQuestion = checkForChildElem(field, showChildValue);
                             questionFormat.childQuestion = foundChildQuestion;
                         };
                         
@@ -287,6 +302,7 @@ const CreateProject = () => {
                         const hasChildQuestion = textInput.dataset.hasChild;
                         const isChildQuestion = textInput.dataset.isChild;
                         const field = textInput.dataset.field;
+                        const showChildValue = textInput.dataset.showChildValue;
 
                         if (isChildQuestion === "true") return;
 
@@ -295,7 +311,7 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field);
+                            const foundChildQuestion = checkForChildElem(field, showChildValue);
                             questionFormat.childQuestion = foundChildQuestion;
                         };
                         
@@ -310,6 +326,7 @@ const CreateProject = () => {
                         const hasChildQuestion = ratingInput.dataset.hasChild;
                         const isChildQuestion = ratingInput.dataset.isChild;
                         const field = ratingInput.dataset.field;
+                        const showChildValue = ratingInput.dataset.showChildValue;
 
                         if (isChildQuestion === "true") return;
 
@@ -318,7 +335,7 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field);
+                            const foundChildQuestion = checkForChildElem(field, showChildValue);
                             questionFormat.childQuestion = foundChildQuestion;
                         };
                         
@@ -333,6 +350,7 @@ const CreateProject = () => {
                         const hasChildQuestion = hiddenInput.dataset.hasChild;
                         const isChildQuestion = hiddenInput.dataset.isChild;
                         const field = hiddenInput.dataset.field;
+                        const showChildValue = hiddenInput.dataset.showChildValue;
                         const options = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
                         
                         if (isChildQuestion === "true") return;
@@ -343,7 +361,7 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field);
+                            const foundChildQuestion = checkForChildElem(field, showChildValue);
                             questionFormat.childQuestion = foundChildQuestion;
                         };
                         
@@ -358,6 +376,7 @@ const CreateProject = () => {
                         const hasChildQuestion = hiddenInput.dataset.hasChild;
                         const isChildQuestion = hiddenInput.dataset.isChild;
                         const field = hiddenInput.dataset.field;
+                        const showChildValue = hiddenInput.dataset.showChildValue;
                         const options = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "checkbox").map(item => item.value);
                         
                         if (isChildQuestion === "true") return;
@@ -368,7 +387,7 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field);
+                            const foundChildQuestion = checkForChildElem(field, showChildValue);
                             questionFormat.childQuestion = foundChildQuestion;
                         };
                         

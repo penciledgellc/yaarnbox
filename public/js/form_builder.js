@@ -501,9 +501,12 @@ $(document).ready(function () {
                 var checkboxes = Array.from($(this).find('.selection_'));
                 var child = false;
                 var hasChild = false;
+                var showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
-
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
@@ -511,7 +514,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField +'></div>';
                 };
 
-                html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
+                html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue + '></div>';
             }
             if (data_type === 'number') {
                 let placeholder = $(this).find('.form_input_placeholder').val();
@@ -520,9 +523,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
@@ -530,7 +537,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
                 }
                 
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue +'></div>';
             }
             if (data_type === 'email') {
                 let placeholder = $(this).find('.form_input_placeholder').val();
@@ -539,9 +546,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
@@ -549,7 +560,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +'></div>';
                 }
                 
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +'></div>';
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-show-child-value=' + showChildValue + '></div>';
             }
             if (data_type === 'password') {
                 let placeholder = $(this).find('.form_input_placeholder').val();
@@ -558,9 +569,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
@@ -568,7 +583,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
                 }
                 
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue + '></div>';
             }
             if (data_type === 'textarea') {
                 let placeholder = $(this).find('.form_input_placeholder').val();
@@ -577,9 +592,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
@@ -587,19 +606,23 @@ $(document).ready(function () {
                     return html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '" data-parent-field="' + parentField + '"></textarea></div>';
                 }
                 
-                html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '"></textarea></div>';
+                html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '" data-show-child-value="' + showChildValue + '"></textarea></div>';
             }
             if (data_type === 'date') {
                 let field = $(this).data('field');
                 let checkboxes = Array.from($(this).find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 if (checkboxes.length === 0) child = true;
                 
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="date" name="' + name + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + '></div>';
+                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="date" name="' + name + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue +'></div>';
             }
             if (data_type === 'button') {
                 var btn_class = $(this).find('.form_input_button_class').val();
@@ -613,9 +636,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).parent().find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
 
                 $(this).find('select option').each(function () {
                     var option = $(this).html();
@@ -630,7 +657,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField + '/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
                 }
 
-                html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +'/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
+                html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-show-child-value=' + showChildValue +'/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
             }
             if (data_type === 'radio') {
                 var option_html = '';
@@ -639,9 +666,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).parent().find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 
                 $(this).find('.mt-radio').each(function () {
                     var option = $(this).find('p').html();
@@ -656,7 +687,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
                 }
 
-                html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue +'"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
             }
             if (data_type === 'checkbox') {
                 var option_html = '';
@@ -665,9 +696,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).parent().find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 
                 $(this).find('.mt-checkbox').each(function () {
                     var option = $(this).find('p').html();
@@ -682,7 +717,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
                 }
 
-                html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
             }
             if (data_type === 'range') {
                 let field = $(this).data('field');
@@ -691,9 +726,13 @@ $(document).ready(function () {
                 let checkboxes = Array.from($(this).find('.selection_'));
                 let child = false;
                 let hasChild = false;
+                let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
-                if (hasChildQuestion) hasChild = true;
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
@@ -701,7 +740,7 @@ $(document).ready(function () {
                     return html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +'></div>';
                 }
                 
-                html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +'></div>';
+                html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-show-child-value=' + showChildValue +'></div>';
             }
             if (data_type === 'heading') {
                 html += '<div class="form-group"><h1 class="text-dark">' + label + '</h1></div>';    
