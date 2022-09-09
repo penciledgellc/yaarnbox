@@ -143,7 +143,7 @@ const ProjectsView = ({ viewProgress }) => {
                                                 {Val.map((val, idx) => (
                                                     <li className="Projects_list" key={idx}>
                                                         <ProjectsComponent data={val} 
-                                                        link={val.researchType === "quantitative" ? "/dashboard/projects/view" : "/dashboard/projects/qualitative-view"} />
+                                                        link={val.researchType === "quantitative" ? `/dashboard/projects/view/?id=${val._id}` : `/dashboard/projects/qualitative-view/?id=${val._id}`} />
                                                     </li>
                                                 ))}
                                             </ul>

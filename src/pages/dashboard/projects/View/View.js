@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
-import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, useSearchParams, useNavigate } from "react-router-dom";
 import image2 from "../../../../assets/Ellipse 5.png";
 import "../projects_view/Projects.css";
 import "./View.css";
@@ -9,6 +9,7 @@ import BarChart from "../../../../components/BarChart";
 import DoughnutChart from "../../../../components/Doughnuts";
 import CustomPolls from "../../../../components/Polls/Polls";
 import ParticipantsLists from "./ViewRoutes/ParticipantsLists";
+import { useProjectsContext } from "../../../../context/ProjectsContext";
 
 const Views = () => {
     
@@ -63,16 +64,22 @@ const Views = () => {
         const ele = document.getElementById(`${selectedInsights}-${newIdx}`);
         if(ele) ele.scrollIntoView({ behavior: "smooth" });
     }
-    const location = useLocation();
+    const [ params, setParams ] = useSearchParams();
+    const { projects } = useProjectsContext();
     const navigate = useNavigate();
     const [currentData, setCurrentData] = useState({});
 
     useEffect(() => {
-        if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
+        const currentProjectId = params.get('id');
+        
+        if (!currentProjectId) return;
+        const foundProject = projects.find(project => project._id === currentProjectId);
 
-        setCurrentData(location.state.currentProject);
+        if (!foundProject) return;
+        
+        setCurrentData(foundProject);
 
-    }, [location]);
+    }, [params, projects]);
 
     return (
         <div className="projects_view_full">

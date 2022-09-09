@@ -1,19 +1,26 @@
 import React, { useEffect, useState } from "react";
 import "./qualView.css";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useProjectsContext } from "../../../../context/ProjectsContext";
 
 const QualView = () => {
-    const location = useLocation();
+    const [params, setParams] = useSearchParams();
     const navigate = useNavigate();
     const [currentData, setCurrentData] = useState({});
+    const { projects } = useProjectsContext();
 
     useEffect(() => {
-        if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
+        const currentProjectId = params.get('id');
+        
+        if (!currentProjectId) return;
+        const foundProject = projects.find(project => project._id === currentProjectId);
 
-        setCurrentData(location.state.currentProject);
+        if (!foundProject) return;
+        
+        setCurrentData(foundProject);
 
-    }, [location]);
+    }, [params, projects]);
 
     return (
         <div className="qualview">
@@ -59,7 +66,7 @@ const QualView = () => {
                                                 <span className="qualview_big">
                                                     No active session
                                                 </span>
-                                                <div className="session_button">Start Session Now</div>
+                                                <div className="session_button" onClick={() => navigate("/dashboard/video-conference")}>Start Session Now</div>
                                             </div>
                                         </div>
                                         <div className="LS_div_base">
