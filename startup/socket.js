@@ -57,14 +57,18 @@ const roomParticipants = await RoomParticipants.find({room:room._id,connected:tr
 
   socket.emit("room-update", { connectedUsers: roomParticipants });
 }else{
+
+  
+  await RoomParticipants.findOneAndUpdate({room:checksRoom._id},{
+    connected:true,
+    socketId:socket.id
+   },{new:true})
+
   const roomParticipants = await RoomParticipants.find({room:checksRoom._id,connected:true})
    // join socket.io room
    const roomId = Object(checksRoom._id).toString()
 
-   await RoomParticipants.findOneAndUpdate({room:checksRoom._id},{
-    connected:true,
-    socketId:socket.id
-   },{new:true})
+ 
 
    socket.join(roomId);
 
