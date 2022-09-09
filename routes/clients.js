@@ -107,6 +107,98 @@ router.put("/edit-project/:projectId", clientAuth, async( req, res) => {
     return res.status(200).send(existingProject);
 })
 
+router.get("/projects/:projectId/all-surveys", clientAuth, async(req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const surveys = await Survey.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questions",
+                localField: "_id",
+                foreignField: "surveyId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    return res.status(200).send(surveys);
+});
+
+router.get("/projects/:projectId/all-questionnaires", clientAuth, async(req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const questionnaires = await Questionnaire.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questionnaire-questions",
+                localField: "_id",
+                foreignField: "questionnaireId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    return res.status(200).send(questionnaires);
+});
+
+router.get("/projects/:projectId/all-polls", clientAuth, async(req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const polls = await Poll.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-poll-choices",
+                localField: "_id",
+                foreignField: "poll_id",
+                as: "polls",
+            }
+        },
+    ]);
+
+    return res.status(200).send(polls);
+});
+
+router.get("/projects/:projectId/all-trivias", clientAuth, async(req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const trivias = await Trivia.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-trivia-questions",
+                localField: "_id",
+                foreignField: "trivia_id",
+                as: "questions",
+            }
+        },
+    ]);
+
+    return res.status(200).send(trivias);
+});
+
 router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
     const {title} = req.body;
 
