@@ -67,6 +67,12 @@ export async function createNewSurvey(data, token, projectId){
     return await http.post(`/users/clients/project-survey/${projectId}`, data, headers(token))
 }
 
+export const getParticipantsEmail = async (email,token) => await http.get(`/users/clients/get-participants/${email}`,headers(token))
+
+
+export const inviteUserToRoom = async (roomId,users,token) => await http.post(`/users/clients/invite-to-room`,{roomId,users},headers(token))
+
+ 
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}

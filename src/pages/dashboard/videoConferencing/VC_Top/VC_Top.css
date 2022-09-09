@@ -279,15 +279,16 @@ height: 4px;
     /* border-radius: 30px; */
 }
 
-.invite-section-1 span{
+.invite-section-1 div.email-container span{
     margin-right: 10px;
-    /* padding: 10px; */
+    padding: 10px;
 }
 
 .invite-section-1 div.email-container {
     margin-top: 10px;
-    min-width: 150px;
-    height: 20px;
+    width: auto;
+    height: 25px;
+    padding-right: 20px;  
     margin-right: 10px;
     background: #DFEBFF;
     border-radius: 3px;
@@ -354,4 +355,21 @@ height: 100px;
 .emails-list::-webkit-scrollbar-thumb {
     background: #0060FF;
     /* border-radius: 30px; */
+}
+
+h1.invite-header{
+    padding-bottom: 20px;
+}
+
+button.invt-btn{
+    width: 100px;
+    height: 40px;
+    border-radius: 10px;
+    background: #0060FF;
+    color: white;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: inherit;
+    margin-left: 5px;
 }

@@ -1,4 +1,4 @@
-import React,{useContext} from "react";
+import React,{useContext, useState} from "react";
 import zoom from "../../../../assets/zoom.png";
 // import MrUyi from "../../../../assets/mr_uyi.png";
 import Oluseyi from "../../../../assets/Oluseyi.png";
@@ -8,7 +8,10 @@ import Oluseyi from "../../../../assets/Oluseyi.png";
 import SVGs from "../../../../assets/SVGs"; 
 import "./VC_Top.css";
 import { UserContext } from "../../../../context/UserContext";
+import { MeetingContext } from "../../../../context/MeetContext";
 import Modal from 'react-modal';
+import { getParticipantsEmail, inviteUserToRoom } from "../../../../services/userService";
+import { toast } from "react-toastify";
 
 
 const VCTop = ({ participants }) => {
@@ -49,12 +52,50 @@ function closeModal() {
     setModalOpen(false);
   }
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
-const {user:userInfo} = useContext(UserContext)
+const {user:userInfo,userTokenDetails} = useContext(UserContext)
+const {meet:{roomId}} = useContext(MeetingContext)
 // console.log(user)
 
 const emails = ["ddkdkd@fmff.com",
 "ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com",
 "ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com"]
+
+const [users,setUsers] = useState([]);
+const [selectedUsers,setSelectedUsers] = useState([])
+const [email,setEmail] = useState('')
+const [loadingSearch,setLoadingSearch] = useState(false)
+const [loadingInvite,setLoadingInvite] = useState(false)
+
+const handleEmailSearch = () => {
+    setLoadingSearch(true)
+getParticipantsEmail(email,userTokenDetails.token).then(res=>{
+    console.log(res)
+    setUsers(res.data)
+    setLoadingSearch(false)
+}).catch(err=>{
+    console.log(err)
+    toast.error(err.response.data)
+    setLoadingSearch(false)
+})
+}
+
+const handleInvite = () => {
+    setLoadingInvite(true)
+    setLoadingSearch(true)
+    if(!roomId) return toast.error("Something went wrong!")
+    if(selectedUsers.length==0) return toast.error("Select users!")
+
+inviteUserToRoom(roomId,selectedUsers,userTokenDetails.token).then(res=>{
+    console.log(res)
+    setLoadingInvite(false)
+    setLoadingSearch(false)
+    toast.success(res.data)
+}).catch(err=>{
+    setLoadingInvite(false)
+    setLoadingSearch(false)
+    toast.error(err.response.data)
+})
+}
     return (
         <>
         <div className="VC_top_container">
@@ -110,32 +151,43 @@ const emails = ["ddkdkd@fmff.com",
         style={customStyles}
         contentLabel="Example Modal"    
       >
-          <h1>invite participant</h1>
+          <h1 className="invite-header">Invite Participants</h1>
 
       <div  className="invite-section-1">
-      {emails.map(email=>
+      {selectedUsers.length===0 && <span style={{padding:"10px"}}>No Participants</span>}
+      {selectedUsers.map(user=>
       <div className="email-container">
-            <span>{email}</span>
+            <span>{user.email}</span>
             <i>X</i>
       </div>
       )}
       </div>
 
 <div className="invite-section-2">
-<input /> <button>Search</button>
+<input value={email} 
+disabled={loadingSearch}
+onChange={e=>setEmail(e.target.value)}/> <button disabled={loadingSearch} onClick={handleEmailSearch}>{loadingSearch && !loadingInvite?"Please wait...":"Search"}</button>
 <br/>
 
+{users.length>=1? 
 <div className="emails-list">
 <p>Search results: </p>
-{emails.map(email=>
-      <span>{email}</span>
+{users.map(user=>
+      <span style={{cursor:'pointer'}} onClick={()=>{
+        if(!selectedUsers.find(x=>x.email===user.email)){
+      setSelectedUsers([...selectedUsers,user])
+        }
+      }
+      }>{user.email}</span>
       )}
-</div>
+</div>: <span
+style={{textAlign:"center", margin:"20 auto"}}
+>No participants</span>}
      
 </div>
  
-
-      
+<br/>
+{selectedUsers.length>=1&& <button className="invt-btn" onClick={handleInvite} disabled={loadingInvite}>{loadingInvite?"Please wait...":"Invite Now"}</button>}
       
       </Modal>
         </>
