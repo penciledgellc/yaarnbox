@@ -60,6 +60,12 @@ const roomParticipants = await RoomParticipants.find({room:room._id,connected:tr
   const roomParticipants = await RoomParticipants.find({room:checksRoom._id,connected:true})
    // join socket.io room
    const roomId = Object(checksRoom._id).toString()
+
+   await RoomParticipants.findOneAndUpdate({room:checksRoom._id},{
+    connected:true,
+    socketId:socket.id
+   },{new:true})
+
    socket.join(roomId);
 
   socket.emit("room-id", { roomId });
@@ -143,9 +149,10 @@ const disconnectHandler = async (socket) => {
      return rooms.filter((r) => r._id !== user.roomId);
     }
   }
-};
+};  
 
 const signalingHandler = async (data, socket) => {
+  console.log("signal-->",data)
   const { connUserSocketId, signal } = data;
   const signalingData = { signal, connUserSocketId: socket.id };
   io.to(connUserSocketId).emit("conn-signal", signalingData);
