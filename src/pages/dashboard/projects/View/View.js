@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import image2 from "../../../../assets/Ellipse 5.png";
 import "../projects_view/Projects.css";
 import "./View.css";
@@ -63,6 +63,16 @@ const Views = () => {
         const ele = document.getElementById(`${selectedInsights}-${newIdx}`);
         if(ele) ele.scrollIntoView({ behavior: "smooth" });
     }
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [currentData, setCurrentData] = useState({});
+
+    useEffect(() => {
+        if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
+
+        setCurrentData(location.state.currentProject);
+
+    }, [location]);
 
     return (
         <div className="projects_view_full">
@@ -71,7 +81,7 @@ const Views = () => {
                     <div className="projects_breadcrumb">
                         <BreadCrumb lists={["Projects"]} />
                     </div>
-                    <h1>Dano Vs Peak</h1>
+                    <h1>{currentData.title}</h1>
                     <span className="big">
                         See how your research is doing
                     </span>
@@ -90,16 +100,17 @@ const Views = () => {
                                 </span>
                                 <div className="PV_field_box">
                                     {/* <span> */}
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
+                                    {
+                                        !currentData.goal ? <></> :
+                                        currentData.goal.includes("<") ? 
+                                        <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
+                                        <>{currentData.goal}</>
+                                    }
                                     {/* </span> */}
                                 </div>
                             </div>
                             <div className="PV_field">
-                                <span>Particicpants</span>
+                                <span>Participants</span>
                                 <div className="PV_field_box">
                                     <div className="Participants_pics">
                                         {images.slice(0, 15).map((val, idx) => (

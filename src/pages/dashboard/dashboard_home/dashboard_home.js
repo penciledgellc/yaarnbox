@@ -85,9 +85,11 @@ const DashboardHome = ({ full }) => {
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
                                             {projects.map((val, idx) => (
+                                                <>
                                                 <li key={idx}>
-                                                    <ProjectsComponent data={val} />
+                                                    <ProjectsComponent data={val} link={val.researchType === "quantitative" ? "/dashboard/projects/view" : "/dashboard/projects/qualitative-view"} />
                                                 </li>
+                                                </>
                                             ))}
                                         </ul>
                                     </div>
