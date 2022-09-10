@@ -1,0 +1,25 @@
+const mongoose = require('mongoose');
+
+const Room = mongoose.model("room",{
+    owner:{
+        type:mongoose.Types.ObjectId,
+        ref:"user",
+        required:true
+    },
+    title:{
+        type:String,
+        required:true,
+        minLength:3
+    },
+    dateCreated:{
+        type:Date,
+        required:true
+    },
+    project:{
+        type:mongoose.Types.ObjectId,
+        ref:"project",
+        required:true 
+    }
+})
+
+module.exports = Room;

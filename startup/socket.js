@@ -1,0 +1,290 @@
+const Room = require("../models/room");
+const  {User:Client} = require("../models/client")
+const RoomParticipants = require("../models/roomParticipants");
+const { v4: uuidv4 } = require("uuid");
+const { isUserAllowed } = require("../utils/user");
+const DirectMessage = require("../models/directMessage"); 
+const RoomParticipant = require("../models/roomParticipants");
+const GroupMessage = require("../models/groupMessage")
+
+module.exports = async function(io,rooms,connectedUsers){
+  // const rooms = await Room.find({})
+  // const roomUsers = await RoomParticipants.find({})
+
+// socket.io handlers
+
+async function getMessages(data,socketId){
+const {userId, roomId} = data;
+const messages = await DirectMessage.find({room:roomId,sender:userId})
+io.to(socketId).emit("get-messages",{chatHistory:messages})
+}
+
+const createNewRoomHandler = async (data, socket) => {
+  console.log("host is creating new room");
+const {userId,title,projectId} = data
+console.log(data)
+ const userAllowed = await isUserAllowed(userId)
+if(!userAllowed.status) socket.emit("server-message",userAllowed.message)
+  // const roomId = 1234567;  
+  
+  const client =  await Client.findOne({user:userId}).populate("user",["name"])
+if(!client) socket.emit("server-message",userAllowed.message)
+
+const checksRoom = await Room.findOne({project:projectId})
+console.log(checksRoom)
+if(!checksRoom){
+const room = await new Room({owner:userId,title,dateCreated:Date.now(),project:projectId}).save()
+console.log("room-->",room)
+
+const roomParticipant = await new RoomParticipants({room:room._id,userId,
+  user:userAllowed.user._id,
+  isRoomHost:true,socketId:socket.id,connected:true}).save()
+
+const roomParticipants = await RoomParticipants.find({room:room._id,connected:true}).populate("user",["name"])
+
+  // join socket.io room
+  const roomId = Object(room._id).toString()
+  socket.join(roomId);
+
+
+  // emit to that client which created that room roomId
+  socket.emit("room-id", { roomId, title, moderator:client.user.name});
+
+  // emit an event to all users connected
+  // to that room about new users which are right in this room
+  console.log("room-->",room)
+  console.log("roomParticipants-->",roomParticipants)
+  console.log("roomParticipant-->",roomParticipant)
+
+  socket.emit("room-update", { connectedUsers: roomParticipants });
+}else{
+
+  
+  const user = await RoomParticipants.findOneAndUpdate({user:userId,room:checksRoom._id},{
+    connected:true,
+    socketId:socket.id
+   },{new:true})
+   console.log(user)
+   console.log(checksRoom._id)
+
+  const roomParticipants = await RoomParticipants.find({room:checksRoom._id,connected:true}).populate("user",["name"])
+   // join socket.io room
+   const roomId = Object(checksRoom._id).toString()
+
+ 
+
+   socket.join(roomId);
+
+  socket.emit("room-id", { roomId, title, moderator:client.user?.name});
+  socket.emit("room-update", { connectedUsers: roomParticipants });
+}
+  //getMessages({userId:roomParticipant._id, roomId},socket.id)
+};
+
+
+
+const joinRoomHandler = async (data, socket) => {
+  const { roomId,userId } = data;
+  console.log(data)
+
+
+const roomParticipant = await RoomParticipants.findOne({user:userId,room:roomId})
+if(roomParticipant){
+  await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
+}else{
+  await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true}).save()
+}
+
+const roomParticipants  = await RoomParticipants.find({room:roomId,connected:true}).populate("user",["name"])
+
+
+  // join socket.io room
+  const parsedRoomId = Object(roomId).toString()
+  socket.join(parsedRoomId);
+
+
+  console.log(roomParticipants)
+  // emit to all users which are already in this room to prepare peer connection
+  roomParticipants.forEach((user) => {
+    if (user.socketId !== socket.id) {
+      const data = {
+        connUserSocketId: socket.id,
+      };
+
+      io.to(user.socketId).emit("conn-prepare", data);
+    }
+  });
+
+  io.to(parsedRoomId).emit("room-update", { connectedUsers: roomParticipants });
+
+  const room = await Room.findById(roomId).populate("owner",["name"])
+  console.log("room->",room)
+
+   io.to(parsedRoomId).emit("room-id", { roomId, title:room.title, moderator:room.owner?.name});
+
+  
+  //getMessages({userId:roomParticipant?._id, roomId:parsedRoomId},socket.id)
+};
+
+
+
+const disconnectHandler = async (socket) => {
+  console.log("disconnected", socket.id)
+  const roomParticipants = await RoomParticipants.find({})
+  // find if user has been registered - if yes remove him from room and connected users array
+  //const user = connectedUsers.find((user) => user.socketId === socket.id);
+  const user = roomParticipants.find(user=>user.socketId===socket.id)
+
+  if (user) {
+    // remove user from room in server
+    //const room = rooms.find((room) => room.id === user.roomId);
+
+    // room.connectedUsers = room.connectedUsers.filter(
+    //   (user) => user.socketId !== socket.id
+    // );
+
+    await RoomParticipants.findByIdAndUpdate(user._id,{connected:false},{new:true})
+
+    // leave socket io room
+    const roomId = Object(user.room).toString()
+    socket.leave(roomId);
+
+    // close the room if amount of the users which will stay in room will be 0
+    if (roomParticipants?.length > 0) {
+      // emit to all users which are still in the room that user disconnected
+      io.to(roomId).emit("user-disconnected", { socketId: socket.id });
+
+      const roomParticipants =  await RoomParticipants.find({room:user.room,connected:true})
+      // emit an event to rest of the users which left in the toom new connectedUsers in room
+      io.to(roomId).emit("room-update", {
+        connectedUsers: roomParticipants,
+      });
+    } else {
+      const rooms = await Room.find({})
+     return rooms.filter((r) => r._id !== user.roomId);
+    }
+  }
+};  
+
+const signalingHandler = async (data, socket) => {
+  console.log("signal-->",data)
+  const { connUserSocketId, signal } = data;
+  const signalingData = { signal, connUserSocketId: socket.id };
+  io.to(connUserSocketId).emit("conn-signal", signalingData);
+};
+
+// information from clients which are already in room that They have preapred for incoming connection
+const initializeConnectionHandler = (data, socket) => {
+  const { connUserSocketId } = data;
+
+  const initData = { connUserSocketId: socket.id };
+  io.to(connUserSocketId).emit("conn-init", initData);
+};
+
+const directMessageHandler = async (data, socket) => {
+
+    const {receiverId,receiverSocketId,content,room,senderId,senderSocketId,senderName} = data;
+  const roomParticipant = await RoomParticipants.findOne({room,socketId:receiverSocketId}).populate("user",["name"])
+
+
+  // const directMessage = await new DirectMessage({
+  //   name,
+  //   receiver:{userId:receiverId,socketId:receiverSocketId},
+  //   sender:{userId:senderId, socketId:senderSocketId},
+  // })
+
+  if (roomParticipant) {
+const date = new Date()
+    // const receiverData = {
+    //   authorSocketId: socket.id,
+    //   content: data.messageContent,
+    //   isAuthor: false,
+    //   identity: data.identity,
+    // };
+    const receiverDirectMessage = await new DirectMessage({
+      name:roomParticipant.user.name,
+      receiver:receiverId,
+      sender:senderId,
+      room,
+      content,
+      isAuthor:false,
+    }).save()
+    const {isAuthor:isAuthor_1,content:content_1,name:name_1} = receiverDirectMessage;
+        socket.to(receiverSocketId).emit("direct-message", 
+        {chatHistory:{isAuthor:isAuthor_1,content:content_1,name:name_1,userSocketId:senderSocketId,time:`${date.getHours()}:${date.getMinutes()}`}});
+
+      const senderDirectMessage = await new DirectMessage({
+      name:senderName,
+      receiver:receiverId,
+      sender:senderId,
+      room,
+      content,
+      isAuthor:true,
+    }).save()
+
+    const messages = await DirectMessage.find({room,sender:senderId,receiver:receiverId})
+
+
+const {isAuthor:isAuthor_2,content:content_2,name:name_2} = senderDirectMessage;
+    socket.emit("direct-message", {chatHistory: {isAuthor:isAuthor_2,content:content_2,name:name_2,userSocketId:receiverSocketId,time:`${date.getHours()}:${date.getMinutes()}`}});
+  }
+};
+
+
+const groupMessageHandler = async (data,socket) =>{
+  const {content,room,user} = data;
+const roomParticipant = await RoomParticipant.findOne({user,room}).populate("user",["name"])
+if(roomParticipant){
+  const message = await new GroupMessage({content,room,user,isAuthor:true,name:roomParticipant.user.name}).save()
+  // socket.emit("group-message", {messageHistory:message})
+  const roomId = Object(room).toString()
+  io.to(roomId).emit("group-message", {messageHistory:message});
+  console.log("message--->",message)
+}else{
+  console.log("user-not-found")
+}
+}
+
+
+
+    io.on("connection", (socket) => {
+        console.log(`user connected ${socket.id}`);
+      
+        socket.on("create-new-room", async (data) => {    
+        await createNewRoomHandler(data, socket);
+        });
+      
+        socket.on("join-room", async (data) => {
+        await joinRoomHandler(data, socket);
+        });
+      
+        socket.on("disconnect", async () => {
+         await disconnectHandler(socket);
+        });
+      
+        socket.on("conn-signal",(data) => {
+           signalingHandler(data, socket);
+        });
+      
+        socket.on("conn-init", (data) => {
+           initializeConnectionHandler(data, socket);
+        });
+      
+        socket.on("direct-message", async (data) => {
+          console.log("direct-message-->",data)
+         await directMessageHandler(data, socket);
+        });
+
+        socket.on("get-messages", async data=>{
+          await getMessages(data,socket.id)
+        })
+
+        socket.on("group-message",async(data)=>{
+          console.log("group-message-->",data)
+          await groupMessageHandler(data,socket)
+        })
+      });
+
+     
+}
+

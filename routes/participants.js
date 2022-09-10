@@ -1,17 +1,21 @@
 const express = require("express");
 const router = express.Router();
 const {User:ParticipantUser,validateNewParticipant} = require("../models/participant");
-const {generateAuthToken} = require("../utils/user")
+const {generateAuthToken,uploadFile,deleteUploadedFile,deleteFile} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
 const _ = require("lodash");
+const upload = require("../middlewares/upload")
+const Room = require("../models/room");
+const RoomParticipant = require("../models/roomParticipants");
+const DirectMessage = require('../models/directMessage');
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewParticipant(req.body);
     if (error) return res.status(400).send(error.details[0].message);
 
-    const {ageGroup,language,country,state,profession,gender} = req.body;
+    const {ageGroup,language,country,state,industry,gender} = req.body;
 
 // await User.findByIdAndUpdate(req.user._id,{
 //     accountConfigured:true,
@@ -28,7 +32,7 @@ await new ParticipantUser({
        language,
        country,
        state,
-       profession,
+       industry,
        gender,
 }).save()
 
@@ -52,6 +56,53 @@ router.get("/profile", participantAuth, async(req, res) => {
     }
 })
 
+router.get("/join-room/:roomId",participantAuth,async(req,res)=>{
+const room = await Room.findById(req.params.roomId);
+if (room){
+   return res.status(200).send({roomExists:true})
+}
+return res.status(404).send('Room not found!')
+})
+
+
+router.put("/edit-participant", participantAuth, async(req,res)=>{
+    const {error} =validateNewParticipant(req.body)
+    if(error) return res.status(400).send(error.details[0].message)
+
+const participant = await ParticipantUser.findByIdAndUpdate(req.user._id,req.body,{new:true})
+return res.status(201).send(participant);
+})
+
+router.put("/edit-image",[participantAuth, upload.single('logo')],async(req,res)=>{
+    const participant = await ParticipantUser.findById(req.user._id);
+    if(!req.file) return res.status(400).send('Please upload a file!')
+    if(participant.image){
+        deleteUploadedFile(user.image_id)
+        const {Key,Location} = await uploadFile(req.file.path)
+        participant.image=req.file.filename
+        participant.image_id=Key
+        participant.image_url=Location
+        await client.save()
+        await deleteFile(req.file.filename)
+        return res.status(200).send("Successfully uploaded file!")
+    }else{
+        const {Key,Location} = await uploadFile(req.file.path)
+        participant.image=req.file.filename
+        participant.image_id=Key
+        participant.image_url=Location
+        await client.save()
+        await deleteFile(req.file.filename)
+        return res.status(200).send("Successfully uploaded file!")
+    }
+    })
+
+
+    router.get("/direct-message/:roomId/:otherUser",participantAuth,async(req,res)=>{
+        const user = await RoomParticipant.findOne({user:req.user.user._id,room:req.params.roomId});
+        if(!user) return;
+        const message = await DirectMessage.find({sender:user._id,receiver:otherUser,room:req.params.roomId})
+        if(message) return res.status(200).send(message)
+    })
 
 
 module.exports = router;

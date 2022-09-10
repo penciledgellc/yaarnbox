@@ -1,76 +1,85 @@
 const express = require("express");
 const router = express.Router();
-const { clientAuth,userAuth } = require("../middlewares/auth");
-const { validateNewClient,User:Client} = require("../models/client");
+const { clientAuth, userAuth } = require("../middlewares/auth");
+const { validateNewClient, User: Client } = require("../models/client");
 const User = require("../models/user");
-const {generateAuthToken, isMongooseIdValid} = require("../utils/user")
+const { generateAuthToken, isMongooseIdValid, uploadFile, deleteUploadedFile,
+    deleteFile } = require("../utils/user")
 const _ = require("lodash")
-const {Project,validateProject} = require("../models/project");
-const {Survey,validateSurvey} = require("../models/survey");
-const {Poll,validatePoll} = require("../models/poll");
-const { Questionnaire, validateQuestionnaire } = require("../models/questionnaire");
-const {Trivia,validateTrivia} = require("../models/trivia");
+const { Project, validateProject } = require("../models/project");
+const { Survey, validateSurvey } = require("../models/survey");
+const { Poll, validatePoll } = require("../models/poll");
+// const { Question, validateQuestion } = require("../models/question");
+const { Trivia, validateTrivia } = require("../models/trivia");
 const { default: mongoose } = require("mongoose");
 const { validateTriviaQuestions, TriviaQuestion } = require("../models/triviaQuestions");
 const { validatePollChoice, PollChoice } = require("../models/pollQuestions");
+const Room = require("../models/room")
+const RoomParticipant = require("../models/roomParticipants");
+const upload = require("../middlewares/upload")
+const DirectMessage = require('../models/directMessage');
+const emailService = require("../services/emailService")
+const { Questionnaire, validateQuestionnaire } = require("../models/questionnaire");
 const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
+const { LicenseManagerUserSubscriptions } = require("aws-sdk");
 
-
-router.post("/signup", userAuth, async(req, res) => {
-    const {error} = validateNewClient(req.body);
+router.post("/signup", userAuth, async (req, res) => {
+    const { error } = validateNewClient(req.body);
     if (error) return res.status(400).send(error.details[0].message);
-    
-    const {companyName,companyType,country,state,userRole} = req.body;
+
+    const { companyName, companyType, country, state, userRole } = req.body;
 
     // await User.findByIdAndUpdate(req.user._id,{
     // accountConfigured:true,
     // accountType:"client"
     // },{new:true})
     const user = await User.findById(req.user._id);
-    user.accountConfigured=true;
-    user.accountType="client";
+    user.accountConfigured = true;
+    user.accountType = "client";
     await user.save()
 
 await new Client({
     companyName,
-       companyType,
-       country,
-       state, 
-       userRole,
-       user:req.user._id
+    companyType,
+    country,
+    state,
+    userRole,
+    user: req.user._id
 }).save()
 
 //returns user's JWT
-const token = generateAuthToken(user._id,user.accountType,process.env.CLIENT_KEY,user.accountConfigured);
+const token = generateAuthToken(user._id, user.accountType, process.env.CLIENT_KEY, user.accountConfigured);
 
 return res
-  .header("auth-token", token)
-  .header("access-control-expose-headers", "auth-token")
-  .status(201)
-  .send("Account setup successfully!")
+    .header("auth-token", token)
+    .header("access-control-expose-headers", "auth-token")
+    .status(201)
+    .send("Account setup successfully!")
 });
 
 
-router.get("/profile", clientAuth, async(req, res) => {
-    if(req.user){
-        const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
+router.get("/profile", clientAuth, async (req, res) => {
+    if (req.user) {
+        const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
         console.log(req.user)
-        return res.status(200).send({clientId:req.user._id,user,
-            companyName:req.user.companyName,companyType:req.user.companyType,
-            country:req.user.country,state:req.user.state,userRole:req.user.userRole})
+        return res.status(200).send({
+            clientId: req.user._id, user,
+            companyName: req.user.companyName, companyType: req.user.companyType,
+            country: req.user.country, state: req.user.state, userRole: req.user.userRole
+        })
         // return res.status(200).send({
         //     _id:req.user._id,
         //     name:req.user.name,
         //     email:req.user.email,
-            
+
         // })
     }
 })
 
 router.get("/all-projects", clientAuth, async (req, res) => {
     if (!req.user) return res.status(401).send("Not authenticated!");
-    const allProjects = await Project.find({ owner: req.user.user }).sort({ createdAt: 'desc' });
+    const allProjects = await Project.find({ owner: req.user.user });
     return res.status(200).send(allProjects);
 })
 
@@ -79,22 +88,22 @@ router.post("/new-project",clientAuth,async(req,res)=>{
     const { error } = validateProject({title,researchType,goal});
     if (error) return res.status(400).send(error.details[0].message);
 
-    const currentClient = await User.findById(req.user.user._id);
-    if(!currentClient) return res.status(404).send("No user found");
+    // const currentClient = await User.findById(req.user.user._id);
+    // if(!currentClient) return res.status(404).send("No user found");
     
-    const project = new Project({...req.body, owner: currentClient._id});
+    const project = new Project({...req.body, owner: req.user.user._id});
     await project.save();
     return res.status(200).send(project);
 })
 
-router.put("/edit-project/:projectId", clientAuth, async( req, res) => {
-    const { error } = validateProject({...req.body});
+router.put("/edit-project/:projectId", clientAuth, async (req, res) => {
+    const { error } = validateProject({ ...req.body });
     if (error) return res.status(400).send(error.details[0].message);
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
-    
+
     const existingProject = await Project.findById(req.params.projectId);
-    if(!existingProject) return res.status(404).send("No project found");
+    if (!existingProject) return res.status(404).send("No project found");
 
     existingProject.title = req.body.title;
     existingProject.researchType = req.body.researchType;
@@ -323,7 +332,7 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
     return res.status(200).send(survey)
 })
 
-router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
+router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     const {title} = req.body;
     if (!req.body.pollChoices) return res.status(400).send("'pollChoices' required.");
     
@@ -344,8 +353,8 @@ router.post("/project-poll/:projectId",clientAuth,async(req,res)=>{
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
-const project = await Project.findById(req.params.projectId);
-if(!project) return res.status(404).send("Project not found!")
+    const project = await Project.findById(req.params.projectId);
+    if(!project) return res.status(404).send("Project not found!")
 
     const poll = new Poll({title: title, project:req.params.projectId});
     
@@ -362,7 +371,7 @@ if(!project) return res.status(404).send("Project not found!")
     return res.status(200).send(poll);
 })
 
-router.post("/project-questionnaire/:projectId",clientAuth,async(req,res)=>{
+router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) => {
     const {title} = req.body;
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
@@ -487,7 +496,7 @@ router.post("/project-questionnaire/:projectId",clientAuth,async(req,res)=>{
 });
 
 
-router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
+router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {
     const {title, answers} = req.body;
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
@@ -538,5 +547,135 @@ router.post("/project-trivia/:projectId",clientAuth,async(req,res)=>{
 return res.status(200).send(trivia)
 })
 
+        router.put("/edit-profile", clientAuth, async (req, res) => {
+            const { error } = validateNewClient(req.body)
+            if (error) return res.status(400).send(error.details[0].message)
 
-module.exports = router;
+            const client = await Client.findByIdAndUpdate(req.user._id, req.body, { new: true })
+            return res.status(201).send(client);
+        })
+
+
+        router.put("/edit-image", [clientAuth, upload.single('logo')], async (req, res) => {
+            const client = await Client.findById(req.user._id);
+            if (!req.file) return res.status(400).send('Please upload a file!')
+            if (client.image) {
+                deleteUploadedFile(user.image_id)
+                const { Key, Location } = await uploadFile(req.file.path)
+                client.image = req.file.filename
+                client.image_id = Key
+                client.image_url = Location
+                await client.save()
+                await deleteFile(req.file.filename)
+                return res.status(200).send("Successfully uploaded file!")
+            } else {
+                const { Key, Location } = await uploadFile(req.file.path)
+                client.image = req.file.filename
+                client.image_id = Key
+                client.image_url = Location
+                await client.save()
+                await deleteFile(req.file.filename)
+                return res.status(200).send("Successfully uploaded file!")
+            }
+        })
+
+    router.get("/check-room/:projectId",clientAuth,async(req,res)=>{
+const project = await Project.findById(req.params.projectId);
+if(project) {
+    const room = await Room.findOne({project:req.params.projectId})
+ if(room) return res.status(200).send(room)
+ else return;
+}else{
+    return res.status(404).send('Project not found!');
+}
+    })
+
+router.get("/get-participants/:email", clientAuth,async(req,res)=>{
+
+    const email = {
+        $regex:req.params.email,
+        $options:"i"
+     }
+     
+const users =await User.find({accountConfigured:true,accountVerified:true,accountType:"participant",email})
+//const users =await User.find({email})
+if(!users) return res.status(404).send('User not found!')
+return res.status(200).send(users)
+})
+
+        router.post("/invite-to-project",clientAuth,async(req,res)=>{
+
+            function mailUsers(users=[],
+                researchType,
+                projectTitle,moderator,roomId,
+                template="addParticipantMeeting", subject="Invitation to research project"){
+                    const fields =["email","name"];
+                    users.find(user=>{
+                        if(!user.name || !user.email) throw new Error("Invalid fields");
+                    })
+if(researchType==="qualitative"){
+    console.log(researchType)
+    users.map(user=>{ 
+        emailService(user.email,{ 
+            participant_name:user.name,
+            roomId,
+            title:projectTitle,
+            moderator,
+            template,
+            subject
+        })
+    })
+}else{
+    console.log(researchType)
+    users.map(user=>{ 
+        emailService(user.email,{ 
+            participant_name:user.name,
+            title:projectTitle,
+            moderator,
+            template:"inviteParticipant",
+            subject
+        })
+    })
+}
+
+
+            }
+
+const {roomId,users,projectId} = req.body;
+
+const room = await Room.findOne({room:roomId}).populate("owner",['name']);
+const project  = await Project.findById(room.project)
+console.log("room-->",room)
+console.log("project--->", project)
+if(room){
+    mailUsers(users,project.researchType,project.title,room.owner.name,room._id)
+    return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
+}
+else{
+
+    if(project.researchType==="qualitative"){
+    const checkProject = await Project.findOne({_id:projectId})
+    if(!projectId) return res.status(404).send("Project not found!")
+  const newRoom = await new Room({owner:req.user.user._id,title:project.title,dateCreated:Date.now(),project:projectId}).save()
+  mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name,newRoom._id)
+  return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
+  }
+
+  else{
+    const checkProject = await Project.findOne({_id:projectId})
+    if(!projectId) return res.status(404).send("Project not found!")
+    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name)
+    return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
+}
+
+
+
+
+}})
+
+
+    module.exports = router;
+
+
+
+

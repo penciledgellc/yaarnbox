@@ -26,7 +26,16 @@ const userSchema = new mongoose.Schema({
    userRole:{
     type:String,
     required:true,
-   }
+   },
+   image:{
+      type:String
+  },
+  image_id:{
+      type:String
+  },
+  image_url:{
+      type:String
+  },
 },{timestamps:true})
 
 //creating user model based on already defined user schema

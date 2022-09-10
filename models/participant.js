@@ -23,7 +23,7 @@ const userSchema = new mongoose.Schema({
         type:String,
         required:true
     },
-    profession:{
+    industry:{
         type:String,
         required:true
     },
@@ -31,6 +31,15 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+   image:{
+      type:String
+  },
+  image_id:{
+      type:String
+  },
+  image_url:{
+      type:String
+  },
 },{timestamps:true})
 
 function validateNewParticipant(info){
@@ -39,7 +48,7 @@ function validateNewParticipant(info){
     language:Joi.string().required().label("Language"),
     country:Joi.string().required().label("Contry"),
     state:Joi.string().required().label("State"),
-    profession:Joi.string().required().label("Profession"),
+    industry:Joi.string().required().label("Industry"),
     gender:Joi.string().required().label("Gender"),
     })
     
