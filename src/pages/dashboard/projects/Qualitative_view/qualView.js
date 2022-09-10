@@ -5,17 +5,19 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { MeetingContext,meetActions } from "../../../../context/MeetContext";
 import { checkRoom } from "../../../../services/userService";
 import { UserContext } from "../../../../context/UserContext";
+import { useDispatch } from "react-redux";
+import { setIsRoomHost } from "../../../../store/meeting";
 
 const QualView = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const [currentData, setCurrentData] = useState({});
-    const {meetDispatch} = useContext(MeetingContext);
     const {userTokenDetails} = useContext(UserContext)
     const [room,setRoom] = useState({
         _id:""
     })
 const [roomId,setRoomId] = useState('')
+const dispatch = useDispatch()
 
     useEffect(() => {
         if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
@@ -34,10 +36,12 @@ const [roomId,setRoomId] = useState('')
     }, [location]);
 
     function handleStartSession() {
-        meetDispatch({
-        type:meetActions.SET_IS_ROOM_HOST,
-        payload:true
-    }) 
+    //     meetDispatch({
+    //     type:meetActions.SET_IS_ROOM_HOST,
+    //     payload:true
+    // }) 
+    dispatch(setIsRoomHost(true))
+
 return navigate("/meeting",{state:{
     projectId:currentData._id,
     title:currentData.title,

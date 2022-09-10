@@ -190,6 +190,11 @@ border-radius: 20px;
     flex-direction: column;
     align-content: space-around;
 }
+
+/* .VC_live_wrapper{
+min-height: 700px;
+} */
+
 .VC_live_wrapper .VC_live_content {
     width: 100%;
     height: 84%;
@@ -243,8 +248,10 @@ border-radius: 20px;
 .VC_live_content .VC_Live_video_full {
     height: 100%;
 }
+
+
 .VC_live_content .VC_Live_video {
-    height: calc(100% - 150px);
+    height: calc(100% - 130px);
 }
 .VC_Live_video video, .VC_Live_video_full video {
     width: 100%;

@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../../../components/Button/Button";
 import "../create_project.css";
+import * as  xlsx from "xlsx";
 
 const CreateInvite = ({ createData }) => {
 
@@ -44,22 +45,39 @@ const CreateInvite = ({ createData }) => {
         // console.log(val, searchArr)
         return searchArr.length > 0 ? searchArr : null; 
     }
-    const handleInputChange = (e) => {
-        const checkParticipants = participantsSearch(e.target.value);
-        if (checkParticipants) {
-            setInviteDropdown(checkParticipants);
-        }
-        else if (e.target.value.includes("@") && (urlProviders.find(x => e.target.value.includes(x)))) {
-            // console.log(e.target.value)
-            const updateLists = [...listText, e.target.value];
-            setListText(updateLists);
-            inputRef.current.value = "";
-        }
-        //get rid of whatever is in dropdown
-        else {
-            setInviteDropdown([]);
+    // const handleInputChange = (e) => {
+    //     const checkParticipants = participantsSearch(e.target.value);
+    //     if (checkParticipants) {
+    //         setInviteDropdown(checkParticipants);
+    //     }
+    //     else if (e.target.value.includes("@") && (urlProviders.find(x => e.target.value.includes(x)))) {
+    //         // console.log(e.target.value)
+    //         const updateLists = [...listText, e.target.value];
+    //         setListText(updateLists);
+    //         inputRef.current.value = "";
+    //     }
+    //     //get rid of whatever is in dropdown
+    //     else {
+    //         setInviteDropdown([]);
+    //     }
+    // }
+
+    const handleInputChange = (e) =>{
+        e.preventDefault();
+        if (e.target.files) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = e.target.result;
+                const workbook = xlsx.read(data, { type: "array" });
+                const sheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[sheetName];
+                const json = xlsx.utils.sheet_to_json(worksheet);
+                console.log(json);
+            };
+            reader.readAsArrayBuffer(e.target.files[0]);
         }
     }
+
     const filterList = (val) => {
         const updateLists = listText.filter(x => x !== val);
         setListText(updateLists);
@@ -83,7 +101,8 @@ const CreateInvite = ({ createData }) => {
         <div className="report_content">
             <span className="report_big_txt">Create a data source</span>
             <span className="report_small_txt">
-                Create an amazing form to collect data easily for surveys, quizes, polls and trivia
+               Upload a csv file containing the emails of the participants you want on this project. 
+               preview a valid csv file <a href="email.xlsx" download="Email Sample.xlsx">Preview</a>
             </span>
             <div className="report_invite">
                 <div className="report_invite_input"
@@ -99,13 +118,21 @@ const CreateInvite = ({ createData }) => {
                             </div>
                         </div>
                     ))}
-                    <input 
+
+                    <input
+                    type="file"
                     ref={inputRef}
                     placeholder={listText.length==0?"Enter email address of participants":"Enter more email addresses"}
                     onChange={handleInputChange} 
                     onFocus={() => setFocused(true)}
                     onBlur={(e) => handleBlur(e)}
                     />
+                    {/* <span style={{textAlign:"center"}}>
+                    <i class="fa fa-cloud-upload" aria-hidden="true"></i>
+                    <br/>
+                    Upload a csv file
+                    </span> */}
+
                 </div>
                 <div className="report_invite_button">
                     <Button text={"Invite Now"} handleButtonClick={handleButtonClick} />
