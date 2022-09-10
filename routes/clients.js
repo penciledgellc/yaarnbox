@@ -22,6 +22,7 @@ const emailService = require("../services/emailService")
 const { Questionnaire, validateQuestionnaire } = require("../models/questionnaire");
 const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
+const { LicenseManagerUserSubscriptions } = require("aws-sdk");
 
         router.post("/signup", userAuth, async (req, res) => {
             const { error } = validateNewClient(req.body);
@@ -288,30 +289,75 @@ if(!users) return res.status(404).send('User not found!')
 return res.status(200).send(users)
 })
 
-        router.post("/invite-to-room",clientAuth,async(req,res)=>{
-const {roomId,users} = req.body;
+        router.post("/invite-to-project",clientAuth,async(req,res)=>{
 
-const room = await Room.findOne({room:roomId}).populate("owner",['name']);
-
-console.log("room-->",room)
-if(room){
-    users.map(user=>{
+            function mailUsers(users=[],
+                researchType,
+                projectTitle,moderator,roomId,
+                template="addParticipantMeeting", subject="Invitation to research project"){
+                    const fields =["email","name"];
+                    users.find(user=>{
+                        if(!user.name || !user.email) throw new Error("Invalid fields");
+                    })
+if(researchType==="qualitative"){
+    console.log(researchType)
+    users.map(user=>{ 
         emailService(user.email,{ 
             participant_name:user.name,
             roomId,
-            title:room.title,
-            moderator: room.owner.name,
-            template:"addParticipantMeeting",
-            subject:"Invitation to research project"
+            title:projectTitle,
+            moderator,
+            template,
+            subject
         })
     })
+}else{
+    console.log(researchType)
+    users.map(user=>{ 
+        emailService(user.email,{ 
+            participant_name:user.name,
+            title:projectTitle,
+            moderator,
+            template:"inviteParticipant",
+            subject
+        })
+    })
+}
 
-    return res.status(201).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
+
+            }
+
+const {roomId,users,projectId} = req.body;
+
+const room = await Room.findOne({room:roomId}).populate("owner",['name']);
+const project  = await Project.findById(room.project)
+console.log("room-->",room)
+console.log("project--->", project)
+if(room){
+    mailUsers(users,project.researchType,project.title,room.owner.name,room._id)
+    return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
 else{
-    return res.status(404).send('Room not found!')
+
+    if(project.researchType==="qualitative"){
+    const checkProject = await Project.findOne({_id:projectId})
+    if(!projectId) return res.status(404).send("Project not found!")
+  const newRoom = await new Room({owner:req.user.user._id,title:project.title,dateCreated:Date.now(),project:projectId}).save()
+  mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name,newRoom._id)
+  return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
+  }
+
+  else{
+    const checkProject = await Project.findOne({_id:projectId})
+    if(!projectId) return res.status(404).send("Project not found!")
+    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name)
+    return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
-        })
+
+
+
+
+}})
 
 
     module.exports = router;
