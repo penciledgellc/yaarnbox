@@ -11,7 +11,7 @@ router.post("/signup", userAuth, async(req, res) => {
     const {error} = validateNewParticipant(req.body);
     if (error) return res.status(400).send(error.details[0].message);
 
-    const {dateOfBirth,language,country,state,skills} = req.body;
+    const {ageGroup,language,country,state,profession,gender} = req.body;
 
 // await User.findByIdAndUpdate(req.user._id,{
 //     accountConfigured:true,
@@ -24,11 +24,12 @@ await user.save()
 
 await new ParticipantUser({
        user:req.user._id,
-       dateOfBirth,
+       ageGroup,
        language,
        country,
        state,
-       skills
+       profession,
+       gender,
 }).save()
 
 

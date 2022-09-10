@@ -7,8 +7,8 @@ const userSchema = new mongoose.Schema({
      ref:"user",
      required:true
     },
-    dateOfBirth:{
-        type:Date,
+    ageGroup:{
+        type:String,
         required:true
     },
     language:{
@@ -23,19 +23,24 @@ const userSchema = new mongoose.Schema({
         type:String,
         required:true
     },
-    skills:{
+    profession:{
         type:String,
         required:true
-    }
+    },
+    gender: {
+        type: String,
+        required: true,
+    },
 },{timestamps:true})
 
 function validateNewParticipant(info){
     const schema = Joi.object({
-    dateOfBirth: Joi.string().required().label("Date of birth"),
+    ageGroup: Joi.string().required().label("Age Group"),
     language:Joi.string().required().label("Language"),
     country:Joi.string().required().label("Contry"),
     state:Joi.string().required().label("State"),
- skills:Joi.string().required().label("Skill"),
+    profession:Joi.string().required().label("Profession"),
+    gender:Joi.string().required().label("Gender"),
     })
     
     return schema.validate(info)
