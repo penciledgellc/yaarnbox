@@ -159,15 +159,17 @@ const ParticipantAccountSetup = () => {
                             </div>
                         </div>
                         <div className="input_field">
-                            <label>Your Profession</label>
+                            <label>Your Industry</label>
                             <div className="input" style={{background: "none", padding:"0px", border: "none" }}>
-                                <select className="select" name="profession" defaultValue={"default"} onChange={handleChange} required>
-                                    <option value={"default"} disabled>Select your profession</option>
-                                    <option value={"Engineer"}>Engineer</option>
-                                    <option value={"Lawyer"}>Lawyer</option>
-                                    <option value={"Accountant"}>Accountant</option>
-                                    <option value={"Student"}>Student</option>
-                                    <option value={"Singer"}>Singer</option>
+                                <select className="select" name="industry" defaultValue={"default"} onChange={handleChange} required>
+                                    <option value={"default"} disabled>Select your industry</option>
+                                    <option value={"Industrial and Consumer Goods"}>Industrial and Consumer Goods</option>
+                                    <option value={"Technology, Media, and Telecommunication"}>Technology, Media, and Telecommunication</option>
+                                    <option value={"Healthcare & Pharmaceuticals"}>Healthcare &#38; Pharmaceuticals</option>
+                                    <option value={"Power & Utilities"}>Power &#38; Utilities</option>
+                                    <option value={"Financial Services"}>Financial Services</option>
+                                    <option value={"Agriculture"}>Agriculture</option>
+                                    <option value={"Oil & Gas"}>Oil &#38; Gas</option>
                                 </select>
                             </div>
                         </div>
