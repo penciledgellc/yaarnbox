@@ -33,7 +33,7 @@ activeConversation?activeConversation.socketId:null
 console.log("messages-->",messages)
 },[activeConversation, directChatHistory])
 
-const user = participants.find(p=>p.user===userTokenDetails.id);
+const user = participants.find(p=>p.user._id===userTokenDetails.id);
 console.log("user",user)
 
     function sendMessage(){
@@ -44,7 +44,8 @@ console.log("user",user)
             content:newMessage,
             room:roomId,
             senderSocketId:user.socketId,
-            receiverSocketId:activeConversation.socketId
+            receiverSocketId:activeConversation.socketId,
+            senderName:user.user.name
 
         })}
         setNewMessage("");
@@ -66,7 +67,7 @@ console.log("user",user)
                 onClick={() => handleHide()}>
                     {SVGs.arrowDownBlue}
                 </div>
-                <span>{activeConversation?.name}</span>
+                <span>{activeConversation?.user?.name}</span>
             </div>
             <div className="PC_message_lists">
                 <ul>
@@ -84,7 +85,7 @@ console.log("user",user)
                                     </span>
                                 } */}
                                 <span className="message_value">{message.content}</span>
-                                <div className="message_time"><span>{message.name}</span></div>
+                                <div className="message_time"><span>{message.time}</span></div>
                             </div>
                         </li>
                     ))}

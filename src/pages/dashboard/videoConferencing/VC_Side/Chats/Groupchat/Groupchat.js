@@ -22,7 +22,7 @@ const {userTokenDetails} = useContext(UserContext)
 // },[stateMessages])
 
 
-const user = participants.find(p=>p.user===userTokenDetails.id);
+const user = participants.find(p=>p.user._id===userTokenDetails.id);
 
 function handleSendGroupMessage(){
 sendGroupMessage({
@@ -53,7 +53,7 @@ const handleKeyPressed = (event) => {
                             <li className="GC_message_list" key={idx}
                             style={{
                                 display: "flex",
-                                justifyContent: val?.user===user.user?"flex-end":"flex-start"
+                                justifyContent: val?.user===user.user._id?"flex-end":"flex-start"
                             }}>
                                 <div className="message_content">
                                     {((idx==0)||(idx>0 && messages[Math.max(0,idx-1)].user!==val.user)) &&

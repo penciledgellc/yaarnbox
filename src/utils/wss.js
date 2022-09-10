@@ -4,7 +4,7 @@ import { appendNewMessageToChatHistory } from "./directMessages";
 import api from "../services/config"
 import { meetActions } from "../context/MeetContext";
 import store from "../store";
-import { setDirectChatHistory, setMessages,setParticipants,setRoomId,setSocketId } from "../store/meeting";
+import { setDirectChatHistory, setMessages,setParticipants,setRoomId,setRoomInfo,setSocketId } from "../store/meeting";
 
 
 let socket = null;
@@ -19,8 +19,11 @@ export const connectWithSocketIOServer = () => {
   });
 
   socket.on("room-id", (data) => {
-    const { roomId } = data;
+    console.log("roomid-->",data)
+    const { roomId,title,moderator } = data;
    store.dispatch(setRoomId(roomId));
+
+   store.dispatch(setRoomInfo({moderator,title}))
   });
 
   socket.on("room-update", (data) => {

@@ -6,14 +6,15 @@ import * as webRTCHandler from "../../../../utils/webRTCHandler";
 import Video from "./Video";
 import { MeetingContext,meetActions } from "../../../../context/MeetContext";
 import { toggleMic,toggleCamera } from "../../../../utils/webRTCHandler";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { setShowGallery } from "../../../../store/meeting";
 
 const constraints = {
     audio: false,
     video: true,
   };
-const VCLive = ({ participants, showSide, showSideView }) => {
-    const {socketId} = useSelector(state=>state.meet)
+const VCLive = ({showSide, showSideView }) => {
+    const {socketId,participants,showGallery} = useSelector(state=>state.meet)
     const navigate = useNavigate();
     const {meetId} = useParams()
 
@@ -21,6 +22,8 @@ const VCLive = ({ participants, showSide, showSideView }) => {
     const [isScreenSharingActive, setIsScreenSharingActive] = useState(false);
     const [isMicMuted,setIsMicMuted] = useState(false);
     const [isCameraMuted,setIsCameraMuted] = useState(false);
+    // const [showGallery, setShowGallery] = useState(true);     
+const dispatch = useDispatch()
 
     const handleScreenShareToggle = async () => {
       setIsScreenSharingActive(!isScreenSharingActive)
@@ -70,21 +73,51 @@ const handleRoomDisconnection = () => {
   window.location.href = siteUrl;
 };
 
+const notHostParticipants = participants.filter(user=>!user.isRoomHost)
 
     return ( 
         <div 
         className={`VC_live_container${showSide?"_hide":""}`}>
+             <div className="VC_live_wrapper">
             <div className="VC_live_content">
-                <div className="VC_Live_video" id={!isScreenSharingActive&&"VC_Live_video"}>
-             {isScreenSharingActive&& <Video socketId={socketId} stream={screenSharingStream}/>}
-<div className="main-video" id="main-video">
-{/* <video src="./video.mp4" autoPlay muted/> */}
-</div>
+                <div className={`VC_Live_video${showGallery?"":"_full"}`} id={!isScreenSharingActive&&"VC_Live_video"}>
+                <div className="full_video_toggler"
+                        onClick={() => dispatch(setShowGallery(!showGallery))}>
+                            {SVGs.maximizer}
+                        </div>
 
-             <div className="video-gallery" id="video-gallery">
-{/* {data.map(d=>(<video src="./video.mp4" autoPlay muted/>))} */}
-             </div>
+             {isScreenSharingActive&& <Video socketId={socketId} stream={screenSharingStream}/>}
+
                 </div>
+{/* <div className="main-video" id="main-video">
+</div> */}
+
+             {/* <div className="video-gallery" id="video-gallery">
+             </div> */}
+             {showGallery && <div className="VC_live_content_base">
+                        <div className="VC_LCB_overflow"
+                        style={{width: `calc(${ notHostParticipants.length} * 300px)`}}>
+                            {/* { notHostParticipants.map((val, idx) => ( */}
+                                <div className="VC_LCB_video"  id="VC_LCB_video">
+                                    {/* <video muted autoPlay controls>
+                                        <source src={video} type="video/mp4"></source>
+                                    </video> */}
+                                    <div className="VC_LCB_video_base">
+                                        <div className="VC_LCB_video_base_name">
+                                            {""}
+                                        </div>
+                                        <div className="VC_LCB_video_base_icon"
+                                        style={{backgroundColor: "" ?"red":"blue"}}>
+                                            {"" ?
+                                                SVGs.microphoneBlue : SVGs.microphoneWhiteSlash
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            {/* ))} */}
+                        </div>
+                    </div>}
+
             </div>
             <div className="VC_live_bottom">
                 <div className="VC_live_bottom_div">
@@ -99,6 +132,7 @@ const handleRoomDisconnection = () => {
                     </div>
                 </div>
                 <div className="end_call" onClick={handleRoomDisconnection}>End Call</div>
+            </div>
             </div>
         </div>
     )

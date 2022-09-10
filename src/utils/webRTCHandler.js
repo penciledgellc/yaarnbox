@@ -175,15 +175,15 @@ const showLocalVideoPreview = (stream) => {
   //   }
   // });
 
-  videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
+ // videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
  
   //check if user is the host
   //then display user's stream in the main div
   if(store.getState().meet.isRoomHost){
-    const mainContainer = document.getElementById("main-video");
+    const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
   }else{
-    const galleryContainer = document.getElementById("video-gallery");
+    const galleryContainer = document.getElementById("VC_LCB_video");
     galleryContainer.appendChild(videoElement);
   }
 
@@ -213,7 +213,7 @@ const addStream = async (stream,connUserSocketId,participant) => {
   //   }
   // });
 
-  videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
+  //videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
 
   //videoElement.addEventListener("click",e=>toggleFullScreen())
 
@@ -222,10 +222,10 @@ const addStream = async (stream,connUserSocketId,participant) => {
   console.log("stream-->",stream)
 
   if(participant.isRoomHost){
-    const mainContainer = document.getElementById("main-video");
+    const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
   }else{
-    const galleryContainer = document.getElementById("video-gallery");
+    const galleryContainer = document.getElementById("VC_LCB_video");
     galleryContainer.appendChild(videoElement);
   }
 

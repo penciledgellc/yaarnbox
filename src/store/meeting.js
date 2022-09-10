@@ -12,7 +12,9 @@ export const Actions = Object.freeze({
   SET_SOCKET_ID: 'SET_SOCKET_ID',
   SET_MUTE_MIC:'SET_MUTE_MIC',
   'SET_MUTE_CAMERA':'SET_MUTE_CAMERA',
-  'GET_STATE':'GET_STATE'
+  'GET_STATE':'GET_STATE',
+  'SET_SHOW_GALLERY':'SET_SHOW_GALLERY',
+  'SET_ROOM_INFO':'SET_ROOM_INFO'
 })
 
 const initState = {
@@ -25,7 +27,10 @@ const initState = {
   messages: [],
   activeConversation: {},
   directChatHistory: [],
-  socketId: null
+  socketId: null,
+  showGallery:true,
+  projectTitle:"",
+  moderator:""
 };
 
 export function meetReducer(state=initState,action){
@@ -72,8 +77,17 @@ export function meetReducer(state=initState,action){
           ...state,
           directChatHistory:[...state.directChatHistory, action.payload]
       }
-  case Actions.GET_STATE:
-      return state;
+  case Actions.SET_SHOW_GALLERY:
+    return {
+      ...state,
+      showGallery:action.payload
+    }
+case Actions.SET_ROOM_INFO:
+  return {
+    ...state,
+projectTitle:action.payload.title,
+moderator:action.payload.moderator
+  }
   default:
       return state;
   }
@@ -150,5 +164,7 @@ export function meetReducer(state=initState,action){
     }
   }
   
+  export const setShowGallery = (showGallery) => ({type:Actions.SET_SHOW_GALLERY, payload:showGallery})
 
+  export const setRoomInfo = (data) => ({type:Actions.SET_ROOM_INFO,payload:data})
 

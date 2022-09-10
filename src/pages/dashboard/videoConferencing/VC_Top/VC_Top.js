@@ -55,7 +55,7 @@ function closeModal() {
   }
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 const {user:userInfo,userTokenDetails} = useContext(UserContext)
-const {roomId} = useSelector(state=>state.meet)
+const {roomId,moderator,projectTitle} = useSelector(state=>state.meet)
 // console.log(user)
 
 const emails = ["ddkdkd@fmff.com",
@@ -108,7 +108,7 @@ inviteUserToRoom(roomId,selectedUsers,userTokenDetails.token).then(res=>{
                             <img src={zoom} />
                         </div>
                         <div className="VC_top_title">
-                            <h1>Dano Milk Vs Peak</h1>
+                            <h1>{projectTitle}</h1>
                             <span className="date">August 25th, 2022 | 11:00 AM </span>
                         </div>
                     </div>
@@ -131,7 +131,7 @@ inviteUserToRoom(roomId,selectedUsers,userTokenDetails.token).then(res=>{
                                 {/* <img src={Oluseyi} /> */}
                                 </div>
                                 <div className="moderator_txts">
-                                    <span className="moderator_name">{userInfo?.user?.name&&userInfo?.user?.name}</span>
+                                    <span className="moderator_name">{moderator}</span>
                                     <span className="moderator_desc">Moderator</span>
                                 </div>
                             </div>

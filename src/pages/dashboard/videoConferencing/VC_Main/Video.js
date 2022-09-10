@@ -19,7 +19,7 @@ const Video = ({stream,socketId}) => {
 
      
 return(
-    <video className='share-screen-video' id={videoId} muted autoPlay ref={localVideoRef} onClick={()=>toggleFullScreen(videoId)} controls={false}/>
+    <video id={videoId} muted autoPlay ref={localVideoRef} onClick={()=>toggleFullScreen(videoId)} controls={false}/>
      )
 }
 
