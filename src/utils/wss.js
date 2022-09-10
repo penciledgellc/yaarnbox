@@ -61,6 +61,10 @@ export const connectWithSocketIOServer = () => {
     webRTCHandler.removePeerConnection(data);
   });
 
+  socket.on("disconnect",data=>{
+    console.log(data)
+  })
+
 
   socket.on("direct-message", (data) => {
     console.log("direct-message-->",data)
@@ -108,6 +112,8 @@ export const sendDirectMessage = (data) => {
 };
 
 export const sendGroupMessage = data => socket.emit("group-message",data)
+
+export const disconnectUser = () => socket.emit("disconnect")
 
 // export const getMessages = data => {
 //   socket.emit("get-messages",data)

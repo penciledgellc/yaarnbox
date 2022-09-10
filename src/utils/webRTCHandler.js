@@ -134,7 +134,8 @@ export const handleSignalingData = (data) => {
 
 export const removePeerConnection = (data) => {
   const { socketId } = data;
-  const videoContainer = document.getElementById(socketId);
+  const participant = store.getState().meet.participants.find(user=>user.socketId===socketId)
+  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":"VC_LCB_video");
   const videoEl = document.getElementById(`${socketId}-video`);
 
   if (videoContainer && videoEl) {

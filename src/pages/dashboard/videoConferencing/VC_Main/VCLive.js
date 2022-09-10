@@ -8,6 +8,7 @@ import { MeetingContext,meetActions } from "../../../../context/MeetContext";
 import { toggleMic,toggleCamera } from "../../../../utils/webRTCHandler";
 import { useDispatch, useSelector } from "react-redux";
 import { setShowGallery } from "../../../../store/meeting";
+import { disconnectUser } from "../../../../utils/wss";
 
 const constraints = {
     audio: false,
@@ -71,6 +72,7 @@ const data  = [1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8,9]
 const handleRoomDisconnection = () => {
   const siteUrl = window.location.origin;
   window.location.href = siteUrl;
+  disconnectUser()
 };
 
 const notHostParticipants = participants.filter(user=>!user.isRoomHost)
