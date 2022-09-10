@@ -126,6 +126,7 @@ const roomParticipants  = await RoomParticipants.find({room:roomId,connected:tru
 
 
 const disconnectHandler = async (socket) => {
+  console.log("disconnected", socket.id)
   const roomParticipants = await RoomParticipants.find({})
   // find if user has been registered - if yes remove him from room and connected users array
   //const user = connectedUsers.find((user) => user.socketId === socket.id);
@@ -139,10 +140,10 @@ const disconnectHandler = async (socket) => {
     //   (user) => user.socketId !== socket.id
     // );
 
-    await RoomParticipants.findOneAndUpdate(user.roomId,{connected:false},{new:true})
+    await RoomParticipants.findByIdAndUpdate(user._id,{connected:false},{new:true})
 
     // leave socket io room
-    const roomId = Object(user.roomId).toString()
+    const roomId = Object(user.room).toString()
     socket.leave(roomId);
 
     // close the room if amount of the users which will stay in room will be 0
