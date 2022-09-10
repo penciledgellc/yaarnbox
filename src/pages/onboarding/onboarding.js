@@ -17,7 +17,7 @@ const Onboarding = () => {
     const handleClick = (e) => {
         if(ref1.current && ref2.current) {
             if(!ref1.current.contains(e.target) && !ref2.current.contains(e.target)) {
-                setSelected(null);
+                // setSelected(null);
             } 
         }
     }
@@ -26,13 +26,17 @@ const Onboarding = () => {
         const {user:userDetails,userTokenDetails} = useContext(UserContext)
 
         useEffect(()=>{
-    if(userTokenDetails?.accountConfigured) return navigate("/dashboard")
-    if(!userTokenDetails?.accountType) return navigate("/login")
+            if(userTokenDetails?.accountConfigured) {
+                if(userTokenDetails.accountType === "client") navigate("/dashboard")
+                if(userTokenDetails.accountType === "participant") navigate("/user-dashboard")
+                return
+            }
+            if(!userTokenDetails?.accountType) return navigate("/login")
         },[]) 
 
     function handleOnClick(){
         if(selected && selected==="worker"){
-            return toast.success("Worker's experience still in development")
+            navigate("/participant-setup")
         }else if(selected && selected==="business"){
             navigate("/account_setup")
         }
@@ -113,7 +117,7 @@ const Onboarding = () => {
                         </div>
                     </div>
                     <div className="onboarding_button">
-                        <Button text="Continue" onClick={handleOnClick}/>
+                        <Button text="Continue" handleButtonClick={handleOnClick}/>
                     </div>
                 </div>
             </div>

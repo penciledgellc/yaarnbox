@@ -5,6 +5,8 @@ import "../Index.css";
 import { Link } from "react-router-dom";
 import ProjectsComponent from "../../../components/projects_component/ProjectsComponent";
 import LineChart from "../../../components/LineChart";
+import { useContext } from "react";
+import { UserContext } from "../../../context/UserContext";
 
 const UserDashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -16,6 +18,8 @@ const UserDashboardHome = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
+    const { user } = useContext(UserContext);
+
     const Data = [
         {
             title: "Dano vs Peak",
@@ -57,7 +61,7 @@ const UserDashboardHome = ({ full }) => {
         <div className={full ? "user_dash_home" : "user_dash_home_full"}>
             <div className="user_dash_home_wrapper">
                 <div className="user_dash_home_content">
-                    <h1>Hi, Ibukun 👋🏼</h1>
+                    <h1>Hi, {user.user?user.user.name:""} 👋🏼</h1>
                     <span className="big" style={{marginTop: "15px", color: "#8E8E8E"}}>
                         Good {greeting}, Welcome to Yaarnbox Max
                     </span>

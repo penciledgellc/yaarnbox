@@ -13,6 +13,7 @@ import WorkspaceSetup from "./pages/workspace_setup/workspace_setup";
 import { ProjectsContextProvider } from "./context/ProjectsContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
+import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
 
 function App() {
 // const {userDispatch,userTokenDetails} = useContext(UserContext)
@@ -44,6 +45,7 @@ function App() {
         } />
         <Route path="/user-dashboard/*" element={<UserDashboard />} />
         <Route path="/account_setup" element={<AccountSetup />} />
+        <Route path="/participant-setup" element={<ParticipantAccountSetup />} />
         <Route path="/verify-account" element={<EmailVerify />}>
           <Route path=":verificationCode" element={<EmailVerify />} />
         </Route>

@@ -23,6 +23,7 @@ const {userTokenDetails,userTokenDetailsDispatch} = useContext(UserContext)
 
 useEffect(()=>{
 if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/dashboard")
+if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant") return navigate("/user-dashboard")
 },[])
     function handleFormInputChange({target:{name,value}}){
         const details = {...user}
@@ -48,10 +49,13 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
                 return navigate("/onboarding")
             }
             
-            if(res.data.accountType==="participant") return toast.success("Participant experience in still in development!",{position:"top-center"})
+            if(res.data.accountType==="participant"){
+                toast.success("Logged in successfully!")
+                return navigate("/user-dashboard")
+            }
 
             if(res.data.accountType==="client"){
-                toast.success("Logged in successfuly!")
+                toast.success("Logged in successfully!")
                 return navigate("/dashboard")
             }
         }).catch(err=>{
