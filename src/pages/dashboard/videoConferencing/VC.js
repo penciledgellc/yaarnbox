@@ -34,18 +34,18 @@ const {isRoomHost,roomId,participants:meetParticipants} = useSelector(state=>sta
     }
 
     const getLocalInitConn = async () => { 
-        // if(userTokenDetails?.accountType==="participant"){
-        //     await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id) 
-        // }else if(userTokenDetails?.accountType==="client"){
-        //     if(!state.projectId || !state.title) return navigate("/dashboard/projects") 
-        //    else{
-        //    await webRTCHandler.getLocalPreviewAndInitRoomConnection(meet?.isRoomHost,meet?.indentity,meet?.roomId,false,meet,userTokenDetails.id,state.projectId,state.title) 
-        //    }
-        // }
-        await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost,roomId,userTokenDetails.id,
-            "63033f995587ad4638acb223",
-            "jjjjjj"
-            )
+        if(userTokenDetails?.accountType==="participant"){
+            await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost,roomId,userTokenDetails.id) 
+        }else if(userTokenDetails?.accountType==="client"){
+            if(!state.projectId || !state.title) return navigate("/dashboard/projects") 
+           else{
+           await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost,roomId,userTokenDetails.id,state.projectId,state.title) 
+           }
+        }
+        // await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost,roomId,userTokenDetails.id,
+        //     "63033f995587ad4638acb223",
+        //     "jjjjjj"
+        //     )
    
     }
 

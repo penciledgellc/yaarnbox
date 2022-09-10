@@ -1,12 +1,16 @@
 import React, { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,useLocation } from "react-router-dom";
 import Button from "../../../../../components/Button/Button";
 import "../create_project.css";
 import * as  xlsx from "xlsx";
+import { toast } from "react-toastify";
+import { inviteUserToProject } from "../../../../../services/userService";
+import { yaarnBoxMaxToken } from "../../../../../context/UserContext";
 
 const CreateInvite = ({ createData }) => {
 
     const navigate = useNavigate();
+    const {state} = useLocation()
     const participants = [
         {
             email: "ayoola12@gmail.com",
@@ -62,6 +66,9 @@ const CreateInvite = ({ createData }) => {
     //     }
     // }
 
+    const [users,setUser] = useState([])
+    const [loading,setLoading] = useState(false)
+
     const handleInputChange = (e) =>{
         e.preventDefault();
         if (e.target.files) {
@@ -73,8 +80,35 @@ const CreateInvite = ({ createData }) => {
                 const worksheet = workbook.Sheets[sheetName];
                 const json = xlsx.utils.sheet_to_json(worksheet);
                 console.log(json);
+                setUser(json)
             };
             reader.readAsArrayBuffer(e.target.files[0]);
+        }
+    }
+
+    function handleInvite(){
+        setLoading(true)
+if(users.length==0){
+    setLoading(false)
+     return toast.info('Upload a file!')
+    }
+        if(!state.projectId){ 
+            setLoading(false)
+            return toast.error('Project not found!')}
+        else {
+            const token = localStorage.getItem(yaarnBoxMaxToken)
+            if(token){
+            inviteUserToProject(null,users,state.projectId,token).then(res=>{
+                console.log(res.data)
+                toast.success(res.data)
+                handleButtonClick()
+                setLoading(false)
+            }).catch(err=>{
+                toast.error(err.response.data)
+                setLoading(false)
+            })
+        }
+        setLoading(false)
         }
     }
 
@@ -95,7 +129,7 @@ const CreateInvite = ({ createData }) => {
         const updateLists = [...listText, val];
         setListText(updateLists);
         // inputRef.current.value = "";
-    }
+    };
 
     return (
         <div className="report_content">
@@ -120,6 +154,7 @@ const CreateInvite = ({ createData }) => {
                     ))}
 
                     <input
+                    disabled={loading}
                     type="file"
                     ref={inputRef}
                     placeholder={listText.length==0?"Enter email address of participants":"Enter more email addresses"}
@@ -135,7 +170,7 @@ const CreateInvite = ({ createData }) => {
 
                 </div>
                 <div className="report_invite_button">
-                    <Button text={"Invite Now"} handleButtonClick={handleButtonClick} />
+                    <Button text={loading?"Please wait...":"Invite Now"} handleButtonClick={handleInvite} disabled={loading}/>
                 </div>
             </div>
             {(inviteDropdown.length > 0) &&

@@ -10,7 +10,7 @@ import "./VC_Top.css";
 import { UserContext } from "../../../../context/UserContext";
 import { MeetingContext } from "../../../../context/MeetContext";
 import Modal from 'react-modal';
-import { getParticipantsEmail, inviteUserToRoom } from "../../../../services/userService";
+import { getParticipantsEmail, inviteUserToProject } from "../../../../services/userService";
 import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -87,7 +87,7 @@ const handleInvite = () => {
     if(!roomId) return toast.error("Something went wrong!")
     if(selectedUsers.length==0) return toast.error("Select users!")
 
-inviteUserToRoom(roomId,selectedUsers,userTokenDetails.token).then(res=>{
+inviteUserToProject(roomId,selectedUsers,null,userTokenDetails.token).then(res=>{
     console.log(res)
     setLoadingInvite(false)
     setLoadingSearch(false)
