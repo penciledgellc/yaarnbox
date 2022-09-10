@@ -123,7 +123,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
                             </div>
                         </div>
                         <div className="signup_button">
-                            <input type="submit" title="Sign up" />
+                            <input type="submit" title="Log in" value={"Login"} />
                         </div>
                     </form>
                     {/* <div className="signup_bottom">

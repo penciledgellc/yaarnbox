@@ -114,7 +114,7 @@ const navigate = useNavigate()
                             </div>
                         </div>
                         <div className="signup_button">
-                            <input type="submit" title="Sign up" />
+                            <input type="submit" title="Sign up" value={"Submit"} />
                         </div>
                     </form>
                     <div className="signup_bottom">
