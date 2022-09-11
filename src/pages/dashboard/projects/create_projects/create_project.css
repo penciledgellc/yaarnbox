@@ -593,3 +593,14 @@
         opacity: 1;
     }
 }
+
+
+/**participants*/
+div.report_content select.fliter-participant-invite{
+    width: 70%;
+    height: 40px;
+    border: 1px solid #8E8E8E;
+    border-radius: 10px;
+    margin-top: 5px;
+    outline: none;
+}

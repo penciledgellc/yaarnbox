@@ -74,6 +74,8 @@ export const inviteUserToProject = async (roomId,users, projectId=null,token) =>
 
 export const checkRoom = async (projectId,token) => await http.get(`/users/clients/check-room/${projectId}`,headers(token))
  
+
+export const getParticipantsUsers = async (token) => await http.get("/users/clients/participant-users",headers(token))
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}
