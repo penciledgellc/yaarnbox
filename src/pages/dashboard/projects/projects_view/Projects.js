@@ -9,10 +9,11 @@ import 'slick-carousel/slick/slick-theme.css';
 import data from "./data.js";
 import Toggle from "../../../../components/Toggle/Toggle";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
-import { yaarnBoxMaxToken } from "../../../../context/UserContext";
+import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { getAllProjects } from "../../../../services/userService";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import { toast } from "react-toastify";
+import { useContext } from "react";
 
 const ProjectsView = ({ viewProgress }) => {
 
@@ -66,6 +67,7 @@ const ProjectsView = ({ viewProgress }) => {
         adaptiveHeight: true
     }
     const [dataLoading, setDataLoading] = useState(false);
+    const { userTokenDetails } = useContext(UserContext);
 
     useEffect(() => {
         if (projects.length > 1) return setCurrentData(breakDown(projects));
@@ -75,7 +77,7 @@ const ProjectsView = ({ viewProgress }) => {
 
         if (!token) return setDataLoading(false);
 
-        getAllProjects(token).then(res => {
+        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : userTokenDetails.accountType === "participant" ? "participants" : "").then(res => {
             setProjects(res.data);
             setCurrentData(breakDown(res.data));
             setDataLoading(false);

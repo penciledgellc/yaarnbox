@@ -10,6 +10,14 @@ import DoughnutChart from "../../../../components/Doughnuts";
 import CustomPolls from "../../../../components/Polls/Polls";
 import ParticipantsLists from "./ViewRoutes/ParticipantsLists";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
+import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
+import { getAllProjects, getPolls, getSurveys, getTrivias } from "../../../../services/userService";
+import ViewSurvey from "../view_quan_items/survey_view/ViewSurvey";
+import ViewPolls from "../view_quan_items/polls_view/ViewPolls";
+import ViewTrivias from "../view_quan_items/trivia_view/ViewTrivias";
+import { toast } from "react-toastify";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
+import { useContext } from "react";
 
 const Views = () => {
     
@@ -65,9 +73,87 @@ const Views = () => {
         if(ele) ele.scrollIntoView({ behavior: "smooth" });
     }
     const [ params, setParams ] = useSearchParams();
-    const { projects } = useProjectsContext();
+    const { projects, setProjects } = useProjectsContext();
     const navigate = useNavigate();
     const [currentData, setCurrentData] = useState({});
+    const [ dataLoading, setDataLoading ] = useState(false);
+    const [ linkToQuanItem, setLinkToQuanItem ] = useState(null);
+    const [ viewQuanItemActive, setViewQuanItem ] = useState(null);
+    const [ quanItemData, setQuanItemData ] = useState([]);
+    const { userTokenDetails } = useContext(UserContext);
+    
+    const handleLinkToQuanItemClick = (e) => {
+        e.preventDefault();
+        
+        if (!linkToQuanItem) return
+
+        navigate(linkToQuanItem);
+    }
+
+    useEffect(() => {
+        if (projects.length > 1) return
+        
+        setDataLoading(true);
+
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return setDataLoading(false);
+
+        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : "").then(res => {
+            setProjects(res.data);
+            setDataLoading(false);
+        }).catch(err => {
+            console.log(err);
+            toast.error(err.response.data ? err.response.data : err.message);
+            setDataLoading(false);
+        })
+
+    }, [projects, userTokenDetails])
+
+    useEffect(() => {
+        const currentProjectId = params.get('id');
+        const view = params.get('view');
+        
+        if ((!currentProjectId) || (!view)) return setViewQuanItem(false);
+        
+        setSelectedInsights(view);
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return setViewQuanItem(false)
+
+        switch (view) {
+            case "polls":
+                getPolls(token, currentProjectId).then(res => {
+                    console.log('poll data ->', res.data);
+                    setQuanItemData(res.data);
+                }).catch(err => {
+                    console.log(err);
+                    toast.error(err.response.data ? err.response.data : err.message);
+                })
+                break;
+            case "surveys":
+                getSurveys(token, currentProjectId).then(res => {
+                    console.log('survey data ->', res.data);
+                    setQuanItemData(res.data);
+                }).catch(err => {
+                    console.log(err);
+                    toast.error(err.response.data ? err.response.data : err.message);
+                })
+                break;
+            case "trivias":
+                getTrivias(token, currentProjectId).then(res => {
+                    console.log('trivia data ->', res.data);
+                    setQuanItemData(res.data);
+                }).catch(err => {
+                    console.log(err);
+                    toast.error(err.response.data ? err.response.data : err.message);
+                })
+                break;
+            default:
+                console.log("invalid selection");
+                break;
+        }
+        setViewQuanItem(true);
+
+    }, [params])
 
     useEffect(() => {
         const currentProjectId = params.get('id');
@@ -79,7 +165,11 @@ const Views = () => {
         
         setCurrentData(foundProject);
 
-    }, [params, projects]);
+        if (selectedInsights === "polls") return setLinkToQuanItem(`/dashboard/projects/view/?id=${currentProjectId}&view=polls`)
+        if (selectedInsights === "surveys") return setLinkToQuanItem(`/dashboard/projects/view/?id=${currentProjectId}&view=surveys`)
+        if (selectedInsights === "trivias") return setLinkToQuanItem(`/dashboard/projects/view/?id=${currentProjectId}&view=trivias`)
+
+    }, [params, projects, selectedInsights]);
 
     return (
         <div className="projects_view_full">
@@ -90,150 +180,178 @@ const Views = () => {
                     </div>
                     <h1>{currentData.title}</h1>
                     <span className="big">
-                        See how your research is doing
+                        {!viewQuanItemActive ? 'See how your research is doing' : `See how your ${selectedInsights} will look like`}
                     </span>
                     <div className="projects_views">
-                        <div className="projects_views_content">
-                            <div className="PV_field">
-                                <span className="Projects_views_top">
-                                    <span>Research Goal</span>
-                                    <span>
-                                        <svg width="25" height="25" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M14.5 0C6.49263 0 0 6.49263 0 14.5C0 22.5074 6.49263 29 14.5 29C22.5074 29 29 22.5074 29 14.5C29 6.49263 22.5074 0 14.5 0ZM14.5 26.5402C7.85201 26.5402 2.45982 21.148 2.45982 14.5C2.45982 7.85201 7.85201 2.45982 14.5 2.45982C21.148 2.45982 26.5402 7.85201 26.5402 14.5C26.5402 21.148 21.148 26.5402 14.5 26.5402Z" fill="#b9b9b9"/>
-                                        <path d="M20.1549 18.5976L15.5395 15.2606V7.25002C15.5395 7.10761 15.423 6.99109 15.2806 6.99109H13.7238C13.5814 6.99109 13.4648 7.10761 13.4648 7.25002V16.1636C13.4648 16.2478 13.5037 16.3255 13.5717 16.374L18.925 20.2774C19.0415 20.3615 19.2033 20.3356 19.2875 20.2223L20.2132 18.9601C20.2973 18.8403 20.2714 18.6785 20.1549 18.5976Z" fill="#b9b9b9"/>
-                                        </svg>
-                                        <span>Time left : 2hrs</span>
+                        {
+                            dataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+
+                            viewQuanItemActive ? <>
+                                {
+                                    linkToQuanItem && linkToQuanItem.split("&view=")[1] === "polls" ?
+                                    <ViewPolls data={quanItemData} /> :
+
+                                    linkToQuanItem && linkToQuanItem.split("&view=")[1] === "surveys" ?
+                                    <ViewSurvey data={quanItemData} /> :
+
+                                    linkToQuanItem && linkToQuanItem.split("&view=")[1] === "trivias" ?
+                                    <ViewTrivias data={quanItemData} /> :
+
+                                    <>Item not found</>
+                                }
+                            </> :
+                            <div className="projects_views_content">
+                                <div className="PV_field">
+                                    <span className="Projects_views_top">
+                                        <span>Research Goal</span>
+                                        <span>
+                                            <svg width="25" height="25" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M14.5 0C6.49263 0 0 6.49263 0 14.5C0 22.5074 6.49263 29 14.5 29C22.5074 29 29 22.5074 29 14.5C29 6.49263 22.5074 0 14.5 0ZM14.5 26.5402C7.85201 26.5402 2.45982 21.148 2.45982 14.5C2.45982 7.85201 7.85201 2.45982 14.5 2.45982C21.148 2.45982 26.5402 7.85201 26.5402 14.5C26.5402 21.148 21.148 26.5402 14.5 26.5402Z" fill="#b9b9b9"/>
+                                            <path d="M20.1549 18.5976L15.5395 15.2606V7.25002C15.5395 7.10761 15.423 6.99109 15.2806 6.99109H13.7238C13.5814 6.99109 13.4648 7.10761 13.4648 7.25002V16.1636C13.4648 16.2478 13.5037 16.3255 13.5717 16.374L18.925 20.2774C19.0415 20.3615 19.2033 20.3356 19.2875 20.2223L20.2132 18.9601C20.2973 18.8403 20.2714 18.6785 20.1549 18.5976Z" fill="#b9b9b9"/>
+                                            </svg>
+                                            <span>Time left : 2hrs</span>
+                                        </span>
                                     </span>
-                                </span>
-                                <div className="PV_field_box">
-                                    {/* <span> */}
-                                    {
-                                        !currentData.goal ? <></> :
-                                        currentData.goal.includes("<") ? 
-                                        <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
-                                        <>{currentData.goal}</>
-                                    }
-                                    {/* </span> */}
-                                </div>
-                            </div>
-                            <div className="PV_field">
-                                <span>Participants</span>
-                                <div className="PV_field_box">
-                                    <div className="Participants_pics">
-                                        {images.slice(0, 15).map((val, idx) => (
-                                            <img src={val.img} key={idx} />
-                                        ))}
+                                    <div className="PV_field_box">
+                                        {/* <span> */}
+                                        {
+                                            !currentData.goal ? <></> :
+                                            currentData.goal.includes("<") ? 
+                                            <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
+                                            <>{currentData.goal}</>
+                                        }
+                                        {/* </span> */}
                                     </div>
-                                    <div className="Participants_div_base">
-                                        <span>80+ participants</span>
-                                        <Link to="participants" 
-                                        className="PV_links"
-                                        style={{textDecoration: "none"}}>
-                                            View all
+                                </div>
+                                <div className="PV_field">
+                                    <span>Participants</span>
+                                    <div className="PV_field_box">
+                                        <div className="Participants_pics">
+                                            {images.slice(0, 15).map((val, idx) => (
+                                                <img src={val.img} key={idx} />
+                                            ))}
+                                        </div>
+                                        <div className="Participants_div_base">
+                                            <span>80+ participants</span>
+                                            <Link to="participants" 
+                                            className="PV_links"
+                                            style={{textDecoration: "none"}}>
+                                                View all
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="PV_field">
+                                    <div className="data__Insight__Title__Item">
+                                        <span>Data insight</span>
+                                        <Link to="#"
+                                            className="PV_links"
+                                            style={{textDecoration: "none"}}
+                                            onClick={handleLinkToQuanItemClick}
+                                        >
+                                            <>View all {selectedInsights}</>
                                         </Link>
                                     </div>
-                                </div>
-                            </div>
-                            <div className="PV_field">
-                                <span>Data insight</span>
-                                <div className="PV_field_box">
-                                    <div className="Data_insight_data">
-                                        {currentIdx > 0 &&
-                                            <div className="absolute_left_slider"
-                                            onClick={handleLeftSlide}
-                                            >
-                                                {"<"}
-                                            </div>
-                                        }
-                                        <div className="Data_insight_charts">
-                                            {selectedInsights==="polls" &&
-                                            <div id="polls" className="Polls">
-                                                <div className="Display_charts"
-                                                style={{width: `calc(${currentInsight.length} * 100%)`}}>
-                                                    {currentInsight.map((Val, Idx) => (
-                                                        <div id={`polls-${Idx}`}
-                                                        className="Display_chart" key={`chart${Idx}`}>
-                                                            {Val.map((val, idx) => (
-                                                                <div className="flex_charts" key={Idx+idx}>
-                                                                    <CustomPolls data={val} />
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    ))}
+                                    <div className="PV_field_box">
+                                        <div className="Data_insight_data">
+                                            {currentIdx > 0 &&
+                                                <div className="absolute_left_slider"
+                                                onClick={handleLeftSlide}
+                                                >
+                                                    {"<"}
                                                 </div>
-                                            </div>
                                             }
-                                            {selectedInsights==="surveys" &&
-                                            <div id="surveys" className="Surveys">
-                                                <div className="Display_charts"
-                                                style={{width: `calc(${currentInsight.length} * 100%)`}}>
-                                                    {currentInsight.map((Val, Idx) => (
-                                                        <div id={`surveys-${Idx}`}
-                                                        className="Display_chart" key={`chart${Idx}`}>
-                                                            {Val.map((val, idx) => (
-                                                                <div className="flex_charts" key={Idx+idx}>
-                                                                    <BarChart data={val} />
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    ))}
+                                            <div className="Data_insight_charts">
+                                                {selectedInsights==="polls" &&
+                                                <div id="polls" className="Polls">
+                                                    <div className="Display_charts"
+                                                    style={{width: `calc(${currentInsight.length} * 100%)`}}>
+                                                        {currentInsight.map((Val, Idx) => (
+                                                            <div id={`polls-${Idx}`}
+                                                            className="Display_chart" key={`chart${Idx}`}>
+                                                                {Val.map((val, idx) => (
+                                                                    <div className="flex_charts" key={Idx+idx}>
+                                                                        <CustomPolls data={val} />
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        ))}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            }
-                                            {selectedInsights==="trivias" &&
-                                            <div id="trivias" className="Trivias">
-                                                <div className="Display_charts"
-                                                style={{width: `calc(${currentInsight.length} * 100%)`}}>
-                                                    {currentInsight.map((Val, Idx) => (
-                                                        <div id={`trivias-${Idx}`}
-                                                        className="Display_chart" key={`chart${Idx}`}>
-                                                            {/* <BarChart data={Val} /> */}
-                                                            {Val.map((val, idx) => (
-                                                                <div className="flex_charts" key={Idx+idx}>
-                                                                    <DoughnutChart data={val} />
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    ))}
+                                                }
+                                                {selectedInsights==="surveys" &&
+                                                <div id="surveys" className="Surveys">
+                                                    <div className="Display_charts"
+                                                    style={{width: `calc(${currentInsight.length} * 100%)`}}>
+                                                        {currentInsight.map((Val, Idx) => (
+                                                            <div id={`surveys-${Idx}`}
+                                                            className="Display_chart" key={`chart${Idx}`}>
+                                                                {Val.map((val, idx) => (
+                                                                    <div className="flex_charts" key={Idx+idx}>
+                                                                        <BarChart data={val} />
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        ))}
+                                                    </div>
                                                 </div>
+                                                }
+                                                {selectedInsights==="trivias" &&
+                                                <div id="trivias" className="Trivias">
+                                                    <div className="Display_charts"
+                                                    style={{width: `calc(${currentInsight.length} * 100%)`}}>
+                                                        {currentInsight.map((Val, Idx) => (
+                                                            <div id={`trivias-${Idx}`}
+                                                            className="Display_chart" key={`chart${Idx}`}>
+                                                                {/* <BarChart data={Val} /> */}
+                                                                {Val.map((val, idx) => (
+                                                                    <div className="flex_charts" key={Idx+idx}>
+                                                                        <DoughnutChart data={val} />
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                }
                                             </div>
+                                            {currentIdx < currentInsight.length-1 && 
+                                                <div className="absolute_right_slider"
+                                                onClick={handleRightSlide}
+                                                >
+                                                    {">"}
+                                                </div>
                                             }
                                         </div>
-                                        {currentIdx < currentInsight.length-1 && 
-                                            <div className="absolute_right_slider"
-                                            onClick={handleRightSlide}
-                                            >
-                                                {">"}
+                                        <div className="Data_insight">
+                                            <div className="Data_insight_left">
+                                                <span 
+                                                onClick={() => handleSelectedInsight("polls")}
+                                                className={`Data_insight_span-1${selectedInsights==="polls"}`}>
+                                                    Polls
+                                                </span>
+                                                <span 
+                                                onClick={() => handleSelectedInsight("surveys")}
+                                                className={`Data_insight_span${selectedInsights==="surveys"}`}>
+                                                    Survey
+                                                </span>
+                                                <span 
+                                                onClick={() => handleSelectedInsight("trivias")}
+                                                className={`Data_insight_span${selectedInsights==="trivias"}`}>
+                                                    Trivias
+                                                </span>
                                             </div>
-                                        }
-                                    </div>
-                                    <div className="Data_insight">
-                                        <div className="Data_insight_left">
-                                            <span 
-                                            onClick={() => handleSelectedInsight("polls")}
-                                            className={`Data_insight_span-1${selectedInsights==="polls"}`}>
-                                                Polls
-                                            </span>
-                                            <span 
-                                            onClick={() => handleSelectedInsight("surveys")}
-                                            className={`Data_insight_span${selectedInsights==="surveys"}`}>
-                                                Survey
-                                            </span>
-                                            <span 
-                                            onClick={() => handleSelectedInsight("trivias")}
-                                            className={`Data_insight_span${selectedInsights==="trivias"}`}>
-                                                Trivias
-                                            </span>
+                                            <Link to="#" 
+                                            className="PV_links"
+                                            style={{textDecoration: "none"}}>
+                                                Analyse data
+                                            </Link>
                                         </div>
-                                        <Link to="#" 
-                                        className="PV_links"
-                                        style={{textDecoration: "none"}}>
-                                            Analyse data
-                                        </Link>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        }
+                        
                     </div>
                 </div>
                 <Routes>

@@ -43,7 +43,11 @@ function App() {
             <Dashboard />
           </ProjectsContextProvider>
         } />
-        <Route path="/user-dashboard/*" element={<UserDashboard />} />
+        <Route path="/user-dashboard/*" element={
+          <ProjectsContextProvider>
+            <UserDashboard />
+          </ProjectsContextProvider>
+        } />
         <Route path="/account_setup" element={<AccountSetup />} />
         <Route path="/participant-setup" element={<ParticipantAccountSetup />} />
         <Route path="/verify-account" element={<EmailVerify />}>

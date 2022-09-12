@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "./user_dashboard_home.css";
 import manSearching from "../../../assets/man_and_woman.png";
 import "../Index.css";
@@ -6,7 +6,9 @@ import { Link } from "react-router-dom";
 import ProjectsComponent from "../../../components/projects_component/ProjectsComponent";
 import LineChart from "../../../components/LineChart";
 import { useContext } from "react";
-import { UserContext } from "../../../context/UserContext";
+import { UserContext, yaarnBoxMaxToken } from "../../../context/UserContext";
+import { getAllProjects } from "../../../services/userService";
+import { useProjectsContext } from "../../../context/ProjectsContext";
 
 const UserDashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -18,7 +20,8 @@ const UserDashboardHome = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
-    const { user } = useContext(UserContext);
+    const { user, userTokenDetails } = useContext(UserContext);
+    const { projects, setProjects } = useProjectsContext();
 
     const Data = [
         {
@@ -57,6 +60,19 @@ const UserDashboardHome = ({ full }) => {
         data: [18,22,16,24,2,12,17,3,5,10,8,9],
         label: "Earnings"
     }
+
+    useEffect(() => {
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+
+        if (!token) return;
+
+        getAllProjects(token, userTokenDetails.accountType === "participant" ? "participants" : "").then(res => {
+            setProjects(res.data);
+        }).catch(err => {
+            console.log(err)
+        })
+    }, [])
+
     return (
         <div className={full ? "user_dash_home" : "user_dash_home_full"}>
             <div className="user_dash_home_wrapper">
@@ -67,13 +83,13 @@ const UserDashboardHome = ({ full }) => {
                     </span>
                     <div className="user_dash_home_nocontent">
                         <div className="user_dash_main_contents">
-                            {!Data && 
+                            {projects.length === 0 && 
                                 <div className="home_nocontent">
                                     <img src={manSearching} />
                                     <span>No Research</span>
                                 </div>
                             }
-                            {Data && 
+                            {projects.length > 0 && 
                                 <div className="user_dash_home_withcontents">
                                     <div className="withcontents_top">
                                         <span className="big">My Research invitations</span>
@@ -82,11 +98,11 @@ const UserDashboardHome = ({ full }) => {
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
-                                            {Data.map((val, idx) => (
+                                            {projects.map((val, idx) => (
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                     data={val} type={"user"} 
-                                                    link={"/user-dashboard/research/participate"}
+                                                    link={val.researchType === "quantitative" ? `/user-dashboard/research/participate/?id=${val._id}` : `route_for_qual_here`}
                                                     />
                                                 </li>
                                             ))}

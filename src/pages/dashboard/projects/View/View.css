@@ -47,9 +47,14 @@
     margin-left: 10px;
 }
 .Projects_views_top span,
-.PV_field > span {
+.PV_field .data__Insight__Title__Item > span {
     font-size: 19px;
     color: #b9b9b9;
+}
+.PV_field .data__Insight__Title__Item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 .Participants_pics {
     display: flex;

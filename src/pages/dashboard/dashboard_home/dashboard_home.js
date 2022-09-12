@@ -20,7 +20,7 @@ const DashboardHome = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
-    const {user} = useContext(UserContext)
+    const {user, userTokenDetails} = useContext(UserContext)
     const { projects, setProjects } = useProjectsContext();
 
     // const Data = [
@@ -52,8 +52,8 @@ const DashboardHome = ({ full }) => {
         const token = localStorage.getItem(yaarnBoxMaxToken);
 
         if (!token) return;
-        
-        getAllProjects(token).then(res => {
+
+        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : "").then(res => {
             setProjects(res.data);
         }).catch(err => {
             console.log(err)

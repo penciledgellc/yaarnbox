@@ -31,8 +31,8 @@ export async function getUserProfile(token,accountType){
     return await http.get(`/users/${userType}/profile`,headers(token))
 }
 
-export async function getAllProjects(token){
-    return await http.get(`/users/clients/all-projects`, headers(token))
+export async function getAllProjects(token, accountType){
+    return await http.get(`/users/${accountType}/all-projects`, headers(token))
 }
 
 export async function createNewProject(data, token){
