@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const {User:ParticipantUser,validateNewParticipant} = require("../models/participant");
-const {generateAuthToken,uploadFile,deleteUploadedFile,deleteFile} = require("../utils/user")
+const {generateAuthToken,uploadFile,deleteUploadedFile,deleteFile, isMongooseIdValid} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
 const _ = require("lodash");
@@ -9,6 +9,9 @@ const upload = require("../middlewares/upload")
 const Room = require("../models/room");
 const RoomParticipant = require("../models/roomParticipants");
 const DirectMessage = require('../models/directMessage');
+const { ParticipantProjects } = require("../models/participantProjects");
+const { Project } = require("../models/project");
+const { default: mongoose } = require("mongoose");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -104,8 +107,47 @@ router.put("/edit-image",[participantAuth, upload.single('logo')],async(req,res)
         if(message) return res.status(200).send(message)
     })
 
+router.post("/add-project/:projectId", participantAuth, async (req, res) => {
+
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+
+    const existingProject = await Project.findById(req.params.projectId);
+
+    if (!existingProject) return res.status(404).send("No project found");
+
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: existingProject._id });
+
+    if (existingParticipantProject) return res.status(409).send("Already joined project.");
+
+    const newParticipantProject = new ParticipantProjects({
+        participant: req.user.user._id,
+        project: existingProject._id,
+    })
+
+    await newParticipantProject.save();
+
+    return res.status(200).send(existingProject);
+})
+
 router.get("/all-projects", participantAuth, async(req, res) => {
-    return res.status(200).send([]);
+    const allProjects = await Project.aggregate([
+        { 
+            $match: { }
+        }, 
+        { 
+            $lookup: {
+                from: "participant-projects",
+                localField: "_id",
+                foreignField: "project",
+                as: "foundProjects",
+            }
+        },
+    ]);
+
+    let projectsForParticipant = allProjects.filter(project => project.foundProjects.length > 0 ).filter(project => project.foundProjects.find(project => project.participant.toString() === req.user.user._id.toString()));
+    projectsForParticipant = projectsForParticipant.map(({ foundProjects, ...remainingProps }) => remainingProps);
+
+    return res.status(200).send(projectsForParticipant);
 })
 
 module.exports = router;
