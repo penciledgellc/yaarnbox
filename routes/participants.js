@@ -122,31 +122,18 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
     const newParticipantProject = new ParticipantProjects({
         participant: req.user.user._id,
         project: existingProject._id,
+        title: existingProject.title,
+        goal: existingProject.goal,
+        researchType: existingProject.researchType,
     })
 
     await newParticipantProject.save();
 
-    return res.status(200).send(existingProject);
+    return res.status(200).send(newParticipantProject);
 })
 
 router.get("/all-projects", participantAuth, async(req, res) => {
-    const allProjects = await Project.aggregate([
-        { 
-            $match: { }
-        }, 
-        { 
-            $lookup: {
-                from: "participant-projects",
-                localField: "_id",
-                foreignField: "project",
-                as: "foundProjects",
-            }
-        },
-    ]);
-
-    let projectsForParticipant = allProjects.filter(project => project.foundProjects.length > 0 ).filter(project => project.foundProjects.find(project => project.participant.toString() === req.user.user._id.toString()));
-    projectsForParticipant = projectsForParticipant.map(({ foundProjects, ...remainingProps }) => remainingProps);
-
+    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user.user._id }).sort({ createdAt: 'desc' });
     return res.status(200).send(projectsForParticipant);
 })
 

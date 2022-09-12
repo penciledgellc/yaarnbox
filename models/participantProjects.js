@@ -11,6 +11,21 @@ const participantProjectSchema = new Schema({
         ref: "project",
         required: true,
     },
+    title: {
+        type: String,
+        required: true,
+        minLength: 3,
+    },
+    goal: {
+        type: String,
+        minLength: 5,
+        required: true,
+    },
+    researchType: {
+        type: String,
+        required: true,
+        enum: ["qualitative", "quantitative"],
+    },
     rewardsEarned: {
         type: Number,
     }
@@ -24,6 +39,8 @@ function validateParticipantProject(participant) {
 
     schema = Joi.object({
         title: Joi.string().min(3).required(),
+        goal: Joi.string().min(5).required(),
+        researchType: Joi.string().valid("qualitative", "quantitative").required(),
     });
 
     return schema.validate(participant);
