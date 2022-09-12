@@ -104,5 +104,8 @@ router.put("/edit-image",[participantAuth, upload.single('logo')],async(req,res)
         if(message) return res.status(200).send(message)
     })
 
+router.get("/all-projects", participantAuth, async(req, res) => {
+    return res.status(200).send([]);
+})
 
 module.exports = router;
