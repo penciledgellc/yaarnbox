@@ -17,4 +17,4 @@ flask_app.register_error_handler(405, handle_method_not_allowed)
 
 
 if __name__ == "__main__":
-    flask_app.run(debug=True)
+    flask_app.run()
