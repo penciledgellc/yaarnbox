@@ -83,7 +83,7 @@ const Navbar = ({ full, toggleNav }) => {
                     </div>
                 </div>
                 <div className="LP_signin_signup">
-                    <div className="LP_signin" onClick={() => navigate("/login")}>Signin</div>
+                    <div className="LP_signin" onClick={() => navigate("/signin")}>Signin</div>
                     <div className="LP_buttons" onClick={() => navigate("/signup")}>Signup</div>
                 </div>
                 {/* </div> */}

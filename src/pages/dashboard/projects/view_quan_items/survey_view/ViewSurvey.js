@@ -70,7 +70,7 @@ const ViewSurvey = ({ data, participantView }) => {
                                 {
                                     React.Children.toArray(item.questions.map(question => {
                                         if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`}>
-                                            <>child</>
+                                            {/* <>child</> */}
                                             {
                                                 question.type === "singleOpen" ? <>
                                                     <div className="form-item">

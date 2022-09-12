@@ -3,6 +3,7 @@ import { Routes, Route, Link } from "react-router-dom";
 import ParticipateResearch from "./Participate/researchParticipate";
 // import "../dashboard.css";
 import "./Research.css";
+import VC from "./videoConferencing/VC";
 // import ResearchParticipate from "./ResearchHome/ResearchParticipate";
 import ResearchView from "./ViewResearch/viewResearch";
 // import Views from "./View/View";
@@ -22,6 +23,10 @@ const Research = ({ full }) => {
                         <Route 
                             path="/participate" 
                             element={<ParticipateResearch />} 
+                        />
+                        <Route 
+                            path="/video-conference" 
+                            element={<VC />} 
                         />
                     </Routes>
                 {/* </div>

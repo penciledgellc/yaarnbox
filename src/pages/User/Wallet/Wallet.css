@@ -114,8 +114,8 @@
     width: max-content;
 }
 .wallet_points_txt {
-    font-size: 20px;
-    font-family: SemiBold;
+    font-size: 40px;
+    font-family: Bold;
     text-align: center;
 }
 .points_earned {

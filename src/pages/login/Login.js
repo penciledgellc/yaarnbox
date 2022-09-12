@@ -60,6 +60,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
             }
         }).catch(err=>{
             console.log(err)
+            toast.error(err.response.data ?  err.response.data : err.message)
         })
        
     }

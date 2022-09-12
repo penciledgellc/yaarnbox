@@ -165,9 +165,9 @@ const Views = () => {
         
         setCurrentData(foundProject);
 
-        if (selectedInsights === "polls") return setLinkToQuanItem(`/dashboard/projects/view/?id=${currentProjectId}&view=polls`)
-        if (selectedInsights === "surveys") return setLinkToQuanItem(`/dashboard/projects/view/?id=${currentProjectId}&view=surveys`)
-        if (selectedInsights === "trivias") return setLinkToQuanItem(`/dashboard/projects/view/?id=${currentProjectId}&view=trivias`)
+        if (selectedInsights === "polls") return setLinkToQuanItem(`/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=polls`)
+        if (selectedInsights === "surveys") return setLinkToQuanItem(`/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=surveys`)
+        if (selectedInsights === "trivias") return setLinkToQuanItem(`/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=trivias`)
 
     }, [params, projects, selectedInsights]);
 
@@ -178,8 +178,8 @@ const Views = () => {
                     <div className="projects_breadcrumb">
                         <BreadCrumb lists={["Projects"]} />
                     </div>
-                    <h1>{currentData.title}</h1>
-                    <span className="big">
+                    <h1 className="big_h1">{currentData.title}</h1>
+                    <span className="big_span">
                         {!viewQuanItemActive ? 'See how your research is doing' : `See how your ${selectedInsights} will look like`}
                     </span>
                     <div className="projects_views">

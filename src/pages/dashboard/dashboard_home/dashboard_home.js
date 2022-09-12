@@ -9,6 +9,7 @@ import DoughnutChart from "../../../components/Doughnuts";
 import { useProjectsContext } from "../../../context/ProjectsContext";
 import { getAllProjects } from "../../../services/userService";
 import { Link } from "react-router-dom";
+import data from "../projects/projects_view/data";
 
 const DashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -37,6 +38,7 @@ const DashboardHome = ({ full }) => {
     //         desc: "This research is for qualitative analysis of both brand..."
     //     }
     // ];
+    const Data = data.slice(0, 6);
     const Doughnutdata = {
         labels: ["Dano", "Peak", "Others"],
         data: [5, 12, 19],
@@ -64,8 +66,8 @@ const DashboardHome = ({ full }) => {
         <div className={full ? "dash_home" : "dash_home_full"}>
             <div className="dash_home_wrapper">
                 <div className="dash_home_content">
-                    <h1>Hi, {user.user?user.user.name:""} 👋🏼</h1>
-                    <span className="big">
+                    <h1 className="big_h1">Hi, {user.user?user.user.name:""} 👋🏼</h1>
+                    <span className="big_span">
                         Good {greeting}, see how your research is doing
                     </span>
                     <div className="dash_home_nocontent">
@@ -80,14 +82,20 @@ const DashboardHome = ({ full }) => {
                                 <div className="dash_home_withcontents">
                                     <div className="withcontents_top">
                                         <span className="big">My Research</span>
-                                        <Link to={'/dashboard/projects'} className="light_thin">See all</Link>
+                                        <Link to="projects" className="light_thin"
+                                        style={{textDecoration: "none"}}>
+                                            See all
+                                        </Link>
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
-                                            {projects.map((val, idx) => (
+                                            {projects.slice(0, 6).map((val, idx) => (
                                                 <>
                                                 <li key={idx}>
-                                                    <ProjectsComponent data={val} link={val.researchType === "quantitative" ? `/dashboard/projects/view/?id=${val._id}` : `/dashboard/projects/qualitative-view/?id=${val._id}`} />
+                                                    <ProjectsComponent 
+                                                        data={val}
+                                                        link={`/dashboard/projects/${val.researchType}-view/?id=${val._id}`}
+                                                    />
                                                 </li>
                                                 </>
                                             ))}

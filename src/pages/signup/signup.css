@@ -101,8 +101,8 @@
     background-color: none;
     font-size: 16px;
     color: #000000;
-    font-weight: 600;
-    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    /* font-family: 'Poppins', sans-serif; */
 }
 .input_password svg {
     cursor: pointer;

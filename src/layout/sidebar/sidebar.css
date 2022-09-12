@@ -8,6 +8,7 @@
     transition: width 1s ease-in-out;
     background: #0076F7;
     position: relative;
+    font-family: Light;
 }
 .sidebar_full {
     width: 250px;
@@ -127,7 +128,7 @@ li .sidebar_route {
 .invite_link_full span {
     font-size: 18px;
     color: rgba(255, 255, 255, 0.7);
-    font-weight: 550;
+    font-family: SemiBold;
     transition: display 1s ease-in-out;
 }
 .invite {

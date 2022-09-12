@@ -6,6 +6,7 @@
     box-sizing: border-box;
     height: 100%;
     transition: width .5s ease-in-out;
+    font-family: Light;
 }
 .projects .projects_view,
 .projects_full .projects_view {
@@ -61,12 +62,14 @@
     margin-top: 25px;
     font-size: 25px;
     line-height: 2rem;
+    font-family: Bold;
     margin-bottom: 10px;
 }
 .projects_view_content > span {
     font-size: 18px;
     margin-top: 5px;
     color: #8E8E8E;
+    font-family: SemiBold;
     line-height: 1.5rem;
 }
 .projects_view .projects_views,
