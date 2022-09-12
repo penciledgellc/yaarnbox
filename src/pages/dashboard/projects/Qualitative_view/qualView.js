@@ -34,7 +34,7 @@ const QualView = () => {
             setDataLoading(false);
         })
 
-    }, [projects, userTokenDetails])
+    }, [projects])
 
     useEffect(() => {
         const currentProjectId = params.get('id');
