@@ -1,7 +1,7 @@
 import dashboard from "../../assets/dashboard.svg";
 import projects from "../../assets/projects.svg";
 import sync from "../../assets/sync.svg";
-import trash from "../../assets/trash.svg";
+import analytics from "../../assets/analytics.svg";
 import settings from "../../assets/setting.svg";
 // import icons from "./iconsSVG";
 
@@ -20,12 +20,12 @@ const Data = [
         // img2: icons["projects"]["inactive"]  
     },
     {
-        text: "Sync Data", link: "#",
+        text: "Reports", link: "#",
         img: sync
     },
     {
-        text: "Trash", link: "#",
-        img: trash
+        text: "Analytics", link: "/dashboard/analytics",
+        img: analytics
     },
     {
         text: "Settings", link: "/dashboard/settings",

@@ -59,7 +59,7 @@
     font-size: 18px;
     font-weight: 600;
     color: #8E8E8E;
-    font-family: SemiBold;
+    font-family: Light;
     line-height: 1.5rem;
 }
 .qualview_content .qualviewes {
@@ -166,5 +166,15 @@
 @media screen and (max-width: 400px) {
     .qualview_big {
         font-size: 16px;
+    }
+}
+@media screen and (max-width: 500px) {
+    .qualview_content > h1 {
+        font-size: 25px;
+    }
+    .qualviewes_top span {
+        font-size: 16px;
+        line-height: 1.5rem;
+        line-height: 1.8rem;
     }
 }

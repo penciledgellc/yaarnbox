@@ -20,13 +20,12 @@
     font-size: 18px !important;
     margin-top: 2px !important;
     color: #8E8E8E;
-    font-family: Light;
+    font-family: Light !important;
     font-weight: 600 !important;
     line-height: 2.2rem !important;
 }
-/* @media screen and (max-width: 500px) {
+@media screen and (max-width: 400px) {
     .big_span {
-        font-size:17px !important;
-        line-height: 2.2rem;
+        font-size: 16px !important;
     }
-} */
+}

@@ -260,6 +260,11 @@
     }
 }
 @media screen and (max-width: 500px) {
+    .VC_live_wrapper .VC_live_bottom,
+    .VC_live_wrapper_hide .VC_live_bottom {
+        width: 100%;
+        height: auto;
+    }
     .VC_live_bottom {
         height: auto;
         display: flex;
@@ -273,7 +278,7 @@
         width: 100%;
     }
     .end_call {
-        margin: 5px 0px 10px 0px;
+        margin: 15px 0px 10px 0px;
     }
 }
 @media screen and (min-height: 730px) {

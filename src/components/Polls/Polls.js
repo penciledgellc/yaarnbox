@@ -30,6 +30,14 @@ const CustomPolls = ({ data }) => {
                                 </div>
                             </div>
                         </div>
+                        <div className="polls_responsive">
+                            <div className="polls_score">
+                                <span className="votes">{val} votes</span>
+                                <span className="percentage">
+                                    {`${((val/data.total)*100).toFixed(2)}%`}
+                                </span>
+                            </div>
+                        </div>
                         {/* <div className="polls_bar_width"
                         style={{width: `${Math.floor((val/data.total)*100)}%`}}></div> */}
                     </div>

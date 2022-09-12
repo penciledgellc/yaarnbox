@@ -172,11 +172,14 @@
         padding: 10px 20px;
     }
 }
-@media screen and (max-width: 390px) {
+@media screen and (max-width: 400px) {
     .Settings_route-1false, .Settings_routefalse,
     .Settings_routetrue, .Settings_route-1true {
         padding: 10px 12px;
         font-size: 14px;
         border-radius: 18px;
+    }
+    .Settings_input span {
+        font-size: 15px;
     }
 }
