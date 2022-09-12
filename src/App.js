@@ -14,6 +14,7 @@ import { ProjectsContextProvider } from "./context/ProjectsContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
+import Signin from "./pages/signin/signin";
 
 function App() {
 // const {userDispatch,userTokenDetails} = useContext(UserContext)
@@ -35,7 +36,7 @@ function App() {
     <ToastContainer/>
       <Routes>
         <Route path="/signup" element={<Signup />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/signin" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/*" element={<LandingPage />} />
         <Route path="/dashboard/*" element={ 

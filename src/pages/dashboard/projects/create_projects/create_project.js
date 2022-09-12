@@ -507,8 +507,8 @@ const CreateProject = () => {
             <div className={`create_projects_wrapper${viewProgress?"":"_full"}`}>
                 <div className="create_projects_content">
                     <Breadcrumb clicked={"new"} />
-                    <h1>Create a project</h1>
-                    <span className="big">
+                    <h1 className="big_h1">Create a project</h1>
+                    <span className="big_span">
                     Every research work is called a project, enter specific details to get started 
                     </span>
                     <div className="report_container">
@@ -673,9 +673,9 @@ const CreateProject = () => {
                     <rect y="16" width="20" height="2" fill="white"/>
                 </svg>
             </div>
-            {viewProgress &&
+            {/* {viewProgress && */}
                 <ProgressSidebar viewProgress={viewProgress} />
-            }
+            {/* } */}
         </div>
     )
 }

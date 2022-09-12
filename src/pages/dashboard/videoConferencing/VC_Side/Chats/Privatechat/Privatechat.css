@@ -61,6 +61,7 @@
 }
 .PC_message_lists {
     height: 70%;
+    overflow-y: scroll;
 }
 .PC_message_lists ul {
     width: 96%;

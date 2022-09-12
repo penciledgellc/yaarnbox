@@ -1,9 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import Chat from "./Chats/Chat";
 import Participants from "./Participants/Participants";
 import "./VC_Side.css";
 
 const VCSide = ({ participants, participantsMessages, showSide, hideSideView }) => {
+
+    const [toggleContent, setToggledContent] = useState({
+        participants: true,
+        chats: true
+    });
+
+    const changeToggled = (name) => {
+        setToggledContent({
+            ...toggleContent,
+            [name]: !toggleContent[name]
+        })
+    }
 
     return (
         <div className={showSide ? "VC_side": "VC_side_hide"}>
@@ -23,8 +35,17 @@ const VCSide = ({ participants, participantsMessages, showSide, hideSideView }) 
                     </g></g>
                 </svg>
                 </div>
-                <Participants participants={participants} />
-                <Chat participants={participants} Groupmessages={participantsMessages} />
+                <Participants 
+                participants={participants} 
+                changeToggled={changeToggled}
+                toggleContent={toggleContent}
+                />
+                <Chat 
+                participants={participants} 
+                changeToggled={changeToggled}
+                toggleContent={toggleContent}
+                Groupmessages={participantsMessages} 
+                />
             </div>
         </div>
     )

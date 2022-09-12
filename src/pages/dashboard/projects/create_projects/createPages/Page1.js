@@ -59,7 +59,7 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
 
     return (
         <div className="report_content">
-            <div className="research">
+            <div className="research" style={{backgroundColor: "transparent"}}>
                 <span className="big">Research Title</span>
                 <input placeholder="Title"
                 onChange={(e) => updateCreateData("title", e.target.value)} 

@@ -1,7 +1,15 @@
 .VC_side_content .Chat {
     width: 100%;
-    height: 320px;
     margin-left: 1px;
+}
+.VC_side_content .Chat.mid {
+    height: 59%;
+}
+.VC_side_content .Chat.max {
+    height: calc(100% - 57px);
+}
+.VC_side_content .Chat.min {
+    height: 61px;
 }
 .Chat .chat_select, .Chat .Chats_type {
     width: 100%;
@@ -23,7 +31,11 @@
 .chat_select .chat_select span {
     width: 20%;
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 600;
+}
+.chat_select > span {
+    font-weight: 600;
+    font-size: 16px;
 }
 .chat_select .chat_select_right {
     width: 65%;
@@ -160,3 +172,9 @@ li .message_content {
         width: 85%;
     }
 }
+/* @media screen and (min-height: 730px) {
+    .VC_side_content .Chat {
+        width: 100%;
+        height: 59%;
+    }
+} */

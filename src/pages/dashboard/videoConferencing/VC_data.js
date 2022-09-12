@@ -120,6 +120,29 @@ const Data = {
                     time: "00:18"
                 },
             ],
+        },
+        {
+            img: Paul,
+            isMute: false,
+            Name: "Paul",
+            videoOn: false,
+            chats : [
+                {
+                    sender: "Paul",
+                    message: "Hi Everyone",
+                    time: "00:12"
+                },
+                {
+                    sender: "You",
+                    message: "Hi Everyone",
+                    time: "00:15"
+                },
+                {
+                    sender: "Paul",
+                    message: "How you doing",
+                    time: "00:18"
+                },
+            ]
         }
     ],
     GC: [

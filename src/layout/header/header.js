@@ -48,14 +48,14 @@ const Header = ({ toggleSidebar, full }) => {
                     <div className="hamburger">
                         {/* style="enable-background:new 0 0 512 512;" */}
                         {!full ?
-                            <svg width="28" height="20" viewBox="0 0 28 20" fill="none" 
+                            <svg width="25" height="17" viewBox="0 0 28 20" fill="none" 
                             xmlns="http://www.w3.org/2000/svg" onClick={toggleSidebar}>
                                 <rect width="28" height="2" fill="#8E8E8E"/>
                                 <rect y="9" width="28" height="2" fill="#8E8E8E"/>
                                 <rect y="18" width="28" height="2" fill="#8E8E8E"/>
                             </svg> :
                             <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" 
-                            fill="black" width="28" height="20" onClick={toggleSidebar}
+                            fill="black" width="25" height="18" onClick={toggleSidebar}
                             xmlnsXlink="http://www.w3.org/1999/xlink" 
                             style={{color: "black"}} x="0px" y="0px"
                             viewBox="0 0 512 512" xmlSpace="preserve">
@@ -70,7 +70,7 @@ const Header = ({ toggleSidebar, full }) => {
                             </svg>
                         }
                     </div>
-                    <div className="header_input">
+                    {/* <div className="header_input">
                         <svg width="25" height="25" viewBox="0 0 34 34" 
                         fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M32 32L24.9168 24.9042M28.8421 15.4211C28.8421 18.9805 27.4281 22.3942 24.9112 24.9112C22.3942 27.4281 18.9805 28.8421 15.4211 28.8421C11.8616 28.8421 8.44787 27.4281 5.93094 24.9112C3.414 22.3942 2 18.9805 2 15.4211C2 11.8616 3.414 8.44787 5.93094 5.93094C8.44787 3.414 11.8616 2 15.4211 2C18.9805 2 22.3942 3.414 24.9112 5.93094C27.4281 8.44787 28.8421 11.8616 28.8421 15.4211V15.4211Z" 
@@ -78,7 +78,7 @@ const Header = ({ toggleSidebar, full }) => {
                         </svg>
 
                         <input placeholder="Search" />
-                    </div>
+                    </div> */}
                 </div>
                 <div className="header_right">
                     <div className="notification" 
@@ -86,7 +86,7 @@ const Header = ({ toggleSidebar, full }) => {
                         <span>
                             {notifications.length > 99 ? "99+" : notifications.length}
                         </span>
-                        <svg width="30" height="34" viewBox="0 0 30 34" 
+                        <svg width="23" height="25" viewBox="0 0 30 34" 
                         fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M0.581339 23.8704L3.82247 17.8865V11.6562C3.82247 5.43575 8.88322 0.375 15.1037 0.375C21.3242 0.375 26.385 5.43575 26.385 11.6562V17.8865L29.6262 23.8703C29.7732 24.1416 29.8472 24.4465 29.8409 24.755C29.8347 25.0635 29.7483 25.3651 29.5904 25.6302C29.4325 25.8954 29.2085 26.1149 28.9402 26.2674C28.6719 26.4198 28.3686 26.5 28.06 26.5H21.6078C21.6258 26.6974 21.6349 26.8955 21.635 27.0938C21.635 28.8259 20.9469 30.4872 19.7221 31.712C18.4972 32.9369 16.836 33.625 15.1038 33.625C13.3716 33.625 11.7103 32.9369 10.4855 31.712C9.26066 30.4872 8.57254 28.8259 8.57254 27.0938C8.57254 26.8934 8.58212 26.6956 8.59978 26.5H2.14758C1.83902 26.5 1.53577 26.4198 1.26752 26.2673C0.999279 26.1148 0.775245 25.8953 0.617368 25.6302C0.459492 25.365 0.373187 25.0635 0.36691 24.755C0.360633 24.4465 0.434599 24.1417 0.581561 23.8704H0.581339ZM10.9475 27.0938C10.947 27.6649 11.0643 28.2301 11.2919 28.7539C11.5196 29.2777 11.8528 29.749 12.2708 30.1383C12.6887 30.5276 13.1824 30.8266 13.721 31.0166C14.2597 31.2067 14.8317 31.2836 15.4014 31.2427C15.9711 31.2018 16.5262 31.0439 17.0322 30.7789C17.5382 30.5139 17.9841 30.1474 18.3421 29.7024C18.7001 29.2574 18.9626 28.7433 19.1131 28.1923C19.2636 27.6413 19.2989 27.0652 19.2168 26.5H10.9907C10.9621 26.6966 10.9477 26.8951 10.9475 27.0938V27.0938ZM27.0632 24.125L24.01 18.4885V11.6562C24.01 9.29417 23.0716 7.02883 21.4014 5.35858C19.7311 3.68833 17.4658 2.75 15.1037 2.75C12.7416 2.75 10.4763 3.68833 8.80605 5.35858C7.1358 7.02883 6.19747 9.29417 6.19747 11.6562V18.4885L3.14441 24.125H27.0632Z" fill="black"/>
                         </svg>
@@ -105,7 +105,8 @@ const Header = ({ toggleSidebar, full }) => {
                                     <div className="notification_img">{val.img}</div>
                                     <div className="notification_texts">
                                         <span className="med_thick">{val.text}</span>
-                                        <span className="light_thin">{val.when}</span>
+                                        <span className="light_thin" style={{marginTop: "7px"}}>
+                                            {val.when}</span>
                                     </div>
                                 </li>
                             ))}

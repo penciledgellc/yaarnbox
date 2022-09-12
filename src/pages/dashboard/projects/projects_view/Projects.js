@@ -95,13 +95,14 @@ const ProjectsView = ({ viewProgress }) => {
                     <div className="projects_breadcrumb">
                         <Breadcrumb clicked={"projects"} />
                     </div>
-                    <h1>Projects</h1>
-                    <span className="big">
+                    <h1 className="big_h1">Projects</h1>
+                    <span className="big_span">
                         Good {greeting}, see how your research is doing
                     </span>
                     <div className="projects_views">
                         {
                             dataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                            <>
                             <div className="projects_views_content">
                                 <div className="PV_top">
                                     <div className="PV_top_left" 
@@ -145,7 +146,7 @@ const ProjectsView = ({ viewProgress }) => {
                                                 {Val.map((val, idx) => (
                                                     <li className="Projects_list" key={idx}>
                                                         <ProjectsComponent data={val} 
-                                                        link={val.researchType === "quantitative" ? `/dashboard/projects/view/?id=${val._id}` : `/dashboard/projects/qualitative-view/?id=${val._id}`} />
+                                                        link={`/dashboard/projects/${val.researchType}-view/?id=${val._id}`} />
                                                     </li>
                                                 ))}
                                             </ul>
@@ -153,6 +154,7 @@ const ProjectsView = ({ viewProgress }) => {
                                     </Slider> 
                                 </div>
                             </div>
+                            </>
                         }
                     </div>
                     <div className="my_pagination">

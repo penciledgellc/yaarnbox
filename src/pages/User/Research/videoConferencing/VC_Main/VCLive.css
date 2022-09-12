@@ -1,0 +1,284 @@
+.VC_mid .VC_live_container,
+.VC_mid .VC_live_container_hide {
+    width: calc(100% - 401px);
+    height: 100%;
+    align-items: center;
+    background-color: #DFEBFF;
+    box-sizing: border-box;
+    padding: 3px 5px;
+}
+.VC_live_container .VC_live_wrapper,
+.VC_live_container_hide .VC_live_wrapper {
+    width: 100%;
+    background: #FFFFFF;
+    position: relative;
+    height: 100%;
+    cursor: pointer;
+}
+.VC_live_wrapper,
+.VC_live_content {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.VC_live_wrapper .VC_live_content {
+    width: 100%;
+    height: 84%;
+}
+.VC_live_content .VC_Live_video,
+.VC_live_content .VC_Live_video_full {
+    width: 100%;
+    border-radius: 10px;
+    transition: height .6s ease-in-out;
+    position: relative;
+}
+.full_video_toggler {
+    width: auto;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 50%;
+    color: white;
+    background: rgba(0, 0, 0, 0.3);
+    position: absolute;
+    z-index: 10;
+    right: 10px;
+    top: 10px;
+}
+.full_video_toggler svg {
+    width: 22px;
+    height: 22px;
+}
+.full_video_absolute_base {
+    position: absolute;
+    z-index: 10;
+    top: 10px;
+    left: 10px;
+    width: max-content;
+    height: auto;
+    /* display: flex;
+    justify-content: space-between; */
+}
+.full_video_bearer_name {
+    width: max-content;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px 30px;
+    border-radius: 30px;
+    background: rgba(0, 0, 0, 0.3);
+    color: white;
+    font-size: 15px;
+    font-family: Light;
+    font-weight: 550;
+}
+.VC_live_content .VC_Live_video_full {
+    height: 100%;
+}
+.VC_live_content .VC_Live_video {
+    height: calc(100% - 150px);
+}
+.VC_Live_video video, .VC_Live_video_full video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-style: none;
+    outline: unset;
+}
+
+.VC_live_content .VC_live_content_base {
+    height: 150px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 0px;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #0060FF #DFEBFF;
+    /* -ms-overflow-style: none; */
+}
+.VC_live_content_base::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+}
+.VC_live_content_base::-webkit-scrollbar-track {
+    background: #DFEBFF;
+}
+.VC_live_content_base::-webkit-scrollbar-thumb {
+    background: #0060FF;
+    border-radius: 10px;
+}
+.VC_live_content_base .VC_LCB_overflow {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0px 5px;
+    display: flex;
+    align-items: center;
+    overflow-y: hidden;
+}
+.VC_LCB_overflow .VC_LCB_video {
+    width: 280px;
+    height: 100%;
+    margin-left: 30px;
+    border-radius: 10px;
+    /* background-color: blue; */
+}
+.VC_LCB_overflow > :first-child {
+    margin-left: 0px;
+}
+.VC_LCB_video {
+    position: relative;
+}
+.VC_LCB_video video,
+.VC_LCB_video .VC_vid {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: grey;
+    border-radius: 10px;
+    border: none;
+}
+.VC_LCB_video_base {
+    width: 100%;
+    position: absolute;
+    z-index: 10;
+    display: none;
+    height: auto;
+    bottom: 0px;
+    left: 0px;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 0px 0px 10px 10px;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(0deg, #000000 -43.48%, rgba(0, 0, 0, 0) 76.09%);
+}
+.VC_LCB_video:hover .VC_LCB_video_base {
+    display: flex;
+}
+.VC_LCB_video_base_name {
+    width: max-content;
+    box-sizing: border-box;
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: rgba(0, 0, 0, 0.3);
+    color: white;
+    font-size: 12px;
+    font-family: Light;
+    font-weight: 550;
+}
+.VC_LCB_video_base_icon {
+    width: max-content;
+    height: auto;
+    padding: 10px;
+    border-radius: 50%;
+}
+.VC_LCB_video_base_icon svg {
+    width: 25px;
+    height: 23px;
+}
+/* .VC_live_wrapper:hover .VC_live_bottom {
+    display: flex;
+} */
+.VC_live_wrapper .VC_live_bottom,
+.VC_live_wrapper_hide .VC_live_bottom {
+    width: 100%;
+    /* position: absolute;
+    z-index: 15;
+    bottom: 0px;
+    left: 0px; */
+    height: 16%;
+    /* display: none; */
+    background-color: #FFFFFF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0px 15px;
+}
+.VC_live_content {
+    box-sizing: border-box;
+    padding: 10px 5px;
+}
+.VC_live_bottom .VC_live_bottom_div {
+    width: calc(100% - 150px);
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.VC_live_bottom_div .VC_live_bottom_icons {
+    width: calc(7 * 50px);
+    height: auto;
+    display: flex;
+    justify-content: space-between;
+}
+.VC_live_bottom_icons div {
+    width: 50px;
+    height: 50px;
+    margin-left: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.VC_live_bottom_icons div svg {
+    width: 25px;
+    height: 23px;
+}
+.VC_live_icon_lightblue {
+    background-color: #DFEBFF;
+}
+.VC_live_icon_blue {
+    background-color: blue;
+}
+.VC_live_record {
+    background-color: rgb(230, 136, 136);
+}
+.end_call {
+    cursor: pointer;
+    width: max-content;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 15px 30px;
+    color: white;
+    border-radius: 30px;
+    background: rgb(220, 39, 39);
+}
+@media screen and (max-width: 1000px) {
+    .VC_mid .VC_live_container {
+        width: 100%;
+    }
+    .VC_live_content {
+        box-sizing: border-box;
+        padding: 10px 10px;
+    }
+    .VC_mid .VC_live_container_hide {
+        display: none;
+    }
+}
+@media screen and (max-width: 500px) {
+    .VC_live_bottom {
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        align-content: space-around;
+        box-sizing: border-box;
+        padding: 15px 0px;
+    }
+    .VC_live_bottom .VC_live_bottom_div {
+        width: 100%;
+    }
+    .end_call {
+        margin: 5px 0px 10px 0px;
+    }
+}
+@media screen and (min-height: 730px) {
+    .VC_mid .VC_live_container,
+    .VC_mid .VC_live_container_hide {
+        height: 100%;
+    }
+}

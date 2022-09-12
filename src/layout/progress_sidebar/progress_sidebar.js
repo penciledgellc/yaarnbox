@@ -13,7 +13,10 @@ const ProgressSidebar = ({ viewProgress }) => {
     const Progress = check(window.location.pathname);
 
     return (
-        <div className={viewProgress ? "PS_in" : "PS_out"}>
+        // <div className={viewProgress ? "PS_in" : "PS_out"}>
+        // style={{transform: `translateX(${viewProgress?"0px":"100vw"}`}}>
+        <div className={`PS_in`}
+        style={{transform: `translateX(${viewProgress?"0px":"100vw"}`}}>
             <div className="PS_wrapper">
                 <div className="PS_content">
                     <h1>Quick & Easy Setup</h1>

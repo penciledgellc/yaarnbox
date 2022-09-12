@@ -10,7 +10,7 @@ const DataFlow = () => {
                 <span className="LP_heading" style={{textAlign: "center"}}>Easy data research flow</span>
                 <div className="LP_DF_lists">
                     <div className="LP_hide">
-                    <div className="LP_DF_list">
+                    <div className="LP_DF_list" style={{marginLeft: "0px"}}>
                         <div className="LP_DF_img" style={{backgroundColor: "#D9F1FD"}}>1</div>
                         <div className="LP_DF_txt">
                             <span className="LP_med_thick">Setup Project</span>

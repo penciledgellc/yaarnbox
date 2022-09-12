@@ -9,6 +9,7 @@ import { useContext } from "react";
 import { UserContext, yaarnBoxMaxToken } from "../../../context/UserContext";
 import { getAllProjects } from "../../../services/userService";
 import { useProjectsContext } from "../../../context/ProjectsContext";
+import data from "../Research/ViewResearch/data"
 
 const UserDashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -22,39 +23,8 @@ const UserDashboardHome = ({ full }) => {
     const greeting = val[getGreeting()];
     const { user, userTokenDetails } = useContext(UserContext);
     const { projects, setProjects } = useProjectsContext();
-
-    const Data = [
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        },
-        {
-            title: "Dano vs Peak",
-            desc: "This research is for qualitative analysis of both brand...",
-            points: 200,
-        }
-    ];
+    const Data = data.slice(0, 6);
+    
     const Bardata = {
         labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
         data: [18,22,16,24,2,12,17,3,5,10,8,9],
@@ -98,11 +68,11 @@ const UserDashboardHome = ({ full }) => {
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
-                                            {projects.map((val, idx) => (
+                                            {projects.slice(0, 6).map((val, idx) => (
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                     data={val} type={"user"} 
-                                                    link={val.researchType === "quantitative" ? `/user-dashboard/research/participate/?id=${val._id}` : `route_for_qual_here`}
+                                                    link={`/user-dashboard/research/${val.researchType==="quantitative"?`participate/?id=${val._id}`:"video-conference"}`}
                                                     />
                                                 </li>
                                             ))}

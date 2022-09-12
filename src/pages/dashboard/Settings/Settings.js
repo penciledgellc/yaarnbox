@@ -31,8 +31,8 @@ const Settings = ({ full }) => {
                         <BreadCrumb lists={["Settings"]} />
                     </div>
                     <div className="Settings_main">
-                        <h1>Settings</h1>
-                        <span className="big">Update profile information and billing details</span>
+                        <h1 style="big_h1">Settings</h1>
+                        <span className="big_span">Update profile information and billing details</span>
                         <div className="Settings_main_wrapper">
                             <div className="Settings_main_content">
                                 <div className="Settings_routes">

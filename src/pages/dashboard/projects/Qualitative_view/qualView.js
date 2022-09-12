@@ -63,6 +63,7 @@ const QualView = () => {
                         {
                             dataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
                             
+                            <>
                             <div className="qualviewes_content">
                                 <div className="qualview_field">
                                     <span className="qualviewes_top">
@@ -77,12 +78,12 @@ const QualView = () => {
                                     </span>
                                     <div className="qualview_field_box">
                                         {/* <span> */}
-                                        {
-                                            !currentData.goal ? <></> :
-                                            currentData.goal.includes("<") ? 
-                                            <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
-                                            <>{currentData.goal}</>
-                                        }
+                                            {
+                                                !currentData.goal ? <></> :
+                                                currentData.goal.includes("<") ? 
+                                                <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
+                                                <>{currentData.goal}</>
+                                            }    
                                         {/* </span> */}
                                     </div>
                                 </div>
@@ -95,26 +96,30 @@ const QualView = () => {
                                                     <span className="qualview_big">
                                                         No active session
                                                     </span>
-                                                    <div className="session_button" onClick={() => navigate("/dashboard/video-conference")}>Start Session Now</div>
+                                                    <div className="session_button"
+                                                    onClick={() => navigate("/dashboard/projects/video-conference")}>
+                                                        Start Session Now
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className="LS_div_base">
-                                                <div className="LS_div_base_left">
-                                                    <span className="qualview_mid"
-                                                    style={{padding: "0px 10px 0px 0px"}}>
-                                                        Word Cloud</span>
-                                                    <span className="qualview_mid">Heat map</span>
-                                                </div>
-                                                <div className="LS_div_base_right">
-                                                    {/* <span className="qualview_mid">Word Cloud</span> */}
-                                                    <span className="qualview_mid"
-                                                    style={{padding: "0px"}}>Analyse</span>
+                                                <div className="LS_div_base">
+                                                    <div className="LS_div_base_left">
+                                                        <span className="qualview_mid"
+                                                        style={{padding: "0px 10px 0px 0px"}}>
+                                                            Word Cloud</span>
+                                                        <span className="qualview_mid">Heat map</span>
+                                                    </div>
+                                                    <div className="LS_div_base_right">
+                                                        {/* <span className="qualview_mid">Word Cloud</span> */}
+                                                        <span className="qualview_mid"
+                                                        style={{padding: "0px"}}>Analyse</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            </>
                         }
                     </div>
                 </div>

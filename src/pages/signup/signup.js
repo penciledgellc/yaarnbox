@@ -17,26 +17,27 @@ const [user,setUser] = useState({
 
 const {name,email,password} = user;
     const [show, setShow] = useState(false);
-    // const [focused, setFocused] = useState(null);
-const navigate = useNavigate()
+    const [details, setDetails] = useState({});
+    const navigate = useNavigate();
 
-    function handleFormInputChange({target:{name,value}}){
-        const details = {...user}
-        details[name] = value;
-        setUser(details)
+    const handleChange = (e, name) => {
+        setDetails({
+            ...details,
+            [name]: e.target.value
+        })
     }
 
-    function handleFormSubmit(e){
-        e.preventDefault()
+    const handleSubmit = (e) => {
+        e.preventDefault();
         // return toast.info("Still in development")
-        register(user).then(res=>{
+        register(details).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")
      navigate("/verify-account",{state:{usrEmail:res.data.email}})
         }).catch(err=>{
             console.log(err)
+            toast.error(err.response.data ?  err.response.data : err.message)
         })
-       
     }
 
     return (
@@ -52,16 +53,14 @@ const navigate = useNavigate()
                     style={{marginTop: "20px"}}>
                         {/* Some Info */}
                     </span>
-                    <form onSubmit={handleFormSubmit}>
+                    <form onSubmit={handleSubmit}>
                         <div className="input_field">
                             <label>Full name</label>
                             <div className="input">
-                                <input placeholder="Enter full name" 
+                                <input placeholder="Enter full name"
+                                onChange={(e) => handleChange(e, "name")} 
                                 type="text"
-                                name="name"
                                 required
-                                onChange={handleFormInputChange}
-                                value={name}
                                 minLength={5} />
                             </div>
                         </div>
@@ -69,11 +68,9 @@ const navigate = useNavigate()
                             <label>Email</label>
                             <div className="input">
                                 <input placeholder="Enter email address" 
-                                type="email" 
-                                name="email"
+                                onChange={(e) => handleChange(e, "email")}
+                                type="email"
                                 min={3}
-                                onChange={handleFormInputChange}
-                                value={email}
                                 required />
                             </div>
                         </div>
@@ -81,10 +78,8 @@ const navigate = useNavigate()
                             <label>Password</label>
                             <div className="input_password">
                                 <input placeholder="Enter password" 
+                                onChange={(e) => handleChange(e, "password")}
                                 type={!show?"password":"text"}
-                                value={password}
-                                name="password"
-                                onChange={handleFormInputChange}
                                 minLength={5}
                                 required />
                                 {
