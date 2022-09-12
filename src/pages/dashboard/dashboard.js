@@ -1,11 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import "./dashboard.css";
 import Header from "../../layout/header/header";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useNavigate } from "react-router-dom";
 import Sidebar from "../../layout/sidebar/sidebar";
 import DashboardHome from "./dashboard_home/dashboard_home";
 import VC from "./videoConferencing/VC";
 import Projects from "./projects/projects";
+import { UserContext } from "../../context/UserContext";
 import Settings from "./Settings/Settings";
 import Analytics from "./analytics/Analytics";
 // import Modal from "react-modal";
@@ -18,6 +19,14 @@ const Dashboard = () => {
         setFull(!full);
     }
 
+    const navigate = useNavigate()
+    const {userTokenDetails} = useContext(UserContext)
+
+    useEffect(()=>{
+if(userTokenDetails?.accountType==="new"|| userTokenDetails?.accountType==="participant" || !userTokenDetails?.accountConfigured) return navigate("/login")
+    },[])
+    
+    
     return (
         <div className="dashboard">
             <Header toggleSidebar={toggleSidebar} full={full} />

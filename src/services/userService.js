@@ -1,0 +1,87 @@
+import http from "./httpService";
+import jwtDecode from "jwt-decode";
+
+function headers(token){
+    return{headers:{"auth-token":token}}
+}
+
+export async function register(user){
+    return await http.post("/users/signup",user)
+}
+
+
+export async function login(user){
+    return await http.post("/users/login",user)
+}
+
+export async function registerClient(details,token){
+return await http.post("/users/clients/signup",details,headers(token))
+}
+
+export async function registerParticipant(details,token){
+    return await http.post("/users/participants/signup",details,headers(token))
+    }
+
+export async function verifyAccount(code){
+    return await http.get(`/users/verify-account/${code}`)
+}
+    
+export async function getUserProfile(token,accountType){
+    const userType = accountType==="client"?"clients":accountType==="participants"?"participants":"new"
+    return await http.get(`/users/${userType}/profile`,headers(token))
+}
+
+export async function getAllProjects(token){
+    return await http.get(`/users/clients/all-projects`, headers(token))
+}
+
+export async function createNewProject(data, token){
+    return await http.post(`/users/clients/new-project`, data, headers(token))
+}
+
+export async function editProject(data, token, projectId) {
+    return await http.put(`/users/clients/edit-project/${projectId}`, data, headers(token))
+}
+
+export async function createNewTrivia(data, token, projectId){
+    return await http.post(`/users/clients/project-trivia/${projectId}`, data, headers(token))
+}
+
+export async function createNewPoll(data, token, projectId){
+    return await http.post(`/users/clients/project-poll/${projectId}`, data, headers(token))
+}
+
+export const joinRoomMeeting = async (roomId,token) => await http.get(`/users/participants/join-room/${roomId}`,headers(token))
+
+export const getUsersDirectMessage = async(accountType,roomId,otherUser,token) =>
+ await http.get(`/users/${accountType}/direct-message/${roomId}/${otherUser}`,headers(token))
+
+
+export const getTURNCredentials = async () => await http.get(`/get-turn-credentials`);
+    
+export async function createNewQuestionnaire(data, token, projectId){
+    return await http.post(`/users/clients/project-questionnaire/${projectId}`, data, headers(token))
+}
+
+export async function createNewSurvey(data, token, projectId){
+    return await http.post(`/users/clients/project-survey/${projectId}`, data, headers(token))
+}
+
+export const getParticipantsEmail = async (email,token) => await http.get(`/users/clients/get-participants/${email}`,headers(token))
+
+
+export const inviteUserToProject = async (roomId,users, projectId=null,token) => await http.post(`/users/clients/invite-to-project`,{roomId,users,projectId},headers(token))
+
+export const checkRoom = async (projectId,token) => await http.get(`/users/clients/check-room/${projectId}`,headers(token))
+ 
+
+export const getParticipantsUsers = async (token) => await http.get("/users/clients/participant-users",headers(token))
+    export function decodeUserToken(token){
+        try{
+            if(token) return {...jwtDecode(token),token}
+            else return null;
+          }
+          catch(ex){
+            console.log(ex)
+          }
+          }

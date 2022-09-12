@@ -255,3 +255,122 @@
         padding: 7px;
     }
 }
+
+.invite-section-1{
+    width: 80%;
+    min-height: 50px;
+    border: 1px solid #D9D9D9;
+    display: flex;
+    flex-direction: row;
+    overflow-x: scroll;
+    border-radius: 3px;
+}
+
+.invite-section-1::-webkit-scrollbar {
+    /* width: 4px; */
+    width: 216px;
+height: 4px;
+}
+
+.invite-section-1::-webkit-scrollbar-track {
+    background: #DFEBFF;
+}
+.invite-section-1::-webkit-scrollbar-thumb {
+    background: #0060FF;
+    /* border-radius: 30px; */
+}
+
+.invite-section-1 div.email-container span{
+    margin-right: 10px;
+    padding: 10px;
+}
+
+.invite-section-1 div.email-container {
+    margin-top: 10px;
+    width: auto;
+    height: 25px;
+    padding-right: 20px;  
+    margin-right: 10px;
+    background: #DFEBFF;
+    border-radius: 3px;
+    padding-left: 10px;
+    margin-left: 10px;
+}
+
+.invite-section-2{
+    margin-top: 20px;
+}
+
+.invite-section-2 input{
+    width: 255px;
+height: 40px;
+border: 1px solid #D9D9D9;
+border-radius: 10px;
+font-family: inherit;
+}
+
+.invite-section-2 button{
+    width: 100px;
+    height: 40px;
+    border-radius: 10px;
+    background: #0060FF;
+    color: white;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: inherit;
+    margin-left: 5px;
+}
+
+.emails-list{
+    width: 50%;
+margin-top: 20px;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content:  flex-start;
+    align-items: flex-start;
+    overflow-y: scroll;
+    border: 1px solid #D9D9D9;
+    border-top-left-radius: 10px;
+    padding: 10px;
+}
+
+.emails-list span{
+    padding: 6px;
+}
+
+.emails-list p{
+    padding: 3px;
+}
+
+.emails-list::-webkit-scrollbar {
+    /* width: 4px; */
+    width: 4px;
+height: 100px;
+}
+
+.emails-list::-webkit-scrollbar-track {
+    background: #DFEBFF;
+}
+.emails-list::-webkit-scrollbar-thumb {
+    background: #0060FF;
+    /* border-radius: 30px; */
+}
+
+h1.invite-header{
+    padding-bottom: 20px;
+}
+
+button.invt-btn{
+    width: 100px;
+    height: 40px;
+    border-radius: 10px;
+    background: #0060FF;
+    color: white;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: inherit;
+    margin-left: 5px;
+}

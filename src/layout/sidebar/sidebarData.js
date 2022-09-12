@@ -9,9 +9,7 @@ import settings from "../../assets/setting.svg";
 const Data = [
     {
         text: "Dashboard", link: "/dashboard",
-        img: dashboard,
-        // img1: icons["dashboard"]["active"],
-        // img2: icons["dashboard"]["inactive"] 
+        img: dashboard 
     },
     {
         text: "Projects", link: "/dashboard/projects",
@@ -24,7 +22,7 @@ const Data = [
         img: sync
     },
     {
-        text: "Analytics", link: "/dashboard/analytics",
+        text: "Analytics", link: "#",
         img: analytics
     },
     {

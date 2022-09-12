@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import ProgressSidebar from "../../../layout/progress_sidebar/progress_sidebar";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 import "../dashboard.css";
 import "./projects.css";
 import Views from "./View/View";
@@ -13,6 +13,19 @@ import QualView from "./Qualitative_view/qualView";
 const Projects = ({ full }) => {
 
     const [state, setState] = useState({});
+    const [viewProgress, setViewProgress] = useState(false);
+    const toggleProgressView = () => {
+        setViewProgress(!viewProgress);
+    }
+    const location = useLocation();
+
+    useEffect(() => {
+
+        if (location.pathname === "/dashboard/projects" || location.pathname === "/dashboard/projects/") return setViewProgress(false);
+
+        setViewProgress(true);
+
+    }, [location])
 
     return (
         <div className={full ? "projects" : "projects_full"}>

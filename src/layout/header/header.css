@@ -28,6 +28,15 @@ header {
     z-index: 1000;
     font-family: Light;
 }
+.profile__Dropdown {
+    height: max-content;
+}
+.profile__Dropdown > * {
+    cursor: pointer;
+}
+.profile__Dropdown ul li:hover, .profile__Dropdown ul li:focus {
+    filter: opacity(0.5);
+}
 .notifications .notifications_content {
     width: 100%;
     height: 100%;

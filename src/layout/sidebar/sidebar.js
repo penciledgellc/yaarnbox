@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./sidebar.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Data from "./sidebarData";
 
 const Sidebar = ({ full }) => {
@@ -8,9 +8,11 @@ const Sidebar = ({ full }) => {
     const [id, setId] = useState(0);
     const [dropdown, setDropdown] = useState(false);
     const path = window.location.pathname;
+    const navigate = useNavigate();
     // const [isMobile, setIsMobile] = useState(false);
     const workspace = ["My Researches", "My Projects", "My Progress"];
     const handleRoute = (val) => {
+        if (val === "My Projects") navigate("/dashboard/projects")
         return;
     }
 

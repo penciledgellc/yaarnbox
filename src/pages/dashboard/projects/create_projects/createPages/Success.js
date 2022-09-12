@@ -1,9 +1,14 @@
-import React from "react";
+import React, { useEffect } from "react";
 import create_success from "../../../../../assets/Success.png";
 import "../create_project.css";
 
-const CreateSuccess = () => {
+const CreateSuccess = ({ updateNextRoute }) => {
 
+    useEffect(() => {
+
+        updateNextRoute("/dashboard/projects");
+        
+    }, [])
     return (
         <div className="report_content">
             <div className="create_success">

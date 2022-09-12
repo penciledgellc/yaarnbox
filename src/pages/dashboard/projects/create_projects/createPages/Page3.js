@@ -23,6 +23,12 @@ const CreatePage3 = ({ updateCreateData, updateNextRoute }) => {
         "Customer Survey", "Yaarnbox Max poll",
         "Yaarnbox Max Questionaire", "Yaarnbox Max Trivia"
     ]
+
+    const handleClick = (itemIndex, item) => {
+        setListSelect(itemIndex);
+        console.log(item)
+    }
+
     return (
         <div className="report_content">
             <span className="report_big_txt">Select template</span>
@@ -32,7 +38,7 @@ const CreatePage3 = ({ updateCreateData, updateNextRoute }) => {
             <ul className="report_content_lists">
                 {Res.map((val, idx) => (
                     <li className="report_content_list" key={idx}
-                    onClick={() => handleTemplateSelect(idx)}
+                    onClick={() => handleClick(idx, val)}
                     style={{border: `1px solid ${listSelect==idx?"blue":"#AAAAAA"}`}}>
                         <div>
                             <svg width="63" height="63" viewBox="0 0 63 63" 

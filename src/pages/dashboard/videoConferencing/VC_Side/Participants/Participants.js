@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
+import { useSelector } from "react-redux";
 import SVGs from "../../../../../assets/SVGs";
 import "./Participants.css";
 
 
-const Participants = ({ participants, changeToggled, toggleContent }) => {
+const Participants = ({ changeToggled, toggleContent }) => {
 
     const [showParticipants, setShowParticipants] = useState(true);
+    const {participants} = useSelector(state=>state.meet);
     const bothToggled = () => {
         return toggleContent["participants"] && toggleContent["chats"];
     }
@@ -32,12 +34,8 @@ const Participants = ({ participants, changeToggled, toggleContent }) => {
                     </div>
                 </div>
             </div>
-            {/* // style={{height: showParticipants?"calc(100% - 55px)":"0px"}}> */}
             <div
             className={`participants_dropdown_content`}>
-            {/* style={{
-                height: bothToggled()?"calc(41% - 54px)":isParticipant()?"calc(100% - 55px)":"0px"
-            }}> */}
                 <div className="participants_dropdown">
                     <ul className="participants_dropdown_lists">
                         {participants.map((val, idx) => (
@@ -45,22 +43,22 @@ const Participants = ({ participants, changeToggled, toggleContent }) => {
                                 <div className="participant_div">
                                     <div className="participant_dets">
                                         <img src={val.img} />
-                                        <span>{val.Name}</span>
+                                        <span>{val?.user?.name}</span>
                                     </div>
-                                    <div className="participant_mode">
+                                    {/* <div className="participant_mode">
                                         <div className="participant_microphone">
-                                            {val.isMute ? 
+                                            {muteMic ? 
                                                 SVGs.microphoneRedSlash :
                                                 SVGs.microphoneBlue
                                             }
                                         </div>
                                         <div className="participant_video">
-                                            {val.videoOn ?
-                                                SVGs.videoBlue :
-                                                SVGs.videoRedSlash
+                                            {muteCamera ?
+                                                SVGs.videoRedSlash:
+                                                SVGs.videoBlue 
                                             }
                                         </div>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </li>
                         ))}

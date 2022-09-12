@@ -116,6 +116,7 @@ const SVGs = {
     xmlns="http://www.w3.org/2000/svg">
         <path d="M10.7364 5.28703C11.6236 5.79537 11.6402 7.06619 10.7663 7.57452L2.40991 12.4354C1.53603 12.9438 0.427053 12.3084 0.413744 11.2917L0.286479 1.56986C0.27317 0.553202 1.36552 -0.0822112 2.2527 0.42612L10.7364 5.28703Z" fill="white"/>
     </svg>,
+<<<<<<< HEAD
     maximizer:
     <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M2.33203 10.5V7.58331C2.33203 4.67831 4.67703 2.33331 7.58203 2.33331H10.4987" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -123,6 +124,15 @@ const SVGs = {
         <path d="M25.668 18.6667V20.4167C25.668 23.3217 23.323 25.6667 20.418 25.6667H18.668" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
         <path d="M10.4987 25.6667H7.58203C4.67703 25.6667 2.33203 23.3217 2.33203 20.4167V17.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
+=======
+     maximizer:
+     <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+         <path d="M2.33203 10.5V7.58331C2.33203 4.67831 4.67703 2.33331 7.58203 2.33331H10.4987" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+         <path d="M17.5 2.33331H20.4167C23.3217 2.33331 25.6667 4.67831 25.6667 7.58331V10.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+         <path d="M25.668 18.6667V20.4167C25.668 23.3217 23.323 25.6667 20.418 25.6667H18.668" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+         <path d="M10.4987 25.6667H7.58203C4.67703 25.6667 2.33203 23.3217 2.33203 20.4167V17.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+     </svg>
+>>>>>>> c2d0fd8b545c4f58c2b2db9674bdaf169f7af6ee
 }
 
 export default SVGs;

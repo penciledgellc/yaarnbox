@@ -1,11 +1,61 @@
-import React from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./qualView.css";
 import { useNavigate } from "react-router-dom";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
+import { useLocation, useNavigate } from "react-router-dom";
+import { MeetingContext,meetActions } from "../../../../context/MeetContext";
+import { checkRoom } from "../../../../services/userService";
+import { UserContext } from "../../../../context/UserContext";
+import { useDispatch } from "react-redux";
+import { setIsRoomHost } from "../../../../store/meeting";
 
 const QualView = () => {
-
+    const location = useLocation();
     const navigate = useNavigate();
+    const [currentData, setCurrentData] = useState({});
+    const {userTokenDetails} = useContext(UserContext)
+    const [room,setRoom] = useState({
+        _id:""
+    })
+const [roomId,setRoomId] = useState('')
+const dispatch = useDispatch()
+
+    useEffect(() => {
+        if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
+
+        setCurrentData(location.state.currentProject);
+        console.log(location.state)
+
+        if(userTokenDetails?.token){
+            checkRoom(location.state.currentProject._id,userTokenDetails?.token).then(res=>{
+                console.log(res)
+                setRoom(res.data)
+            }).catch(err=>{
+                console.log(err)
+            })
+        }
+    }, [location]);
+
+    function handleStartSession() {
+    //     meetDispatch({
+    //     type:meetActions.SET_IS_ROOM_HOST,
+    //     payload:true
+    // }) 
+    dispatch(setIsRoomHost(true))
+
+return navigate("/meeting",{state:{
+    projectId:currentData._id,
+    title:currentData.title,
+}})
+    }
+
+    // function joinRoomHandler(){
+    //     meetDispatch({
+    //         type:meetActions.SET_IS_ROOM_HOST,
+    //         payload:true
+    //     }) 
+    // }
+
 
     return (
         <div className="qualview">
@@ -14,7 +64,7 @@ const QualView = () => {
                     <div className="projects_breadcrumb">
                         <BreadCrumb lists={["Projects"]} />
                     </div>
-                    <h1>Dano Vs Peak</h1>
+                    <h1>{currentData.title}</h1>
                     <span className="qualview_big" style={{marginTop: "5px"}}>
                         See how your research is doing
                     </span>
@@ -33,11 +83,12 @@ const QualView = () => {
                                 </span>
                                 <div className="qualview_field_box">
                                     {/* <span> */}
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
-                                        This research is for qualitative analysis of both brands.
+                                    {
+                                        !currentData.goal ? <></> :
+                                        currentData.goal.includes("<") ? 
+                                        <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
+                                        <>{currentData.goal}</>
+                                    }
                                     {/* </span> */}
                                 </div>
                             </div>
@@ -47,13 +98,17 @@ const QualView = () => {
                                     <div className="LS_div">
                                         <div className="LS_div_top">
                                             <div className="session_div">
-                                                <span className="qualview_big">
+                                              {!room._id&&<span className="qualview_big">
                                                     No active session
-                                                </span>
-                                                <div className="session_button"
-                                                onClick={() => navigate("/dashboard/projects/video-conference")}>
-                                                    Start Session Now
-                                                </div>
+                                                </span>}
+                                                {!room._id&&<div className="session_button"
+                                                 onClick={handleStartSession}>
+                                                 Start Session Now</div>}
+
+                                                 {room._id&&
+                                                 <button className="roomId-join-btn" onClick={handleStartSession}>Join Room</button>
+                                                 }
+                                                 
                                             </div>
                                         </div>
                                         <div className="LS_div_base">

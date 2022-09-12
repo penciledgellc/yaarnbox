@@ -1,14 +1,45 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./email_verification.css";
 import Button from "../../components/Button/Button";
 import image from "../../assets/Ellipse 4.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import image2 from "../../assets/Ellipse 5.png";
+import { verifyAccount } from "../../services/userService";
+import { toast } from "react-toastify";
 import logo from "../../assets/yaarnbox-dark.png";
 
 const EmailVerify = () => {
+const [code,setCode] = useState("")
+const {state} = useLocation()
+const navigate = useNavigate()
+const { verificationCode } = useParams();
+    
 
-    const user_email = "yaarn@yaarn.com";
+useEffect(()=>{
+
+    if (verificationCode) {
+        setCode(verificationCode);
+        handleAccountVerification(verificationCode);
+        return
+    };
+
+    // if(!state?.usrEmail) return navigate("/login")
+},[verificationCode])
+
+function handleAccountVerification(codePassed){
+    if(!codePassed) return toast.info("Enter the code sent to your mail")
+    if(codePassed){
+        verifyAccount(codePassed).then(res=>{
+            console.log(res)
+            toast.success(res.data)
+            navigate("/login")
+        }).catch(err=>{
+            console.log(err)
+            toast.error(err.response.data)
+        })
+    }
+}
 
     return (
         <div className="email">
@@ -31,14 +62,14 @@ const EmailVerify = () => {
                 <div className="email_main">
                     <h1>Verify your email</h1>
                     <span>
-                        We’ve sent a special verification code to {user_email} 
+                        We’ve sent a special verification code to your mail.  {" "}
                         Please check for the code and enter below.
                     </span>
                     <div className="email_main_contents">
-                        <input placeholder="Enter verification code" type="text" />
+                        <input placeholder="Enter verification code" type="text" value={code} onChange={(e)=>setCode(e.target.value)}/>
                     </div>
                     <div className="email_button">
-                        <Button text="Verify" />
+                        <Button text="Verify" onClick={() => handleAccountVerification(code)}/>
                     </div>
                 </div>
                 <div className="email_base">

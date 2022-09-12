@@ -4,7 +4,7 @@ import "./Chat.css";
 import Groupchat from "./Groupchat/Groupchat";
 import PrivateChartMain from "./Privatechat/Privatechatmain";
 
-const Chat = ({ Groupmessages, participants, changeToggled, toggleContent }) => {
+const Chat = ({ Groupmessages, changeToggled, toggleContent }) => {
 
     const [chatSelect, setChatSelect] = useState("Personal");
     const [showChat, setShowChat] = useState(true);
@@ -53,10 +53,11 @@ const Chat = ({ Groupmessages, participants, changeToggled, toggleContent }) => 
             <div className="Chats_type"
             style={{height: showChat?"calc(100% - 61px)":"0px"}}>
                 {chatSelect=="Group" ?
-                    <Groupchat Groupmessages={Groupmessages}/> :
-                    <PrivateChartMain participants={participants} />
+                    <Groupchat/> : 
+                    <PrivateChartMain/>
                 }
             </div>
+
         </div>
     )
 }

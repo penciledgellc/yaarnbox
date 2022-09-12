@@ -3,24 +3,41 @@ import Banner from "../../components/Banner/Banner";
 import logo from "../../assets/yaarnbox-dark.png";
 import { Link, useNavigate } from "react-router-dom";
 import "./signup.css";
-
+import {register} from "../../services/userService";
+import { toast } from "react-toastify";
+import logo from "../../assets/logo.png";
 
 const Signup = () => {
 
-    const [show, setShow] = useState(false);
-    const [details, setDetails] = useState({});
-    const navigate = useNavigate();
+const [user,setUser] = useState({
+    name:"",
+    email:"",
+    password:""
+})
 
-    const handleChange = (e, name) => {
-        setDetails({
-            ...details,
-            [name]: e.target.value
-        })
+const {name,email,password} = user;
+    const [show, setShow] = useState(false);
+    // const [focused, setFocused] = useState(null);
+const navigate = useNavigate()
+
+    function handleFormInputChange({target:{name,value}}){
+        const details = {...user}
+        details[name] = value;
+        setUser(details)
     }
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        navigate("/signin");
+    function handleFormSubmit(e){
+        e.preventDefault()
+        // return toast.info("Still in development")
+        register(user).then(res=>{
+            console.log(res)
+            toast.success("Account successfully created!")
+     navigate("/verify-account",{state:{usrEmail:res.data.email}})
+        }).catch(err=>{
+            console.log(err)
+            toast.error(err.response.data)
+        })
+       
     }
 
     return (
@@ -34,24 +51,30 @@ const Signup = () => {
                     <h2>Create an account</h2>
                     <span className="small_light"
                     style={{marginTop: "20px"}}>
-                        Some Info
+                        {/* Some Info */}
                     </span>
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleFormSubmit}>
                         <div className="input_field">
                             <label>Full name</label>
                             <div className="input">
                                 <input placeholder="Enter full name"
-                                onChange={(e) => handleChange(e, "full_name")} 
                                 type="text"
-                                required />
+                                name="name"
+                                required
+                                onChange={handleFormInputChange}
+                                value={name}
+                                minLength={5} />
                             </div>
                         </div>
                         <div className="input_field">
                             <label>Email</label>
                             <div className="input">
                                 <input placeholder="Enter email address" 
-                                onChange={(e) => handleChange(e, "email")}
                                 type="email" 
+                                name="email"
+                                min={3}
+                                onChange={handleFormInputChange}
+                                value={email}
                                 required />
                             </div>
                         </div>
@@ -59,8 +82,11 @@ const Signup = () => {
                             <label>Password</label>
                             <div className="input_password">
                                 <input placeholder="Enter password" 
-                                onChange={(e) => handleChange(e, "password")}
                                 type={!show?"password":"text"}
+                                value={password}
+                                name="password"
+                                onChange={handleFormInputChange}
+                                minLength={5}
                                 required />
                                 {
                                     !show ?

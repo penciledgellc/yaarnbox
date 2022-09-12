@@ -16,7 +16,7 @@ const ParticipateResearch = () => {
     }
 
     return (
-        <div className="research">
+        <div className="research participant">
             <div className="research_wrapper">
                 <div className="research_content">
                     <div className="projects_breadcrumb">
