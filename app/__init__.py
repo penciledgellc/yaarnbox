@@ -9,9 +9,9 @@ def _add_external_configurations(app):
 
 
 def create_app(config):
-    app = Flask(__name__)
+    application = Flask(__name__)
 
-    app.config.from_object(config)
-    _add_external_configurations(app)
+    application.config.from_object(config)
+    _add_external_configurations(application)
 
-    return app
+    return application
