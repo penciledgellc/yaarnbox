@@ -22,6 +22,9 @@ const RoomParticipant = new mongoose.model('room-participant',{
     connected:{
         type:Boolean,
         default:false
+    },
+    image:{
+        type:String,
     }
 })
 

@@ -243,25 +243,27 @@ const {User:Participants} = require("../models/participant");
         })
 
 
-        router.put("/edit-image", [clientAuth, upload.single('logo')], async (req, res) => {
+        router.put("/edit-image", [clientAuth, upload.single('image')], async (req, res) => {
             const client = await Client.findById(req.user._id);
             if (!req.file) return res.status(400).send('Please upload a file!')
             if (client.image) {
-                deleteUploadedFile(user.image_id)
-                const { Key, Location } = await uploadFile(req.file.path)
+                deleteUploadedFile(client.image_id)
+                const { Key, Location } = await uploadFile(req.file.path,`users-images/${req.file.filename}`)
                 client.image = req.file.filename
                 client.image_id = Key
                 client.image_url = Location
                 await client.save()
                 await deleteFile(req.file.filename)
+                console.log(client)
                 return res.status(200).send("Successfully uploaded file!")
             } else {
-                const { Key, Location } = await uploadFile(req.file.path)
+                const { Key, Location } = await uploadFile(req.file.path,`users-images/${req.file.filename}`)
                 client.image = req.file.filename
                 client.image_id = Key
                 client.image_url = Location
                 await client.save()
                 await deleteFile(req.file.filename)
+                console.log(client)
                 return res.status(200).send("Successfully uploaded file!")
             }
         })

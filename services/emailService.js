@@ -47,7 +47,8 @@ function returnContent(){
 
   const htmlToSend = template({
       year: new Date().getFullYear(),
-      content:returnContent()
+      content:returnContent(),
+      logo:"https://netgro.co/img/yaarnbox-logo.png"
     });
 
   const mailOptions = {
