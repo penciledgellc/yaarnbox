@@ -6,11 +6,11 @@ import settings from "../../assets/setting.svg";
 
 const Data = [
     {
-        text: "Dashboard", link: "/dashboard",
+        text: "Dashboard", link: "participant/dashboard",
         img: dashboard 
     },
     {
-        text: "Projects", link: "/dashboard/projects",
+        text: "Projects", link: "participant/dashboard/projects",
         img: projects
     },
     {
@@ -22,7 +22,7 @@ const Data = [
         img: analytics
     },
     {
-        text: "Settings", link: "/dashboard/settings",
+        text: "Settings", link: "participant/dashboard/settings",
         img: settings
     }
 ]

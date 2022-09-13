@@ -12,6 +12,7 @@ import store from './store';
 import * as process from "process"
 window.process = process;
 
+
 const container =   ReactDOM.createRoot(document.getElementById("root"));
 
 container.render(

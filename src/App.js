@@ -16,6 +16,10 @@ import HomePage from "./pages/HomePage";
 import { UserContext } from "./context/UserContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
+import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
+import ClientProjects from "./pages/dashboard/client/projects/projects";
+import ClientSettings from "./pages/dashboard/client/settings/Settings";
+
 
 function App() {
 // const {meetDispatch,meet} = useContext(MeetingContext);
@@ -29,7 +33,7 @@ connectWithSocketIOServer(user)
     <BrowserRouter>
       <ToastContainer />
       <Routes>
-      <Route path="/" element={<HomePage/>}/>
+      <Route path="/" element={<LandingPage/>}/>
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
@@ -50,7 +54,24 @@ connectWithSocketIOServer(user)
             <VideoConferencing />
         } />
         <Route path="/join-meeting" element={<VideoConferencing/>}/>
+
+         {/* routes for clients */}
+<Route path="/client/dashboard" element={
+  <ProjectsContextProvider>
+<DashboardHome/>
+  </ProjectsContextProvider>
+}/>
+<Route path="/client/dashboard/projects/*" element={
+  <ProjectsContextProvider>
+<ClientProjects/>
+  </ProjectsContextProvider>
+}/>
+<Route path="client/dashboard/settings/*" element={<ClientSettings/>}/>
+{/* end */}
       </Routes>
+
+
+   
     </BrowserRouter>
   );
 }
