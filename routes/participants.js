@@ -12,6 +12,9 @@ const DirectMessage = require('../models/directMessage');
 const { ParticipantProjects } = require("../models/participantProjects");
 const { Project } = require("../models/project");
 const { default: mongoose } = require("mongoose");
+const { Survey } = require("../models/survey");
+const { Questionnaire } = require("../models/questionnaire");
+const { Trivia } = require("../models/trivia");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -135,6 +138,120 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
 router.get("/all-projects", participantAuth, async(req, res) => {
     const projectsForParticipant = await ParticipantProjects.find({ participant: req.user.user._id }).sort({ createdAt: 'desc' });
     return res.status(200).send(projectsForParticipant);
+})
+
+router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+
+    if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
+
+    const existingProject = await Project.findById(existingParticipantProject.project);
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const surveys = await Survey.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questions",
+                localField: "_id",
+                foreignField: "surveyId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    return res.status(200).send(surveys);
+})
+
+router.get("/projects/:projectId/all-questionnaires", participantAuth, async (req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+
+    if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
+
+    const existingProject = await Project.findById(existingParticipantProject.project);
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const questionnaires = await Questionnaire.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questionnaire-questions",
+                localField: "_id",
+                foreignField: "questionnaireId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    return res.status(200).send(questionnaires);
+})
+router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+
+    if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
+
+    const existingProject = await Project.findById(existingParticipantProject.project);
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const polls = await Survey.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-poll-choices",
+                localField: "_id",
+                foreignField: "poll_id",
+                as: "polls",
+            }
+        },
+    ]);
+
+    return res.status(200).send(polls);
+})
+
+router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+
+    if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
+
+    const existingProject = await Project.findById(existingParticipantProject.project);
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const trivias = await Trivia.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        },
+        {
+            $unset: "answers",
+        },
+        { 
+            $lookup: {
+                from: "survey-trivia-questions",
+                localField: "_id",
+                foreignField: "trivia_id",
+                as: "questions",
+            }
+        },
+    ]);
+
+    return res.status(200).send(trivias);
+})
+
+router.post("/projects/:projectId/submit-response", participantAuth, async (req, res) => {
+    return res.status(200).send("in development")
 })
 
 module.exports = router;
