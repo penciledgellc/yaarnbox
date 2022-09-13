@@ -27,7 +27,7 @@ const {participants} = useSelector(state=>state.meet);
                             <li className="a_participant" key={idx}>
                                 <div className="participant_div">
                                     <div className="participant_dets">
-                                        <img src={val.img} />
+                                        <img src={val.image} />
                                         <span>{val?.user?.name}</span>
                                     </div>
                                     {/* <div className="participant_mode">

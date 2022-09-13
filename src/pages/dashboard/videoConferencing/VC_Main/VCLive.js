@@ -125,7 +125,7 @@ const notHostParticipants = participants.filter(user=>!user.isRoomHost)
                 <div className="VC_live_bottom_div">
                     <div className="VC_live_bottom_icons">
                         <div className="VC_live_icon_blue" style={{background:isMicMuted&&"red"}} onClick={handleMicToggle}>{isMicMuted?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}</div>
-                        <div className="VC_live_icon_blue"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>{isCameraMuted?SVGs.videoBlackSlash:SVGs.videoWhite}</div>
+                        <div className="VC_live_icon_blue"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>{isCameraMuted?SVGs.svg_1:SVGs.videoWhite}</div>
                         <div className="VC_live_icon_lightblue" onClick={handleScreenShareToggle}>{SVGs.sendSquare}</div>
                         <div className="VC_live_record">{SVGs.recordCircleRed}</div>
                         <div className="VC_live_icon_lightblue"

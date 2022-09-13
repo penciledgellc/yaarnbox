@@ -1,8 +1,14 @@
 import http from "./httpService";
 import jwtDecode from "jwt-decode";
 
-function headers(token){
-    return{headers:{"auth-token":token}}
+function headers(token,data){
+    if(!data) return{headers:{"auth-token":token}}
+    else return {
+        headers:{
+            "auth-token":token,
+            'Content-Type':"multipart/form-data",
+        }
+    }
 }
 
 export async function register(user){
@@ -76,6 +82,10 @@ export const checkRoom = async (projectId,token) => await http.get(`/users/clien
  
 
 export const getParticipantsUsers = async (token) => await http.get("/users/clients/participant-users",headers(token))
+
+export const editUserImage = async (token,accountType,data) => await http.put(`/users/${accountType==="client"?"clients":"participants"}/edit-image`,data,headers(token,token))
+
+export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}
