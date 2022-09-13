@@ -32,7 +32,7 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
     const onEditorStateChange = (val) => {
         console.log(convertToRaw(editorState.getCurrentContent()));
         const goal = draftToHtml(convertToRaw(editorState.getCurrentContent()));
-        // const goalStr = convertToRaw(editorState.getCurrentContent()).blocks.map(content => content.text).join("\n");
+        console.log(goal);
         setEditorState(val);
         updateCreateData("goal", goal);
     }
@@ -54,6 +54,7 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
 
     const handleSelection = (val) => {
         setSelected(val);
+        console.log(val)
         updateCreateData("researchType", val);
     }
 
@@ -68,13 +69,13 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
             <div className="research_type_select">
                 <span className="big">Select research type</span>
                 <div className="research_types">
-                    <div className="research_type"
+                    <div className="research_type" 
                     onClick={() => handleSelection("qualitative")}
                     style={{border: selected==="qualitative"?"1px solid blue":"1px solid #D9D9D9"}}>
                         <img src={image1} />
                         <div className="RT_texts">
                             <span className="med_thick">
-                                Qualitative Research
+                                Qualititative Research
                             </span>
                             <span className="light_thin">
                                 Create focused groups and interview sessions

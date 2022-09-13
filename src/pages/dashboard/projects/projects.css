@@ -80,9 +80,23 @@
     border: 1px solid #8E8E8E;
     border-radius: 10px;
     margin-top: 10px;
+    font-family: inherit;
 }
 .report_content input:focus {
     border: 1px solid blue;
+}
+
+.report_content input[type=file]::-webkit-file-upload-button{
+    cursor: pointer;
+    height: 40px;
+    width: 150px;
+    background-color: #0076F7;
+    outline: none;
+    border:none;
+    font-family: inherit;
+    color: white;
+    border-radius: 10px;
+
 }
 .projects_content > h1 {
     font-size: 30px;

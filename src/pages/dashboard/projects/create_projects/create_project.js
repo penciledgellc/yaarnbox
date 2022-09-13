@@ -99,6 +99,7 @@ const CreateProject = () => {
 
         switch (forwardPath) {
             case "/dashboard/projects/create/2":
+                console.log(createData)
                 if (!createData.researchType) {
                     toast.info("Please select a research type");
                     return setLoading(false);
@@ -115,7 +116,7 @@ const CreateProject = () => {
                     goal: createData.goal,
                 }
 
-                if (createData.researchType === "qualitative") {
+                if (createData.researchType === "qualitative") {    
                     
                     if (!createData.duration) {
                         toast.info("Please select a duration");
@@ -130,7 +131,7 @@ const CreateProject = () => {
                         setLoading(false);
                         setProjects(prevProjects => { return [ res.data, ...prevProjects ]});
                         
-                        navigate("/dashboard/projects/create/invite");
+                        navigate("/dashboard/projects/create/invite", {state:{projectId:res.data._id}});
                     }).catch(err => {
                         toast.error(err.response.data);
                         setLoading(false);
@@ -645,14 +646,24 @@ const CreateProject = () => {
                                     />
                                 } 
                             />
-                            <Route 
-                                path="/invite" 
+                            {/* <Route 
+                                path="/invite/:projectId" 
+                                element={
+                                    <CreateInvite 
+                                    createData={createData} 
+                                    />
+                                } 
+                            /> */}
+
+                            <Route
+                                 path="/invite" 
                                 element={
                                     <CreateInvite 
                                     createData={createData} 
                                     />
                                 } 
                             />
+
                             <Route 
                                 path="/success" 
                                 element={

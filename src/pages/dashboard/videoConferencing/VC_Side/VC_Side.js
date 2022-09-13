@@ -3,7 +3,7 @@ import Chat from "./Chats/Chat";
 import Participants from "./Participants/Participants";
 import "./VC_Side.css";
 
-const VCSide = ({ participants, participantsMessages, showSide, hideSideView }) => {
+const VCSide = ({showSide, hideSideView }) => {
 
     const [toggleContent, setToggledContent] = useState({
         participants: true,
@@ -35,17 +35,8 @@ const VCSide = ({ participants, participantsMessages, showSide, hideSideView }) 
                     </g></g>
                 </svg>
                 </div>
-                <Participants 
-                participants={participants} 
-                changeToggled={changeToggled}
-                toggleContent={toggleContent}
-                />
-                <Chat 
-                participants={participants} 
-                changeToggled={changeToggled}
-                toggleContent={toggleContent}
-                Groupmessages={participantsMessages} 
-                />
+                <Participants/>
+                <Chat/>
             </div>
         </div>
     )

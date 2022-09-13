@@ -15,6 +15,7 @@ const {state} = useLocation()
 const navigate = useNavigate()
 const { verificationCode } = useParams();
     
+
 useEffect(()=>{
 
     if (verificationCode) {
@@ -32,7 +33,7 @@ function handleAccountVerification(codePassed){
         verifyAccount(codePassed).then(res=>{
             console.log(res)
             toast.success(res.data)
-            navigate("/login");
+            navigate("/login")
         }).catch(err=>{
             console.log(err)
             toast.error(err.response.data)
@@ -61,7 +62,7 @@ function handleAccountVerification(codePassed){
                 <div className="email_main">
                     <h1>Verify your email</h1>
                     <span>
-                        We’ve sent a special verification code to {state?.usrEmail}.  {" "}
+                        We’ve sent a special verification code to your mail.  {" "}
                         Please check for the code and enter below.
                     </span>
                     <div className="email_main_contents">

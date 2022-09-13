@@ -1,32 +1,21 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
+import { useSelector } from "react-redux";
 import SVGs from "../../../../../assets/SVGs";
 import "./Participants.css";
 
 
-const Participants = ({ participants, changeToggled, toggleContent }) => {
-
+const Participants = () => {
     const [showParticipants, setShowParticipants] = useState(true);
-    const bothToggled = () => {
-        return toggleContent["participants"] && toggleContent["chats"];
-    }
-    const isParticipant = () => {
-        return toggleContent["participants"]
-    }
-    const handleToggler = () => {
-        setShowParticipants(!showParticipants);
-        changeToggled("participants");
-    }
-
+const {participants} = useSelector(state=>state.meet);
     return (
         //  ${showParticipants?"grow":"hide"}
         // style={{height: showParticipants?"31%":"56px"}}>
-        <div 
-        className={`Participants ${bothToggled()?"mid":isParticipant()?"max":"min"}`}>
+        <div className="Participants">
             <div className="participants">
                 <div className="participants_content">
                     <span>Participants</span>
                     <div className="participants_dropdown_toggler"
-                    onClick={() => handleToggler()}
+                    onClick={() =>  setShowParticipants(!showParticipants)}
                     style={{transform: `rotate(${showParticipants?"0deg":"180deg"})`}}>
                         {SVGs.arrowDownBlue}
                     </div>
@@ -44,23 +33,23 @@ const Participants = ({ participants, changeToggled, toggleContent }) => {
                             <li className="a_participant" key={idx}>
                                 <div className="participant_div">
                                     <div className="participant_dets">
-                                        <img src={val.img} />
-                                        <span>{val.Name}</span>
+                                        <img src={val.image} />
+                                        <span>{val?.user?.name}</span>
                                     </div>
-                                    <div className="participant_mode">
+                                    {/* <div className="participant_mode">
                                         <div className="participant_microphone">
-                                            {val.isMute ? 
+                                            {muteMic ? 
                                                 SVGs.microphoneRedSlash :
                                                 SVGs.microphoneBlue
                                             }
                                         </div>
                                         <div className="participant_video">
-                                            {val.videoOn ?
-                                                SVGs.videoBlue :
-                                                SVGs.videoRedSlash
+                                            {muteCamera ?
+                                                SVGs.videoRedSlash:
+                                                SVGs.videoBlue 
                                             }
                                         </div>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </li>
                         ))}

@@ -116,13 +116,31 @@ const SVGs = {
     xmlns="http://www.w3.org/2000/svg">
         <path d="M10.7364 5.28703C11.6236 5.79537 11.6402 7.06619 10.7663 7.57452L2.40991 12.4354C1.53603 12.9438 0.427053 12.3084 0.413744 11.2917L0.286479 1.56986C0.27317 0.553202 1.36552 -0.0822112 2.2527 0.42612L10.7364 5.28703Z" fill="white"/>
     </svg>,
-    maximizer:
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M2.33203 10.5V7.58331C2.33203 4.67831 4.67703 2.33331 7.58203 2.33331H10.4987" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M17.5 2.33331H20.4167C23.3217 2.33331 25.6667 4.67831 25.6667 7.58331V10.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M25.668 18.6667V20.4167C25.668 23.3217 23.323 25.6667 20.418 25.6667H18.668" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M10.4987 25.6667H7.58203C4.67703 25.6667 2.33203 23.3217 2.33203 20.4167V17.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
+     maximizer:
+     <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+         <path d="M2.33203 10.5V7.58331C2.33203 4.67831 4.67703 2.33331 7.58203 2.33331H10.4987" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+         <path d="M17.5 2.33331H20.4167C23.3217 2.33331 25.6667 4.67831 25.6667 7.58331V10.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+         <path d="M25.668 18.6667V20.4167C25.668 23.3217 23.323 25.6667 20.418 25.6667H18.668" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+         <path d="M10.4987 25.6667H7.58203C4.67703 25.6667 2.33203 23.3217 2.33203 20.4167V17.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+     </svg>,
+     svg_1:
+     <svg width="43" height="42" viewBox="0 0 43 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M36.56 26.8887L31 23.8012V13.8104L36.56 10.7229C39.28 9.21868 41.52 10.137 41.52 12.7812V24.8462C41.52 27.4904 39.28 28.4087 36.56 26.8887Z" stroke="black" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/>
+<mask id="mask0_168_25572" style={{maskType:"alpha"}} maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="42">
+<rect width="32" height="42"
+fill="#D9D9D9"
+ />
+</mask>
+<g mask="url(#mask0_168_25572)">
+<path fillRule="evenodd" clipRule="evenodd" d="M30.7726 31.4581C31.5213 30.6603 32.0006 29.6476 32.1429 28.5628L40.3066 32.1905C40.7062 32.3686 41.144 32.4439 41.5801 32.4097C42.0162 32.3756 42.4369 32.2329 42.8039 31.9948C43.1709 31.7567 43.4725 31.4306 43.6814 31.0462C43.8903 30.6618 43.9998 30.2314 44 29.7939V20V10.2061C43.9996 9.76902 43.8901 9.33891 43.6813 8.95485C43.4726 8.57079 43.1712 8.24494 42.8046 8.00688C42.438 7.76881 42.0177 7.62607 41.582 7.59161C41.1462 7.55714 40.7087 7.63205 40.3092 7.80952L32.1429 11.4373C31.9761 10.1749 31.3561 9.01613 30.3985 8.17683C29.4409 7.33753 28.2109 6.87487 26.9375 6.87502H13.214L15.0883 9.50002H26.9375C27.6337 9.50002 28.3014 9.77658 28.7937 10.2689C29.2859 10.7611 29.5625 11.4288 29.5625 12.125V27.875C29.563 28.3543 29.4323 28.8245 29.1845 29.2348L30.7726 31.4581ZM5.7485 9.97252C5.40159 10.2142 5.11824 10.5361 4.92262 10.9109C4.72699 11.2857 4.62489 11.7022 4.625 12.125V27.875C4.625 28.5712 4.90156 29.2389 5.39384 29.7312C5.88613 30.2235 6.55381 30.5 7.25 30.5H20.4118L22.286 33.125H7.25C5.85761 33.125 4.52226 32.5719 3.53769 31.5873C2.55312 30.6028 2 29.2674 2 27.875V12.125C2 10.3531 2.87675 8.78602 4.22338 7.83577L5.74588 9.97252H5.7485ZM41.375 29.7913L32.1875 25.7094V14.2906L41.375 10.2061V29.7939V29.7913ZM29.8066 39.1363L3.55663 2.38627L5.69337 0.86377L31.9434 37.6138L29.8066 39.1363Z" fill="black"/>
+</g>
+</svg>,
+svg_2:<svg width="43" height="28" viewBox="0 0 43 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M22.007 26H9.999C3.995 26 2 23.0071 2 20V8C2 3.49644 3.995 2 9.999 2H22.007C28.011 2 30.006 3.49644 30.006 8V20C30.006 24.5036 27.992 26 22.007 26Z" stroke="white" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M35.8137 21.2504L30 18.0968V7.89197L35.8137 4.73833C38.6578 3.20195 41 4.13995 41 6.84076V19.1642C41 21.865 38.6578 22.803 35.8137 21.2504Z" stroke="white" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M20.5256 12.5749C22.141 12.5749 23.4506 11.6177 23.4506 10.4371C23.4506 9.25643 22.141 8.29932 20.5256 8.29932C18.9102 8.29932 17.6006 9.25643 17.6006 10.4371C17.6006 11.6177 18.9102 12.5749 20.5256 12.5749Z" stroke="white" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/>
+</svg>
+
 }
 
 export default SVGs;

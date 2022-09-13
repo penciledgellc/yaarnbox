@@ -1,10 +1,62 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import "./Privatechat.css";
 import "../Chat.css";
 import SVGs from "../../../../../../assets/SVGs";
+import { MeetingContext } from "../../../../../../context/MeetContext";
+import * as wss from "../../../../../../utils/wss";
+import { getUsersDirectMessage } from "../../../../../../services/userService";
+import { UserContext } from "../../../../../../context/UserContext";
+import { useSelector } from "react-redux";
 
-const Privatechat = ({ personalMessage, handleHide, hide }) => {
+const getDirectChatHistory = (directChatHistory, userSocketId = null) => {
+    console.log(directChatHistory);
+    if (!userSocketId || !directChatHistory) {
+      return [];
+    }
+    const chatHistory = directChatHistory?.filter((h) => h.userSocketId === userSocketId);
 
+    return chatHistory ? chatHistory : [];
+}
+
+const Privatechat = ({handleHide, hide }) => {
+    const {activeConversation, directChatHistory,participants,roomId} = useSelector(state=>state.meet)
+    const {userTokenDetails,user:userInfo}= useContext(UserContext);
+
+const [messages,setMessages] = useState([])
+const [newMessage,setNewMessage] =useState('')
+
+useEffect(()=>{
+setMessages(getDirectChatHistory(
+directChatHistory,
+activeConversation?activeConversation.socketId:null
+))
+console.log("messages-->",messages)
+},[activeConversation, directChatHistory])
+
+const user = participants.find(p=>p.user._id===userTokenDetails.id);
+console.log("user",user)
+
+    function sendMessage(){
+        if(activeConversation._id.length>1&&newMessage.length>=1){
+        wss.sendDirectMessage({
+            senderId: user._id,
+            receiverId:activeConversation._id,
+            content:newMessage,
+            room:roomId,
+            senderSocketId:user.socketId,
+            receiverSocketId:activeConversation.socketId,
+            senderName:user.user.name
+
+        })}
+        setNewMessage("");
+    }
+
+    const handleKeyPressed = (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          sendMessage();
+        }
+      };
     return (
         //!hide ? "PC_div_in":"PC_div_out"}>
         <div className={"PC_div"}
@@ -15,15 +67,15 @@ const Privatechat = ({ personalMessage, handleHide, hide }) => {
                 onClick={() => handleHide()}>
                     {SVGs.arrowDownBlue}
                 </div>
-                <span>{personalMessage.Name}</span>
+                <span>{activeConversation?.user?.name}</span>
             </div>
             <div className="PC_message_lists">
                 <ul>
-                    {personalMessage.chats.map((val, idx) => (
+                    {messages.map((message, idx) => (
                         <li className="PC_message_list" key={idx}
                         style={{
                             display: "flex",
-                            justifyContent: val.sender=="You"?"flex-end":"flex-start"
+                            justifyContent: message.isAuthor?"flex-end":"flex-start"
                         }}>
                             <div className="message_content">
                                 {/* {((idx==0)||(idx>0 && personalMessages[Math.max(0,idx-1)].sender!==val.sender)) &&
@@ -32,8 +84,8 @@ const Privatechat = ({ personalMessage, handleHide, hide }) => {
                                         {val.sender}
                                     </span>
                                 } */}
-                                <span className="message_value">{val.message}</span>
-                                <div className="message_time"><span>{val.time}</span></div>
+                                <span className="message_value">{message.content}</span>
+                                <div className="message_time"><span>{message.time}</span></div>
                             </div>
                         </li>
                     ))}
@@ -43,8 +95,10 @@ const Privatechat = ({ personalMessage, handleHide, hide }) => {
                 <div className="sendmessage_wrapper">
                     <div className="sendmessage_content">
                         {SVGs.paperClip}
-                        <input placeholder="Type Something..." />
-                        <div className="sendmessage_button">
+                        <input placeholder="Type Something..." value={newMessage}
+                        onKeyDown={handleKeyPressed}
+                         onChange={(e)=>setNewMessage(e.target.value)}/>
+                        <div className="sendmessage_button" onClick={sendMessage}>
                             {SVGs.sendMessage} 
                         </div>
                     </div>

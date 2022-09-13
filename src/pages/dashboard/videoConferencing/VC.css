@@ -1,4 +1,5 @@
-.dashboard_contents .VC {
+.Research .VC,
+.Research_full .VC {
     width: 100%;
     /* height: 100%; */
     display: flex;

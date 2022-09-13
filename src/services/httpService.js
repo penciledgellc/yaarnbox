@@ -1,5 +1,6 @@
 import axios from "axios";
 import {toast} from "react-toastify"
+import api from "./config";
 import { yaarnBoxMaxToken } from "../context/UserContext";
 
 function log(err) {
@@ -22,10 +23,10 @@ axios.interceptors.response.use(null, (error) => {
   return Promise.reject(error);
 });
 
-
+// baseURL:"https://qu4s5quvaz.us-east-1.awsapprunner.com/api"
 const instance = axios.create({
-    // baseURL:"https://qu4s5quvaz.us-east-1.awsapprunner.com/api",
-    baseURL: "http://localhost:6777/api",
+  baseURL:api
 })
 
 export default instance;
+

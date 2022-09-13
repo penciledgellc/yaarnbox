@@ -5,35 +5,31 @@ import Onboarding from "./pages/onboarding/onboarding";
 import Dashboard from "./pages/dashboard/dashboard";
 import AccountSetup from "./pages/account_setup/account_setup";
 import EmailVerify from "./pages/email_verification/email_verification";
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import { useContext, useEffect } from "react";
-import { getUserProfile } from "./services/userService";
-import { UserContext,yaarnBoxMaxToken,USER_PROFILE} from "./context/UserContext";
 import WorkspaceSetup from "./pages/workspace_setup/workspace_setup";
 import { ProjectsContextProvider } from "./context/ProjectsContext";
+import VideoConferencing from "./pages/dashboard/videoConferencing/VC";
+import { MeetingContext } from "./context/MeetContext";
+import { connectWithSocketIOServer } from "./utils/wss";
+import HomePage from "./pages/HomePage";
+import { UserContext } from "./context/UserContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
 import Signin from "./pages/signin/signin";
 
 function App() {
-// const {userDispatch,userTokenDetails} = useContext(UserContext)
-// useEffect(()=>{
-// getUserProfile(userTokenDetails.token,userTokenDetails.accountType).then(res=>{
-//   console.log(res)
-//   userDispatch({
-//         type:USER_PROFILE,
-//       payload:res.data
-//             })
-// }).catch(err=>{
-//   toast.error(err.response.data)
-// })
+// const {meetDispatch,meet} = useContext(MeetingContext);
+const {user} = useContext(UserContext)
 
-// },[])
+  useEffect(()=>{
+connectWithSocketIOServer(user)
+  },[])
 
   return (
     <BrowserRouter>
-    <ToastContainer/>
+      <ToastContainer />
       <Routes>
         <Route path="/signup" element={<Signup />} />
         <Route path="/signin" element={<Login />} />
@@ -56,6 +52,10 @@ function App() {
         </Route>
         <Route path="/email" element={<EmailVerify />} />
         <Route path="/workspace_setup" element={<WorkspaceSetup />} />
+        <Route path="/meeting" element={
+            <VideoConferencing />
+        } />
+        <Route path="/join-meeting" element={<VideoConferencing/>}/>
       </Routes>
     </BrowserRouter>
   );
