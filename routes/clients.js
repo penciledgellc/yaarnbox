@@ -79,7 +79,6 @@ const {User:Participants} = require("../models/participant");
         })
 
         router.get("/all-projects", clientAuth, async (req, res) => {
-            if (!req.user) return res.status(401).send("Not authenticated!");
             const allProjects = await Project.find({ owner: req.user.user });
             return res.status(200).send(allProjects);
         })
