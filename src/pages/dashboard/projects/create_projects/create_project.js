@@ -3,7 +3,7 @@ import "./create_project.css";
 import "../projects.css";
 import Breadcrumb from "../../../../components/Breadcrumb/Breadcrumb";
 import ProgressSidebar from "../../../../layout/progress_sidebar/progress_sidebar";
-import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../../../components/Button/Button";
 import CreatePage1 from "./createPages/Page1";
 import CreatePage2 from "./createPages/Page2";
@@ -19,6 +19,7 @@ import FormTemplate from "./createPages/formTemplate";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
 import NewForm from "./createPages/newForm/newForm";
 import data from "../View/data";
+import { useEffect } from "react";
 
 
 const CreateProject = () => {
@@ -39,6 +40,22 @@ const CreateProject = () => {
         })
     }
     const [viewProgress, setViewProgress] = useState(true);
+    const [ params, setParams ] = useSearchParams();
+    const [ hideBottomNavBtns, setHideBottomNavBtns ] = useState(false);
+    
+    useEffect(() => {
+
+        const projectId = params.get('projectId');
+        const projectType = params.get('projectType');
+
+        if ((!projectId) || (!projectType)) return setHideBottomNavBtns(false);
+
+        setHideBottomNavBtns(true);
+        setViewProgress(false);
+        setCreateData(prevData => { return {...prevData, project_id: projectId, projectType: projectType + "s" }});
+
+    }, [params]);
+
     const toggleProgressView = () => {
         setViewProgress(!viewProgress);
     }
@@ -68,8 +85,13 @@ const CreateProject = () => {
         navigate(backPath);
     }
     const handleButtonClick = () => {
-        const forwardPath = nextRoute;
-        
+        let forwardPath  = nextRoute;
+
+        if (hideBottomNavBtns) {
+            forwardPath = "/dashboard/projects/create/invite";
+        } else {
+            forwardPath = nextRoute;
+        }
         setLoading(true);
         
         const token = localStorage.getItem(yaarnBoxMaxToken);
@@ -498,6 +520,7 @@ const CreateProject = () => {
 
             default:
                 setLoading(false)
+                toast.info("Invalid path selection.");
                 navigate(forwardPath);
         }
     }
@@ -507,9 +530,25 @@ const CreateProject = () => {
             <div className={`create_projects_wrapper${viewProgress?"":"_full"}`}>
                 <div className="create_projects_content">
                     <Breadcrumb clicked={"new"} />
-                    <h1 className="big_h1">Create a project</h1>
+                    <h1 className="big_h1">
+                        {
+                            hideBottomNavBtns ? `Create a ${params.get('projectType')}` :
+                            createData ? createData.projectType === "polls" ? 'Create a poll': 
+                            createData.projectType === "trivias" ? 'Create a trivia':
+                            createData.projectType === "questionnaires" ? 'Create a questionnaire':
+                            createData.projectType === "surveys" ? 'Create a survey':
+                            'Create a project' : 'Create a project'
+                        }
+                    </h1>
                     <span className="big_span">
-                    Every research work is called a project, enter specific details to get started 
+                        {
+                            hideBottomNavBtns ? `Every great research starts with a ${params.get('projectType')}, drag and drop toolbar items to get started` :
+                            createData ? createData.projectType === "polls" ? 'Every great research starts with a polls, drag and drop toolbar items to get started': 
+                            createData.projectType === "trivias" ? 'Every great research starts with a trivias, drag and drop toolbar items to get started':
+                            createData.projectType === "questionnaires" ? 'Every great research starts with a questionnaires, drag and drop toolbar items to get started':
+                            createData.projectType === "surveys" ? 'Every great research starts with a survey, drag and drop toolbar items to get started':
+                            'Every research work is called a project, enter specific details to get started' : 'Every research work is called a project, enter specific details to get started'
+                        }
                     </span>
                     <div className="report_container">
                         <Routes>
@@ -628,6 +667,15 @@ const CreateProject = () => {
                     <div className="create_projects_base">
                         {!path.includes("invite") &&
                             (!path.includes("success") ?
+                                hideBottomNavBtns ? <div className="create_projects_base_content">
+                                    <div className="create_projects_base_button">
+                                        <Button 
+                                        text={requestLoading ? <LoadingSpinner /> : "Save"} 
+                                        handleButtonClick={handleButtonClick}
+                                        disabled={requestLoading}
+                                        />
+                                    </div>
+                                </div> :
                                 <div className="create_projects_base_content">
                                     <div className="create_projects_back">
                                         <svg width="50" height="50" viewBox="0 0 66 66" fill="none" 

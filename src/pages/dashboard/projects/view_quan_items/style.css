@@ -6,6 +6,22 @@
     font-size: 19px;
     color: #b9b9b9;
 }
+.view_Quan__Data_Item .view__Item__Container input,
+.view_Quan__Data_Item .view__Item__Container textarea {
+    padding: 0;
+    height: unset;
+    border: none;
+    width: unset;
+}
+.view_Quan__Data_Item .page__Title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.view_Quan__Data_Item .page__Title .create__New__Quan__Link {
+    text-decoration: none;
+    font-size: 14px;
+}
 .view_Quan__Data_Item .view__Item__Container {
     margin-top: 2%;
     border: 1px solid #e2e4e4;
@@ -35,7 +51,7 @@
     margin-bottom: 1%;
 }
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container .form-item {
-    margin: 1.5% 0;
+    margin: 2.5% 0;
 }
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container.child__Question{
     display: none;
@@ -58,6 +74,7 @@
 }
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container label{
     cursor: pointer;
+    width: 50%;
 }
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=text]:focus-within,
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container textarea:focus-within {
@@ -65,6 +82,14 @@
 }
 .view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=range].rating{
     width: 16%;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=range]:hover,
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=range]:focus {
+    border: none;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=radio],
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=checkbox] {
+    margin-right: 6%;
 }
 .view_Quan__Data_Item .view__Item__Container .quan__Submit__Btn{
     outline: none;

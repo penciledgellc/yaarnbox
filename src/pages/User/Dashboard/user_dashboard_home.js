@@ -10,6 +10,9 @@ import { UserContext, yaarnBoxMaxToken } from "../../../context/UserContext";
 import { getAllProjects } from "../../../services/userService";
 import { useProjectsContext } from "../../../context/ProjectsContext";
 import data from "../Research/ViewResearch/data"
+import { useState } from "react";
+import { toast } from "react-toastify";
+import { LoadingSpinner } from "../../../components/LoadingSpinner/Spinner";
 
 const UserDashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -23,6 +26,7 @@ const UserDashboardHome = ({ full }) => {
     const greeting = val[getGreeting()];
     const { user, userTokenDetails } = useContext(UserContext);
     const { projects, setProjects } = useProjectsContext();
+    const [ loading, setLoading ] = useState(false);
     const Data = data.slice(0, 6);
     
     const Bardata = {
@@ -36,10 +40,15 @@ const UserDashboardHome = ({ full }) => {
 
         if (!token) return;
 
+        setLoading(true);
+
         getAllProjects(token, userTokenDetails.accountType === "participant" ? "participants" : "").then(res => {
             setProjects(res.data);
+            setLoading(false);
         }).catch(err => {
             console.log(err)
+            setLoading(false);
+            toast.error(err.response.data ? err.response.data : err.message);
         })
     }, [])
 
@@ -53,13 +62,16 @@ const UserDashboardHome = ({ full }) => {
                     </span>
                     <div className="user_dash_home_nocontent">
                         <div className="user_dash_main_contents">
-                            {projects.length === 0 && 
+                            {
+                                loading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                                
+                                projects.length === 0 ?
                                 <div className="home_nocontent">
                                     <img src={manSearching} />
                                     <span>No Research</span>
-                                </div>
-                            }
-                            {projects.length > 0 && 
+                                </div> :
+
+                                projects.length > 0 && 
                                 <div className="user_dash_home_withcontents">
                                     <div className="withcontents_top">
                                         <span className="big">My Research invitations</span>
@@ -72,7 +84,7 @@ const UserDashboardHome = ({ full }) => {
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                     data={val} type={"user"} 
-                                                    link={`/user-dashboard/research/${val.researchType==="quantitative"?`participate/?id=${val._id}`:"video-conference"}`}
+                                                    link={`/user-dashboard/research/${val.researchType==="quantitative"?`participate/?id=${val._id}&projectId=${val.project}`:"video-conference"}`}
                                                     />
                                                 </li>
                                             ))}
@@ -83,7 +95,7 @@ const UserDashboardHome = ({ full }) => {
                             }
                         </div>
                         <div className="user_dash_main_contents">
-                            {Data && 
+                            {projects && 
                                 <div className="user_dash_home_charts">
                                     <div className="user_dash_home_charts_top">
                                         <span className="big">My Earning</span>

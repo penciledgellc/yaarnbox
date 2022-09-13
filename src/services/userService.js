@@ -59,20 +59,20 @@ export async function createNewSurvey(data, token, projectId){
     return await http.post(`/users/clients/project-survey/${projectId}`, data, headers(token))
 }
 
-export async function getTrivias(token, projectId) {
-    return await http.get(`/users/clients/projects/${projectId}/all-trivias`, headers(token));
+export async function getTrivias(token, accountType, projectId) {
+    return await http.get(`/users/${accountType}/projects/${projectId}/all-trivias`, headers(token));
 }
 
-export async function getPolls(token, projectId) {
-    return await http.get(`/users/clients/projects/${projectId}/all-polls`, headers(token));
+export async function getPolls(token, accountType, projectId) {
+    return await http.get(`/users/${accountType}/projects/${projectId}/all-polls`, headers(token));
 }
 
-export async function getQuestionnaires(token, projectId) {
-    return await http.get(`/users/clients/projects/${projectId}/all-questionnaires`, headers(token));
+export async function getQuestionnaires(token, accountType, projectId) {
+    return await http.get(`/users/${accountType}/projects/${projectId}/all-questionnaires`, headers(token));
 }
 
-export async function getSurveys(token, projectId) {
-    return await http.get(`/users/clients/projects/${projectId}/all-surveys`, headers(token));
+export async function getSurveys(token, accountType, projectId) {
+    return await http.get(`/users/${accountType}/projects/${projectId}/all-surveys`, headers(token));
 }
 
     export function decodeUserToken(token){

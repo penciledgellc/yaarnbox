@@ -19,12 +19,12 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
 
     const pollItems = useMemo(() => [
         { class: "title", text: "Heading" },
-        { class: "radio", text: "Radio Button" },
+        { class: "radio", text: "Radio Button", noChildOptions: true },
     ], []);
 
     const triviaItems = useMemo(() => [
         { class: "title", text: "Heading" },
-        { class: "radio", text: "Radio Button" },
+        { class: "radio", text: "Radio Button", noChildOptions: true },
     ], []);
 
     const inputFormItems = useMemo(() => [
@@ -96,13 +96,15 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
 
     return <>
         <div className="form_builder_1" style={{ marginTop: "25px" }} onMouseOver={() => setUpdateForm(!updateForm)}>
-            <div className="row">
+            <div className="row" onMouseOver={() => setUpdateForm(!updateForm)}>
                 <div className="col-sm-3">
                     <nav className="nav-sidebar">
+                        <h1>Toolbar Items</h1>
+                        <hr />
                         <ul className="nav">
                             {
                                 React.Children.toArray(toolbarItems.map(item => {
-                                    return <li className={`form_bal_${item.class}`} onClick={() => setUpdateForm(!updateForm)}>
+                                    return <li className={`form_bal_${item.noChildOptions ? 'no_parent_' + item.class : item.class}`} onClick={() => setUpdateForm(!updateForm)}>
                                         <span>{item.text} <i className="fa fa-plus-circle pull-right"></i></span>
                                     </li>
                                 }))
@@ -111,7 +113,8 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                     </nav>
                 </div>
                 <div className="col-md-5 bal_builder" onMouseOver={() => setUpdateForm(!updateForm)}>
-                    <div className="form_builder_area"></div>
+                    { formType === "trivia" && <p className="form__Trivia__Info">To select the answer for a question, simply click on the correct option</p> }
+                    <div className="form_builder_area"  onMouseOver={() => setUpdateForm(!updateForm)}></div>
                 </div>
                 <div className="col-md-4">
                     <div className="col-md-12">

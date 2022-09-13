@@ -81,6 +81,7 @@ const Views = () => {
     const [ viewQuanItemActive, setViewQuanItem ] = useState(null);
     const [ quanItemData, setQuanItemData ] = useState([]);
     const { userTokenDetails } = useContext(UserContext);
+    const [ quanDataLoading, setQuanDataLoading ] = useState(false);
     
     const handleLinkToQuanItemClick = (e) => {
         e.preventDefault();
@@ -107,7 +108,7 @@ const Views = () => {
             setDataLoading(false);
         })
 
-    }, [projects])
+    }, [])
 
     useEffect(() => {
         const currentProjectId = params.get('id');
@@ -119,36 +120,45 @@ const Views = () => {
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return setViewQuanItem(false)
 
+        setQuanDataLoading(true);
+
         switch (view) {
             case "polls":
-                getPolls(token, currentProjectId).then(res => {
+                getPolls(token, "clients", currentProjectId).then(res => {
                     console.log('poll data ->', res.data);
                     setQuanItemData(res.data);
+                    setQuanDataLoading(false);
                 }).catch(err => {
                     console.log(err);
+                    setQuanDataLoading(false);
                     toast.error(err.response.data ? err.response.data : err.message);
                 })
                 break;
             case "surveys":
-                getSurveys(token, currentProjectId).then(res => {
+                getSurveys(token, "clients", currentProjectId).then(res => {
                     console.log('survey data ->', res.data);
                     setQuanItemData(res.data);
+                    setQuanDataLoading(false);
                 }).catch(err => {
                     console.log(err);
+                    setQuanDataLoading(false);
                     toast.error(err.response.data ? err.response.data : err.message);
                 })
                 break;
             case "trivias":
-                getTrivias(token, currentProjectId).then(res => {
+                getTrivias(token, "clients", currentProjectId).then(res => {
                     console.log('trivia data ->', res.data);
                     setQuanItemData(res.data);
+                    setQuanDataLoading(false);
                 }).catch(err => {
                     console.log(err);
+                    setQuanDataLoading(false);
                     toast.error(err.response.data ? err.response.data : err.message);
                 })
                 break;
             default:
                 console.log("invalid selection");
+                setQuanDataLoading(false);
                 break;
         }
         setViewQuanItem(true);
@@ -189,13 +199,13 @@ const Views = () => {
                             viewQuanItemActive ? <>
                                 {
                                     linkToQuanItem && linkToQuanItem.split("&view=")[1] === "polls" ?
-                                    <ViewPolls data={quanItemData} /> :
+                                    <ViewPolls data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} /> :
 
                                     linkToQuanItem && linkToQuanItem.split("&view=")[1] === "surveys" ?
-                                    <ViewSurvey data={quanItemData} /> :
+                                    <ViewSurvey data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} /> :
 
                                     linkToQuanItem && linkToQuanItem.split("&view=")[1] === "trivias" ?
-                                    <ViewTrivias data={quanItemData} /> :
+                                    <ViewTrivias data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} /> :
 
                                     <>Item not found</>
                                 }
@@ -341,7 +351,8 @@ const Views = () => {
                                                     Trivias
                                                 </span>
                                             </div>
-                                            <Link to="#" 
+                                            <Link to="#"
+                                            onClick={(e) => e.preventDefault()} 
                                             className="PV_links"
                                             style={{textDecoration: "none"}}>
                                                 Analyse data

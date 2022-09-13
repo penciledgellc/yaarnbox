@@ -1,9 +1,11 @@
 import "../style.css";
 import React from "react";
 import manAndWomanSvg from "../../../../../assets/man_and_woman_.svg";
+import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
+import { Link } from "react-router-dom";
 
 
-const ViewSurvey = ({ data, participantView }) => {
+const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
 
     const handleChange = (e) => {
         if (e.target.type === "range") e.target.style.setProperty(`--value`, `${e.target.valueAsNumber}`);
@@ -50,15 +52,27 @@ const ViewSurvey = ({ data, participantView }) => {
     return <>
         <div className="view_Quan__Data_Item view__All__Surveys__Container">
             
-            <span>Surveys</span>
+            <span className="page__Title">
+                Surveys
+                {
+                    !participantView && <Link 
+                        to={`/dashboard/projects/create/form?projectId=${projectId}&projectType=survey`}
+                        className="create__New__Quan__Link"
+                    >
+                        Create new survey
+                    </Link>
+                }
+            </span>
             
             {
+                dataLoading ? <LoadingSpinner width={'6rem'} height={'6rem'} /> :
+
                 !Array.isArray(data) ? <>Invalid data</> :
 
                 data.length === 0 ? <>
                     <div className="view__Item__Container empty__Item">
                         <img src={manAndWomanSvg} alt="no research illustration" />
-                        <span className="title__Item">Surveys you create will appear here</span> 
+                        <span className="title__Item">{ participantView ? 'No surveys yet. Check back later' : 'Surveys you create will appear here' }</span> 
                     </div>    
                 </> :
 
@@ -68,7 +82,7 @@ const ViewSurvey = ({ data, participantView }) => {
                             <span className="title__Item">Title: {item.title}</span>
                             <div className="active__Item">
                                 {
-                                    React.Children.toArray(item.questions.map(question => {
+                                    React.Children.toArray(item.questions && item.questions.map(question => {
                                         if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`}>
                                             {/* <>child</> */}
                                             {
@@ -208,7 +222,7 @@ const ViewSurvey = ({ data, participantView }) => {
                                     }))
                                 }
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit">Submit Survey</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Survey</button> }
                         </div>
                     </>
                 }))
