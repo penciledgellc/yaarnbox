@@ -5,16 +5,16 @@ from app.routes.home_route import home_blueprint
 from app.routes.analytics_route import analytics_blueprint
 
 # creating a new flask application
-flask_app = create_app(ProductionConfig())
+application = create_app(ProductionConfig())
 
 # registering the blueprints for the flask app
-flask_app.register_blueprint(home_blueprint, url_prefix="/")
-flask_app.register_blueprint(analytics_blueprint, url_prefix="/analytics")
+application.register_blueprint(home_blueprint, url_prefix="/")
+application.register_blueprint(analytics_blueprint, url_prefix="/analytics")
 
 # registering error handlers for the flask app
-flask_app.register_error_handler(404, handle_page_not_found)
-flask_app.register_error_handler(405, handle_method_not_allowed)
+application.register_error_handler(404, handle_page_not_found)
+application.register_error_handler(405, handle_method_not_allowed)
 
 
 if __name__ == "__main__":
-    flask_app.run(debug=True)
+    application.run(debug=True)
