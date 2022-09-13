@@ -18,6 +18,10 @@ import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
 import Signin from "./pages/signin/signin";
+import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
+import ClientProjects from "./pages/dashboard/client/projects/projects";
+import ClientSettings from "./pages/dashboard/client/settings/Settings";
+
 
 function App() {
 // const {meetDispatch,meet} = useContext(MeetingContext);
@@ -35,11 +39,6 @@ connectWithSocketIOServer(user)
         <Route path="/signin" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/*" element={<LandingPage />} />
-        <Route path="/dashboard/*" element={ 
-          <ProjectsContextProvider>
-            <Dashboard />
-          </ProjectsContextProvider>
-        } />
         <Route path="/user-dashboard/*" element={
           <ProjectsContextProvider>
             <UserDashboard />
@@ -56,7 +55,24 @@ connectWithSocketIOServer(user)
             <VideoConferencing />
         } />
         <Route path="/join-meeting" element={<VideoConferencing/>}/>
+
+         {/* routes for clients */}
+<Route path="/client/dashboard" element={
+  <ProjectsContextProvider>
+<DashboardHome/>
+  </ProjectsContextProvider>
+}/>
+<Route path="/client/dashboard/projects/*" element={
+  <ProjectsContextProvider>
+<ClientProjects/>
+  </ProjectsContextProvider>
+}/>
+<Route path="client/dashboard/settings/*" element={<ClientSettings/>}/>
+{/* end */}
       </Routes>
+
+
+   
     </BrowserRouter>
   );
 }

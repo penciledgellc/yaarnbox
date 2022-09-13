@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import "./sidebar.css";
 import { Link, useNavigate } from "react-router-dom";
-import Data from "./sidebarData";
+import clientData from "./sidebarClientData";
+import participantData from "./sidebarParticipantData";
+import { UserContext } from "../../context/UserContext";
 
 const Sidebar = ({ full }) => {
 
@@ -9,10 +11,15 @@ const Sidebar = ({ full }) => {
     const [dropdown, setDropdown] = useState(false);
     const path = window.location.pathname;
     const navigate = useNavigate();
+    const {userTokenDetails} = useContext(UserContext)
     // const [isMobile, setIsMobile] = useState(false);
-    const workspace = ["My Researches", "My Projects", "My Progress"];
+    const clientWorkspace = ["My Researches", "My Projects", "My Progress"];
+const participantWorkSpace =["My Researches", "My Projects", "My Progress"];
+
+const workspace = userTokenDetails?.accountType==="client"?clientWorkspace:participantWorkSpace
+
     const handleRoute = (val) => {
-        if (val === "My Projects") navigate("/dashboard/projects")
+        if (val === "My Projects") navigate(userTokenDetails?.accountType==="client"?`/client/dashboard/projects`:`/participant/dashboard/projects`)
         return;
     }
 
@@ -20,6 +27,9 @@ const Sidebar = ({ full }) => {
         if(index===0) return path === val;
         else return path.includes(val);
     }
+
+
+    const data = userTokenDetails?.accountType==="client"?clientData:participantData;
 
     return (
         <div className={full ? "sidebar_full" : "sidebar"}>
@@ -53,7 +63,7 @@ const Sidebar = ({ full }) => {
                 </div>
                 
                 <ul className="sidebar_routes">
-                    {Data.map((val, idx) => (
+                    {data.map((val, idx) => (
                         <li key={idx}>
                             <Link to={val.link} 
                             className={full ? "sidebar_route_full" : "sidebar_route"}

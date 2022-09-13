@@ -77,7 +77,7 @@ const ProjectsView = ({ viewProgress }) => {
 
         if (!token) return setDataLoading(false);
 
-        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : userTokenDetails.accountType === "participant" ? "participants" : "").then(res => {
+        getAllProjects(token, "clients").then(res => {
             setProjects(res.data);
             setCurrentData(breakDown(res.data));
             setDataLoading(false);

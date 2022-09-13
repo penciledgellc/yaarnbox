@@ -22,7 +22,7 @@ const navigate = useNavigate()
 const {userTokenDetails,userTokenDetailsDispatch} = useContext(UserContext)
 
 useEffect(()=>{
-if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/dashboard")
+if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/client/dashboard")
 if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant") return navigate("/user-dashboard")
 },[])
     function handleFormInputChange({target:{name,value}}){
@@ -56,7 +56,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
 
             if(res.data.accountType==="client"){
                 toast.success("Logged in successfully!")
-                return navigate("/dashboard")
+                return navigate("/client/dashboard")
             }
         }).catch(err=>{
             console.log(err)

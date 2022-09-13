@@ -118,3 +118,6 @@ export const disconnectUser = () => socket.emit("disconnect")
 // export const getMessages = data => {
 //   socket.emit("get-messages",data)
 // }
+
+
+export const logMessage = () => console.log("Log message")

@@ -7,6 +7,7 @@ import store from "../store";
 import { setMessages } from "../store/meeting"
 import { checkUserRoom } from "../services/userService";
 
+
 const defaultConstraints = {
   audio: true,
   video: {

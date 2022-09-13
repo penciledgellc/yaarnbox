@@ -1,8 +1,8 @@
 import { createContext, useContext, useState } from "react";
 
-const ProjectsContext = createContext({});
+export const ProjectsContext = createContext({});
 
-export const useProjectsContext = () => useContext(ProjectsContext);
+
 
 export const ProjectsContextProvider = ({ children }) => {
     const [projects, setProjects] = useState([]);
@@ -13,3 +13,5 @@ export const ProjectsContextProvider = ({ children }) => {
         </ProjectsContext.Provider>
     )
 }
+
+export const useProjectsContext = () => useContext(ProjectsContext);

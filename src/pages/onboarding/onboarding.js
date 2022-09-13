@@ -27,7 +27,7 @@ const Onboarding = () => {
 
         useEffect(()=>{
             if(userTokenDetails?.accountConfigured) {
-                if(userTokenDetails.accountType === "client") navigate("/dashboard")
+                if(userTokenDetails.accountType === "client") navigate("/client/dashboard")
                 if(userTokenDetails.accountType === "participant") navigate("/user-dashboard")
                 return
             }

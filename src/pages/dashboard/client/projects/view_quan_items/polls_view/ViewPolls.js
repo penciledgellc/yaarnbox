@@ -1,0 +1,69 @@
+import "../style.css";
+import React from "react";
+import manAndWomanSvg from "../../../../../../assets/man_and_woman_.svg";
+import { Link } from "react-router-dom";
+import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
+
+
+const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
+    return <>
+        <div className="view_Quan__Data_Item">
+            <span className="page__Title">
+                Polls
+                {
+                    !participantView &&
+                    <Link 
+                        to={`/client/dashboard/projects/create/scratchPollForm?projectId=${projectId}&projectType=poll`}
+                        className="create__New__Quan__Link"
+                    >
+                        Create new poll
+                    </Link>
+                }
+            </span>
+            {
+                dataLoading ? <LoadingSpinner width={'6rem'} height={'6rem'} /> :
+
+                !Array.isArray(data) ? <>Invalid data</> :
+
+                data.length === 0 ? <>
+                    <div className="view__Item__Container empty__Item">
+                        <img src={manAndWomanSvg} alt="no research illustration" />
+                        <span className="title__Item">{ participantView ? 'No polls yet. Check back later' : 'Polls you create will appear here' }</span>  
+                    </div> 
+                </> :
+
+                React.Children.toArray(data.map(item => {
+                    return <>
+                        <div className="view__Item__Container">
+                            <span className="title__Item">Title: {item.title}</span>
+                            <div className="active__Item">
+                                <div className="active__Item__Container">
+                                    {
+                                        !item.polls ? <>Former schema being used</> :
+                                        
+                                        <>
+                                        {
+                                            React.Children.toArray(item.polls && item.polls.map(item => {
+                                                
+                                                return <div className="form-item">
+                                                    <label>
+                                                        <input name={`poll-choice`} type={'radio'} value={item.pollChoices.pollOption}  />
+                                                        {item.pollChoices.pollOption}
+                                                    </label> 
+                                                </div>
+                                            }))
+                                        }
+                                        </>
+                                    }
+                                </div>
+                            </div>
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Poll</button> }
+                        </div>
+                    </>
+                }))
+            }
+        </div>
+    </>
+}
+
+export default ViewPolls;
