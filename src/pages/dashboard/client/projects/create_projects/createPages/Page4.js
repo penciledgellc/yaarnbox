@@ -11,7 +11,7 @@ const CreateForm = ({ createData, updateCreateData, updateNextRoute }) => {
     const [valueData, setValueData] = useState([]);
     useEffect(() => {
         updateCreateData("formData", null);
-        updateNextRoute("/dashboard/projects/create/invite");
+        updateNextRoute("/client/dashboard/projects/create/invite");
     }, []);
 
     const toolbarItems = [{
@@ -105,7 +105,7 @@ const CreateForm = ({ createData, updateCreateData, updateNextRoute }) => {
         const saver = data.task_data;
         // setValueData(saver);
         updateCreateData("formData", saver);
-        updateNextRoute("/dashboard/projects/create/invite")
+        updateNextRoute("/client/dashboard/projects/create/invite")
     }
 
     return (

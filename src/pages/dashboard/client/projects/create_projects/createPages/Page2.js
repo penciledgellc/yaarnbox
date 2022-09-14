@@ -22,8 +22,8 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
         setListSelect(val);
         updateCreateData("sourceSelected", item)
         if (val === 1) return setShowScratchOptions(true);
-        if(val===1) updateNextRoute("/dashboard/projects/create/form");
-        else updateNextRoute("/dashboard/projects/create/3");
+        if(val===1) updateNextRoute("/client/dashboard/projects/create/form");
+        else updateNextRoute("/client/dashboard/projects/create/3");
     }
 
     const addBorderOverlay = (elem) => elem.target.classList.add("unactive", "active");
@@ -50,13 +50,13 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
             if (maxCount < 1) {
                 if (item === "polls" || item === "trivias") {
                     let itemSingVal = item.slice(0, -1);
-                    updateNextRoute(`/dashboard/projects/create/scratch${itemSingVal.slice(0, 1).toLocaleUpperCase() + itemSingVal.slice(1).toLocaleLowerCase()}Form`);
-                    navigate(`/dashboard/projects/create/scratch${itemSingVal.slice(0, 1).toLocaleUpperCase() + itemSingVal.slice(1).toLocaleLowerCase()}Form`);
+                    updateNextRoute(`/client/dashboard/projects/create/scratch${itemSingVal.slice(0, 1).toLocaleUpperCase() + itemSingVal.slice(1).toLocaleLowerCase()}Form`);
+                    navigate(`/client/dashboard/projects/create/scratch${itemSingVal.slice(0, 1).toLocaleUpperCase() + itemSingVal.slice(1).toLocaleLowerCase()}Form`);
                     return
                 }
                 
-                updateNextRoute("/dashboard/projects/create/form");
-                navigate("/dashboard/projects/create/form");
+                updateNextRoute("/client/dashboard/projects/create/form");
+                navigate("/client/dashboard/projects/create/form");
                 return;
             }
 

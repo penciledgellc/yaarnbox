@@ -10,13 +10,13 @@ const CreatePage3 = ({ updateCreateData, updateNextRoute }) => {
         "yaarnbox-max-questionaire-form","yaarnbox-max-trivia-form"
     ]
     useEffect(() => {
-        updateNextRoute(`/dashboard/projects/create/${routeIdx[0]}`);
+        updateNextRoute(`/client/dashboard/projects/create/${routeIdx[0]}`);
     }, []);
 
     const handleTemplateSelect = (val) => {
         setListSelect(val);
         updateCreateData("template", items);
-        updateNextRoute(`/dashboard/projects/create/${routeIdx[val]}`);
+        updateNextRoute(`/client/dashboard/projects/create/${routeIdx[val]}`);
     }
 
     const Res = [
