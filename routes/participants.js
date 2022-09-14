@@ -58,9 +58,10 @@ return res
 router.get("/profile", participantAuth, async(req, res) => {
     if(req.user){
  const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
-        return res.status(200).send({participantId:req.user._id,user})
+ const participant = _.pick(req.user,["industry"])
+        return res.status(200).send({participantId:req.user._id,user,...participant})
     }
-})
+})  
 
 router.get("/join-room/:roomId",participantAuth,async(req,res)=>{
 const room = await Room.findById(req.params.roomId);
@@ -71,11 +72,34 @@ return res.status(404).send('Room not found!')
 })
 
 
-router.put("/edit-participant", participantAuth, async(req,res)=>{
-    const {error} =validateNewParticipant(req.body)
+router.put("/edit-profile", participantAuth, async(req,res)=>{
+    const {industry,name,email} = req.body;
+    const {error} =validateNewParticipant(null,{industry,name,email})
     if(error) return res.status(400).send(error.details[0].message)
 
-const participant = await ParticipantUser.findByIdAndUpdate(req.user._id,req.body,{new:true})
+    if(email){
+        const user = await User.findById(req.user.user._id)
+        if(user.email !== email){
+        const message = "Email has already been registered to another user!"
+        const emailRegistered = await User.findOne({email})
+        if(emailRegistered){
+        if(emailRegistered.accountType==="participant") return res.status(409).send(message)
+        if(emailRegistered.accountType==="client") return res.status(409).send(message)
+        }else{
+        user.email=email;
+        await user.save()
+        }
+        }
+        }
+
+
+        if(name){
+            const user = await User.findById(req.user.user._id)
+            user.name=name
+            await user.save() 
+        }
+
+const participant = await ParticipantUser.findByIdAndUpdate(req.user._id,req.body,{new:true}).populate("user",["-password"])
 return res.status(201).send(participant);
 })
 

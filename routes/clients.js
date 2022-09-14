@@ -549,10 +549,24 @@ return res.status(200).send(trivia)
 })
 
         router.put("/edit-profile", clientAuth, async (req, res) => {
-            const { error } = validateNewClient(req.body)
+            const {companyName,companyType,userRole,email} = req.body;
+            const { error } = validateNewClient(null,{companyName,companyType,userRole,email})
             if (error) return res.status(400).send(error.details[0].message)
-
-            const client = await Client.findByIdAndUpdate(req.user._id, req.body, { new: true })
+if(email){
+    const user = await User.findById(req.user.user._id)
+    if(user.email !== email){
+        const message = "Email has already been registered to another user!"
+    const emailRegistered = await User.findOne({email})
+    if(emailRegistered){
+    if(emailRegistered.accountType==="participant") return res.status(409).send(message)
+    if(emailRegistered.accountType==="client") return res.status(409).send(message)
+}else{
+    user.email=email;
+    await user.save()
+}
+    }
+}
+            const client = await Client.findByIdAndUpdate(req.user._id, {companyName,companyType,userRole}, { new: true }).populate("user",["-password"])
             return res.status(201).send(client);
         })
 
@@ -560,6 +574,7 @@ return res.status(200).send(trivia)
         router.put("/edit-image", [clientAuth, upload.single('image')], async (req, res) => {
             const client = await Client.findById(req.user._id);
             if (!req.file) return res.status(400).send('Please upload a file!')
+            console.log(req.file);
             if (client.image) {
                 deleteUploadedFile(client.image_id)
                 const { Key, Location } = await uploadFile(req.file.path,`users-images/${req.file.filename}`)
@@ -592,6 +607,7 @@ if(project) {
     return res.status(404).send('Project not found!');
 }
     })
+    
 
 router.get("/get-participants/:email", clientAuth,async(req,res)=>{
 
