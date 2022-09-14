@@ -31,7 +31,7 @@ const Research = ({ full }) => {
                         />
 
                         <Route
-                            path="/join-meeting/:meetId"
+                            path="/join-meeting"
                             element={<JoinMeeting/>}
                         />
                     </Routes>

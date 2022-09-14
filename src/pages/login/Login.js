@@ -54,7 +54,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
             
             if(res.data.accountType==="participant"){
                 toast.success("Logged in successfully!")
-                if(meetId) return navigate(`user-dashboard?meetId=${meetId}`)
+                if(meetId) return navigate(`/user-dashboard/research/join-meeting?meetId=${meetId}`)
                 return navigate("/user-dashboard")
             }
 

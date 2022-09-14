@@ -53,6 +53,7 @@ const ParticipantAccountSetup = () => {
 
     function handleSubmit(e){
         e.preventDefault();
+        const meetId = new URLSearchParams(search).get("meetId");
         console.log(info);
         if(userTokenDetails.token){
             setDisabled(true);
@@ -66,13 +67,12 @@ const ParticipantAccountSetup = () => {
                 toast.success(res.data)
                 setDisabled(false);
                 console.log(userTokenDetails)
-                const meetId = new URLSearchParams(search).get("meetId");
-                if(meetId) return (`/user-dashboard?meetId={meetId}`)
-               return navigate("/user-dashboard")
+                if(meetId) return navigate(`/user-dashboard/research/join-meeting?meetId=${meetId}`)
+               else return navigate("/user-dashboard")
             }).catch(err=>{
                 console.log(err)
                 setDisabled(false);
-                toast.error(err.response.data? err.response.data : err.message)
+                toast.error(err.response.data)
             })
         }
     }
