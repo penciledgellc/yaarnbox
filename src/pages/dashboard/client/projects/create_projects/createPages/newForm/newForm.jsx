@@ -14,7 +14,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
 
     useEffect(() => {
         updateCreateData("formData", null);
-        updateNextRoute("/dashboard/projects/create/invite");
+        updateNextRoute("/client/dashboard/projects/create/invite");
     }, [])
 
     const pollItems = useMemo(() => [

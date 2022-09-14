@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import Banner from "../../components/Banner/Banner";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 //import logo from "../../assets/yaarnbox-dark.png";
+import logo from "../../assets/yaarnbox-dark.png";
 import "./signup.css";
 import {register} from "../../services/userService";
 import { toast } from "react-toastify";
-import logo from "../../assets/logo.png";
+// import logo from "../../assets/logo.png";
 
 const Signup = () => {
 

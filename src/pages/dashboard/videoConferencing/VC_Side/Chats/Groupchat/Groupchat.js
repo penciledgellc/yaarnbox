@@ -77,7 +77,7 @@ const handleKeyPressed = (event) => {
                         <input placeholder="Type Something..."
                          onKeyDown={handleKeyPressed}
                          value={message} onChange={(e)=>setMessage(e.target.value)}/>
-                        <div className="sendmessage_button" onClick={handleSendGroupMessage}>
+                        <div className="sendmessage_button" onClick={() => handleSendGroupMessage()}>
                             {SVGs.sendMessage} 
                         </div>
                     </div>

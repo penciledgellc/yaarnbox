@@ -2,12 +2,12 @@ import React, { useEffect } from "react";
 import "./user_dashboard_home.css";
 import manSearching from "../../../assets/man_and_woman.png";
 import "../Index.css";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import ProjectsComponent from "../../../components/projects_component/ProjectsComponent";
 import LineChart from "../../../components/LineChart";
 import { useContext } from "react";
 import { UserContext, yaarnBoxMaxToken } from "../../../context/UserContext";
-import { getAllProjects } from "../../../services/userService";
+import { getAllProjects, participantJoinProject } from "../../../services/userService";
 import { useProjectsContext } from "../../../context/ProjectsContext";
 import data from "../Research/ViewResearch/data"
 import { useState } from "react";
@@ -28,12 +28,30 @@ const UserDashboardHome = ({ full }) => {
     const { projects, setProjects } = useProjectsContext();
     const [ loading, setLoading ] = useState(false);
     const Data = data.slice(0, 6);
+    const { projectId } = useParams();
     
     const Bardata = {
         labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
         data: [18,22,16,24,2,12,17,3,5,10,8,9],
         label: "Earnings"
     }
+
+    useEffect(() => {
+        if (!projectId) return
+        
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return;
+
+        participantJoinProject(token, projectId).then(res => {
+            toast.success("Successfully joined project!");
+            setProjects(prevProjects => { return [ res.data, ...prevProjects ]});
+        }).catch(err => {
+            console.log(err)
+            setLoading(false);
+            toast.error(err.response.data ? err.response.data : err.message);
+        });
+        
+    }, [])
 
     useEffect(() => {
         const token = localStorage.getItem(yaarnBoxMaxToken);
