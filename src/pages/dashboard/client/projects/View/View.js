@@ -233,7 +233,15 @@ const Views = () => {
                                     </div>
                                 </div>
                                 <div className="PV_field">
-                                    <span>Participants</span>
+                                    <div className="data__Insight__Title__Item">
+                                        <span>Participants</span>
+                                        <Link to={`/client/dashboard/projects/create/invite?projectId=${currentData._id}`}
+                                            className="PV_links"
+                                            style={{textDecoration: "none"}}
+                                        >
+                                            <>Invite participant</>
+                                        </Link>
+                                    </div>
                                     <div className="PV_field_box">
                                         <div className="Participants_pics">
                                             {images.slice(0, 15).map((val, idx) => (
