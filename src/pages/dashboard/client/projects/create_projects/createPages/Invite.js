@@ -57,7 +57,7 @@ const {userTokenDetails}  = useContext(UserContext)
     const [category,setCategory] = useState({
         age:false,
         gender:false,
-        profession:false
+        industry:false
     })
 
     const inputRef = useRef();
@@ -182,21 +182,21 @@ if(selectedUsers.length==0 && inviteMethod.csv){
         setFilteredUsers([])
         switch(value){
             case "email": 
-            if(category.age) setCategory({age:false,gender:false,profession:false})
-            if(category.gender) setCategory({age:false,gender:false,profession:false})
-            if(category.profession) setCategory({age:false,gender:false,profession:false})
+            if(category.age) setCategory({age:false,gender:false,industry:false})
+            if(category.gender) setCategory({age:false,gender:false,industry:false})
+            if(category.industry) setCategory({age:false,gender:false,industry:false})
        setInviteMethod({email:true,csv:false,categories:false})
        break;
        case "categories":
-        if(category.age) setCategory({age:false,gender:false,profession:false})
-        if(category.gender) setCategory({age:false,gender:false,profession:false})
-        if(category.profession) setCategory({age:false,gender:false,profession:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false})
         setInviteMethod({email:false,csv:false,categories:true})
         break;
     case "csv":
-        if(category.age) setCategory({age:false,gender:false,profession:false})
-        if(category.gender) setCategory({age:false,gender:false,profession:false})
-        if(category.profession) setCategory({age:false,gender:false,profession:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false})
         setInviteMethod({email:false,csv:true,categories:false})
         break;
     default:
@@ -209,19 +209,19 @@ if(selectedUsers.length==0 && inviteMethod.csv){
         setFilteredUsers([])
 switch (value) {
     case "age":
-        if(category.gender) setCategory({age:false,gender:false,profession:false})
-        if(category.profession) setCategory({age:false,gender:false,profession:false})
-        setCategory({age:true,gender:false,profession:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false})
+        setCategory({age:true,gender:false,industry:false})
         break;
     case "gender":
-        if(category.age) setCategory({age:false,gender:false,profession:false})
-        if(category.profession) setCategory({age:false,gender:false,profession:false})
-        setCategory({age:false,gender:true,profession:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false})
+        setCategory({age:false,gender:true,industry:false})
         break;
-    case "profession":
-        if(category.age) setCategory({age:false,gender:false,profession:false})
-        if(category.gender) setCategory({age:false,gender:false,profession:false})
-        setCategory({age:false,gender:false,profession:true})
+    case "industry":
+        if(category.age) setCategory({age:false,gender:false,industry:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false})
+        setCategory({age:false,gender:false,industry:true})
         break;
     default:
         return null;
@@ -230,7 +230,7 @@ switch (value) {
 
 const ageBracket = ["36 and Above","25-30","31-35","19-24","Below 18"]
 const gender = ["Male","Female"]
-const profession = ["Student"]
+const industry = ["Industrial and Consumer Goods", "Technology, Media, and Telecommunication", "Healthcare & Pharmaceuticals", "Power & Utilities", "Financial Services", "Agriculture", "Oil & Gas"]
 const [filter,setFilter] =useState("")
 
     function handleAgeChange({target:{value}}){
@@ -255,10 +255,10 @@ return toast.info("No user found!")
 }
     }
 
-    function handleProfessionChange({target:{value}}){
+    function handleindustryChange({target:{value}}){
         setFilteredUsers([])
-        if(!profession.includes(value)) return toast.info("Invalid profession!") 
-        const displayUser =users.filter(user=>user.profession===value)
+        if(!industry.includes(value)) return toast.info("Invalid industry!") 
+        const displayUser =users.filter(user=>user.industry===value)
         if(displayUser.length>0){
             setFilteredUsers(displayUser)
         }else{
@@ -316,7 +316,7 @@ return toast.info("No user found!")
           <option>Select Category</option>
                 <option value="age">Age</option>
                 <option value="gender">Gender</option>
-                <option value="profession">Profession</option>
+                <option value="industry">industry</option>
             </select>}
 
             {category.age && <select className="fliter-participant-invite" onChange={handleAgeChange}>
@@ -334,9 +334,15 @@ return toast.info("No user found!")
             <option value="Female">Female</option>
             </select>}
 
-            {category.profession && <select className="fliter-participant-invite" onChange={handleProfessionChange}>
-            <option>Select Profession</option>
-                <option value="Student">Student</option>
+            {category.industry && <select className="fliter-participant-invite" onChange={handleindustryChange}>
+                <option>Select industry</option>
+                <option value={"Industrial and Consumer Goods"}>Industrial and Consumer Goods</option>
+                <option value={"Technology, Media, and Telecommunication"}>Technology, Media, and Telecommunication</option>
+                <option value={"Healthcare & Pharmaceuticals"}>Healthcare &#38; Pharmaceuticals</option>
+                <option value={"Power & Utilities"}>Power &#38; Utilities</option>
+                <option value={"Financial Services"}>Financial Services</option>
+                <option value={"Agriculture"}>Agriculture</option>
+                <option value={"Oil & Gas"}>Oil &#38; Gas</option>
             </select>}
 
    {inviteMethod.csv&&<>
