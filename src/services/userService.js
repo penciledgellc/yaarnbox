@@ -101,7 +101,7 @@ export const getParticipantsUsers = async (token) => await http.get("/users/clie
 
 export const editUserImage = async (token,accountType,data) => await http.put(`/users/${accountType==="client"?"clients":"participants"}/edit-image`,data,headers(token,token))
 
-export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
+export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType==="client"?"clients":"participants"}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}

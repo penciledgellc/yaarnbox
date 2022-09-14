@@ -1,16 +1,37 @@
 import React, { useState } from "react";
+import { useEffect } from "react";
 import { useContext } from "react";
+import { toast } from "react-toastify";
 import Button from "../../../../../components/Button/Button";
 import { UserContext } from "../../../../../context/UserContext";
-import { editUserImage } from "../../../../../services/userService";
+import { editUserImage, editUserProfile } from "../../../../../services/userService";
 import "./Settings_routes.css";
 
 const General = () => {
 
     const {userTokenDetails,user} = useContext(UserContext)
     const [image, setImage] = useState(null);
-    const [settingsData, setSettingsData] = useState({});
-    const [selected, setSelected] = useState("general");
+    const [loading,setLoading] =useState(false)
+    const [settingsData, setSettingsData] = useState({   companyName:"",
+    companyType:"",
+    userRole:"",
+    email:""});
+    const [selected, setSelected] = useState("general");    
+    // const [details,setDetails] = useState({
+     
+    // })
+
+
+    useEffect(()=>{
+if(user?.user?.email?.length>1){
+setSettingsData({
+    companyName:user.companyName,
+    companyType:user.companyType,
+    userRole:user.userRole,
+    email:user.user.email
+})
+}
+    },[user?.user?.email])
 
     const handleChange = (name, value) => {
         setSettingsData({
@@ -20,7 +41,24 @@ const General = () => {
     }
 
     const handleButtonClick = () => {
-        return;
+        setLoading(true)
+       if(!settingsData.companyName || !settingsData.companyType || !settingsData.email || !settingsData.userRole){
+       setLoading(false)
+        return toast.info("Empty fields aren't allowed!")}
+        else{
+            if(userTokenDetails?.token){
+            editUserProfile(userTokenDetails?.token,userTokenDetails?.accountType,settingsData).then(res=>{
+                console.log(res)
+                setLoading(false)
+                toast.success("Updated details successfully!")
+            }).catch(err=>{
+                console.log(err)
+                setLoading(false)
+                toast.error(err.response.data)
+            })
+        }
+
+        }
     }
 
     const handleImg = (e) => {
@@ -69,34 +107,39 @@ const General = () => {
                     <span className="Settings_label">Your Company Name</span>
                     <input 
                     placeholder="xyz company" 
-                    onChange={(e) => handleChange("company_name", e.target.value)}
+                    value={settingsData.companyName}
+                    onChange={(e) => handleChange("companyName", e.target.value)}
                     required
                     />
                 </div>
                 <div className="Settings_input">
                     <span className="Settings_label">Your Industry</span>
                     <input 
+                   value={settingsData.companyType}
                     placeholder="Marketing" 
-                    onChange={(e) => handleChange("industry", e.target.value)}
+                    onChange={(e) => handleChange("companyType", e.target.value)}
                     />
                 </div>
                 <div className="Settings_input">
                     <span className="Settings_label">Your Job/Role</span>
                     <input 
+                    value={settingsData.userRole}
                     placeholder="Chief Executive Officer" 
-                    onChange={(e) => handleChange("role", e.target.value)}
+                    onChange={(e) => handleChange("userRole", e.target.value)}
                     />
                 </div>
                 <div className="Settings_input">
                     <span className="Settings_label">Email</span>
                     <input 
+                 value={settingsData.email}
                     placeholder="abc@xyz.com" 
                     onChange={(e) => handleChange("email", e.target.value)}
                     />
                 </div>
                 <div className="Settings_button">
                     <Button 
-                    text={"Update"} 
+                    disabled={loading}
+                    text={loading?"Please wait...":"Update"} 
                     handleButtonClick={handleButtonClick} 
                     />
                 </div>

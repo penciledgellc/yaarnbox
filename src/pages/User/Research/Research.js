@@ -6,6 +6,7 @@ import "./Research.css";
 import VC from "./videoConferencing/VC";
 // import ResearchParticipate from "./ResearchHome/ResearchParticipate";
 import ResearchView from "./ViewResearch/viewResearch";
+import JoinMeeting from "../join-meeting/joinMeeting"
 // import Views from "./View/View";
 
 
@@ -27,6 +28,11 @@ const Research = ({ full }) => {
                         <Route 
                             path="/video-conference" 
                             element={<VC />} 
+                        />
+
+                        <Route
+                            path="/join-meeting/:meetId"
+                            element={<JoinMeeting/>}
                         />
                     </Routes>
                 {/* </div>
