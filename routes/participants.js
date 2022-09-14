@@ -15,6 +15,10 @@ const { default: mongoose } = require("mongoose");
 const { Survey } = require("../models/survey");
 const { Questionnaire } = require("../models/questionnaire");
 const { Trivia } = require("../models/trivia");
+const { Poll } = require("../models/poll");
+const { ParticipantQuantitativeActivity, validateParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
+const { quantitativeResearchTypes } = require("../utils/quantitativeData");
+const { PollChoice } = require("../models/pollQuestions");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -250,7 +254,87 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
     return res.status(200).send(trivias);
 })
 
-router.post("/projects/:projectId/submit-response", participantAuth, async (req, res) => {
+router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) => {
+    
+    if (!isMongooseIdValid(req.params.pollId)) return res.status(400).send("Invalid poll id provided");
+    if (!req.body.pollOptionId) return res.status(400).send("'pollOptionId' required.");
+    if (!isMongooseIdValid(req.body.pollOptionId)) return res.status(400).send("'pollOptionId' must be a valid poll option id");
+    
+    const existingPoll = await Poll.findById(req.params.pollId);
+    
+    if (!existingPoll) return res.status(404).send("Poll not found");
+
+    const participantAlreadyTookPoll = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToPoll: req.params.pollId });
+    
+    if (participantAlreadyTookPoll) return res.status(409).send("Sorry, you have already taken this poll");
+    
+    const validPollOption = await PollChoice.findOne({ poll_id: existingPoll._id, "_id": req.body.pollOptionId });
+    if (!validPollOption) return res.status(404).send("Poll option not found");
+    
+    const newParticipantActivityObj = {
+        typeOfQuantitativeResearch: quantitativeResearchTypes.poll,
+    }
+    
+    const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validatePollActivity: true});
+
+    if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.refToPoll = existingPoll._id;
+
+    validPollOption.pollChoice.countFor += 1;
+    await validPollOption.save();
+
+    const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+    await newParticipantActivity.save()
+
+    return res.status(200).send("Successfully submitted poll!")
+})
+
+router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, res) => {
+    
+    if (!isMongooseIdValid(req.params.triviaId)) return res.status(400).send("Invalid trivia id provided");
+    
+    if (!req.body.answers) return res.status(400).send("'answers' required");
+    
+    if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+
+    const existingTrivia = await Trivia.findById(req.params.triviaId);
+    
+    if (!existingTrivia) return res.status(404).send("Trivia not found");
+
+    const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToQuestion: req.params.triviaId });
+    
+    if (participantAlreadyTookTrivia) return res.status(409).send("Sorry, you have already taken this trivia");
+    
+    const countOfCorrectAnswers = req.body.answers.map((answer, index) => existingTrivia.answers[index] === answer).filter(answer => answer).length;
+    
+    const newParticipantActivityObj = {
+        typeOfQuantitativeResearch: quantitativeResearchTypes.trivia,
+        score: countOfCorrectAnswers,
+    }
+    
+    const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validateTriviaActivity: true});
+
+    if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.refToQuestion = existingTrivia._id;
+
+    const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+
+    await newParticipantActivity.save();
+
+    return res.status(200).send("Successfully submitted trivia!")
+})
+
+router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, async (req, res) => {
+    
+    return res.status(200).send("in development")
+})
+
+router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, res) => {
+    
     return res.status(200).send("in development")
 })
 
