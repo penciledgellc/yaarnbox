@@ -168,6 +168,14 @@ router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res)
         },
     ]);
 
+    // get the surveys that the participant has already participated in
+    const answeredSurveys = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.survey });
+    
+    surveys.forEach(survey => {
+        let found = answeredSurveys.find(answeredSurvey => answeredSurvey.refToQuestion.toString() === survey._id.toString())
+        if (found) return survey.answered = true
+    })
+
     return res.status(200).send(surveys);
 })
 
@@ -195,6 +203,14 @@ router.get("/projects/:projectId/all-questionnaires", participantAuth, async (re
         },
     ]);
 
+    // get the questionnaires that the participant has already participated in
+    const answeredQuestionnaires = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire });
+    
+    questionnaires.forEach(questionnaire => {
+        let found = answeredQuestionnaires.find(answeredQuestionnaire => answeredQuestionnaire.refToQuestion.toString() === questionnaire._id.toString())
+        if (found) return questionnaire.answered = true
+    })
+
     return res.status(200).send(questionnaires);
 })
 router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) => {
@@ -207,7 +223,7 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
     const existingProject = await Project.findById(existingParticipantProject.project);
     if(!existingProject) return res.status(404).send("No project found");
 
-    const polls = await Survey.aggregate([
+    const polls = await Poll.aggregate([
         { 
             $match: { project: existingProject._id }
         }, 
@@ -220,6 +236,14 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
             }
         },
     ]);
+
+    // get the polls that the participant has already participated in
+    const answeredPolls = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.poll });
+    
+    polls.forEach(poll => {
+        let found = answeredPolls.find(answeredPoll => answeredPoll.refToPoll.toString() === poll._id.toString())
+        if (found) return poll.answered = true
+    })
 
     return res.status(200).send(polls);
 })
@@ -250,6 +274,14 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
             }
         },
     ]);
+
+    // get the trivias that the participant has already participated in
+    const answeredTrivias = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.trivia });
+    
+    trivias.forEach(trivia => {
+        let found = answeredTrivias.find(answeredTrivia => answeredTrivia.refToQuestion.toString() === trivia._id.toString())
+        if (found) return trivia.answered = true
+    })
 
     return res.status(200).send(trivias);
 })
