@@ -1,5 +1,6 @@
 const Room = require("../models/room");
 const  {User:Client} = require("../models/client")
+const {User:Participant} = require("../models/participant")
 const RoomParticipants = require("../models/roomParticipants");
 const { v4: uuidv4 } = require("uuid");
 const { isUserAllowed } = require("../utils/user");
@@ -38,6 +39,7 @@ console.log("room-->",room)
 
 const roomParticipant = await new RoomParticipants({room:room._id,userId,
   user:userAllowed.user._id,
+  image:client.image_url,
   isRoomHost:true,socketId:socket.id,connected:true}).save()
 
 const roomParticipants = await RoomParticipants.find({room:room._id,connected:true}).populate("user",["name"])
@@ -62,7 +64,8 @@ const roomParticipants = await RoomParticipants.find({room:room._id,connected:tr
   
   const user = await RoomParticipants.findOneAndUpdate({user:userId,room:checksRoom._id},{
     connected:true,
-    socketId:socket.id
+    socketId:socket.id,
+    image:client.image_url,
    },{new:true})
    console.log(user)
    console.log(checksRoom._id)
@@ -87,12 +90,15 @@ const joinRoomHandler = async (data, socket) => {
   const { roomId,userId } = data;
   console.log(data)
 
+const participant = await Participant.findOne({user:userId})
+if(!participant) io.to(socket.id).emit("server-message", "User not found");
 
 const roomParticipant = await RoomParticipants.findOne({user:userId,room:roomId})
+
 if(roomParticipant){
   await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
 }else{
-  await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true}).save()
+  await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true,image:participant.image_url}).save()
 }
 
 const roomParticipants  = await RoomParticipants.find({room:roomId,connected:true}).populate("user",["name"])

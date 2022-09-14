@@ -104,7 +104,7 @@ router.get("/reset-password/:email", async (req, res) => {
     existingClient.resetPasswordTokenExpires = generateResetPasswordToken().expires;
 
     await existingClient.save();
-
+console.log(existingClient.resetPasswordToken)
     return res.status(200).send("Check your mail to reset password.");
 
 });
