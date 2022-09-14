@@ -43,7 +43,7 @@
     line-height: 1.8rem;
     color: black;
     font-weight: 550;
-    font-family: SemiBold;
+    font-family: Light;
 }
 .user_dash_home_content .light_thin {
     font-size: 15px;
@@ -229,5 +229,24 @@
     .user_dash_home_charts_main .user_dash_chart {
         width: 95%;
         margin-top: 20px;
+    }
+    .withcontents_main li:nth-child(1) {
+        margin-top: 0px;
+    }
+    .WT_scroll {
+        margin-top: 5px;
+    }
+}
+@media screen and (max-width: 400px) {
+    .user_dash_home_content .big {
+        line-height: 2.2rem;
+    }
+    .user_dash_home_content > span {
+        margin-top: 10px !important;
+    }
+    .user_dash_main_contents .big {
+        font-size: 16px;
+        line-height: 2.5rem;
+        margin-top: 0px !important;
     }
 }

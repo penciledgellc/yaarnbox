@@ -222,18 +222,24 @@
     .Projects_lists .Projects_list {
         width: 99%;
         height: auto;
+        padding: 0px !important;
     }
     .projects .projects_view,
     .projects_full .projects_view {
         width: 0px;
         display: none;
     }
+    .projects_views_content .projects_ul {
+        margin-top: 0px;
+    }
     .projects_view_content h1 {
         margin-top: 25px;
         font-size: 25px;
         line-height: 1.5rem;
     }
-    .projects_view_content > span {
-        font-size: 15px;
+    .Research .projects_view_content > span,
+    .Research_full .projects_view_content > span {
+        font-size: 15px !important;
+        line-height: 2.2rem !important;
     }
 }

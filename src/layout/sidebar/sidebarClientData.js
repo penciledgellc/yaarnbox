@@ -20,7 +20,7 @@ const Data = [
         img: sync
     },
     {
-        text: "Analytics", link: "#",
+        text: "Analytics", link: "/client/dashboard/analytics",
         img: analytics
     },
     {

@@ -7,6 +7,8 @@
     background-color: #DDE9F6;
     transition: width .5s ease-in-out;
     overflow-x: hidden;
+    font-family: Light;
+    position: relative;
     /* align-items: center; */
 }
 /* .projects .create_projects, 
@@ -16,6 +18,7 @@
 .create_projects .create_projects_wrapper,
 .create_projects .create_projects_wrapper_full {
     height: 100%;
+    transition: width .5s ease-in-out;
     box-sizing: border-box;
     padding: 50px 0px;
     overflow-y: scroll;
@@ -150,6 +153,9 @@
     border-radius: 10px;
     cursor: pointer;
     position: relative;
+}
+.research_types > :first-child {
+    margin-top: 0px;
 }
 .research_type img {
     width: 40px;
@@ -538,12 +544,19 @@
 .scratch__Options__Container ul li.unactive {
     border-color: #D9D9D9 !important;
 }
-@media screen and (max-width: 770px) {
-    .projects .create_projects, 
-    .projects_full .create_projects {
+@media screen and (min-width: 461px) and (max-width: 951px) {
+    .create_projects .create_projects_wrapper { 
+        width: 100%;
+    }
+}
+@media screen and (max-width: 460px) {
+    .create_projects .create_projects_wrapper {
         width: 0px;
         display: none;
     }
+}
+@media screen and (max-width: 770px) {
+    
     .date_duration_div {
         display: flex;
         flex-direction: column;
@@ -564,6 +577,12 @@
     }
     .create_projects .big {
         font-size: 15px;
+    }
+    .create_projects .big_span {
+        font-size: 16px !important;
+    }
+    .create_projects_content .report_container {
+        padding: 10px 20px 50px 20px;
     }
 }
 .react-form-builder .react-form-builder-toolbar {
@@ -586,21 +605,32 @@
        margin-top: 0px !important;
    }
 } 
+@media screen and (max-width: 450px) {
+    .create_projects_wrapper_full .create_projects_content {
+        width: 100%;
+    }
+    .create_projects .create_projects_wrapper_full {
+        padding: 50px 20px;
+    }
+    .create_projects .big_span {
+        font-size: 15px !important;
+    }
+}
+@media screen and (max-width: 355px) {
+    .create_projects .create_projects_wrapper_full {
+        padding: 50px 10px;
+    }
+    .med_thick {
+        font-size: 15px;
+    }
+    .light_thin {
+        font-size: 13px;
+    }
+}
 @keyframes fadeIn {
     from {
         opacity: 0;
     } to {
         opacity: 1;
     }
-}
-
-
-/**participants*/
-div.report_content select.fliter-participant-invite{
-    width: 70%;
-    height: 40px;
-    border: 1px solid #8E8E8E;
-    border-radius: 10px;
-    margin-top: 5px;
-    outline: none;
 }

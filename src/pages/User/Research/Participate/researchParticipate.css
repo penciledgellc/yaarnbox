@@ -165,6 +165,9 @@
     .research_big {
         font-size: 16px;
     }
+    .researches_top span {
+        font-size: 15px;
+    }
 }
 .research_field > div {
     width: 100%;
@@ -216,13 +219,13 @@
         padding: 10px 20px;
     }
 }
-@media screen and (max-width: 440px) {
+@media screen and (max-width: 399px) {
     .researches_participate_top > div {
         width: max-content;
-        padding: 10px 10px;
+        padding: 10px;
     }
 }
-@media screen and (max-width: 4510px) {
+@media screen and (max-width: 330px) {
     .researches_participate_top > div {
         font-size: 13px;
         padding: 8px 7px;

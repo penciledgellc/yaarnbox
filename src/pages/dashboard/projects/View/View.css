@@ -50,7 +50,7 @@
 .PV_field .data__Insight__Title__Item > span {
     font-size: 19px;
     color: #b9b9b9;
-    font-family: SemiBold;
+    font-family: Light;
 }
 .PV_field .data__Insight__Title__Item {
     display: flex;
@@ -80,7 +80,7 @@
 }
 .Data_insight_data .Data_insight_charts {
     width: 100%;
-    height: 30rem;
+    height: auto;
     display: flex;
     position: relative;
 }
@@ -139,7 +139,7 @@
     width: 48%;
     height: 100%;
     box-sizing: border-box;
-    padding: 20px;
+    padding: 20px 20px 50px 20px;
     border-radius: 20px;
     box-shadow: 1px 1px 5px rgba(0,0,0,0.15), -1px 0px 5px rgba(0,0,0,0.15);
     /* background-color: red; */
@@ -178,5 +178,19 @@
     }
     .Display_chart .flex_charts {
         width: 95%;
+    }
+}
+@media screen and (max-width: 500px) {
+    .PV_field_box {
+        padding: 10px;
+        font-size: 13px;
+    }
+    .Projects_views_top span,
+    .PV_field > span {
+        font-size: 16px;
+        line-height: 1.8rem;
+    }
+    .Display_charts .flex_charts {
+        padding: 15px 15px 50px 15px;
     }
 }

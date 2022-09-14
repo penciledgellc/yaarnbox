@@ -8,6 +8,7 @@ import VC from "./videoConferencing/VC";
 import Projects from "./projects/projects";
 import { UserContext } from "../../context/UserContext";
 import Settings from "./Settings/Settings";
+import Analytics from "./analytics/Analytics";
 // import Modal from "react-modal";
 // Modal.setAppElement("#root");
 
@@ -34,6 +35,7 @@ if(userTokenDetails?.accountType==="new"|| userTokenDetails?.accountType==="part
                 <Routes>
                     <Route path="/" element={<DashboardHome full={full} />} />
                     <Route path="/projects/*" element={<Projects full={full} />} />
+                    <Route path="/analytics/*" element={<Analytics full={full} />} />
                     <Route path="/video-conference" element={<VC />} />
                     <Route path="/settings/*" element={<Settings full={full} />} />
                 </Routes>

@@ -59,7 +59,7 @@
     font-size: 18px;
     font-weight: 600;
     color: #8E8E8E;
-    font-family: SemiBold;
+    font-family: Light;
     line-height: 1.5rem;
 }
 .qualview_content .qualviewes {
@@ -168,23 +168,13 @@
         font-size: 16px;
     }
 }
-
-
-input.input-roomId{
-    width: 280px;
-    height: 40px;
-    border-radius: 10px;
-    border: 1px solid #D9D9D9;    
-}
-
-button.roomId-join-btn{
-    width: 280px;
-    margin-top: 10px;
-    height: 40px;
-    border-radius: 10px;
-    border: none;
-    outline: none;
-    background-color: #0076F7;
-    color: white;
-    font-family: inherit;
+@media screen and (max-width: 500px) {
+    .qualview_content > h1 {
+        font-size: 25px;
+    }
+    .qualviewes_top span {
+        font-size: 16px;
+        line-height: 1.5rem;
+        line-height: 1.8rem;
+    }
 }

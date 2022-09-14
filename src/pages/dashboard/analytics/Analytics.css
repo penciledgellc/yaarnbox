@@ -1,0 +1,32 @@
+.dashboard_contents .analytics, 
+.dashboard_contents .analytics_full {
+    height: 100%;
+    background-color: #DDE9F6;
+    transition: width 1s ease-in-out;
+    overflow-x: hidden;
+    display: flex;
+}
+.analytics {  
+    width: calc(100% - 250px);
+}
+.analytics_full {
+    width: calc(100% - 100px);
+}
+@media screen and (max-width: 770px) {
+    .dashboard_contents .analytics, 
+    .dashboard_contents .analytics_full {
+        transition: display 1s ease-in-out;
+    }
+    .analytics {
+        display: none;
+        width: 0%;
+    }
+    .dashboard .analytics_full {
+        width: 100%;
+    }
+    .analytics .analytics_wrapper, 
+    .analytics_full .analytics_wrapper {
+        width: 0px;
+        display: none;
+    }
+}

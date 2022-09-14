@@ -20,13 +20,13 @@
 .polls_bars {
     margin-top: 10px;
     position: relative;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
 }
 .polls_bars .polls_details {
     width: 100%;
     height: auto; 
     display: flex;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
     /* justify-content: space-between; */
     align-items: center;
     z-index: 20;
@@ -63,6 +63,14 @@
     display: flex;
     justify-content: flex-end;
 }
+.polls_bars .polls_responsive {
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 5px;
+    display: none;
+    justify-content: flex-start;
+}
 .votes {
     font-size: 14px;
     color:black !important;
@@ -80,4 +88,48 @@
     margin-top: 20px;
     color: blue !important;
     margin-left: 15px;
+}
+@media screen and (max-width: 700px) {
+    .polls_bars {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+    }
+    .polls_bars .polls_right {
+        display: none;
+    }
+    .polls_bars .polls_responsive {
+        display: flex;
+    }
+}
+@media screen and (max-width: 500px) {
+    .polls_bars {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+    }
+    /* .polls_bar_width .poll_index,
+    .polls_bar_width .polls_name {
+        font-size: 14px;
+    } */
+    .Display_chart .flex_charts {
+        width: 98%;
+    }
+    .custom_polls > span {
+        font-size: 18px;
+        line-height: 1.9rem;
+    }
+    .polls_bars .polls_right {
+        display: none;
+    }
+    .polls_bars .polls_responsive {
+        display: flex;
+    }
+    .votes {
+        font-size: 14px;
+    }
+    .percentage {
+        font-size: 16px;
+        margin-left: 15px;
+    }
 }

@@ -69,7 +69,7 @@ function handleAccountVerification(codePassed){
                         <input placeholder="Enter verification code" type="text" value={code} onChange={(e)=>setCode(e.target.value)}/>
                     </div>
                     <div className="email_button">
-                        <Button text="Verify" onClick={() => handleAccountVerification(code)}/>
+                        <Button text="Verify" handleButtonClick={() => handleAccountVerification(code)}/>
                     </div>
                 </div>
                 <div className="email_base">

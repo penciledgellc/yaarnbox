@@ -21,6 +21,7 @@ import Signin from "./pages/signin/signin";
 import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
 import ClientProjects from "./pages/dashboard/client/projects/projects";
 import ClientSettings from "./pages/dashboard/client/settings/Settings";
+import ClientAnalytics from "./pages/dashboard/client/analytics/Analytics";
 
 
 function App() {
@@ -68,6 +69,7 @@ connectWithSocketIOServer(user)
   </ProjectsContextProvider>
 }/>
 <Route path="client/dashboard/settings/*" element={<ClientSettings/>}/>
+<Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} />
 {/* end */}
       </Routes>
 
