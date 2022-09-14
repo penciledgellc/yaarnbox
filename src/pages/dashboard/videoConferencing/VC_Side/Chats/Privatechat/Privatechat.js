@@ -98,7 +98,7 @@ console.log("user",user)
                         <input placeholder="Type Something..." value={newMessage}
                         onKeyDown={handleKeyPressed}
                          onChange={(e)=>setNewMessage(e.target.value)}/>
-                        <div className="sendmessage_button" onClick={sendMessage}>
+                        <div className="sendmessage_button" onClick={() => sendMessage()}>
                             {SVGs.sendMessage} 
                         </div>
                     </div>
