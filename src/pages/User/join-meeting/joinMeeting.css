@@ -152,6 +152,15 @@
     margin-top: 15px;
     background-color: #0076F7;
 }
+.session_input{
+    width: max-content;
+    padding: 15px;
+    font-size: 17px;
+    border-radius: 10px;
+    outline: none;
+    border: 1px solid #8E8E8E;
+    margin-top: 15px;
+}
 .LS_div_base span {
     cursor: pointer;
     box-sizing: border-box;

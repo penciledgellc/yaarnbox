@@ -8,6 +8,7 @@ const ProjectsComponent = ({ data, link, type }) => {
  
     const navigate = useNavigate();
     const handleNav = () => {
+        console.log(link)
         navigate(link);
     }
     return (

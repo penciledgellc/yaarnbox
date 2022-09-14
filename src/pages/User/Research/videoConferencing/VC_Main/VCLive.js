@@ -3,12 +3,61 @@ import SVGs from "../../../../../assets/SVGs";
 import video from "../../../../../assets/vid.mp4";
 import { useNavigate } from "react-router-dom";
 import "./VCLive.css";
+import * as webRTCHandler from "../../../../utils/webRTCHandler";
+import { useSelector } from "react-redux";
 
-const VCLive = ({ participants, showSide, showSideView }) => {
 
+const VCLive = ({ showSide, showSideView }) => {
+    const constraints = {
+        audio: false,
+        video: true,
+      };
     const navigate = useNavigate();
     const [showGallery, setShowGallery] = useState(true);
+    const [screenSharingStream, setScreenSharingStream] = useState(null);
+    const [isScreenSharingActive, setIsScreenSharingActive] = useState(false);
+    const [isMicMuted,setIsMicMuted] = useState(false);
+    const [isCameraMuted,setIsCameraMuted] = useState(false);
+    const {socketId,participants} = useSelector(state=>state.meet)
 
+    const handleScreenShareToggle = async () => {
+        setIsScreenSharingActive(!isScreenSharingActive)
+          if (!isScreenSharingActive) {
+            let stream = null;
+            try {
+              stream = await navigator.mediaDevices.getDisplayMedia(constraints);
+            } catch (err) {
+              console.log(
+                "error occurred when trying to get an access to screen share stream"
+              );
+            }
+            if (stream) {
+              setScreenSharingStream(stream);
+      
+              webRTCHandler.toggleScreenShare(isScreenSharingActive, stream);
+              setIsScreenSharingActive(true);
+              // execute here function to switch the video track which we are sending to other users
+            }
+          } else {
+            setIsScreenSharingActive(!isScreenSharingActive)
+            webRTCHandler.toggleScreenShare(isScreenSharingActive);
+            setIsScreenSharingActive(false);
+      
+            // stop screen share stream
+            screenSharingStream.getTracks().forEach((t) => t.stop());
+            setScreenSharingStream(null);
+          }
+        };
+        const notHostParticipants = participants.filter(user=>!user.isRoomHost)
+        const handleMicToggle = () => {
+            setIsMicMuted(!isMicMuted)
+             toggleMic(isMicMuted)
+            }
+            
+            const handleCameraToggle = () => {
+              setIsCameraMuted(!isCameraMuted)
+              toggleCamera(isCameraMuted)
+            }
     return (
         <div 
         className={`VC_live_container${showSide?"_hide":""}`}>
@@ -28,7 +77,7 @@ const VCLive = ({ participants, showSide, showSideView }) => {
                     </div>
                     {showGallery && <div className="VC_live_content_base">
                         <div className="VC_LCB_overflow"
-                        style={{width: `calc(${participants.length} * 300px)`}}>
+                        style={{width: `calc(${notHostParticipants.length} * 300px)`}}>
                             {participants.map((val, idx) => (
                                 <div className="VC_LCB_video" key={idx}>
                                     <div className="VC_vid"></div>
@@ -40,8 +89,8 @@ const VCLive = ({ participants, showSide, showSideView }) => {
                                             {val.Name}
                                         </div>
                                         <div className="VC_LCB_video_base_icon"
-                                        style={{backgroundColor: val.isMuted?"red":"blue"}}>
-                                            {val.isMuted ?
+                                        style={{backgroundColor: isMicMuted?"red":"blue"}}>
+                                            {isMicMuted ?
                                                 SVGs.microphoneBlue : SVGs.microphoneWhiteSlash
                                             }
                                         </div>

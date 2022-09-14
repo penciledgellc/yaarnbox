@@ -98,6 +98,27 @@ inviteUserToProject(roomId,selectedUsers,null,userTokenDetails.token).then(res=>
     toast.error(err.response.data)
 })
 }
+
+const date = new Date();
+
+const am_pm_value = [`${date.getHours()}:${date.getMinutes()} AM`, `${date.getHours()}:${date.getMinutes()} PM`];
+const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturnday"]
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+
+    const getTime = () => {
+const hr  = date.getHours()
+        if(hr < 12) return 0;
+        else if(hr >= 12 && hr < 17) return 1;
+        else if(hr >= 17 && hr < 21) return 1;
+        else return 1;
+    }
+    const am_pm = am_pm_value[getTime()];
+    const dayOfTheWeek = days[date.getDay()]
+    const currentMonth = months[date.getMonth()]
+    const  options = { weekday:  'long',
+year:  'numeric',
+month:  'long',
+day:  'numeric' };
     return (
         <>
         <div className="VC_top_container">
@@ -109,7 +130,8 @@ inviteUserToProject(roomId,selectedUsers,null,userTokenDetails.token).then(res=>
                         </div>
                         <div className="VC_top_title">
                             <h1>{projectTitle}</h1>
-                            <span className="date">August 25th, 2022 | 11:00 AM </span>
+                            {/* <span className="date">{currentMonth} {dayOfTheWeek}, {date.getFullYear()} | {am_pm} </span> */}
+                            <span className="date">{date.toLocaleDateString('en-US',options)}  | {am_pm}</span>
                         </div>
                     </div>
                     <div className="VC_top_right">

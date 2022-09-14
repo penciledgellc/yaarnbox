@@ -104,6 +104,7 @@ export const editUserImage = async (token,accountType,data) => await http.put(`/
 export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType==="client"?"clients":"participants"}/edit-profile`,data,headers(token))
 export const participantJoinProject = async (token, projectId) => await http.post(`/users/participants/add-project/${projectId}`, {}, headers(token));
 
+export const getRoomDetails = async (token,roomId) => await http.get(`/users/participants/get-room-details/${roomId}`,headers(token))
 
     export function decodeUserToken(token){
         try{

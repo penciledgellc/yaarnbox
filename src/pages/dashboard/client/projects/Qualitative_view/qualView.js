@@ -31,7 +31,7 @@ const QualView = () => {
             setDataLoading(false);
         }).catch(err => {
             console.log(err);
-            toast.error(err.response.data ? err.response.data : err.message);
+            toast.error(err.response.data);
             setDataLoading(false);
         })
 
@@ -55,7 +55,7 @@ const dispatch = useDispatch()
         console.log(foundProject)
 
         if(userTokenDetails?.token){
-            checkRoom(foundProject._id,userTokenDetails?.token).then(res=>{
+            checkRoom(currentProjectId,userTokenDetails?.token).then(res=>{
                 console.log(res)
                 setRoom(res.data)
             }).catch(err=>{
@@ -132,7 +132,7 @@ return navigate("/meeting",{state:{
                                                  onClick={handleStartSession}>
                                                  Start Session Now</div>}
 
-                                                 {room._id&&
+                                                 {room._id.length>1&&
                                                  <button className="roomId-join-btn" onClick={handleStartSession}>Join Room</button>
                                                  }
                                                  

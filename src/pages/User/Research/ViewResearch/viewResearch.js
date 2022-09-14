@@ -80,6 +80,7 @@ const ResearchView = () => {
             setProjects(res.data);
             setCurrentData(breakDown(res.data));
             setDataLoading(false);
+            console.log(res.data)
         }).catch(err => {
             setDataLoading(false);
           //  toast.error(err.response.data);
@@ -143,10 +144,13 @@ const ResearchView = () => {
                                             className={gridForm?"Projects_lists":"Projects_lists_full"}>
                                                 {Val.map((val, idx) => (
                                                     <li className="Projects_list" key={idx}>
+                                                    {/* {console.log(val)} */}
                                                         <ProjectsComponent 
                                                             data={val} 
                                                             type={"user"}
-                                                            link={`/user-dashboard/research/${val.researchType==="quantitative"?`participate/?id=${val._id}&projectId=${val.project}`:"video-conference"}`}
+                                                            link={`/user-dashboard/research/${val.researchType==="quantitative"?
+                                                            `participate/?id=${val._id}&projectId=${val.project}`:
+                                                            `join-meeting?meetId=${val.room}`}`}
                                                         />
                                                     </li>
                                                 ))}

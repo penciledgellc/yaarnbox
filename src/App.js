@@ -55,7 +55,7 @@ connectWithSocketIOServer(user)
         <Route path="/meeting" element={
             <VideoConferencing />
         } />
-        <Route path="/join-meeting" element={<VideoConferencing/>}/>
+        {/* <Route path="/join-meeting" element={<VideoConferencing/>}/> */}
 
          {/* routes for clients */}
 <Route path="/client/dashboard" element={

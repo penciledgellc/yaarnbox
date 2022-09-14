@@ -3,21 +3,27 @@ import "./joinMeeting.css";
 import { useLocation, useNavigate } from "react-router-dom";
 import BreadCrumb from "../../../components/Breadcrumb/Breadcrumb2";
 import { MeetingContext,meetActions } from "../../../context/MeetContext";
-import { checkRoom } from "../../../services/userService";
+import { checkRoom, joinRoomMeeting } from "../../../services/userService";
 import { UserContext } from "../../../context/UserContext";
 import { useDispatch } from "react-redux";
-import { setIsRoomHost } from "../../../store/meeting";
+import { setIsRoomHost,setRoomId as setStoreRoomId } from "../../../store/meeting";
+import {getRoomDetails} from "../../../services/userService";
+import { toast } from "react-toastify";
 
 const JoinMeeting = () => {
-    const location = useLocation();
+    const {search} = useLocation();
     const navigate = useNavigate();
     const [currentData, setCurrentData] = useState({});
     const {userTokenDetails} = useContext(UserContext)
     const [room,setRoom] = useState({
-        _id:""
+        _id:"",
+        goal:"",
+        title:""
     })
 const [roomId,setRoomId] = useState('')
 const dispatch = useDispatch()
+
+
 
     // useEffect(() => {
     //     if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
@@ -35,18 +41,32 @@ const dispatch = useDispatch()
     //     }
     // }, [location]);
 
+    const meetId = new URLSearchParams(search).get("meetId");
+useEffect(()=>{
+    if(userTokenDetails?.token){
+getRoomDetails(userTokenDetails?.token,meetId).then(res=>{
+    console.log(res)
+    setRoom({
+        _id:"",
+        goal:res.data.project.goal,
+        title:res.data.project.title
+    })
+}).catch(err=>{
+    console.log(err)
+})}
+},[])
+
     function handleStartSession() {
-    //     meetDispatch({
-    //     type:meetActions.SET_IS_ROOM_HOST,
-    //     payload:true
-    // }) 
-
-    dispatch(setIsRoomHost(true))
-
-return navigate("/user-dashboard/research/video-conference",{state:{
-    projectId:currentData._id,
-    title:currentData.title,
-}})
+        if(!roomId) return toast.error("Enter room ID!")
+        joinRoomMeeting(roomId,userTokenDetails?.token).then(res=>{
+            dispatch(setIsRoomHost(false))
+            dispatch(setStoreRoomId(roomId))
+            console.log(res)
+            return navigate("/meeting")
+        }).catch(err=>{
+            console.log(err)
+        })
+  
     }
 
     // function joinRoomHandler(){
@@ -65,15 +85,17 @@ return navigate("/user-dashboard/research/video-conference",{state:{
                     <div className="projects_breadcrumb">
                         <BreadCrumb lists={["Research"]} />
                     </div>
-                    <h1>{currentData.title || "Dano Vs Peak"}</h1>
+                    <h1>{room.title || ""}</h1>
                     <span className="joinMeeting_big" style={{marginTop: "5px"}}>
-                        See how your research is doing
+                        Join this room by entering the room id
                     </span>
                     <div className="joinMeetinges">
                         <div className="joinMeetinges_content">
                             <div className="joinMeeting_field">
                                 <span className="joinMeetinges_top">
-                                    <span className="joinMeeting_big">Research Goal</span>
+                                    <span className="joinMeeting_big"> Research Goal</span>
+                                   
+                                   {/* <span> {room.goal}</span> */}
                                     <span>
                                         <svg width="25" height="25" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M14.5 0C6.49263 0 0 6.49263 0 14.5C0 22.5074 6.49263 29 14.5 29C22.5074 29 29 22.5074 29 14.5C29 6.49263 22.5074 0 14.5 0ZM14.5 26.5402C7.85201 26.5402 2.45982 21.148 2.45982 14.5C2.45982 7.85201 7.85201 2.45982 14.5 2.45982C21.148 2.45982 26.5402 7.85201 26.5402 14.5C26.5402 21.148 21.148 26.5402 14.5 26.5402Z" fill="#b9b9b9"/>
@@ -85,10 +107,10 @@ return navigate("/user-dashboard/research/video-conference",{state:{
                                 <div className="joinMeeting_field_box">
                                     {/* <span> */}
                                     {
-                                        !currentData.goal ? <></> :
-                                        currentData.goal.includes("<") ? 
-                                        <div dangerouslySetInnerHTML={{__html: currentData.goal}}></div> :
-                                        <>{currentData.goal}</>
+                                        !room.goal ? <></> :
+                                        room.goal.includes("<") ? 
+                                        <div dangerouslySetInnerHTML={{__html: room.goal}}></div> :
+                                        <>{room.goal}</>
                                     }
                                     {/* </span> */}
                                 </div>
@@ -99,15 +121,18 @@ return navigate("/user-dashboard/research/video-conference",{state:{
                                     <div className="LS_div">
                                         <div className="LS_div_top">
                                             <div className="session_div">
-                                              {!room._id&&<span className="joinMeeting_big">
+                                              {!room.title&&<span className="joinMeeting_big">
                                                     No active session
                                                 </span>}
                                                 {/* {!room._id&&<div className="session_button"
                                                  onClick={handleStartSession}>
                                                  Join Meeting</div>} */}
 
-                                                 {room._id&&
-                                                 <button className="session_button" onClick={handleStartSession}>Join Meeting</button>
+<input type="text" className="session_input" 
+value={roomId}
+ onChange={e=>setRoomId(e.target.value)}/>
+                                                 {room.title&&
+                                                 <button className="session_button" style={{width:"100%"}} onClick={handleStartSession}>Join Meeting</button>
                                                  }
                                                  
                                             </div>
