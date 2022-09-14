@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import Banner from "../../components/Banner/Banner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./styles.css";
 import {login} from "../../services/userService";
 import {UserContext, USER_TOKEN, yaarnBoxMaxToken} from "../../context/UserContext"
@@ -18,6 +18,7 @@ const {name,email,password} = user;
     const [show, setShow] = useState(false);
     // const [focused, setFocused] = useState(null);
 const navigate = useNavigate()
+const {search} = useLocation()
 
 const {userTokenDetails,userTokenDetailsDispatch} = useContext(UserContext)
 
@@ -33,6 +34,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
 
     function handleFormSubmit(e){    
         e.preventDefault()
+        const meetId = new URLSearchParams(search).get("meetId");
         // return toast.info("Still in development")
         login(user).then(res=>{
             console.log(res)
@@ -46,11 +48,13 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
 
             if(!res.data.accountConfigured && res.data.accountType==="new" && res.data.accountVerified){
                 toast.success("Logged in successfuly!")
+                if(meetId) return navigate(`/onboarding?meetId=${meetId}`)
                 return navigate("/onboarding")
             }
             
             if(res.data.accountType==="participant"){
                 toast.success("Logged in successfully!")
+                if(meetId) return navigate(`user-dashboard?meetId=${meetId}`)
                 return navigate("/user-dashboard")
             }
 

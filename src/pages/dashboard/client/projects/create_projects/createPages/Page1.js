@@ -18,7 +18,7 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
     const [selected, setSelected] = useState(null);
     const [editorState, setEditorState] = useState(EditorState.createEmpty());
     useEffect(() => {
-        updateNextRoute("/dashboard/projects/create/2");
+        updateNextRoute("/client/dashboard/projects/create/2");
     }, []);
     const durations = [
         {value: "30 mins", label: "30 mins"},

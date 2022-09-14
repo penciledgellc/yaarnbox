@@ -6,7 +6,7 @@ const CreateSuccess = ({ updateNextRoute }) => {
 
     useEffect(() => {
 
-        updateNextRoute("/dashboard/projects");
+        updateNextRoute("/client/dashboard/projects");
         
     }, [])
     return (

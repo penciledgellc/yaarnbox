@@ -70,7 +70,7 @@ const {userTokenDetails}  = useContext(UserContext)
         }
         console.log(fullData);
         //send fullData to backend and navigate to success page
-        navigate("/dashboard/projects/create/success");
+        navigate("/client/dashboard/projects/create/success");
     }
     const participantsSearch = (val) => {
         if(val == "") return null;
