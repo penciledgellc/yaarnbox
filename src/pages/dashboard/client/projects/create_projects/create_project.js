@@ -48,7 +48,11 @@ const CreateProject = () => {
 
         const projectId = params.get('projectId');
         const projectType = params.get('projectType');
+        const researchType = params.get('researchType');
 
+        if (projectId) setCreateData(prevData => { return { ...prevData, project_id: projectId }});
+        if (researchType) setCreateData(prevData => { return { ...prevData, researchType: researchType }});
+        
         if ((!projectId) || (!projectType)) return setHideBottomNavBtns(false);
 
         setHideBottomNavBtns(true);
@@ -129,6 +133,7 @@ const CreateProject = () => {
                     newProject.duration = createData.duration.value;
                     
                     createNewProject(newProject, token).then(res => {
+                        updateCreateData("project_id", res.data._id);
                         toast.success("Project successfully created!");
                         setLoading(false);
                         setProjects(prevProjects => { return [ res.data, ...prevProjects ]});

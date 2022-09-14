@@ -235,7 +235,7 @@ const Views = () => {
                                 <div className="PV_field">
                                     <div className="data__Insight__Title__Item">
                                         <span>Participants</span>
-                                        <Link to={`/client/dashboard/projects/create/invite?projectId=${currentData._id}`}
+                                        <Link to={`/client/dashboard/projects/create/invite?projectId=${currentData._id}&researchType=quantitative`}
                                             className="PV_links"
                                             style={{textDecoration: "none"}}
                                         >

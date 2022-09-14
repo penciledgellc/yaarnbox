@@ -20,7 +20,9 @@ const UserDashboard = () => {
             <div className="user_dashboard_contents">
                 <UserSidebar full={full} />
                 <Routes>
-                    <Route path="/" element={<UserDashboardHome full={full} />}  />
+                    <Route path="/" element={<UserDashboardHome full={full} />}>
+                        <Route path="join/:projectId" element={<UserDashboardHome full={full} />} />
+                    </Route>
                     <Route path="wallet" element={<Wallet full={full} />}  />
                     <Route path="research/*" element={<Research full={full} />}  />
                 </Routes>

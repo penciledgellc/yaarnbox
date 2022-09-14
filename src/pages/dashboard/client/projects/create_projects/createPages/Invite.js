@@ -136,14 +136,13 @@ if(selectedUsers.length==0 && inviteMethod.csv){
             setLoading(false)
              return toast.info('Add email address!')
             }
-
-        if(!state.projectId){ 
+        if(!createData.project_id){ 
             setLoading(false)
             return toast.error('Project not found!')}
         else {
             const token = localStorage.getItem(yaarnBoxMaxToken)
             if(token){
-            inviteUserToProject(null,selectedUsers,state.projectId,token).then(res=>{
+            inviteUserToProject(null,selectedUsers,createData.project_id,token).then(res=>{
                 console.log(res.data)
                 toast.success(res.data)
                 handleButtonClick()

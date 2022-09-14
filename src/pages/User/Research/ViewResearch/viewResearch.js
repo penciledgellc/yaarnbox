@@ -146,7 +146,7 @@ const ResearchView = () => {
                                                         <ProjectsComponent 
                                                             data={val} 
                                                             type={"user"}
-                                                            link={`/user-dashboard/research/${val.researchType==="quantitative"?"participate":"video-conference"}`}
+                                                            link={`/user-dashboard/research/${val.researchType==="quantitative"?`participate/?id=${val._id}&projectId=${val.project}`:"video-conference"}`}
                                                         />
                                                     </li>
                                                 ))}
