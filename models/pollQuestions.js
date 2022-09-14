@@ -12,10 +12,6 @@ const pollChoiceSchema = new mongoose.Schema({
             type: Number,
             default: 0,
         },
-        countAgainst: {
-            type: Number,
-            default: 0,
-        },
         pollOption: {
             type: String,
             required: true,
