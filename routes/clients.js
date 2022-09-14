@@ -361,7 +361,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     
     req.body.pollChoices.forEach(async (choice) => {
         const pollChoice = new PollChoice({
-            pollChoices: choice,
+            pollChoice: choice,
             poll_id: poll._id,
         });
 
