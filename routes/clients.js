@@ -643,7 +643,9 @@ if(researchType==="qualitative"){
             title:projectTitle,
             moderator,
             template:"inviteParticipant",
-            subject
+            subject,
+            count: 1,
+            projectId: roomId,
         })
     })
 }
@@ -671,7 +673,7 @@ else{
   return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
   }
   else{
-    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name)
+    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id)
     return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
 

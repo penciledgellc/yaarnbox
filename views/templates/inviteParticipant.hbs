@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{subject}}</title>
+  <title>{{content.subject}}</title>
 </head>
 
 <body
@@ -18,21 +18,19 @@
     </div>
     <div class="main" style="background:#fff;border-radius:3px;width:100%; padding-bottom: 40px;">
       <div class="wrapper" style="box-sizing:border-box;padding:20px; line-height: 2px;text-align: center;">
-        <p style="font-size:1.5rem;word-spacing:.9px;font-weight: 500;">Hi Ayo!</p>
-        <p style="font-weight: 500">Ayoola Oloyede invited to join Dano vs Peak research project.</p>
+        <p style="font-size:1.5rem;word-spacing:.9px;font-weight: 500;">Hi {{ content.participant_name }},</p>
+        <p style="font-weight: 500">{{ content.moderator }} invited to join {{ content.title }} research project.</p>
         <div>
 <br/>
 <br/>   
-        <div style="display: flex; align-items: center; justify-content: center;">
-            <img style="max-width: 100%; width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover;" src="https://images.unsplash.com/photo-1632697822130-2d12b59ce002?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&ixlib=rb-1.2.1&auto=format&fit=crop&w=387&q=80" />
-            <div style="margin-left: 1rem; text-align: left;">
-                <p><b>Dano vs Peak</b></p>
-                <p style="font-size: 0.9rem;">Owner: Ayoola Oloyede</p>
-            </div>
+        <div style="">
+              <p><b>{{ content.title }}</b></p>
+              <br/>
+              <p style="font-size: 0.9rem;">Owner: {{ content.moderator }}</p>
         </div>
           
           <p style="font-size: 0.7rem;">
-            There are currently 100+ members
+            There are currently {{ content.count }}+ members
           </p>
 
 <br/>
