@@ -691,8 +691,8 @@ else{
 
 }})
 
-router.get("/get-analytics", clientAuth, async (req, res) => {
-
+router.get("/projects/get-analytics", clientAuth, async (req, res) => {
+    return res.status(200).send("in development")
 })
     module.exports = router;
 

@@ -19,6 +19,7 @@ const { Poll } = require("../models/poll");
 const { ParticipantQuantitativeActivity, validateParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
 const { quantitativeResearchTypes } = require("../utils/quantitativeData");
 const { PollChoice } = require("../models/pollQuestions");
+const { SurveyQuestion } = require("../models/surveyQuestions");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -362,11 +363,43 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
 
 router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, async (req, res) => {
     
+    if (!isMongooseIdValid(req.params.questionnaireId)) return res.status(400).send("Invalid questionnaire id provided");
+    
+    if (!req.body.answers) return res.status(400).send("'answers' required");
+    
+    if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+
+    const existingQuestionnaire = await Questionnaire.findById(req.params.questionnaireId);
+    
+    if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
+
+    const participantAlreadyTookQuestionnaire = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToQuestion: req.params.questionnaireId });
+    
+    if (participantAlreadyTookQuestionnaire) return res.status(409).send("Sorry, you have already taken this questionnaire");
+    
+    
     return res.status(200).send("in development")
 })
 
 router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, res) => {
     
+    if (!isMongooseIdValid(req.params.surveyId)) return res.status(400).send("Invalid survey id provided");
+    
+    if (!req.body.answers) return res.status(400).send("'answers' required");
+    
+    if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+
+    const existingSurvey = await Survey.findById(req.params.surveyId);
+    
+    if (!existingSurvey) return res.status(404).send("Survey not found");
+
+    const participantAlreadyTookSurvey = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToQuestion: req.params.surveyId });
+    
+    if (participantAlreadyTookSurvey) return res.status(409).send("Sorry, you have already taken this survey");
+
+    const surveyQuestions = await SurveyQuestion.find({ surveyId: existingSurvey._id })
+    
+    console.log(surveyQuestions)
     return res.status(200).send("in development")
 })
 

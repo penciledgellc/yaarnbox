@@ -12,18 +12,14 @@ const participantActivitySchema = new Schema({
         enum: ["survey", "questionnaire", "trivia", "poll"],
         required: true,
     },
-    questionText: {
-        type: String,
-    },
+    questions: [],
     refToPoll: {
         type: Schema.Types.ObjectId,
     },
     refToQuestion: {
         type: Schema.Types.ObjectId,
     },
-    answer: {
-        type: String,
-    },
+    answers: [],
     score: {
         type: Number,
     },
@@ -50,8 +46,8 @@ function validateParticipantQuantitativeActivity ({ activity = {}, validateTrivi
     }
     
     schema = Joi.object({
-        questionText: Joi.string().min(3).required(),
-        answer: Joi.string().required(),
+        questions: Joi.array().items(Joi.string()).required(),
+        answers: Joi.array().items(Joi.string()).required(),
         typeOfQuantitativeResearch: Joi.string().valid("survey", "questionnaire", "trivia", "poll").required(),
     });
     
