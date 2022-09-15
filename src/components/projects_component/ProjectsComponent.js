@@ -10,6 +10,8 @@ const ProjectsComponent = ({ data, link, type }) => {
     const handleNav = () => {
         navigate(link);
     }
+    const NumberFormatter = Intl.NumberFormat('en', { notation: 'compact' });
+
     return (
         <div className="PCs_container">
             <div className="PCs_content">
@@ -34,7 +36,7 @@ const ProjectsComponent = ({ data, link, type }) => {
                         </div>
                     </div>
                 }
-                {type!=="user" && <span className="PCs_small">80+ participants</span>}
+                {type!=="user" && <span className="PCs_small">{ NumberFormatter.format(data.participantsCount)}+ participants</span>}
             </div>
         </div>
     )
