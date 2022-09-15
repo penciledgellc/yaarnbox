@@ -17,8 +17,8 @@ const Header = ({ toggleSidebar, full }) => {
         {img: "SW",text:"Did some survey work", when: "yesterday"},
         {img: "RW",text:"Did some research work", when: "yesterday"}
     ]
-    
-    const {userTokenDetailsDispatch} = useContext(UserContext)
+
+    const {userTokenDetailsDispatch} = useContext(UserContext);
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -116,8 +116,16 @@ const Header = ({ toggleSidebar, full }) => {
                         </div>
                         <div className="logout_dropdown">
                             <div className="logout_dropdown_content">
-                                <span className="signed_in">Signed in as</span>
-                            <span className="userName">Osato</span>
+                                <div style={{border: "none"}}
+                                onClick={() => navigate("/dashboard/settings")}
+                                >
+                                     
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" style={{color: "black"}} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-user mb-1 md:my-4 md:mr-2 text-lg w-6 h-6 md:w-6 md:h-6">
+                                    <circle cx="12" cy="7" r="4" className="sc-htoDjs dXGcZC mb-1 md:my-4 md:mr-2 text-lg w-6 h-6 md:w-6 md:h-6"></circle>
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" className="sc-gzVnrw iLnVEa mb-1 md:my-4 md:mr-2 text-lg w-6 h-6 md:w-6 md:h-6"></path>
+                                </svg>
+                                <span>Account Settings</span>
+                                </div>
                             <div onClick={handleLogout}>
                             {/* style="enable-background:new 0 0 384.971 384.971;" */}
                             <svg version="1.1" id="Capa_1" fill="black" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"

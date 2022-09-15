@@ -12,11 +12,11 @@ import { ProjectsContextProvider } from "./context/ProjectsContext";
 import VideoConferencing from "./pages/dashboard/videoConferencing/VC";
 import { MeetingContext } from "./context/MeetContext";
 import { connectWithSocketIOServer } from "./utils/wss";
-import HomePage from "./pages/HomePage";
+// import HomePage from "./pages/HomePage";
 import { UserContext } from "./context/UserContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
-import Signin from "./pages/signin/signin";
+// import Signin from "./pages/signin/signin";
 
 function App() {
 // const {meetDispatch,meet} = useContext(MeetingContext);
@@ -30,11 +30,11 @@ connectWithSocketIOServer(user)
     <BrowserRouter>
       <ToastContainer />
       <Routes>
-      <Route path="/" element={<HomePage/>}/>
+      {/* <Route path="/" element={<HomePage/>}/> */}
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/*" element={<LandingPage />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/dashboard/*" element={ 
           <ProjectsContextProvider>
             <Dashboard />

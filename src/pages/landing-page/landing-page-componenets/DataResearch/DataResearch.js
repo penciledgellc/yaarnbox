@@ -14,10 +14,10 @@ const DataResearch = () => {
             <div className="LP_DR_content">
                 <span className="LP_heading" style={{textAlign: "center"}}>Data research made easy</span>
                 <div className="LP_DR_lists">
-                    <div className="LP_DR_img">
+                    <div className="LP_DR_img" id="LP_DR_2">
                         <img src={illustrate} />
                     </div>
-                    <div>
+                    <div id="LP_DR_1">
                         <div className="LP_DR_txt">
                             <span className="LP_small_thick">ALL IN ONE PLATFORM</span>
                             <span className="LP_med_thick">
@@ -33,7 +33,7 @@ const DataResearch = () => {
                             </span>
                         </div>
                     </div>
-                    <div id="data_mining">
+                    <div id="LP_DR_3">
                         <div className="LP_DR_txt">
                             <span className="LP_small_thick">DATA MINING</span>
                             <span className="LP_med_thick">Analyze & Visualize data</span>
@@ -53,15 +53,15 @@ const DataResearch = () => {
                             </div> */}
                         </div>
                     </div>
-                    <div className="LP_DR_img" id="sec_img">
+                    <div className="LP_DR_img" id="LP_DR_4">
                         <img src={cards} />
                     </div>
                     {/* added */}
-                    <div className="LP_DR_img">
+                    <div className="LP_DR_img" id="LP_DR_6">
                         <img src={illustrate} />
                     </div>
                     <div>
-                        <div className="LP_DR_txt">
+                        <div className="LP_DR_txt" id="LP_DR_5">
                             <span className="LP_small_thick">REPORTING</span>
                             <span className="LP_med_thick">Gain Insight</span>
                             <span className="LP_small_thin">

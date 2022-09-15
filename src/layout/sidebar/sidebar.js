@@ -10,11 +10,16 @@ const Sidebar = ({ full }) => {
     const path = window.location.pathname;
     const navigate = useNavigate();
     // const [isMobile, setIsMobile] = useState(false);
-    const workspace = ["My Researches", "My Projects", "My Progress"];
-    const handleRoute = (val) => {
-        if (val === "My Projects") navigate("/dashboard/projects")
-        return;
-    }
+    const workspace = [
+        {
+            text: "Create Project",
+            link: "/dashboard/projects/create"
+        }
+    ];
+    // const handleRoute = (val) => {
+    //     if (val === "My Projects") navigate("/dashboard/projects")
+    //     return;
+    // }
 
     const checkRoute = (index, val) => {
         if(index===0) return path === val;
@@ -27,7 +32,7 @@ const Sidebar = ({ full }) => {
                 <div className="sidebar_workspace">
                     <span 
                     onClick={() => setDropdown(!dropdown)}>
-                        {full ? "My Workspace" : ""}
+                        {full ? "Create" : ""}
                         {full && 
                             <svg width="20px" height="20px" viewBox="0 0 24 24" 
                             style={{transform: !dropdown?"rotate(0deg)":"rotate(180deg)"}}
@@ -43,8 +48,8 @@ const Sidebar = ({ full }) => {
                             <div className="workspace_dropdown_content">
                                 {workspace.map((val, idx) => (
                                     <div className="workspace_dropdown_span" 
-                                    key={idx} onClick={() => handleRoute(val)}>
-                                        {val}
+                                    key={`workspace-${idx}`} onClick={() => navigate(val.link)}>
+                                        {val.text}
                                     </div>
                                 ))}
                             </div>

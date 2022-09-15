@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React from "react";
 import "./landingpage.css";
 import "../LandingPage.css";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/yaarnbox-dark.png";
 
 const Navbar = ({ full, toggleNav }) => {
-    const [products, setProducts] = useState(false);
+    // const [products, setProducts] = useState(false);
     const list = [
         "Survey & Polls",
         "Focus group sessions",
@@ -56,11 +56,9 @@ const Navbar = ({ full, toggleNav }) => {
                 {/* <div className="LP_Nav_trans"> */}
                 <div className="LP_links">
                     <div className="LP_link" id="products-id">
-                        <span
-                        onClick={() => setProducts(!products)}>
+                        <span>
                             Products
                             <svg width="15px" height="15px" viewBox="0 0 24 24" 
-                            style={{transform: !products?"rotate(0deg)":"rotate(180deg)"}}
                             xmlns="http://www.w3.org/2000/svg">
                                 <rect x="0" fill="none" width="14" height="14"/>
                                 <g><path d="M7 10l5 5 5-5"/></g>
@@ -76,7 +74,7 @@ const Navbar = ({ full, toggleNav }) => {
                     <div className="LP_link" onClick={() => scrollToDiv("data-research")}>
                         <span>Features</span>
                     </div>
-                    <div className="LP_link">
+                    <div className="LP_link" onClick={() => scrollToDiv("pricing")}>
                         <span>Pricing</span>
                     </div>
                     <div className="LP_link" onClick={() => scrollToDiv("easy-flow")}>
