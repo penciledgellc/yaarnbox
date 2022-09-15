@@ -42,20 +42,20 @@ const Participants = ({ changeToggled, toggleContent }) => {
                             <li className="a_participant" key={idx}>
                                 <div className="participant_div">
                                     <div className="participant_dets">
-                                        <img src={val.img} />
+                                    {val.image?<img src={val.image} />:<i class="fa fa-user" aria-hidden="true"></i>}
                                         <span>{val?.user?.name}</span>
                                     </div>
                                     {/* <div className="participant_mode">
                                         <div className="participant_microphone">
-                                            {muteMic ? 
+                                            {val.isMute ? 
                                                 SVGs.microphoneRedSlash :
                                                 SVGs.microphoneBlue
                                             }
                                         </div>
                                         <div className="participant_video">
-                                            {muteCamera ?
-                                                SVGs.videoRedSlash:
-                                                SVGs.videoBlue 
+                                            {val.videoOn ?
+                                                SVGs.videoBlue :
+                                                SVGs.videoRedSlash
                                             }
                                         </div>
                                     </div> */}

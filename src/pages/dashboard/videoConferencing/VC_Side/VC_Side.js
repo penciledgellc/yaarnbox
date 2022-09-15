@@ -3,7 +3,7 @@ import Chat from "./Chats/Chat";
 import Participants from "./Participants/Participants";
 import "./VC_Side.css";
 
-const VCSide = ({showSide, hideSideView }) => {
+const VCSide = ({ participants, participantsMessages, showSide, hideSideView }) => {
 
     const [toggleContent, setToggledContent] = useState({
         participants: true,

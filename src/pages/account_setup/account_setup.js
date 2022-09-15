@@ -21,8 +21,9 @@ const navigate = useNavigate();
 
 
     useEffect(()=>{
-if(userTokenDetails?.accountType==="participant"|| !userTokenDetails?.accountType) return navigate("/login")
+if(!userTokenDetails?.accountType) return navigate("/login")
 else if(userTokenDetails?.accountType==="client") return navigate("/dashboard")
+else if(userTokenDetails?.accountType==="participant") return navigate("/user-dashboard")
     },[userTokenDetails?.token&&userTokenDetails?.token])
     const [info,setInfo] = useState({
         companyName:"",
@@ -174,7 +175,7 @@ else if(userTokenDetails?.accountType==="client") return navigate("/dashboard")
                             </div>
                         </div>
                         <div className="account_setup_button">
-                            <input type="submit" title="Finish" />
+                            <input type="submit" title="Finish" value={"Finish"} />
                         </div>
                     </form>
                 </div>

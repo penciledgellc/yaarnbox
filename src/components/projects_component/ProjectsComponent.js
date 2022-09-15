@@ -8,7 +8,8 @@ const ProjectsComponent = ({ data, link, type }) => {
  
     const navigate = useNavigate();
     const handleNav = () => {
-        navigate(link, { state: { currentProject: data }});
+        console.log(link)
+        navigate(link);
     }
     return (
         <div className="PCs_container">

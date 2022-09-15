@@ -1,17 +1,42 @@
 import React, { useContext, useEffect, useState } from "react";
 import "./qualView.css";
-import { useLocation, useNavigate } from "react-router-dom";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useProjectsContext } from "../../../../context/ProjectsContext";
+import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
+import { getAllProjects } from "../../../../services/userService";
+import { toast } from "react-toastify";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import { MeetingContext,meetActions } from "../../../../context/MeetContext";
 import { checkRoom } from "../../../../services/userService";
-import { UserContext } from "../../../../context/UserContext";
 import { useDispatch } from "react-redux";
 import { setIsRoomHost } from "../../../../store/meeting";
 
 const QualView = () => {
-    const location = useLocation();
+    const [params, setParams] = useSearchParams();
     const navigate = useNavigate();
     const [currentData, setCurrentData] = useState({});
+    const { projects, setProjects } = useProjectsContext();
+    const [ dataLoading, setDataLoading ] = useState(false);
+    
+    useEffect(() => {
+        if (projects.length > 1) return
+        
+        setDataLoading(true);
+
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return setDataLoading(false);
+
+        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : "").then(res => {
+            setProjects(res.data);
+            setDataLoading(false);
+        }).catch(err => {
+            console.log(err);
+            toast.error(err.response.data ? err.response.data : err.message);
+            setDataLoading(false);
+        })
+
+    }, [])
     const {userTokenDetails} = useContext(UserContext)
     const [room,setRoom] = useState({
         _id:""
@@ -20,20 +45,25 @@ const [roomId,setRoomId] = useState('')
 const dispatch = useDispatch()
 
     useEffect(() => {
-        if ((!location.state) || (!location.state.currentProject)) return navigate("/dashboard/projects");
+        const currentProjectId = params.get('id');
+        
+        if (!currentProjectId) return;
+        const foundProject = projects.find(project => project._id === currentProjectId);
 
-        setCurrentData(location.state.currentProject);
-        console.log(location.state)
+        if (!foundProject) return;
+        
+        setCurrentData(foundProject);
+        console.log(foundProject)
 
         if(userTokenDetails?.token){
-            checkRoom(location.state.currentProject._id,userTokenDetails?.token).then(res=>{
+            checkRoom(foundProject._id,userTokenDetails?.token).then(res=>{
                 console.log(res)
                 setRoom(res.data)
             }).catch(err=>{
                 console.log(err)
             })
         }
-    }, [location]);
+    }, [params, projects]);
 
     function handleStartSession() {
     //     meetDispatch({
@@ -54,7 +84,6 @@ return navigate("/dashboard/projects/meeting",{state:{
     //         payload:true
     //     }) 
     // }
-
 
     return (
         <div className="qualview">
@@ -105,7 +134,7 @@ return navigate("/dashboard/projects/meeting",{state:{
                                                  Start Session Now</div>}
 
                                                  {room._id&&
-                                                 <button className="roomId-join-btn" onClick={handleStartSession}>Join Room</button>
+                                                 <button className="session_button" onClick={handleStartSession}>Join Room</button>
                                                  }
                                                  
                                             </div>

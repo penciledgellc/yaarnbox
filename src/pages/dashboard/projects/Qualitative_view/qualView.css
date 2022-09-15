@@ -168,26 +168,6 @@
         font-size: 16px;
     }
 }
-
-
-input.input-roomId{
-    width: 280px;
-    height: 40px;
-    border-radius: 10px;
-    border: 1px solid #D9D9D9;    
-}
-
-button.roomId-join-btn{
-    width: 280px;
-    margin-top: 10px;
-    height: 40px;
-    border-radius: 10px;
-    border: none;
-    outline: none;
-    background-color: #0076F7;
-    color: white;
-    font-family: inherit;
-}
 @media screen and (max-width: 500px) {
     .qualview_content > h1 {
         font-size: 25px;

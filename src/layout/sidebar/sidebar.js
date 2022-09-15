@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import "./sidebar.css";
 import { Link, useNavigate } from "react-router-dom";
-import Data from "./sidebarData";
+import clientData from "./sidebarClientData";
+import participantData from "./sidebarParticipantData";
+import { UserContext } from "../../context/UserContext";
 
 const Sidebar = ({ full }) => {
 
@@ -25,6 +27,9 @@ const Sidebar = ({ full }) => {
         if(index===0) return path === val;
         else return path.includes(val);
     }
+
+
+    const data = userTokenDetails?.accountType==="client"?clientData:participantData;
 
     return (
         <div className={full ? "sidebar_full" : "sidebar"}>
@@ -58,7 +63,7 @@ const Sidebar = ({ full }) => {
                 </div>
                 
                 <ul className="sidebar_routes">
-                    {Data.map((val, idx) => (
+                    {data.map((val, idx) => (
                         <li key={idx}>
                             <Link to={val.link} 
                             className={full ? "sidebar_route_full" : "sidebar_route"}

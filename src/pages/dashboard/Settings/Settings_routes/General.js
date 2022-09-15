@@ -1,9 +1,13 @@
 import React, { useState } from "react";
+import { useContext } from "react";
 import Button from "../../../../components/Button/Button";
+import { UserContext } from "../../../../context/UserContext";
+import { editUserImage } from "../../../../services/userService";
 import "./Settings_routes.css";
 
 const General = () => {
 
+    const {userTokenDetails,user} = useContext(UserContext)
     const [image, setImage] = useState(null);
     const [settingsData, setSettingsData] = useState({});
     const [selected, setSelected] = useState("general");
@@ -23,7 +27,17 @@ const General = () => {
         const img = e.target.files[0];
         setImage(img)
         handleChange("profile_pic", img)
-    }
+        if(userTokenDetails?.token){
+            const formData = new FormData()
+            formData.append('image',img) 
+        editUserImage(userTokenDetails.token,
+            userTokenDetails.accountType,formData).then(res=>{
+                console.log(user)
+            }).catch(err=>{
+                console.log(err)
+            })
+    }}
+
 
     return (
         <div className="General">

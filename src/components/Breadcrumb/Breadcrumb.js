@@ -6,9 +6,9 @@ const Breadcrumb = ({ clicked }) => {
 
     const navigate = useNavigate();
     const handleBreadcrumbRoute = (val) => {
-        if(val == "home") navigate("/dashboard/");
-        else if(val == "projects") navigate("/dashboard/projects/");
-        else navigate("/dashboard/projects/create/")
+        if(val == "home") navigate("/client/dashboard/");
+        else if(val == "projects") navigate("/client/dashboard/projects/");
+        else navigate("/client/dashboard/projects/create/")
     }
 
     return (

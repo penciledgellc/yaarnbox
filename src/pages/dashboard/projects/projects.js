@@ -21,7 +21,7 @@ const Projects = ({ full }) => {
 
     useEffect(() => {
 
-        if (location.pathname === "/dashboard/projects" || location.pathname === "/dashboard/projects/") return setViewProgress(false);
+        if (location.pathname === "/client/dashboard/projects" || location.pathname === "/client/dashboard/projects/") return setViewProgress(false);
 
         setViewProgress(true);
 

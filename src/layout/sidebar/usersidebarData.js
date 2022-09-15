@@ -26,7 +26,7 @@ const Data = [
         // img2: icons["wallet"]["inactive"]
     },
     {
-        text: "Settings", link: "#",
+        text: "Settings", link: "/user-dashboard/settings",
         img: settings,
         // img1: icons["settings"]["active"],
         // img2: icons["settings"]["inactive"]

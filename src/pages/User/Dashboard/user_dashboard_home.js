@@ -1,11 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "./user_dashboard_home.css";
 import manSearching from "../../../assets/man_and_woman.png";
 import "../Index.css";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import ProjectsComponent from "../../../components/projects_component/ProjectsComponent";
 import LineChart from "../../../components/LineChart";
+import { useContext } from "react";
+import { UserContext, yaarnBoxMaxToken } from "../../../context/UserContext";
+import { getAllProjects, participantJoinProject } from "../../../services/userService";
+import { useProjectsContext } from "../../../context/ProjectsContext";
 import data from "../Research/ViewResearch/data"
+import { useState } from "react";
+import { toast } from "react-toastify";
+import { LoadingSpinner } from "../../../components/LoadingSpinner/Spinner";
 
 const UserDashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -17,30 +24,72 @@ const UserDashboardHome = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
+    const { user, userTokenDetails } = useContext(UserContext);
+    const { projects, setProjects } = useProjectsContext();
+    const [ loading, setLoading ] = useState(false);
     const Data = data.slice(0, 6);
+    const { projectId } = useParams();
     
     const Bardata = {
         labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
         data: [18,22,16,24,2,12,17,3,5,10,8,9],
         label: "Earnings"
     }
+
+    useEffect(() => {
+        if (!projectId) return
+        
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return;
+
+        participantJoinProject(token, projectId).then(res => {
+            toast.success("Successfully joined project!");
+            setProjects(prevProjects => { return [ res.data, ...prevProjects ]});
+        }).catch(err => {
+            console.log(err)
+            setLoading(false);
+            toast.error(err.response.data ? err.response.data : err.message);
+        });
+        
+    }, [])
+
+    useEffect(() => {
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+
+        if (!token) return;
+
+        setLoading(true);
+
+        getAllProjects(token, userTokenDetails.accountType === "participant" ? "participants" : "").then(res => {
+            setProjects(res.data);
+            setLoading(false);
+        }).catch(err => {
+            console.log(err)
+            setLoading(false);
+            toast.error(err.response.data ? err.response.data : err.message);
+        })
+    }, [])
+
     return (
         <div className={full ? "user_dash_home" : "user_dash_home_full"}>
             <div className="user_dash_home_wrapper">
                 <div className="user_dash_home_content">
-                    <h1>Hi, Ibukun 👋🏼</h1>
+                    <h1>Hi, {user.user?user.user.name:""} 👋🏼</h1>
                     <span className="big" style={{marginTop: "15px", color: "#8E8E8E"}}>
                         Good {greeting}, Welcome to Yaarnbox Max
                     </span>
                     <div className="user_dash_home_nocontent">
                         <div className="user_dash_main_contents">
-                            {!Data && 
+                            {
+                                loading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                                
+                                projects.length === 0 ?
                                 <div className="home_nocontent">
                                     <img src={manSearching} />
                                     <span>No Research</span>
-                                </div>
-                            }
-                            {Data && 
+                                </div> :
+
+                                projects.length > 0 && 
                                 <div className="user_dash_home_withcontents">
                                     <div className="withcontents_top">
                                         <span className="big">My Research invitations</span>
@@ -49,11 +98,12 @@ const UserDashboardHome = ({ full }) => {
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
-                                            {Data.map((val, idx) => (
+                                            {projects.slice(0, 6).map((val, idx) => (
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                     data={val} type={"user"} 
-                                                    link={`/user-dashboard/research/${val.research_type}`}
+                                                    link={`/user-dashboard/research/${val.researchType==="quantitative"?`participate/?id=${val._id}&projectId=${val.project}`:
+                                                    `join-meeting?meetId=${val.room}`}`}
                                                     />
                                                 </li>
                                             ))}
@@ -64,7 +114,7 @@ const UserDashboardHome = ({ full }) => {
                             }
                         </div>
                         <div className="user_dash_main_contents">
-                            {Data && 
+                            {projects && 
                                 <div className="user_dash_home_charts">
                                     <div className="user_dash_home_charts_top">
                                         <span className="big">My Earning</span>

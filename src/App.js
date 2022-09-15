@@ -16,7 +16,13 @@ import { connectWithSocketIOServer } from "./utils/wss";
 import { UserContext } from "./context/UserContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
-// import Signin from "./pages/signin/signin";
+import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
+import Signin from "./pages/signin/signin";
+import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
+import ClientProjects from "./pages/dashboard/client/projects/projects";
+import ClientSettings from "./pages/dashboard/client/settings/Settings";
+import ClientAnalytics from "./pages/dashboard/client/analytics/Analytics";
+
 
 function App() {
 // const {meetDispatch,meet} = useContext(MeetingContext);
@@ -37,11 +43,11 @@ connectWithSocketIOServer(user)
         <Route path="/" element={<LandingPage />} />
         <Route path="/dashboard/*" element={ 
           <ProjectsContextProvider>
-            <Dashboard />
+            <UserDashboard />
           </ProjectsContextProvider>
         } />
-        <Route path="/user-dashboard/*" element={<UserDashboard />} />
         <Route path="/account_setup" element={<AccountSetup />} />
+        <Route path="/participant-setup" element={<ParticipantAccountSetup />} />
         <Route path="/verify-account" element={<EmailVerify />}>
           <Route path=":verificationCode" element={<EmailVerify />} />
         </Route>
@@ -49,9 +55,28 @@ connectWithSocketIOServer(user)
         <Route path="/workspace_setup" element={<WorkspaceSetup />} />
         {/* <Route path="/meeting" element={
             <VideoConferencing />
-        } /> */}
-        <Route path="/join-meeting" element={<VideoConferencing/>}/>
+        } />
+        {/* <Route path="/join-meeting" element={<VideoConferencing/>}/> */}
+
+         {/* routes for clients */}
+<Route path="/client/dashboard" element={
+  <ProjectsContextProvider>
+<DashboardHome/>
+  </ProjectsContextProvider>
+}/>
+<Route path="/client/dashboard/projects/*" element={
+  <ProjectsContextProvider>
+<ClientProjects/>
+  </ProjectsContextProvider>
+}/>
+
+<Route path="/client/dashboard/settings/*" element={<ClientSettings/>}/>
+<Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} />
+{/* end */}
       </Routes>
+
+
+   
     </BrowserRouter>
   );
 }

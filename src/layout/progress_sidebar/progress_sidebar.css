@@ -17,6 +17,9 @@
     position: relative;
     /* font-family: 'Fira Sans'; */
 }
+.PS_in.inactive, .PS_out.inactive {
+    display: none;
+}
 .PS_in .PS_wrapper,
 .PS_out .PS_wrapper {
     width: 80%;

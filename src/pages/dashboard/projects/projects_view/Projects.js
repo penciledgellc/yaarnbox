@@ -9,10 +9,11 @@ import 'slick-carousel/slick/slick-theme.css';
 import data from "./data.js";
 import Toggle from "../../../../components/Toggle/Toggle";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
-import { yaarnBoxMaxToken } from "../../../../context/UserContext";
+import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { getAllProjects } from "../../../../services/userService";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import { toast } from "react-toastify";
+import { useContext } from "react";
 
 const ProjectsView = ({ viewProgress }) => {
 
@@ -48,7 +49,7 @@ const ProjectsView = ({ viewProgress }) => {
     const projectsdropdowns = ["All", "Ongoing", "Completed"];
     const handleFilter = (value) => {
         if(value == "All") {
-            setCurrentData(projects);
+            setCurrentData(breakDown(projects));
         }
         else {
             const update = projects.filter(val => val.type == value);
@@ -66,6 +67,7 @@ const ProjectsView = ({ viewProgress }) => {
         adaptiveHeight: true
     }
     const [dataLoading, setDataLoading] = useState(false);
+    const { userTokenDetails } = useContext(UserContext);
 
     useEffect(() => {
         if (projects.length > 1) return setCurrentData(breakDown(projects));
@@ -75,7 +77,7 @@ const ProjectsView = ({ viewProgress }) => {
 
         if (!token) return setDataLoading(false);
 
-        getAllProjects(token).then(res => {
+        getAllProjects(token, "clients").then(res => {
             setProjects(res.data);
             setCurrentData(breakDown(res.data));
             setDataLoading(false);
@@ -100,6 +102,7 @@ const ProjectsView = ({ viewProgress }) => {
                     <div className="projects_views">
                         {
                             dataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                            <>
                             <div className="projects_views_content">
                                 <div className="PV_top">
                                     <div className="PV_top_left" 
@@ -143,7 +146,7 @@ const ProjectsView = ({ viewProgress }) => {
                                                 {Val.map((val, idx) => (
                                                     <li className="Projects_list" key={idx}>
                                                         <ProjectsComponent data={val} 
-                                                        link={val.researchType === "quantitative" ? "/dashboard/projects/quantitative-research" : "/dashboard/projects/qualitative-research"} />
+                                                        link={`/dashboard/projects/${val.researchType}-view/?id=${val._id}`} />
                                                     </li>
                                                 ))}
                                             </ul>
@@ -151,6 +154,7 @@ const ProjectsView = ({ viewProgress }) => {
                                     </Slider> 
                                 </div>
                             </div>
+                            </>
                         }
                     </div>
                     <div className="my_pagination">

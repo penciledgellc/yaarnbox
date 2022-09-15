@@ -1,6 +1,5 @@
 import React,{useContext, useEffect} from "react";
 import "./dashboard_home.css";
-import { Link } from "react-router-dom";
 import manSearching from "../../../assets/searching.png";
 import "../dashboard.css";
 import { UserContext, yaarnBoxMaxToken } from "../../../context/UserContext";
@@ -9,6 +8,8 @@ import BarChart from "../../../components/BarChart";
 import DoughnutChart from "../../../components/Doughnuts";
 import { useProjectsContext } from "../../../context/ProjectsContext";
 import { getAllProjects } from "../../../services/userService";
+import { Link } from "react-router-dom";
+import data from "../projects/projects_view/data";
 
 const DashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -20,7 +21,7 @@ const DashboardHome = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
-    const {user} = useContext(UserContext)
+    const {user, userTokenDetails} = useContext(UserContext)
     const { projects, setProjects } = useProjectsContext();
 
     // const Data = [
@@ -37,6 +38,7 @@ const DashboardHome = ({ full }) => {
     //         desc: "This research is for qualitative analysis of both brand..."
     //     }
     // ];
+    const Data = data.slice(0, 6);
     const Doughnutdata = {
         labels: ["Dano", "Peak", "Others"],
         data: [5, 12, 19],
@@ -52,8 +54,8 @@ const DashboardHome = ({ full }) => {
         const token = localStorage.getItem(yaarnBoxMaxToken);
 
         if (!token) return;
-        
-        getAllProjects(token).then(res => {
+
+        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : "").then(res => {
             setProjects(res.data);
         }).catch(err => {
             console.log(err)
@@ -80,14 +82,20 @@ const DashboardHome = ({ full }) => {
                                 <div className="dash_home_withcontents">
                                     <div className="withcontents_top">
                                         <span className="big">My Research</span>
-                                        <Link to={'/dashboard/projects'} className="light_thin">See all</Link>
+                                        <Link to="projects" className="light_thin"
+                                        style={{textDecoration: "none"}}>
+                                            See all
+                                        </Link>
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
-                                            {projects.map((val, idx) => (
+                                            {projects.slice(0, 6).map((val, idx) => (
                                                 <>
                                                 <li key={idx}>
-                                                    <ProjectsComponent data={val} link={`/dashboard/projects/${val.researchType}-research`} />
+                                                    <ProjectsComponent 
+                                                        data={val}
+                                                        link={`/dashboard/projects/${val.researchType}-view/?id=${val._id}`}
+                                                    />
                                                 </li>
                                                 </>
                                             ))}

@@ -53,11 +53,10 @@ const Chat = ({ Groupmessages, changeToggled, toggleContent }) => {
             <div className="Chats_type"
             style={{height: showChat?"calc(100% - 61px)":"0px"}}>
                 {chatSelect=="Group" ?
-                    <Groupchat/> : 
-                    <PrivateChartMain/>
+                    <Groupchat Groupmessages={Groupmessages}/> :
+                    <PrivateChartMain participants={participants} />
                 }
             </div>
-
         </div>
     )
 }

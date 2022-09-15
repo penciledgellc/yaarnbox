@@ -4,9 +4,10 @@ import ParticipateResearch from "./Participate/researchParticipate";
 import JoinMeeting from "./JoinMeeting/joinMeeting";
 // import "../dashboard.css";
 import "./Research.css";
-import VC from "./videoConferencing/VC";
+import VC from "../../dashboard/videoConferencing/VC";
 // import ResearchParticipate from "./ResearchHome/ResearchParticipate";
 import ResearchView from "./ViewResearch/viewResearch";
+import JoinMeeting from "../join-meeting/joinMeeting"
 // import Views from "./View/View";
 
 
@@ -26,12 +27,13 @@ const Research = ({ full }) => {
                             element={<ParticipateResearch />} 
                         />
                         <Route 
-                            path="/qualitative" 
-                            element={<JoinMeeting />} 
-                        />
-                        <Route 
                             path="/meeting" 
                             element={<VC />} 
+                        />
+
+                        <Route
+                            path="/join-meeting"
+                            element={<JoinMeeting/>}
                         />
                     </Routes>
                 {/* </div>

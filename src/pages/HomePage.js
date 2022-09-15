@@ -6,6 +6,7 @@ import { meetActions, MeetingContext } from '../context/MeetContext';
 import { UserContext } from '../context/UserContext';
 import { joinRoomMeeting } from '../services/userService';
 import { setIsRoomHost, setRoomId } from '../store/meeting';
+import SVGs from '../assets/SVGs'; 
 
 const HomePage = () => {
     const {userTokenDetails} = useContext(UserContext)
@@ -41,6 +42,8 @@ return toast.error(err.response.data)
                 onChange={(e)=>setMeetId(e.target.value)}/>
                <button onClick={()=>navigateUser()}>Join Meeting</button> 
             </>}
+
+            <div>{SVGs.svg_2}</div>
         </> 
     );
 }
