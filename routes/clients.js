@@ -601,7 +601,12 @@ if(email){
 const project = await Project.findById(req.params.projectId);
 if(project) {
     const room = await Room.findOne({project:req.params.projectId})
- if(room) return res.status(200).send(room)
+    if(room){
+ const participant = await RoomParticipant.findOne({room:room._id})
+ console.log(participant)
+ if(participant) return res.status(200).send(participant)
+ else return;
+}
  else return;
 }else{
     return res.status(404).send('Project not found!');

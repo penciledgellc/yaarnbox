@@ -6,7 +6,8 @@ const { v4: uuidv4 } = require("uuid");
 const { isUserAllowed } = require("../utils/user");
 const DirectMessage = require("../models/directMessage"); 
 const RoomParticipant = require("../models/roomParticipants");
-const GroupMessage = require("../models/groupMessage")
+const GroupMessage = require("../models/groupMessage");
+const { ParticipantProjects } = require("../models/participantProjects");
 
 module.exports = async function(io,rooms,connectedUsers){
   // const rooms = await Room.find({})
@@ -34,10 +35,11 @@ if(!client) socket.emit("server-message",userAllowed.message)
 const checksRoom = await Room.findOne({project:projectId})
 console.log(checksRoom)
 if(!checksRoom){
+  console.log("false was called")
 const room = await new Room({owner:userId,title,dateCreated:Date.now(),project:projectId}).save()
 console.log("room-->",room)
 
-const roomParticipant = await new RoomParticipants({room:room._id,userId,
+const roomParticipant = await new RoomParticipants({room:room._id,
   user:userAllowed.user._id,
   image:client.image_url,
   isRoomHost:true,socketId:socket.id,connected:true}).save()
@@ -61,14 +63,28 @@ const roomParticipants = await RoomParticipants.find({room:room._id,connected:tr
   socket.emit("room-update", { connectedUsers: roomParticipants });
 }else{
 
-  
-  const user = await RoomParticipants.findOneAndUpdate({user:userId,room:checksRoom._id},{
-    connected:true,
-    socketId:socket.id,
-    image:client.image_url,
-   },{new:true})
-   console.log(user)
-   console.log(checksRoom._id)
+  console.log("true was called")
+  // const user = await RoomParticipants.findOneAndUpdate({user:userId,room:checksRoom._id},{
+  //   connected:true,
+  //   socketId:socket.id,
+  //   image:client.image_url,
+  //  },{new:true})
+  //  console.log(user)
+  //  console.log(checksRoom._id)
+
+  const user = await RoomParticipants.findOne({user:userId,room:checksRoom._id})
+   
+   if(user){
+    user.connected=true;
+    user.socketId=socket.id;
+   user.image=client.image_url;
+   await user.save()
+   }else{
+    await new RoomParticipants({room:checksRoom._id,
+      user:userAllowed.user._id,
+      image:client.image_url,
+      isRoomHost:true,socketId:socket.id,connected:true}).save()
+   }
 
   const roomParticipants = await RoomParticipants.find({room:checksRoom._id,connected:true}).populate("user",["name"])
    // join socket.io room
@@ -94,11 +110,22 @@ const participant = await Participant.findOne({user:userId})
 if(!participant) io.to(socket.id).emit("server-message", "User not found");
 
 const roomParticipant = await RoomParticipants.findOne({user:userId,room:roomId})
+const room = await Room.findById(roomId).populate("owner",["name"]).populate("project",["goal"])
+
 
 if(roomParticipant){
   await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
 }else{
   await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true,image:participant.image_url}).save()
+  await new ParticipantProjects({
+    room:roomId,
+    participant:participant._id,
+    title:room.title,
+    goal:room.project.goal,
+    project:room.project._id,
+    researchType:"qualitative",
+    room:roomId,
+  }).save()
 }
 
 const roomParticipants  = await RoomParticipants.find({room:roomId,connected:true}).populate("user",["name"])
@@ -123,7 +150,7 @@ const roomParticipants  = await RoomParticipants.find({room:roomId,connected:tru
 
   io.to(parsedRoomId).emit("room-update", { connectedUsers: roomParticipants });
 
-  const room = await Room.findById(roomId).populate("owner",["name"])
+
   console.log("room->",room)
 
    io.to(parsedRoomId).emit("room-id", { roomId, title:room.title, moderator:room.owner?.name});

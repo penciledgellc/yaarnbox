@@ -4,7 +4,7 @@ const RoomParticipant = new mongoose.model('room-participant',{
     room:{
         required:true,
         type:mongoose.Types.ObjectId,
-        ref:"meeting"
+        ref:"room"
     },
     user:{
         required:true,

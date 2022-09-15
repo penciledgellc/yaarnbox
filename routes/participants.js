@@ -15,6 +15,7 @@ const { default: mongoose } = require("mongoose");
 const { Survey } = require("../models/survey");
 const { Questionnaire } = require("../models/questionnaire");
 const { Trivia } = require("../models/trivia");
+//const Room = require("../models/room")
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -160,7 +161,8 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
 })
 
 router.get("/all-projects", participantAuth, async(req, res) => {
-    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user.user._id }).sort({ createdAt: 'desc' });
+    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user._id }).sort({ createdAt: 'desc' });
+
     return res.status(200).send(projectsForParticipant);
 })
 
@@ -278,4 +280,11 @@ router.post("/projects/:projectId/submit-response", participantAuth, async (req,
     return res.status(200).send("in development")
 })
 
+
+router.get("/get-room-details/:roomId",participantAuth,async(req,res)=>{
+    const room = await Room.findById(req.params.roomId).populate("project");
+
+    if(room)  return res.status(200).send(room)
+    else return res.status(400).send("Room not found!")
+})
 module.exports = router;
