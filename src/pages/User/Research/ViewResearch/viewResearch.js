@@ -119,7 +119,7 @@ const ResearchView = () => {
                                                     <ProjectsComponent 
                                                         data={val} 
                                                         type={"user"}
-                                                        link={`/user-dashboard/research/${val.research_type==="quantitative"?"participate":"video-conference"}`}
+                                                        link={`/user-dashboard/research/${val.research_type}`}
                                                     />
                                                 </li>
                                             ))}

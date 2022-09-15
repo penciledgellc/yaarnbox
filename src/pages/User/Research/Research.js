@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import ParticipateResearch from "./Participate/researchParticipate";
+import JoinMeeting from "./JoinMeeting/joinMeeting";
 // import "../dashboard.css";
 import "./Research.css";
 import VC from "./videoConferencing/VC";
@@ -21,11 +22,15 @@ const Research = ({ full }) => {
                             element={<ResearchView />} 
                         />
                         <Route 
-                            path="/participate" 
+                            path="/quantitative" 
                             element={<ParticipateResearch />} 
                         />
                         <Route 
-                            path="/video-conference" 
+                            path="/qualitative" 
+                            element={<JoinMeeting />} 
+                        />
+                        <Route 
+                            path="/meeting" 
                             element={<VC />} 
                         />
                     </Routes>

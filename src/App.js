@@ -47,9 +47,9 @@ connectWithSocketIOServer(user)
         </Route>
         <Route path="/email" element={<EmailVerify />} />
         <Route path="/workspace_setup" element={<WorkspaceSetup />} />
-        <Route path="/meeting" element={
+        {/* <Route path="/meeting" element={
             <VideoConferencing />
-        } />
+        } /> */}
         <Route path="/join-meeting" element={<VideoConferencing/>}/>
       </Routes>
     </BrowserRouter>

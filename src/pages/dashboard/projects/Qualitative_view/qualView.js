@@ -1,8 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import "./qualView.css";
-import { useNavigate } from "react-router-dom";
-import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 import { useLocation, useNavigate } from "react-router-dom";
+import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 import { MeetingContext,meetActions } from "../../../../context/MeetContext";
 import { checkRoom } from "../../../../services/userService";
 import { UserContext } from "../../../../context/UserContext";
@@ -43,7 +42,7 @@ const dispatch = useDispatch()
     // }) 
     dispatch(setIsRoomHost(true))
 
-return navigate("/meeting",{state:{
+return navigate("/dashboard/projects/meeting",{state:{
     projectId:currentData._id,
     title:currentData.title,
 }})

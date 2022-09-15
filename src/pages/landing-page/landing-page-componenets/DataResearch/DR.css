@@ -70,6 +70,12 @@ div .LP_DR_txt {
         line-height: 4rem;
     }
 }
+@media screen and (max-width: 900px) {
+    .LP_DR_img img {
+        width: 350px;
+        object-fit: contain;
+    }
+}
 @media screen and (max-width: 770px) {
     .LP_DR_txt .LP_med_thick {
         text-align: center;
@@ -102,6 +108,7 @@ div .LP_DR_txt {
         width: 100%;
         margin-left: 10px;
         margin-top: 30px;
+        object-fit: contain;
     }
     /* #data_mining {
         margin-top: 30px;

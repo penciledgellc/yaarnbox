@@ -59,7 +59,7 @@ const Sidebar = ({ full }) => {
                             className={full ? "sidebar_route_full" : "sidebar_route"}
                             style={{textDecoration: "none"}}
                             onClick={() => setId(idx)}>
-                                <img src={val.img}  />
+                                <img src={val.img} style={{opacity: checkRoute(idx,val.link)?"1":"0.7"}}/>
                                 <span className="route_txt"
                                 style={{color: (checkRoute(idx,val.link))?"white":"rgba(255, 255, 255, 0.7)"}}>
                                     {val.text}</span>

@@ -42,7 +42,6 @@ const VCSide = ({showSide, hideSideView }) => {
                 <Chat 
                 changeToggled={changeToggled}
                 toggleContent={toggleContent}
-                Groupmessages={participantsMessages} 
                 />
             </div>
         </div>

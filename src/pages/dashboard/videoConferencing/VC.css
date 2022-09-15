@@ -1,12 +1,19 @@
-.Research .VC,
-.Research_full .VC {
+.projects .VC,
+.projects_full .VC {
     width: 100%;
-    /* height: 100%; */
+    height: 100%;
     display: flex;
     flex-direction: column;
     background-color: #DDE9F6;
+    transition: width 1s ease-in-out;
     /* overflow-y: scroll; */
 }
+/* .dashboard_contents .VC {
+    width: calc(100% - 250px);
+}
+.dashboard_contents .VC.full {
+    width: calc(100% - 100px);
+} */
 .VC .VC_mid {
     width: 100%;
     height: calc(100vh - 85px);
@@ -15,15 +22,25 @@
     margin: 0px;
     /* overflow-y: scroll; */
 }
+/* .VC.full .VC_mid {
+    width: 100%;
+    height: calc(100vh - 85px);
+    display: flex;
+    box-sizing: border-box;
+    margin: 0px;
+
+} */
 @media screen and (min-width: 1000px) and (max-width: 1500px) {
     .VC .VC_mid {
         width: calc(100% - 2px);
     }
+    /* .VC.full .VC_mid {
+        width: calc(100% - 2px);
+    } */
 }
 @media screen and (min-height: 730px) {
-    .Research .VC,
-    .Research_full .VC {
-        width: 100%;
+    .projects .VC,
+    .projects_full .VC {
         height: 100%;
     }
     .VC .VC_mid {

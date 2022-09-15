@@ -5,7 +5,6 @@ import { Link, useNavigate } from "react-router-dom";
 import "./signup.css";
 import {register} from "../../services/userService";
 import { toast } from "react-toastify";
-import logo from "../../assets/logo.png";
 
 const Signup = () => {
 

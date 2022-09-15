@@ -9,7 +9,6 @@ import BarChart from "../../../components/BarChart";
 import DoughnutChart from "../../../components/Doughnuts";
 import { useProjectsContext } from "../../../context/ProjectsContext";
 import { getAllProjects } from "../../../services/userService";
-import { Link } from "react-router-dom";
 
 const DashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -88,7 +87,7 @@ const DashboardHome = ({ full }) => {
                                             {projects.map((val, idx) => (
                                                 <>
                                                 <li key={idx}>
-                                                    <ProjectsComponent data={val} link={val.researchType === "quantitative" ? "/dashboard/projects/view" : "/dashboard/projects/qualitative-view"} />
+                                                    <ProjectsComponent data={val} link={`/dashboard/projects/${val.researchType}-research`} />
                                                 </li>
                                                 </>
                                             ))}

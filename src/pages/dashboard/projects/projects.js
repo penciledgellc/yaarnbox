@@ -39,15 +39,15 @@ const Projects = ({ full }) => {
                 element={<CreateProject />} 
                 />
                 <Route
-                path="/quantitative-view/*"
+                path="/quantitative-research/*"
                 element={<Views />}
                 />
                 <Route
-                path="/qualitative-view/*"
+                path="/qualitative-research/*"
                 element={<QualView />}
                 />
                 <Route
-                path="/video-conference"
+                path="/meeting"
                 element={<VC />}
                 />
             </Routes>

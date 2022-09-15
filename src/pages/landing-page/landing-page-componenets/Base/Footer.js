@@ -3,6 +3,8 @@ import "../../LandingPage.css";
 import "./Base.css";
 import { Link } from "react-router-dom";
 import logo from "../../../../assets/yaarnbox-light.png";
+import google from "../../../../assets/Google.png";
+import apple from "../../../../assets/Apple.png";
 
 const Footer = () => {
 
@@ -18,6 +20,15 @@ const Footer = () => {
                             Yaarnbox Max is a data research platform with 
                             automations, data mining tools, chats, analytics, reporting and more 
                         </span>
+                        <div className="mobile_apps">
+                            <a href="#" className="mobile_apps_img">
+                                <img src={google} />
+                            </a>
+                            <a href="#" className="mobile_apps_img"
+                            style={{marginLeft: "15px"}}>
+                                <img src={apple} />
+                            </a>
+                        </div>
                     </div>
                     <div className="LP_Footer_divs">
                         <span className="LP_small_thick">Company</span>
@@ -31,29 +42,18 @@ const Footer = () => {
                     <div className="LP_Footer_divs">
                         <span className="LP_small_thick">Products</span>
                         <div className="LP_Footer_divs_lists">
-                            <Link to="#" className="LP_Footer_link">Survey & Questionnaire forms</Link>
-                            <Link to="#" className="LP_Footer_link">Polls and trivia forms</Link>
-                            <Link to="#" className="LP_Footer_link">Video conferencing </Link>
-                            <Link to="#" className="LP_Footer_link">Chat rooms </Link>
-                            <Link to="#" className="LP_Footer_link">Data analytics</Link>
+                            <Link to="#" className="LP_Footer_link">Survey & Polls</Link>
+                            <Link to="#" className="LP_Footer_link">Focus group sessions</Link>
+                            <Link to="#" className="LP_Footer_link">Data analysis</Link>
+                            <Link to="#" className="LP_Footer_link">Reporting</Link>
                         </div>
-                    </div>
-                    <div className="LP_Footer_divs">
-                        {/* <span className="LP_small_thick">Resources</span>
-                        <div className="LP_Footer_divs_lists">
-                            <Link to="#" className="LP_Footer_link">Survery Template</Link>
-                            <Link to="#" className="LP_Footer_link">Questionnaire Template</Link>
-                            <Link to="#" className="LP_Footer_link">Trivia Templates</Link>
-                            <Link to="#" className="LP_Footer_link">Polls Template</Link>
-                            <Link to="#" className="LP_Footer_link">Blogs</Link>
-                        </div> */}
                     </div>
                 </div>
             </div>
             <div className="LP_Footer_Base">
                 <div className="LP_Footer_Base_left">
                     <span className="LP_small_thin">
-                        2022 YaarnBox Max. All rights reserved.  - 
+                        {new Date().getFullYear()} YaarnBox Max. All rights reserved.  - 
                     </span>
                     <Link to="#" className="LP_Footer_link">Terms of Service</Link>
                 </div>

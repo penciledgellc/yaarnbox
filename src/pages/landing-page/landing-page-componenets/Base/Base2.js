@@ -2,8 +2,7 @@ import React from "react";
 import "../../LandingPage.css";
 import "./Base.css";
 import { Link } from "react-router-dom";
-import google from "../../../../assets/Google.png";
-import apple from "../../../../assets/Apple.png";
+import LandingPageForm from "../form/form";
 
 const BaseTwo = () => {
 
@@ -32,9 +31,8 @@ const BaseTwo = () => {
                         </Link>
                     </div>
                 </div>
-                <div className="Base_two_imgs">
-                    <a href="#"><img src={google} /></a>
-                    <a href="#"><img src={apple} /></a>
+                <div className="Base_two_right">
+                    <LandingPageForm />
                 </div>
             </div>
         </div>

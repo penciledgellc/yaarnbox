@@ -13,3 +13,12 @@
     width: 100%;
     height: auto;
 }
+.Analytics_charts_container canvas {
+    width: 100% !important;
+    object-fit: contain;
+}
+@media screen and (max-width: 450px) {
+    .Analytics_charts_container canvas {
+        height: 250px !important;
+    }
+}

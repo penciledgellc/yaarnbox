@@ -1,6 +1,7 @@
 .flex_charts .custom_polls,
 .custom_polls .polls_display,
-.polls_display .polls_bars {
+.polls_display .polls_bars,
+.Analytics_charts_container_polls .custom_polls {
     width: 100%;
     height: auto;
 }

@@ -7,9 +7,10 @@ import logo from "../../../assets/yaarnbox-dark.png";
 const Navbar = ({ full, toggleNav }) => {
     const [products, setProducts] = useState(false);
     const list = [
-        "Survey & Questionnaire forms", "Polls and trivia forms",
-        "Video conferencing ",
-        "Chat rooms ", "Data analytics"
+        "Survey & Polls",
+        "Focus group sessions",
+        "Data analysis ",
+        "Reporting"
     ];
     const navigate = useNavigate();
 
@@ -83,8 +84,8 @@ const Navbar = ({ full, toggleNav }) => {
                     </div>
                 </div>
                 <div className="LP_signin_signup">
-                    <div className="LP_signin" onClick={() => navigate("/login")}>Signin</div>
-                    <div className="LP_buttons" onClick={() => navigate("/signup")}>Signup</div>
+                    <div className="LP_signin" onClick={() => navigate("/login")}>Sign in</div>
+                    <div className="LP_buttons" onClick={() => navigate("/signup")}>Sign up</div>
                 </div>
                 {/* </div> */}
             </div>

@@ -22,7 +22,7 @@
     color: #8E8E8E;
     font-family: Light !important;
     font-weight: 600 !important;
-    line-height: 2.2rem !important;
+    line-height: 2.5rem !important;
 }
 @media screen and (max-width: 400px) {
     .big_span {
