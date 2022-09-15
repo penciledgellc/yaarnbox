@@ -103,6 +103,14 @@ export const editUserImage = async (token,accountType,data) => await http.put(`/
 
 export const participantJoinProject = async (token, projectId) => await http.post(`/users/participants/add-project/${projectId}`, {}, headers(token));
 
+export const submitPoll = async(token, accountType, pollId, data) => await http.post(`/users/${accountType}/projects/submit-poll/${pollId}`, data, headers(token))
+
+export const submitTrivia = async(token, accountType, triviaId, data) => await http.post(`/users/${accountType}/projects/submit-trivia/${triviaId}`, data, headers(token))
+
+export const submitQuestionnaire = async(token, accountType, questionnaireId, data) => await http.post(`/users/${accountType}/projects/submit-questionnaire/${questionnaireId}`, data, headers(token))
+
+export const submitSurvey = async(token, accountType, surveyId, data) => await http.post(`/users/${accountType}/projects/submit-survey/${surveyId}`, data, headers(token))
+
 export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){
         try{

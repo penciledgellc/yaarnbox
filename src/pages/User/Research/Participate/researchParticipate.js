@@ -8,7 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
 import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { useContext } from "react";
-import { getAllProjects, getPolls, getQuestionnaires, getSurveys, getTrivias } from "../../../../services/userService";
+import { getAllProjects, getPolls, getQuestionnaires, getSurveys, getTrivias, submitPoll, submitTrivia } from "../../../../services/userService";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import ViewSurvey from "../../../dashboard/projects/view_quan_items/survey_view/ViewSurvey";
@@ -33,11 +33,9 @@ const ParticipateResearch = () => {
         polls: [],
         questionnnaires: [],
     })
-    const [ showFinishIllustration, setshowFinishIllustration ] = useState(false);
 
     const handleClicked = (val) => {
         setId(val);
-        setshowFinishIllustration(false);
     }
 
     useEffect(() => {
@@ -101,12 +99,58 @@ const ParticipateResearch = () => {
             toast.error(err.response.data ? err.response.data : err.message);
         })
 
+    }, [params, projects]);
 
-        // if (selectedInsights === "polls") return setLinkToQuanItem(`/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=polls`)
-        // if (selectedInsights === "surveys") return setLinkToQuanItem(`/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=surveys`)
-        // if (selectedInsights === "trivias") return setLinkToQuanItem(`/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=trivias`)
+    const handleSubmitBtnClick = (currentQuanData, dataToPost, quantitativeItemType) => {
+        if (!dataToPost) return
+        const token = localStorage.getItem(yaarnBoxMaxToken);
 
-    }, [params, projects, userTokenDetails]);
+        if (!token) return
+
+        switch (quantitativeItemType) {
+            case "surveys":
+                let updatedSurveyData = projectData.surveys.map(data => {
+                    if (data._id === currentQuanData._id) return { ...data, answered: true }
+                    return data
+                })
+                break;
+            case "polls":
+                let updatedPollData = projectData.polls.map(data => {
+                    if (data._id === currentQuanData._id) return { ...data, answered: true }
+                    return data
+                })
+                submitPoll(token, "participants", currentQuanData._id, { pollOptionId: dataToPost }).then(res => {
+                    setProjectData((prevData) => { return { ...prevData, polls : updatedPollData } })
+                    toast.success(res.data);
+                }).catch(err => {
+                    console.log(err)
+                    toast.error(err.response.data ? err.response.data : err.message)
+                })
+                break;
+            case "trivias":
+                let updatedTriviaData = projectData.trivias.map(data => {
+                    if (data._id === currentQuanData._id) return { ...data, answered: true }
+                    return data
+                })
+                submitTrivia(token, "participants", currentQuanData._id, { answers: dataToPost }).then(res => {
+                    setProjectData((prevData) => { return { ...prevData, trivias : updatedTriviaData } })
+                    toast.success(res.data);
+                }).catch(err => {
+                    console.log(err)
+                    toast.error(err.response.data ? err.response.data : err.message)
+                })
+                break;
+            case "questionnaires":
+                let updatedQuestionnaireData = projectData.questionnnaires.map(data => {
+                    if (data._id === currentQuanData._id) return { ...data, answered: true }
+                    return data
+                })
+                break;
+            default:
+                console.log("invalid selection")
+                break;
+        }
+    }
 
     return (
         <div className="research participant">
@@ -160,16 +204,16 @@ const ParticipateResearch = () => {
                                         ))}
                                     </div>
                                     {
-                                        showFinishIllustration ? <div className="research_tools_div">
-                                            <div className="research_tool_img">
-                                                <img src={check} />
-                                                <span>{routes[id]} completed</span>
-                                            </div>
-                                        </div> :
-                                        id === 0 ? <ViewSurvey participantView={true} data={projectData.surveys} handleSubmitBtnClick={() => setshowFinishIllustration(true)} /> :
-                                        id === 1 ? <ViewPolls participantView={true} data={projectData.polls} handleSubmitBtnClick={() => setshowFinishIllustration(true)} /> :
-                                        id === 2 ? <ViewTrivias participantView={true} data={projectData.trivias} handleSubmitBtnClick={() => setshowFinishIllustration(true)} /> :
-                                        id === 3 ? <ViewQuestionnaires participantView={true} data={projectData.questionnnaires} handleSubmitBtnClick={() => setshowFinishIllustration(true)} /> :
+                                        // showFinishIllustration ? <div className="research_tools_div">
+                                        //     <div className="research_tool_img">
+                                        //         <img src={check} />
+                                        //         <span>{routes[id]} completed</span>
+                                        //     </div>
+                                        // </div> :
+                                        id === 0 ? <ViewSurvey participantView={true} data={projectData.surveys} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "surveys")} /> :
+                                        id === 1 ? <ViewPolls participantView={true} data={projectData.polls} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "polls")} /> :
+                                        id === 2 ? <ViewTrivias participantView={true} data={projectData.trivias} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "trivias")} /> :
+                                        id === 3 ? <ViewQuestionnaires participantView={true} data={projectData.questionnnaires} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "questionnaires")} /> :
                                         <></>
                                     }
                                     

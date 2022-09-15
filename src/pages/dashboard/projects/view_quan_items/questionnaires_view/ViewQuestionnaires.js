@@ -3,6 +3,8 @@ import React from "react";
 import manAndWomanSvg from "../../../../../assets/man_and_woman_.svg";
 import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useEffect } from "react";
 
 
 const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
@@ -48,6 +50,15 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             return childQuestionElem.style.display = "none";
         }
     }
+
+    const [ dataToPost, setDataToPost ] = useState([]);
+
+    useEffect(() => {
+
+        let allAnswers = data.map(item => "")
+        setDataToPost(allAnswers)
+
+    }, [data])
 
     return <>
         <div className="view_Quan__Data_Item view__All__Surveys__Container">
@@ -222,7 +233,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                     }))
                                 }
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Survey</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitBtnClick(item, dataToPost)}>Submit Survey</button> }
                         </div>
                     </>
                 }))
