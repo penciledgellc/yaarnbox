@@ -84,7 +84,8 @@ const notHostParticipants = participants.filter(user=>!user.isRoomHost)
             <div className="VC_live_content">
                 <div className={`VC_Live_video${showGallery?"":"_full"}`} id={!isScreenSharingActive&&"VC_Live_video"}>
                 <div className="full_video_toggler"
-                        onClick={() => dispatch(setShowGallery(!showGallery))}>
+                        // onClick={() => dispatch(setShowGallery(!showGallery))}
+                        >
                             {SVGs.maximizer}
                         </div>
 

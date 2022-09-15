@@ -3,7 +3,7 @@ import SVGs from "../../../../../assets/SVGs";
 import video from "../../../../../assets/vid.mp4";
 import { useNavigate } from "react-router-dom";
 import "./VCLive.css";
-import * as webRTCHandler from "../../../../utils/webRTCHandler";
+import * as webRTCHandler from "../../../../../utils/webRTCHandler";
 import { useSelector } from "react-redux";
 
 
@@ -50,13 +50,13 @@ const VCLive = ({ showSide, showSideView }) => {
         };
         const notHostParticipants = participants.filter(user=>!user.isRoomHost)
         const handleMicToggle = () => {
-            setIsMicMuted(!isMicMuted)
-             toggleMic(isMicMuted)
+            // setIsMicMuted(!isMicMuted)
+            //  toggleMic(isMicMuted)
             }
             
             const handleCameraToggle = () => {
-              setIsCameraMuted(!isCameraMuted)
-              toggleCamera(isCameraMuted)
+            //   setIsCameraMuted(!isCameraMuted)
+            //   toggleCamera(isCameraMuted)
             }
     return (
         <div 

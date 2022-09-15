@@ -38,7 +38,7 @@ dispatch(setActiveConversation(val))
                         onClick={() => changeState(val)}>
                             <img src={val.img} />
                             <div className="PC_list_txt">
-                                <span className="PC_list_name">{val?.identity?val?.identity:""}</span>
+                                <span className="PC_list_name">{val?.user?.name}</span>
                                 <span className="PC_list_label">Start Messaging</span>
                                 
                             </div>
