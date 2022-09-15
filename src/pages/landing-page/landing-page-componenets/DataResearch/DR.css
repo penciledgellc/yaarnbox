@@ -85,6 +85,7 @@ div .LP_DR_txt {
     }
     .LP_DR .LP_DR_lists {
         width: 100%;
+        margin-top: 0px !important;
         display: grid;
         grid-template-columns: 100%;
         grid-template-rows: auto auto auto auto;

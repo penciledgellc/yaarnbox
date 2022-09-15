@@ -226,6 +226,9 @@
         justify-content: space-between;
         align-items: center;
     }
+    .LP_Nav {
+        padding: 30px 0px;
+    }
     .LP_Nav_content .LP_links,
     .LP_Nav_content .LP_signin_signup {     
         width: 100%;
