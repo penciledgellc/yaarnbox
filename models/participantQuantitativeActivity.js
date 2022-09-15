@@ -12,14 +12,18 @@ const participantActivitySchema = new Schema({
         enum: ["survey", "questionnaire", "trivia", "poll"],
         required: true,
     },
-    questions: [],
+    questions: {
+        type: Schema.Types.Mixed,
+    },
     refToPoll: {
         type: Schema.Types.ObjectId,
     },
     refToQuestion: {
         type: Schema.Types.ObjectId,
     },
-    answers: [],
+    answers: {
+        type: Schema.Types.Mixed,
+    },
     score: {
         type: Number,
     },
