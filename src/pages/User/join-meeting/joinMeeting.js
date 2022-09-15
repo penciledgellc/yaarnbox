@@ -63,7 +63,7 @@ const JoinMeeting = () => {
             dispatch(setIsRoomHost(false))
             dispatch(setStoreRoomId(roomId))
             console.log(res)
-            return navigate("/meeting")
+            return navigate("/user-dashboard/research/meeting")
         }).catch(err => {
             console.log(err)
         })

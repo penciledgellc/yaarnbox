@@ -1,11 +1,11 @@
-import React,{useContext, useState} from "react";
+import React,{useContext,useState} from "react";
 import zoom from "../../../../assets/zoom.png";
-// import MrUyi from "../../../../assets/mr_uyi.png";
+// import MrUyi from "../../../../../assets/mr_uyi.png";
 import Oluseyi from "../../../../assets/Oluseyi.png";
-// import Ibukun from "../../../../assets/Ibukun.png";
-// import Paul from "../../../../assets/Paul.png";
-// import Lady from "../../../../assets/Lady.png";
-import SVGs from "../../../../assets/SVGs"; 
+// import Ibukun from "../../../../../assets/Ibukun.png";
+// import Paul from "../../../../../assets/Paul.png";
+// import Lady from "../../../../../assets/Lady.png";
+import SVGs from "../../../../assets/SVGs";
 import "./VC_Top.css";
 import { UserContext } from "../../../../context/UserContext";
 import { MeetingContext } from "../../../../context/MeetContext";
@@ -15,8 +15,7 @@ import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
-
-const VCTop = ({ participants }) => {
+const VCTop = () => {
     const customStyles = {
         content: {
           top: '50%',
@@ -37,9 +36,8 @@ const VCTop = ({ participants }) => {
           zIndex: "1000000"
       },
       };
-
-        
-  Modal.setAppElement('#root');
+    // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
+    Modal.setAppElement('#root');
 
   const [modalOpen, setModalOpen] = React.useState(false);
 
@@ -55,18 +53,27 @@ function closeModal() {
   }
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 const {user:userInfo,userTokenDetails} = useContext(UserContext)
-const {roomId,moderator,projectTitle} = useSelector(state=>state.meet)
-// console.log(user)
-
-const emails = ["ddkdkd@fmff.com",
-"ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com",
-"ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com","ddkdkd@fmff.com"]
-
+const {roomId,moderator,projectTitle,participants} = useSelector(state=>state.meet)
 const [users,setUsers] = useState([]);
 const [selectedUsers,setSelectedUsers] = useState([])
 const [email,setEmail] = useState('')
 const [loadingSearch,setLoadingSearch] = useState(false)
 const [loadingInvite,setLoadingInvite] = useState(false)
+
+
+const date = new Date();
+
+const am_pm_value = [`${date.getHours()}:${date.getMinutes()} AM`, `${date.getHours()}:${date.getMinutes()} PM`];
+
+const getTime = () => {
+    const hr  = date.getHours()
+            if(hr < 12) return 0;
+            else if(hr >= 12 && hr < 17) return 1;
+            else if(hr >= 17 && hr < 21) return 1;
+            else return 1;
+        }
+
+        const am_pm = am_pm_value[getTime()];
 
 const handleEmailSearch = () => {
     setLoadingSearch(true)
@@ -99,23 +106,7 @@ inviteUserToProject(roomId,selectedUsers,null,userTokenDetails.token).then(res=>
 })
 }
 
-const date = new Date();
-
-const am_pm_value = [`${date.getHours()}:${date.getMinutes()} AM`, `${date.getHours()}:${date.getMinutes()} PM`];
-const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturnday"]
-const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
-
-    const getTime = () => {
-const hr  = date.getHours()
-        if(hr < 12) return 0;
-        else if(hr >= 12 && hr < 17) return 1;
-        else if(hr >= 17 && hr < 21) return 1;
-        else return 1;
-    }
-    const am_pm = am_pm_value[getTime()];
-    const dayOfTheWeek = days[date.getDay()]
-    const currentMonth = months[date.getMonth()]
-    const  options = { weekday:  'long',
+const  options = { weekday:  'long',
 year:  'numeric',
 month:  'long',
 day:  'numeric' };
@@ -130,28 +121,25 @@ day:  'numeric' };
                         </div>
                         <div className="VC_top_title">
                             <h1>{projectTitle}</h1>
-                            {/* <span className="date">{currentMonth} {dayOfTheWeek}, {date.getFullYear()} | {am_pm} </span> */}
                             <span className="date">{date.toLocaleDateString('en-US',options)}  | {am_pm}</span>
                         </div>
                     </div>
                     <div className="VC_top_right">
                         <div className="VC_top_pics">
                             <div className="participants_pics">
-                                {/* {participants.slice(0, 4).map((val, idx) => (
+                                {participants.slice(0, 4).map((val, idx) => (
                                     <div className="participant_pic" key={idx}>
-                                        <img src={val.img} />
+                                      {val.image?<img src={val.image} />:<i class="fa fa-user" aria-hidden="true"></i>}
                                     </div>
                                 ))}
                                 {participants.length > 4 &&
                                     <div className="participant_pic others">
                                         {`+${participants.length-4}`}
                                     </div>
-                                } */}
+                                }
                             </div>
                             <div className="moderator">
-                                <div className="moderator_pic">
-                                {/* <img src={Oluseyi} /> */}
-                                </div>
+                                <div className="moderator_pic">  {!false?<i class="fa fa-user" style={{margin:"10px auto"}} aria-hidden="true"></i>:<img src="" />}</div>
                                 <div className="moderator_txts">
                                     <span className="moderator_name">{moderator}</span>
                                     <span className="moderator_desc">Moderator</span>
@@ -166,7 +154,6 @@ day:  'numeric' };
                 </div>
             </div>
         </div>
-
 
         <Modal
         isOpen={modalOpen}

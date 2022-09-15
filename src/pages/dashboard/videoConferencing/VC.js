@@ -1,27 +1,20 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState,useContext } from "react";
 import VCTop from "./VC_Top/VC_Top";
 import "./VC.css";
-import Data from "./VC_data";
+// import Data from "./VC_data";
 import VCSide from "./VC_Side/VC_Side";
 import VCLive from "./VC_Main/VCLive";
-import {Navigate, useLocation,useNavigate,useParams} from "react-router-dom";
-import { joinRoomMeeting } from "../../../services/userService";
-import { meetActions, MeetingContext } from "../../../context/MeetContext";
-import * as webRTCHandler from "../../../utils/webRTCHandler";
+    import * as webRTCHandler from "../../../utils/webRTCHandler";
 import { UserContext } from "../../../context/UserContext";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 
-const VideoConferencing = () => {
-const {search,pathname} = useLocation()
-    const [participants, setParticipants] = useState(Data.participants);
-    const [gcMessages, setGcMessages] = useState(Data.GC);
+const VC = () => {
+    const {isRoomHost,roomId,participants:meetParticipants} = useSelector(state=>state.meet)
+    const {state} = useLocation()
+    // const [participants, setParticipants] = useState(Data.participants);
+    // const [gcMessages, setGcMessages] = useState(Data.GC);
     const [showSide, setShowSide] = useState(false);
-  //  const {meet,meetDispatch} = useContext(MeetingContext)
-    const {userTokenDetails} = useContext(UserContext)
-const {state} = useLocation()
-const navigate = useNavigate()
-
-const {isRoomHost,roomId,participants:meetParticipants} = useSelector(state=>state.meet)
 
     const updateParticipants = () => {
         // const updatedArray = 
@@ -32,6 +25,8 @@ const {isRoomHost,roomId,participants:meetParticipants} = useSelector(state=>sta
     const hideSideView = () => {
         setShowSide(false);
     }
+
+    const {userTokenDetails} = useContext(UserContext)
 
     const getLocalInitConn = async () => { 
         if(userTokenDetails?.accountType==="participant"){
@@ -46,32 +41,24 @@ const {isRoomHost,roomId,participants:meetParticipants} = useSelector(state=>sta
     }
 
     useEffect(()=>{
-      getLocalInitConn()
+getLocalInitConn()
     },[])
-    
 
-//     useEffect(()=>{
-// if(!meet?.isRoomHost && userTokenDetails?.accountType==="client") return navigate("/dashboard/projects")
-// if(!meet?.isRoomHost && userTokenDetails?.accountType==="participant") return navigate("/login")
-//     },[])
     return (
         <div className="VC">
-            <VCTop participants={participants} />
+            <VCTop />
             <div className="VC_mid">
                 <VCLive 
                 showSide={showSide}
-                participants={participants} 
                 showSideView={showSideView} 
                 />
                 <VCSide 
                 hideSideView={hideSideView}
                 showSide={showSide}
-                // participants={meetParticipants} 
-                // participantsMessages={meet.messages} 
                 />
             </div>
         </div>
     )
 }
 
-export default VideoConferencing;
+export default VC;
