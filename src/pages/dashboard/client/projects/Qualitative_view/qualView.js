@@ -238,9 +238,13 @@ const handleShowHeat = async() => {
                                         <div className="LS_div_base">
                                             <div className="LS_div_base_left">
                                                 <span className="qualview_mid"
-                                                style={{padding: "0px 10px 0px 0px"}} onClick={()=>handleShowCloud()}>
+                                                style={{padding: "0px 10px 0px 0px"}} 
+                                                // onClick={()=>handleShowCloud()}
+                                                >
                                                     Word Cloud</span>
-                                                <span className="qualview_mid" onClick={()=> handleShowHeat()}>Heat map</span>
+                                                <span className="qualview_mid"
+                                                //  onClick={()=> handleShowHeat()}
+                                                 >Heat map</span>
                                             </div>
                                             <div className="LS_div_base_right">
                                                 {/* <span className="qualview_mid">Word Cloud</span> */}
