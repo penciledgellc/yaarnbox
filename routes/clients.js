@@ -82,14 +82,8 @@ router.get("/profile", clientAuth, async (req, res) => {
 router.get("/all-projects", clientAuth, async (req, res) => {
     if (!req.user) return res.status(401).send("Not authenticated!");
     const allProjects = await Project.find({ owner: req.user.user }).sort({ createdAt: 'desc' }).lean();
-    
-    let allProjectsWithParticipantCount = await Promise.all(allProjects.map(async (project) => {
-        const countOfParticipants = await (await ParticipantProjects.find({ project: project._id.toString() })).length;
-        project.participantsCount = countOfParticipants
-        return project
-    }))
 
-    return res.status(200).send(allProjectsWithParticipantCount);
+    return res.status(200).send(allProjects);
 })
 
 router.post("/new-project",clientAuth,async(req,res)=>{
@@ -681,8 +675,7 @@ else{
   return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
   }
   else{
-    const participantsCount = await (await ParticipantProjects.find({ project: checkProject._id })).length;
-    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", participantsCount)
+    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
     return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
 

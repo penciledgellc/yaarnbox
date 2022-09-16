@@ -137,6 +137,8 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
     })
 
     await newParticipantProject.save();
+    existingProject.participantsCount += 1;
+    await existingProject.save();
 
     return res.status(200).send(newParticipantProject);
 })
