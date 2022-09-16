@@ -223,7 +223,7 @@ const addStream = async (stream,connUserSocketId,participant) => {
   //then display user's stream in the main div
   console.log("stream-->",stream)
 
-  if(participant.isRoomHost){
+  if(participant?.isRoomHost){
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
   }else{
