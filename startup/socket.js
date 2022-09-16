@@ -114,7 +114,11 @@ const room = await Room.findById(roomId).populate("owner",["name"]).populate("pr
 
 
 if(roomParticipant){
-  await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
+  console.log("roomParticipant-->",roomParticipant)
+ // await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
+  roomParticipant.connected=true;
+  roomParticipant.socketId=socket.id;
+  await roomParticipant.save()
 }else{
   await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true,image:participant.image_url}).save()
   await new ParticipantProjects({
@@ -136,7 +140,7 @@ const roomParticipants  = await RoomParticipants.find({room:roomId,connected:tru
   socket.join(parsedRoomId);
 
 
-  console.log(roomParticipants)
+  console.log("roomParticipantsU-->",roomParticipants)
   // emit to all users which are already in this room to prepare peer connection
   roomParticipants.forEach((user) => {
     if (user.socketId !== socket.id) {
@@ -176,7 +180,11 @@ const disconnectHandler = async (socket) => {
     //   (user) => user.socketId !== socket.id
     // );
 
-    await RoomParticipants.findByIdAndUpdate(user._id,{connected:false},{new:true})
+    console.log("diconnected user-->", user)
+
+    user.connected=false;
+    await user.save()
+   // await RoomParticipants.findByIdAndUpdate(user._id,{connected:false},{new:true})
 
     // leave socket io room
     const roomId = Object(user.room).toString()
