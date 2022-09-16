@@ -18,7 +18,7 @@ function returnContent(){
         case "addParticipantMeeting":
           return {
             participant_name:content.participant_name,
-            redirectUrl:`${process.env.PROD_FRONTEND_URL}/signin?meetId=${content.roomId}`,
+            redirectUrl:`${process.env.PROD_FRONTEND_URL}/login?meetId=${content.roomId}`,
             roomId:content.roomId,
             title:content.title,
             moderator:content.moderator,
