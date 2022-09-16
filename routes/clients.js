@@ -24,14 +24,11 @@ const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../mod
 const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
 const { LicenseManagerUserSubscriptions } = require("aws-sdk");
 const {User:Participants} = require("../models/participant");
-<<<<<<< HEAD
 const validateObjectId = require("../middlewares/validateObjectId");
 const GroupMessages = require("../models/groupMessage");
 const fs = require('fs');
 
-=======
 const { ParticipantProjects } = require("../models/participantProjects");
->>>>>>> b1df1c06d14ce29f67f320ebca5b9b87466f7794
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
@@ -709,7 +706,6 @@ else{
 
 }})
 
-<<<<<<< HEAD
 
 router.get("/group-messages/:id", validateObjectId, async(req,res)=>{
 const project = await Project.findById(req.params.id);
@@ -728,11 +724,9 @@ return res.status(200).send(groupMessages)
 }) 
 
 
-=======
 router.get("/projects/get-analytics", clientAuth, async (req, res) => {
     return res.status(200).send("in development")
 })
->>>>>>> b1df1c06d14ce29f67f320ebca5b9b87466f7794
     module.exports = router;
 
 

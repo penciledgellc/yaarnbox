@@ -15,16 +15,13 @@ const { default: mongoose } = require("mongoose");
 const { Survey } = require("../models/survey");
 const { Questionnaire } = require("../models/questionnaire");
 const { Trivia } = require("../models/trivia");
-<<<<<<< HEAD
 //const Room = require("../models/room")
-=======
 const { Poll } = require("../models/poll");
 const { ParticipantQuantitativeActivity, validateParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
 const { quantitativeResearchTypes } = require("../utils/quantitativeData");
 const { PollChoice } = require("../models/pollQuestions");
 const { SurveyQuestion } = require("../models/surveyQuestions");
 const { QuestionnaireQuestion } = require("../models/questionnaireQuestions");
->>>>>>> b1df1c06d14ce29f67f320ebca5b9b87466f7794
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
