@@ -3,10 +3,11 @@ import { Routes, Route } from "react-router-dom";
 import Banner from "./landing-page-componenets/Banner";
 import Base from "./landing-page-componenets/Base/Base";
 import Brands from "./landing-page-componenets/Brands/Brands";
-import DataFlow from "./landing-page-componenets/DataFlow";
+import DataFlow from "./landing-page-componenets/dataFlows/dataFlows";
 import DataResearch from "./landing-page-componenets/DataResearch/DataResearch";
 import Navbar from "./landing-page-componenets/Nav-bar";
-import Testimonials from "./landing-page-componenets/Testimonials/Testimonials";
+import Pricing from "./landing-page-componenets/Pricing/Pricing";
+// import Testimonials from "./landing-page-componenets/Testimonials/Testimonials";
 import "./LandingPage.css";
 import VideoPopup from "./videoPopup/videoPopup";
 
@@ -26,7 +27,8 @@ const LandingPage = () => {
                 <Brands />
                 <DataResearch />
                 <DataFlow />
-                <Testimonials />
+                {/* <Testimonials /> */}
+                <Pricing />
                 <Base />
             </div> 
             <Routes>

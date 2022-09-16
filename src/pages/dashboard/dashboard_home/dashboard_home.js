@@ -67,7 +67,7 @@ const DashboardHome = ({ full }) => {
             <div className="dash_home_wrapper">
                 <div className="dash_home_content">
                     <h1 className="big_h1">Hi, {user.user?user.user.name:""} 👋🏼</h1>
-                    <span className="big_span">
+                    <span className="big_span" style={{marginTop: "15px"}}>
                         Good {greeting}, see how your research is doing
                     </span>
                     <div className="dash_home_nocontent">
@@ -94,7 +94,7 @@ const DashboardHome = ({ full }) => {
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                         data={val}
-                                                        link={`/dashboard/projects/${val.researchType}-view/?id=${val._id}`}
+                                                        link={`/client/dashboard/projects/${val.researchType}-research/?id=${val._id}`}
                                                     />
                                                 </li>
                                                 </>

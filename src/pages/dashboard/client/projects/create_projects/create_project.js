@@ -533,7 +533,7 @@ const CreateProject = () => {
     }
     
     return (
-        <div className="create_projects">
+        <div className={`create_projects ${viewProgress?"":"block"}`}>
             <div className={`create_projects_wrapper${viewProgress?"":"_full"}`}>
                 <div className="create_projects_content">
                     <Breadcrumb clicked={"new"} />

@@ -1,6 +1,7 @@
 import React,{useContext, useEffect} from "react";
 import manSearching from "../../../../assets/searching.png";
 import "./DashboardHome.css";
+import "../../dashboard.css";
 import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
 import ProjectsComponent from "../../../../components/projects_component/ProjectsComponent";
 import BarChart from "../../../../components/BarChart";
@@ -66,7 +67,7 @@ const DashboardHome = ({ full }) => {
             <div className="dash_home_wrapper">
                 <div className="dash_home_content">
                     <h1>Hi, {user.user?user.user.name:""} 👋🏼</h1>
-                    <span className="big">
+                    <span className="big_span" style={{marginTop: "5px"}}>
                         Good {greeting}, see how your research is doing
                     </span>
                     <div className="dash_home_nocontent">

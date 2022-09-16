@@ -5,6 +5,7 @@
     margin-top: 0.5px;
     margin-left: 1px;
     transition: height .6s ease-in-out;
+    font-family: Light;
     /* overflow-y: hidden; */
 }
 
@@ -17,6 +18,7 @@
     height: 52px;
 }
 .VC_side_content .Participants.max {
+    width: 100%;
     height: calc(100% - 62px);
 }
 /* .Participants.Grow {
@@ -31,14 +33,7 @@
     flex-direction: column;
     /* align-content: space-around; */
 }
-/* .Participants.min .participants,
-.Participants.Hidden .participants,
-.Partcipants.Grow .participants_dropdown_content,
-.Partcipants.Hidden .participants_dropdown_content,
-.participants_dropdown_content .participants_dropdown,
-.participants_dropdown .participants_dropdown_lists {
-    width: 100%;
-} */
+
 .Participants .participants,
 .Participants .participants_dropdown_content,
 .participants_dropdown_content .participants_dropdown,

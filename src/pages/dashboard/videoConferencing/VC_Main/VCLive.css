@@ -56,8 +56,8 @@
     left: 10px;
     width: max-content;
     height: auto;
-    /* display: flex;
-    justify-content: space-between; */
+    display: flex;
+    justify-content: space-between;
 }
 .full_video_bearer_name {
     width: max-content;
@@ -94,7 +94,7 @@
     overflow-y: hidden;
     scrollbar-width: thin;
     scrollbar-color: #0060FF #DFEBFF;
-    /* -ms-overflow-style: none; */
+    -ms-overflow-style: none;
 }
 .VC_live_content_base::-webkit-scrollbar {
     width: 3px;

@@ -87,7 +87,6 @@ const {name,email,password} = user;
                             <label>Password</label>
                             <div className="input_password">
                                 <input placeholder="Enter password" 
-                                onChange={(e) => handleChange(e, "password")}
                                 type={!show?"password":"text"}
                                 minLength={5}
                                 required />

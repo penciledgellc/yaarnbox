@@ -34,12 +34,8 @@ const Participants = ({ changeToggled, toggleContent }) => {
                     </div>
                 </div>
             </div>
-            {/* // style={{height: showParticipants?"calc(100% - 55px)":"0px"}}> */}
             <div
             className={`participants_dropdown_content`}>
-            {/* style={{
-                height: bothToggled()?"calc(41% - 54px)":isParticipant()?"calc(100% - 55px)":"0px"
-            }}> */}
                 <div className="participants_dropdown">
                     <ul className="participants_dropdown_lists">
                         {participants.map((val, idx) => (

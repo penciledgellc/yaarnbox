@@ -22,6 +22,8 @@ const VideoPopup = () => {
             paddingBottom: "0px",
             paddingLeft: "0px",
             paddingRight: "0px",
+            overflowX: "hidden",
+            overflowY: "hidden",
         }
     }
     const closeModal = () => {

@@ -22,7 +22,7 @@ const Research = ({ full }) => {
                             element={<ResearchView />} 
                         />
                         <Route 
-                            path="/participate" 
+                            path="/quantitative" 
                             element={<ParticipateResearch />} 
                         />
                         <Route 

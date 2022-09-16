@@ -2,7 +2,9 @@ import React, { useEffect } from "react";
 import "./Banner.css";
 import { Link } from "react-router-dom";
 import { useLocation } from "react-router-dom";
-import man from "../../assets/willowy-man.png";
+// import man from "../../assets/willowy-man.png";
+import Lottie from "lottie-react";
+import animation from "../../assets/slozfelbcp.json";
 
 const Banner = () => {
     const {search}= useLocation()
@@ -11,7 +13,7 @@ const Banner = () => {
     const isSignup = window.location.pathname.includes("signup");
     const meetId = new URLSearchParams(search).get("meetId");
   
-    const signin = meetId ? `/signin?meetId=${meetId}` : '/signin';
+    const signin = meetId ? `/login?meetId=${meetId}` : '/login';
     const signup = meetId ? `/signup?meetId=${meetId}` : '/signup';
     return (
         <div className="banner">
@@ -30,7 +32,8 @@ const Banner = () => {
                     <h1>1-single platform to ease consumer data research</h1>
                 </div>
                 <div className="banner_img">
-                    <img src={man} />
+                    {/* <img src={man} /> */}
+                    <Lottie animationData={animation} loop={true} autoPlay={true} />
                 </div>
             </div>
         </div>

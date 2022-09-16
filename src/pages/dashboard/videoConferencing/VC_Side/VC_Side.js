@@ -36,15 +36,12 @@ const VCSide = ({ participants, participantsMessages, showSide, hideSideView }) 
                 </svg>
                 </div>
                 <Participants 
-                participants={participants} 
                 changeToggled={changeToggled}
                 toggleContent={toggleContent}
                 />
                 <Chat 
-                participants={participants} 
                 changeToggled={changeToggled}
                 toggleContent={toggleContent}
-                Groupmessages={participantsMessages} 
                 />
             </div>
         </div>

@@ -1,0 +1,88 @@
+.Base_two_right .LP_form {
+    width: 100%;
+    height: auto;
+    font-family: Light;
+}
+.LP_form form {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.LP_form form > div {
+    width: 100%;
+}
+.flex_form {
+    display: flex;
+    justify-content: space-between;
+}
+.flex_form > div {
+    width: 47%;
+}
+.LP_input_field {
+    margin-top: 20px;
+    background: transparent;
+}
+.LP_input_field input {
+    width: 100%;
+    height: 40px;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+    background: none;
+    box-sizing: border-box;
+    padding: 10px;
+    outline: none;
+    color: #D9D9D9;
+}
+/* .LP_input_field input:focus {
+    border: 1px solid blue;
+    border-radius: 10px;
+} */
+.LP_input_field textarea {
+    width: 100%;
+    border: 1px solid #D9D9D9;
+    background: none;
+    border-radius: 10px;
+    box-sizing: border-box;
+    outline: none;
+    padding: 10px;
+    min-height: 100px;
+    color: #D9D9D9;
+    height: auto;
+    max-height: 150px;
+}
+.LP_input_field input::placeholder,
+.LP_input_field textarea::placeholder {
+    color: #D9D9D9;
+}
+.form_submit {
+    width: max-content;
+    height: auto;
+    cursor: pointer;
+    margin-top: 30px;
+}
+.form_submit input {
+    width: max-content;
+    height: auto;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+    padding: 10px 20px;
+    background: #0076F7;
+    color: white;
+    font-size: 18px;
+    font-weight: 550;
+}
+.form_submit input:hover {
+    background: #68aef8;
+}
+@media screen and (max-width: 770px) {
+    .flex_form {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+    }
+    .flex_form > div {
+        width: 100%;
+    }
+}

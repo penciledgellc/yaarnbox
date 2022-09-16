@@ -5,6 +5,7 @@
     transition: width 1s ease-in-out;
     overflow-x: hidden;
     display: flex;
+    font-family: Light;
 }
 .projects {  
     width: calc(100% - 250px);
@@ -39,7 +40,7 @@
     right: 30px;
 }
 .PSD_toggler_full {
-    right: 430px;
+    right: 340px;
 }
 .projects .projects_wrapper, 
 .projects_full .projects_wrapper {
@@ -80,23 +81,9 @@
     border: 1px solid #8E8E8E;
     border-radius: 10px;
     margin-top: 10px;
-    font-family: inherit;
 }
 .report_content input:focus {
     border: 1px solid blue;
-}
-
-.report_content input[type=file]::-webkit-file-upload-button{
-    cursor: pointer;
-    height: 40px;
-    width: 150px;
-    background-color: #0076F7;
-    outline: none;
-    border:none;
-    font-family: inherit;
-    color: white;
-    border-radius: 10px;
-
 }
 .projects_content > h1 {
     font-size: 30px;
@@ -180,11 +167,31 @@
         display: none;
     }
     .PSD_toggler_full {
-        right: 420px;
+        right: 340px;
     }
 }
 @media screen and (max-width: 450px) {
     .PSD_toggler_full {
         right: calc(100vw - 55px);
+    }
+}
+
+.big_h1 {
+    margin-top: 25px !important;
+    font-size: 25px !important;
+    line-height: 2rem !important;
+    font-family: Bold !important;
+}
+.big_span {
+    font-size: 18px !important;
+    margin-top: 2px !important;
+    color: #8E8E8E;
+    font-family: Light !important;
+    font-weight: 600 !important;
+    line-height: 2.5rem !important;
+}
+@media screen and (max-width: 400px) {
+    .big_span {
+        font-size: 16px !important;
     }
 }
