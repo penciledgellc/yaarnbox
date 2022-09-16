@@ -15,12 +15,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 //  console.log(path.join(__dirname,'public/uploads'))
 const server = http.createServer(app);
 
-const io = require('socket.io')(server,{
-  cors:{
-    origin: "*",
-    methods: ["GET", "POST"],
-  }
-})
+
 
 let connectedUsers = [];
 let rooms = [];
@@ -28,6 +23,12 @@ let rooms = [];
 
 // app.set(yaarnSocketIO,io)
 require("./startup/cors")(app);
+const io = require('socket.io')(server,{
+  cors:{
+    origin: "*",
+    methods: ["GET", "POST"],
+  }
+})
 require("./startup/logging")();
 require("./startup/routes")(app,io);
 require("./startup/config")();
