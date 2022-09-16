@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import SVGs from "../../../../assets/SVGs";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./VCLive.css";
 import * as webRTCHandler from "../../../../utils/webRTCHandler";
 import { useSelector } from "react-redux";
@@ -18,7 +18,9 @@ const VCLive = ({ showSide, showSideView }) => {
     const [isScreenSharingActive, setIsScreenSharingActive] = useState(false);
     const [isMicMuted,setIsMicMuted] = useState(false);
     const [isCameraMuted,setIsCameraMuted] = useState(false);
-    const {socketId,participants} = useSelector(state=>state.meet)
+    const {socketId,participants,isRoomHost} = useSelector(state=>state.meet)
+const {state} = useLocation()
+
 
     const handleScreenShareToggle = async () => {
         setIsScreenSharingActive(!isScreenSharingActive)
@@ -60,10 +62,19 @@ const VCLive = ({ showSide, showSideView }) => {
             }
 
             const handleRoomDisconnection = () => {
-                const siteUrl = window.location.origin;
-                window.location.href = siteUrl;
+                if(state.redirectUrl){
+                window.location.href = state.redirectUrl;
                 disconnectUser()
-              };
+              }else{
+                if(isRoomHost){
+                    window.location.href="/client/dashboard/projects"
+                    disconnectUser()
+                }else{
+                    window.location.href="/user-dashboard/research"
+                    disconnectUser()
+                }
+              }
+            }
             
     return (
         <div 

@@ -43,7 +43,8 @@
 }
 .GC_messages_content::-webkit-scrollbar-thumb {
     background: #0060FF;
-    border-radius: 10px;
+    height: 4px;
+    /* border-radius: 10px; */
     /* height: 30px;
     min-height: 30px; */
 }

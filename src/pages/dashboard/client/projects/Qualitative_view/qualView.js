@@ -17,7 +17,8 @@ const QualView = () => {
     const [currentData, setCurrentData] = useState({});
     const { projects, setProjects } = useProjectsContext();
     const [ dataLoading, setDataLoading ] = useState(false);
-    
+    const {pathname} = useLocation()
+
     useEffect(() => {
         if (projects.length > 1) return
         
@@ -71,9 +72,10 @@ const dispatch = useDispatch()
     // }) 
     dispatch(setIsRoomHost(true))
 
-return navigate("/meeting",{state:{
+return navigate("/meeting",{state:{ 
     projectId:currentData._id,
     title:currentData.title,
+    redirectUrl:`${pathname}/?id=${currentData._id}`
 }})
     }
 
@@ -83,6 +85,8 @@ return navigate("/meeting",{state:{
     //         payload:true
     //     }) 
     // }
+
+    console.log(pathname)
 
     return (
         <div className="qualview">
