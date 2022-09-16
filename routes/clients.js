@@ -24,6 +24,10 @@ const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../mod
 const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
 const { LicenseManagerUserSubscriptions } = require("aws-sdk");
 const {User:Participants} = require("../models/participant");
+const validateObjectId = require("../middlewares/validateObjectId");
+const GroupMessages = require("../models/groupMessage");
+const fs = require('fs');
+
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
@@ -696,10 +700,24 @@ else{
     return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
 
-
-
-
 }})
+
+
+router.get("/group-messages/:id", validateObjectId, async(req,res)=>{
+const project = await Project.findById(req.params.id);
+if(!project) return res.status(404).send("Project not found!")
+const room = await Room.findOne({project:project._id})
+if(!room) return res.status(404).send("Project not found!")
+const groupMessages = await GroupMessages.find({room:room._id})
+
+if(groupMessages.length>0){
+return res.status(200).send(groupMessages)
+}else {
+    console.log("No group message")
+    return ;
+};
+
+}) 
 
 
     module.exports = router;
