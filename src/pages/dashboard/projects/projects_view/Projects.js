@@ -55,7 +55,7 @@ const ProjectsView = ({ viewProgress }) => {
             const update = projects.filter(val => val.type == value);
             let updateData = [];
             for(var i=0;i<update.length;i+=6) updateData.push(update.slice(i, i+6));
-            setCurrentData(updateData);
+            setCurrentData(breakDown(updateData));
         }
     }
     const settings = {

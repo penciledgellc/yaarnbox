@@ -47,8 +47,8 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                                                 
                                                 return <div className="form-item">
                                                     <label>
-                                                        <input name={`poll-choice`} type={'radio'} value={item.pollChoices.pollOption}  />
-                                                        {item.pollChoices.pollOption}
+                                                        <input name={`poll-choice`} type={'radio'} value={item.pollChoice.pollOption}  />
+                                                        {item.pollChoice.pollOption}
                                                     </label> 
                                                 </div>
                                             }))

@@ -97,14 +97,14 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     return <>
         <div className="form_builder_1" style={{ marginTop: "25px" }} onMouseOver={() => setUpdateForm(!updateForm)}>
             <div className="row" onMouseOver={() => setUpdateForm(!updateForm)}>
-                <div className="col-sm-3">
+                <div className="col-sm-3" onMouseOver={() => setUpdateForm(!updateForm)}>
                     <nav className="nav-sidebar">
                         <h1>Toolbar Items</h1>
                         <hr />
                         <ul className="nav">
                             {
                                 React.Children.toArray(toolbarItems.map(item => {
-                                    return <li className={`form_bal_${item.noChildOptions ? 'no_parent_' + item.class : item.class}`} onClick={() => setUpdateForm(!updateForm)}>
+                                    return <li className={`form_bal_${item.noChildOptions ? 'no_parent_' + item.class : item.class}`} onClick={() => setUpdateForm(!updateForm)} onMouseOver={() => setUpdateForm(!updateForm)}>
                                         <span>{item.text} <i className="fa fa-plus-circle pull-right"></i></span>
                                     </li>
                                 }))
@@ -116,7 +116,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                     { formType === "trivia" && <p className="form__Trivia__Info">To select the answer for a question, simply click on the correct option</p> }
                     <div className="form_builder_area"  onMouseOver={() => setUpdateForm(!updateForm)}></div>    
                 </div>
-                <div className="col-md-4">
+                <div className="col-md-4" onMouseOver={() => setUpdateForm(!updateForm)}>
                     <div className="col-md-12">
                         <form className="form-horizontal">
                             <div className="preview" ref={previewRef} onMouseOver={() => setUpdateForm(!updateForm)}></div>

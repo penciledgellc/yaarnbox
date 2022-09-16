@@ -111,6 +111,15 @@ export const getGroupMessages = async (token,projectId) => await http.get(`/user
 export const generateAnalyticalData = async (dataType,file) => await http.post(`https://sea-turtle-app-taaki.ondigitalocean.app/analytics/generate-${dataType}`,file,headers(null,true))
 
 
+export const submitPoll = async(token, accountType, pollId, data) => await http.post(`/users/${accountType}/projects/submit-poll/${pollId}`, data, headers(token))
+
+export const submitTrivia = async(token, accountType, triviaId, data) => await http.post(`/users/${accountType}/projects/submit-trivia/${triviaId}`, data, headers(token))
+
+export const submitQuestionnaire = async(token, accountType, questionnaireId, data) => await http.post(`/users/${accountType}/projects/submit-questionnaire/${questionnaireId}`, data, headers(token))
+
+export const submitSurvey = async(token, accountType, surveyId, data) => await http.post(`/users/${accountType}/projects/submit-survey/${surveyId}`, data, headers(token))
+
+//export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}

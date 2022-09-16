@@ -3,9 +3,11 @@ import React from "react";
 import manAndWomanSvg from "../../../../../assets/man_and_woman_.svg";
 import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
 import { Link } from "react-router-dom";
-
+import { useState } from "react";
+import check from "../../../../../assets/Checkmark.png";
 
 const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
+    const [ dataToPost, setDataToPost ] = useState(null);
     return <>
         <div className="view_Quan__Data_Item">
             <span className="page__Title">
@@ -31,8 +33,15 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                         <span className="title__Item">{ participantView ? 'No polls yet. Check back later' : 'Polls you create will appear here' }</span>  
                     </div> 
                 </> :
-
+               
                 React.Children.toArray(data.map(item => {
+                    if (item.answered) return <div className="research_tools_div">
+                        <div className="research_tool_img">
+                            <img src={check} />
+                            <span>Poll completed</span>
+                        </div>
+                    </div>
+
                     return <>
                         <div className="view__Item__Container">
                             <span className="title__Item">Title: {item.title}</span>
@@ -47,8 +56,8 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                                                 
                                                 return <div className="form-item">
                                                     <label>
-                                                        <input name={`poll-choice`} type={'radio'} value={item.pollChoices.pollOption}  />
-                                                        {item.pollChoices.pollOption}
+                                                        <input name={`poll-choice`} type={'radio'} value={item._id} onChange={(e) => setDataToPost(e.target.value)}  />
+                                                        {item.pollChoice.pollOption}
                                                     </label> 
                                                 </div>
                                             }))
@@ -57,7 +66,7 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                                     }
                                 </div>
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Poll</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitBtnClick(item, dataToPost)}>Submit Poll</button> }
                         </div>
                     </>
                 }))
