@@ -153,7 +153,7 @@ const ParticipateResearch = () => {
                     return data
                 })
                 submitQuestionnaire(token, "participants", currentQuanData._id, dataToPost).then(res => {
-                    setProjectData((prevData) => { return { ...prevData, surveys : updatedQuestionnaireData } })
+                    setProjectData((prevData) => { return { ...prevData, questionnnaires : updatedQuestionnaireData } })
                     toast.success(res.data);
                 }).catch(err => {
                     console.log(err)
