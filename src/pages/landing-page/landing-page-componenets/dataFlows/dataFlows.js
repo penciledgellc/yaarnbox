@@ -40,7 +40,7 @@ const DataFlow = () => {
         {
             svg:
             <svg width="31" height="37" viewBox="0 0 31 37" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.627 1.68311C16.8999 1.68311 18.1249 2.16863 19.0523 3.04068L27.6976 11.1706C28.7024 12.1156 29.2722 13.4337 29.2722 14.8131V29.5882C29.2722 32.3496 27.0337 34.5882 24.2722 34.5882H7.05719C4.29577 34.5882 2.05719 32.3496 2.05719 29.5882V6.6831C2.05719 3.92168 4.29577 1.68311 7.05719 1.68311H15.627Z" stroke="#0060FF" strokewidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M15.627 1.68311C16.8999 1.68311 18.1249 2.16863 19.0523 3.04068L27.6976 11.1706C28.7024 12.1156 29.2722 13.4337 29.2722 14.8131V29.5882C29.2722 32.3496 27.0337 34.5882 24.2722 34.5882H7.05719C4.29577 34.5882 2.05719 32.3496 2.05719 29.5882V6.6831C2.05719 3.92168 4.29577 1.68311 7.05719 1.68311H15.627Z" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M16.6367 1.68311V6.73743C16.6367 9.49885 18.8753 11.7374 21.6367 11.7374H29.2723" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M9.83301 27.2759V21.7917" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M15.6647 27.2759V19.9636" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>

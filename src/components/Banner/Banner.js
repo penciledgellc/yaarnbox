@@ -13,7 +13,7 @@ const Banner = () => {
     const isSignup = window.location.pathname.includes("signup");
     const meetId = new URLSearchParams(search).get("meetId");
   
-    const signin = meetId ? `/signin?meetId=${meetId}` : '/signin';
+    const signin = meetId ? `/login?meetId=${meetId}` : '/login';
     const signup = meetId ? `/signup?meetId=${meetId}` : '/signup';
     return (
         <div className="banner">

@@ -66,8 +66,8 @@ const DashboardHome = ({ full }) => {
         <div className={full ? "dash_home" : "dash_home_full"}>
             <div className="dash_home_wrapper">
                 <div className="dash_home_content">
-                    <h1>Hi, {user.user?user.user.name:""} 👋🏼</h1>
-                    <span className="big_span" style={{marginTop: "10px"}}>
+                    <h1 className="big_h1">Hi, {user.user?user.user.name:""} 👋🏼</h1>
+                    <span className="big_span" style={{marginTop: "15px"}}>
                         Good {greeting}, see how your research is doing
                     </span>
                     <div className="dash_home_nocontent">

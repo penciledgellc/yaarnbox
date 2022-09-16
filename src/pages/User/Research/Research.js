@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import ParticipateResearch from "./Participate/researchParticipate";
-import JoinMeeting from "./JoinMeeting/joinMeeting";
 // import "../dashboard.css";
 import "./Research.css";
 import VC from "../../dashboard/videoConferencing/VC";

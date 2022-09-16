@@ -11,17 +11,24 @@ const Sidebar = ({ full }) => {
     const [dropdown, setDropdown] = useState(false);
     const path = window.location.pathname;
     const navigate = useNavigate();
+    const {userTokenDetails} = useContext(UserContext);
     // const [isMobile, setIsMobile] = useState(false);
-    const workspace = [
+    const clientWorkspace = [
         {
             text: "Create Project",
-            link: "/dashboard/projects/create"
+            link: "/client/dashboard/projects/create"
         }
     ];
-    // const handleRoute = (val) => {
-    //     if (val === "My Projects") navigate("/dashboard/projects")
-    //     return;
-    // }
+    // const participantWorkspace = [
+    //     {
+    //         text: "Create Project",
+    //         link: "/participant/dashboard/projects"
+    //     }
+    // ];
+    const handleRoute = (val) => {
+        navigate(val)
+        return;
+    }
 
     const checkRoute = (index, val) => {
         if(index===0) return path === val;
@@ -51,7 +58,7 @@ const Sidebar = ({ full }) => {
                     {dropdown && 
                         <div className="workspace_dropdown">
                             <div className="workspace_dropdown_content">
-                                {workspace.map((val, idx) => (
+                                {clientWorkspace.map((val, idx) => (
                                     <div className="workspace_dropdown_span" 
                                     key={`workspace-${idx}`} onClick={() => navigate(val.link)}>
                                         {val.text}
@@ -68,7 +75,7 @@ const Sidebar = ({ full }) => {
                             <Link to={val.link} 
                             className={full ? "sidebar_route_full" : "sidebar_route"}
                             style={{textDecoration: "none"}}
-                            onClick={() => setId(idx)}>
+                            onClick={() => handleRoute(val.link)}>
                                 <img src={val.img} style={{opacity: checkRoute(idx,val.link)?"1":"0.7"}}/>
                                 <span className="route_txt"
                                 style={{color: (checkRoute(idx,val.link))?"white":"rgba(255, 255, 255, 0.7)"}}>

@@ -40,7 +40,7 @@ connectWithSocketIOServer(user)
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/*" element={<LandingPage />} />
         <Route path="/dashboard/*" element={ 
           <ProjectsContextProvider>
             <UserDashboard />

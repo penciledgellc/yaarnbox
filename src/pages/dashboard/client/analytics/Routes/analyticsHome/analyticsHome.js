@@ -1,11 +1,11 @@
 import React, { useRef, useEffect, useState } from "react";
 import "./analyticsHome.css";
 import { useNavigate } from "react-router-dom";
-import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
+import BreadCrumb from "../../../../../../components/Breadcrumb/Breadcrumb2";
 import data from "./data";
-import AnalyticsComponent from "../../../../../components/AnalyticsComponent/AnalyticsComponent";
-import Button from "../../../../../components/Button/Button";
-import noVal from "../../../../../assets/man_and_woman.png";
+import AnalyticsComponent from "../../../../../../components/AnalyticsComponent/AnalyticsComponent";
+import Button from "../../../../../../components/Button/Button";
+import noVal from "../../../../../../assets/man_and_woman.png";
 
 const ClientAnalyticsHome = () => {
 
