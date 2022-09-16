@@ -25,8 +25,10 @@ def analyze(selection):
             return jsonify({"message": "Please upload a file"}), 400
 
         # checking the file is a .txt file
-        print(uploaded_file)
-        if uploaded_file.filename.split(".")[1].lower() != "txt":
+        if uploaded_file.filename == 'blob' and uploaded_file.content_type != "text/plain":
+            return jsonify({"message": "Only 'text/plain' blob types are allowed"}), 400
+
+        if uploaded_file.filename != "blob" and uploaded_file.filename.split(".")[1].lower() != "txt":
             return jsonify({"message": "Only .txt files are allowed"}), 400
 
         # saving the file before proceeding
