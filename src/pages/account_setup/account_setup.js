@@ -87,7 +87,7 @@ else if(userTokenDetails?.accountType==="participant") return navigate("/user-da
             })
             toast.success(res.data)
             console.log(userTokenDetails)
-            navigate("/dashboard")
+            navigate("/client/dashboard")
         }).catch(err=>{
             console.log(err)
             toast.error(err.response.data)

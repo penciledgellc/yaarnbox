@@ -76,7 +76,7 @@ const dispatch = useDispatch()
 return navigate("/meeting",{state:{ 
     projectId:currentData._id,
     title:currentData.title,
-    redirectUrl:`${pathname}/?id=${currentData._id}`
+    redirectUrl:`${pathname}?id=${currentData._id}`
 }})
     }
 
