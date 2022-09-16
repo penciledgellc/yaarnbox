@@ -66,13 +66,10 @@ connectWithSocketIOServer(user)
                 <ClientProjects/>
             </ProjectsContextProvider>}
         />
-        <Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} />
+        {/* <Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} /> */}
         {/* <Route path="/meeting" element={<VC />} /> */}
         <Route path="/client/dashboard/settings/*" element={<ClientSettings />} />
 
-<<<<<<< HEAD
-         
-=======
          {/* routes for clients */}
 <Route path="/client/dashboard" element={
   <ProjectsContextProvider>
@@ -84,14 +81,13 @@ connectWithSocketIOServer(user)
 <ClientProjects/>
   </ProjectsContextProvider>
 }/>
-<Route path="client/dashboard/settings/*" element={<ClientSettings/>}/>
+{/* <Route path="client/dashboard/settings/*" element={<ClientSettings/>}/> */}
 <Route path="/client/dashboard/analytics/*" element={
   <ProjectsContextProvider>
     <ClientAnalytics />
   </ProjectsContextProvider>
 } />
 {/* end */}
->>>>>>> 9dcff1f8eaa325e4b1f62e7b4ba8f5a75238f590
       </Routes>
 
 
