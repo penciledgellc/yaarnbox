@@ -7,8 +7,8 @@ const { generateAuthToken, isMongooseIdValid, uploadFile, deleteUploadedFile,
     deleteFile } = require("../utils/user")
 const _ = require("lodash")
 const { Project, validateProject } = require("../models/project");
-const { Survey, validateSurvey } = require("../models/survey");
 const { Poll, validatePoll } = require("../models/poll");
+const { Survey, validateSurvey } = require("../models/survey");
 // const { Question, validateQuestion } = require("../models/question");
 const { Trivia, validateTrivia } = require("../models/trivia");
 const { default: mongoose } = require("mongoose");
@@ -691,11 +691,53 @@ else{
 
 }})
 
-router.get("/projects/get-analytics", clientAuth, async (req, res) => {
+router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    if(!existingProject) return res.status(404).send("No project found");
+
+    const polls = await Poll.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-poll-choices",
+                localField: "_id",
+                foreignField: "poll_id",
+                as: "polls",
+            }
+        },
+    ]);
+    console.log(polls);
+    // let total = polls.map(poll => poll.polls.map(singlePoll => singlePoll.pollChoice.countFor)).reduce((prev, next) => prev + next, 0)
+
+    return res.status(200).send({
+        surveyData: {},
+        questionnaireData: {},
+        pollData: polls.map(poll =>  {
+            let title = poll.title
+            let labels = poll.polls.map(singlePoll => singlePoll.pollChoice.pollOption)
+            let data = poll.polls.map(singlePoll => singlePoll.pollChoice.countFor)
+            let total = data.reduce((prev, next) => prev + next, 0)
+            return {
+                title,
+                labels,
+                data,
+                total
+            }
+        }),
+        // pollData: {
+        //     title: polls.map(poll => poll.title),
+        //     labels: polls.map(poll => poll.polls.map(singlePoll => singlePoll.pollChoice.pollOption)),
+        //     data: polls.map(poll => poll.polls.map(singlePoll => singlePoll.pollChoice.countFor)),
+        //     total
+        // },
+        triviaData: {}
+    });
     return res.status(200).send("in development")
 })
     module.exports = router;
-
-
 
 
