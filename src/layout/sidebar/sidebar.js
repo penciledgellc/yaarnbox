@@ -11,15 +11,22 @@ const Sidebar = ({ full }) => {
     const [dropdown, setDropdown] = useState(false);
     const path = window.location.pathname;
     const navigate = useNavigate();
-    const {userTokenDetails} = useContext(UserContext)
+    const {userTokenDetails} = useContext(UserContext);
     // const [isMobile, setIsMobile] = useState(false);
-    const clientWorkspace = ["My Researches", "My Projects", "My Progress"];
-const participantWorkSpace =["My Researches", "My Projects", "My Progress"];
-
-const workspace = userTokenDetails?.accountType==="client"?clientWorkspace:participantWorkSpace
-
+    const clientWorkspace = [
+        {
+            text: "Create Project",
+            link: "/client/dashboard/projects/create"
+        }
+    ];
+    // const participantWorkspace = [
+    //     {
+    //         text: "Create Project",
+    //         link: "/participant/dashboard/projects"
+    //     }
+    // ];
     const handleRoute = (val) => {
-        if (val === "My Projects") navigate(userTokenDetails?.accountType==="client"?`/client/dashboard/projects`:`/participant/dashboard/projects`)
+        navigate(val)
         return;
     }
 
@@ -37,7 +44,7 @@ const workspace = userTokenDetails?.accountType==="client"?clientWorkspace:parti
                 <div className="sidebar_workspace">
                     <span 
                     onClick={() => setDropdown(!dropdown)}>
-                        {full ? "My Workspace" : ""}
+                        {full ? "Create" : ""}
                         {full && 
                             <svg width="20px" height="20px" viewBox="0 0 24 24" 
                             style={{transform: !dropdown?"rotate(0deg)":"rotate(180deg)"}}
@@ -51,10 +58,10 @@ const workspace = userTokenDetails?.accountType==="client"?clientWorkspace:parti
                     {dropdown && 
                         <div className="workspace_dropdown">
                             <div className="workspace_dropdown_content">
-                                {workspace.map((val, idx) => (
+                                {clientWorkspace.map((val, idx) => (
                                     <div className="workspace_dropdown_span" 
-                                    key={idx} onClick={() => handleRoute(val)}>
-                                        {val}
+                                    key={`workspace-${idx}`} onClick={() => navigate(val.link)}>
+                                        {val.text}
                                     </div>
                                 ))}
                             </div>
@@ -68,8 +75,8 @@ const workspace = userTokenDetails?.accountType==="client"?clientWorkspace:parti
                             <Link to={val.link} 
                             className={full ? "sidebar_route_full" : "sidebar_route"}
                             style={{textDecoration: "none"}}
-                            onClick={() => setId(idx)}>
-                                <img src={val.img}  />
+                            onClick={() => handleRoute(val.link)}>
+                                <img src={val.img} style={{opacity: checkRoute(idx,val.link)?"1":"0.7"}}/>
                                 <span className="route_txt"
                                 style={{color: (checkRoute(idx,val.link))?"white":"rgba(255, 255, 255, 0.7)"}}>
                                     {val.text}</span>

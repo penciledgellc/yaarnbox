@@ -5,6 +5,7 @@
     transition: width 1s ease-in-out;
     overflow-x: hidden;
     display: flex;
+    font-family: Light;
 }
 .Settings {  
     width: calc(100% - 250px);

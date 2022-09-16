@@ -96,7 +96,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                 Surveys
                 {
                     !participantView && <Link 
-                        to={`/dashboard/projects/create/form?projectId=${projectId}&projectType=survey`}
+                        to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=survey`}
                         className="create__New__Quan__Link"
                     >
                         Create new survey

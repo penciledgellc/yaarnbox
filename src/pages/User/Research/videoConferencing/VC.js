@@ -22,7 +22,7 @@ const VC = () => {
     }
 
     return (
-        <div className="VC">
+        <div className="User_VC">
             <VCTop participants={participants} />
             <div className="VC_mid">
                 <VCLive 

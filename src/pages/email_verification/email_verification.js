@@ -11,7 +11,7 @@ import logo from "../../assets/yaarnbox-dark.png";
 
 const EmailVerify = () => {
 const [code,setCode] = useState("")
-const {state} = useLocation()
+const {state,search} = useLocation()
 const navigate = useNavigate()
 const { verificationCode } = useParams();
     
@@ -30,10 +30,15 @@ useEffect(()=>{
 function handleAccountVerification(codePassed){
     if(!codePassed) return toast.info("Enter the code sent to your mail")
     if(codePassed){
+        const meetId = new URLSearchParams(search).get("meetId");
         verifyAccount(codePassed).then(res=>{
             console.log(res)
             toast.success(res.data)
-            navigate("/login")
+            if(meetId){
+                navigate(`/signin?meetId=${meetId}`)
+            }else{
+                navigate("/signin")
+            }
         }).catch(err=>{
             console.log(err)
             toast.error(err.response.data)

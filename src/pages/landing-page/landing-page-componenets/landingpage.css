@@ -1,5 +1,5 @@
 .LP_Nav {
-    padding: 30px 0px;
+    padding: 30px 0px 0px 0px;
     background: #F4F5F7;
 }
 .LP_Banner {
@@ -17,19 +17,17 @@
     background: #F4F5F6;
 }
 .LP_Nav .LP_Nav_content,
-.LP_DF .LP_DF_content,
 .LP_Banner .LP_Banner_content {
     width: 90%;
     height: auto;
 }
-.LP_Nav_content, .LP_Nav_trans, .LP_links, .LP_DF_lists,
+.LP_Nav_content, .LP_Nav_trans, .LP_links, 
 .LP_signin_signup, .LP_Banner_content {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
-.products_dropdowns, .LP_Banner_left,
-.LP_DF_content, .LP_DF_txt {
+.products_dropdowns, .LP_Banner_left {
     display: flex;
     flex-direction: column;
     align-content: space-around;
@@ -144,81 +142,46 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    /* height: 380px; */
+    height: 420px;
 }
-.LP_Banner_right img {
-    width: 90%;
-    height: 500px;
+.LP_Banner_right > div {
+    overflow: hidden;
+}
+.LP_Banner_right > div > svg {
     object-fit: contain;
 }
-
-.LP_DF_content {
-    align-items: center;
+.LP_Banner_right > div {
+    overflow: hidden;
 }
-.LP_DF_lists {
-    margin-top: 40px;
+.LP_Banner_right > div > svg {
+    margin-top: -10px;
 }
-.LP_DF_lists .LP_DF_list {
-    width: 30%;
-    height: auto;
-    box-sizing: border-box;
-    padding: 30px 20px 50px 20px;
-    border-radius: 20px;
-    background: #FFFFFF;
-    display: flex;
-    align-items: center;
-}
-.LP_hide {
-    display: flex;
-    width: auto;
-}
-.LP_DF_img {
-    width: 20%;
-    height: 56%;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 30px;
-    color: black;
-}
-.LP_DF_txt {
-    margin-left: 15px;
-    width: calc(100% - 60px);
-}
-@media screen and (min-width: 1101px) {
-    .LP_hide {
-        justify-content: space-between;
-    }
-}
-@media screen and (max-width: 1100px) {
-.LP_DF_content .LP_DF_lists {
+@media screen and (min-width: 1150px) {
+    .LP_Banner_right > div {
         width: 100%;
-        display: flex;
-        overflow-x: scroll;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
+        height: 100%;
     }
-    .LP_DF_lists::-webkit-scrollbar {
-        width: 0;
-        height: 0;
-    }
-    .LP_hide {
-        display: flex;
-        width: auto;
-    }
-    .LP_DF_list {
-        width: 380px !important;
-        margin-left: 30px;
+    .LP_Banner_right > div > svg {
+        width: 130% !important;
     }
 }
-@media screen and (max-width: 1024px) {
-    .LP_Banner_right img {
-        height: 350px;
+/*
+@media screen and (min-width: 771px) and (max-width: 1150px) {
+    .LP_Banner_right > div > svg {
+        width: 110%;
+        height: 140%;
+        margin-top: -75px;
     }
-    .LP_DF_txt .LP_small_thin {
-        font-size: 11px;
+} */
+/* @media screen and (min-width: 771px) and (max-width: 1239px) {
+    .LP_Banner_right > div > svg {
+        width: 110%;
+        height: 115%;
+        margin-top: -50px;
     }
-}
+} */
+
 @media screen and (max-width: 770px) {
     .LP_Nav_content .yaarnlogo {
         width: 100%;
@@ -263,23 +226,19 @@
         justify-content: space-between;
         align-items: center;
     }
+    .LP_Nav {
+        padding: 30px 0px;
+    }
     .LP_Nav_content .LP_links,
     .LP_Nav_content .LP_signin_signup {     
         width: 100%;
     }
-    .LP_Nav_content, .LP_Nav_trans, .LP_links, .LP_DF_lists,
+    .LP_Nav_content, .LP_Nav_trans, .LP_links, 
     .LP_signin_signup, .LP_Banner_content, .LP_hide {
         display: flex;
         flex-direction: column;
         align-content: space-around;
         align-items: center;
-    }
-    .LP_DF_lists .LP_hide {
-        width: 100%;
-    }
-    .LP_hide .LP_DF_list {
-        width: 100% !important;
-        padding: 30px !important;
     }
     .LP_Banner_content > div {
         width: 100%;
@@ -288,8 +247,15 @@
         align-items: center;
     }
     .LP_Banner_right {
-        margin-top: 40px !important;
+        margin-top: 0px !important;
     }
+    .LP_Banner_right {
+        height: auto;
+    }
+    /* .LP_Banner_right > div > svg {
+        width: 100%;
+        height: 100%;
+    }  */
     .LP_link {
         display: flex;
         justify-content: center;
@@ -311,29 +277,15 @@
     .LP_signin {
         margin-right: 0px;
     }
-    .LP_DF_list {
-        margin-top: 20px;
-        margin-left: 0px;
-    }
-    .LP_DF_img {
-        height: 70px;
-    }
-    .LP_DF_list .LP_DF_img {
-        width: 70px;
-    }
-    .LP_DF_list .LP_DF_txt {
-        width: calc(100% - 75px);
-    }
-    .LP_DF_lists {
-        padding: 30px 20px 50px 20px;
-        margin-top: 0px;
-    }
-    .LP_DF_txt .LP_small_thin {
-        font-size: 15px !important;
+}
+@media screen and (max-width: 480px) {
+    .LP_Banner_right {
+        margin-top: 20px !important;
+        height: 400px;
     }
 }
-@media screen and (max-width: 360px) {
-    .LP_DF_list .LP_DF_img {
-        width: 35%;
+@media screen and (max-width: 380px) {
+    .LP_Banner_right {
+        margin-top: 0px !important;
     }
 }

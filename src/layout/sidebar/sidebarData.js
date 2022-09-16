@@ -9,29 +9,23 @@ import settings from "../../assets/setting.svg";
 const Data = [
     {
         text: "Dashboard", link: "/dashboard",
-        img: dashboard,
-        // img1: icons["dashboard"]["active"],
-        // img2: icons["dashboard"]["inactive"] 
+        img: dashboard //(active) => icons["dashboard"](active) 
     },
     {
         text: "Projects", link: "/dashboard/projects",
-        img: projects,
-        // img1: icons["projects"]["active"],
-        // img2: icons["projects"]["inactive"]  
+        img: projects //(active) => icons["projects"](active)  
     },
     {
         text: "Reports", link: "#",
-        img: sync
+        img: sync //(active) => icons["sync"](active)
     },
     {
         text: "Analytics", link: "/dashboard/analytics",
-        img: analytics
+        img: analytics //(active) => icons["analytics"](active)
     },
     {
         text: "Settings", link: "/dashboard/settings",
-        img: settings,
-        // img1: icons["settings"]["active"],
-        // img2: icons["settings"]["inactive"]  
+        img: settings 
     }
 ]
 

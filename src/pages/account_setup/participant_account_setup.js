@@ -7,11 +7,12 @@ import stateCountry from "state-country";
 import { toast } from "react-toastify";
 import { registerParticipant } from "../../services/userService";
 import { UserContext,USER_TOKEN } from "../../context/UserContext";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const ParticipantAccountSetup = () => {
 
     const navigate = useNavigate();
+    const {search} = useLocation()
     const {userTokenDetails, userTokenDetailsDispatch} = useContext(UserContext)
     const [ disabled, setDisabled ] = useState(false);
 
@@ -52,6 +53,7 @@ const ParticipantAccountSetup = () => {
 
     function handleSubmit(e){
         e.preventDefault();
+        const meetId = new URLSearchParams(search).get("meetId");
         console.log(info);
         if(userTokenDetails.token){
             setDisabled(true);
@@ -65,11 +67,12 @@ const ParticipantAccountSetup = () => {
                 toast.success(res.data)
                 setDisabled(false);
                 console.log(userTokenDetails)
-                navigate("/user-dashboard")
+                if(meetId) return navigate(`/user-dashboard/research/join-meeting?meetId=${meetId}`)
+               else return navigate("/user-dashboard")
             }).catch(err=>{
                 console.log(err)
                 setDisabled(false);
-                toast.error(err.response.data? err.response.data : err.message)
+                toast.error(err.response.data)
             })
         }
     }

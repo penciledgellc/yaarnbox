@@ -3,12 +3,13 @@ import "./qualView.css";
 import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { MeetingContext,meetActions } from "../../../../../context/MeetContext";
-import {checkRoom, getAllProjects} from "../../../../../services/userService"
+import {checkRoom, generateAnalyticalData, getAllProjects, getGroupMessages} from "../../../../../services/userService"
 import { UserContext, yaarnBoxMaxToken } from "../../../../../context/UserContext";
 import { useDispatch } from "react-redux";
 import { setIsRoomHost } from "../../../../../store/meeting";
 import { useProjectsContext } from "../../../../../context/ProjectsContext";
 import { toast } from "react-toastify";
+import { toggleFullScreen } from "../../../../../utils/webRTCHandler";
 
 
 const QualView = () => {
@@ -17,7 +18,8 @@ const QualView = () => {
     const [currentData, setCurrentData] = useState({});
     const { projects, setProjects } = useProjectsContext();
     const [ dataLoading, setDataLoading ] = useState(false);
-    
+    const {pathname} = useLocation()
+
     useEffect(() => {
         if (projects.length > 1) return
         
@@ -31,7 +33,7 @@ const QualView = () => {
             setDataLoading(false);
         }).catch(err => {
             console.log(err);
-            toast.error(err.response.data ? err.response.data : err.message);
+            toast.error(err.response.data);
             setDataLoading(false);
         })
 
@@ -55,7 +57,7 @@ const dispatch = useDispatch()
         console.log(foundProject)
 
         if(userTokenDetails?.token){
-            checkRoom(foundProject._id,userTokenDetails?.token).then(res=>{
+            checkRoom(currentProjectId,userTokenDetails?.token).then(res=>{
                 console.log(res)
                 setRoom(res.data)
             }).catch(err=>{
@@ -71,9 +73,10 @@ const dispatch = useDispatch()
     // }) 
     dispatch(setIsRoomHost(true))
 
-return navigate("/meeting",{state:{
+return navigate("/meeting",{state:{ 
     projectId:currentData._id,
     title:currentData.title,
+    redirectUrl:`${pathname}/?id=${currentData._id}`
 }})
     }
 
@@ -83,6 +86,95 @@ return navigate("/meeting",{state:{
     //         payload:true
     //     }) 
     // }
+
+    console.log(pathname)
+
+const [dataType,setDataType] =useState("wordcloud");
+const [groupMessages,setGroupMessages]=useState([])
+const [imgCloudData,setImgCloudData] =useState('')
+const [imgHeatData,setImgHeatData] =useState('')
+const [showCloud,setShowCloud] =useState(false)
+const [showHeat,setShowHeat] =useState(false)
+// const [showCloudImage,setShowCloudImage]=useState('')
+// const [showheatImage,setShowheatImage]=useState('')
+
+useEffect(()=>{
+    if(userTokenDetails?.token&&currentData._id){
+getGroupMessages(userTokenDetails?.token,currentData._id).then(res=>{
+    console.log(res)
+    setGroupMessages(res.data)
+}).catch(err=>{
+    console.log(err)
+})
+}
+
+},[dataType,currentData?._id])
+
+
+
+function analyticalHelper(){
+    if(groupMessages.length>0){
+        let copiedData=[]
+        groupMessages.map(message=>{
+            copiedData.push(`name:${message.name}\ncontent:${message.content}\n\n`)
+        })
+        var data = new Blob([copiedData.join('')],{type:"text/plain;charset=utf-8"});
+const formData = new FormData()
+const file = new File([data], 'data.txt', {
+    type: data.type,
+});
+console.log(file)
+console.log(data)
+formData.append("file",file)
+console.log(data)
+        generateAnalyticalData(dataType,formData).then(res=>{
+            console.log(res)
+            if(showCloud){
+                setImgCloudData(res.data.image)
+            }else{
+                setImgHeatData(res.data.image)
+            }
+        }).catch(err=>{
+            console.log(err)
+        })
+    }
+}
+
+
+const handleShowCloud = async() => {
+ 
+    if(showHeat){
+        setShowHeat(false)
+        setDataType("wordcloud")
+        analyticalHelper()
+        if(imgCloudData.length>0){
+        setShowCloud(!showCloud)}
+       // await toggleFullScreen("analytical-image-cloud")
+        }else{
+            setDataType("wordcloud")
+            analyticalHelper()
+            if(imgCloudData.length>0){
+            setShowCloud(!showCloud)}
+          //  await toggleFullScreen("analytical-image-cloud")
+        }
+}
+
+const handleShowHeat = async() => {
+    if(showCloud){
+        setShowCloud(false)
+        setDataType("heatmap")
+        analyticalHelper()
+        if(imgHeatData.length>0){
+        setShowHeat(!showHeat)}
+       // await toggleFullScreen("analytical-image-heat")
+        }else{
+            setDataType("heatmap")
+            analyticalHelper()
+            if(imgHeatData.length>0){
+        setShowHeat(!showHeat)}
+       // await toggleFullScreen("analytical-image-heat")
+        }
+}
 
     return (
         <div className="qualview">
@@ -123,7 +215,11 @@ return navigate("/meeting",{state:{
                                 <div className="Live_sessions" style={{marginTop: "20px"}}>
                                     <span className="qualview_big">Live Sessions</span>
                                     <div className="LS_div">
-                                        <div className="LS_div_top">
+{imgCloudData.length>0&&showCloud?<img src={`data:image/png;base64,${imgCloudData}`}
+ style={{width:"100%",height:"100%"}} id="analytical-image-cloud"/>:null}
+ {imgHeatData.length>0&&showHeat?<img src={`data:image/png;base64,${imgHeatData}`}
+ style={{width:"100%",height:"100%"}} id="analytical-image-image"/>:null}
+                                     {!showCloud&&!showHeat&&<div className="LS_div_top">
                                             <div className="session_div">
                                               {!room._id&&<span className="qualview_big">
                                                     No active session
@@ -132,23 +228,24 @@ return navigate("/meeting",{state:{
                                                  onClick={handleStartSession}>
                                                  Start Session Now</div>}
 
-                                                 {room._id&&
+                                                 {room._id.length>1&&
                                                  <button className="roomId-join-btn" onClick={handleStartSession}>Join Room</button>
                                                  }
                                                  
                                             </div>
-                                        </div>
+                                        </div>}
+
                                         <div className="LS_div_base">
                                             <div className="LS_div_base_left">
                                                 <span className="qualview_mid"
-                                                style={{padding: "0px 10px 0px 0px"}}>
+                                                style={{padding: "0px 10px 0px 0px"}} onClick={()=>handleShowCloud()}>
                                                     Word Cloud</span>
-                                                <span className="qualview_mid">Heat map</span>
+                                                <span className="qualview_mid" onClick={()=> handleShowHeat()}>Heat map</span>
                                             </div>
                                             <div className="LS_div_base_right">
                                                 {/* <span className="qualview_mid">Word Cloud</span> */}
                                                 <span className="qualview_mid"
-                                                style={{padding: "0px"}}>Analyse</span>
+                                                style={{padding: "0px"}} >Analyse</span>
                                             </div>
                                         </div>
                                     </div>

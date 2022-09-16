@@ -22,8 +22,8 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
         setListSelect(val);
         updateCreateData("sourceSelected", item)
         if (val === 1) return setShowScratchOptions(true);
-        if(val===1) updateNextRoute("/client/dashboard/projects/create/form");
-        else updateNextRoute("/client/dashboard/projects/create/3");
+        if(val===1) updateNextRoute("client/dashboard/projects/create/form");
+        else updateNextRoute("client/dashboard/projects/create/3");
     }
 
     const addBorderOverlay = (elem) => elem.target.classList.add("unactive", "active");

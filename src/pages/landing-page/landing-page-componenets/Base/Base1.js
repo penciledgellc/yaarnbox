@@ -2,7 +2,7 @@ import React from "react";
 import "../../LandingPage.css";
 import "./Base.css";
 import { useNavigate } from "react-router-dom";
-import woman from "../../../../assets/new_woman_with_phone.png";
+import woman from "../../../../assets/latest_woman.png";
 import dots from "../../../../assets/dots.png";
 import wave from "../../../../assets/wave.png";
 

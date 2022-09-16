@@ -3,6 +3,7 @@ import ProgressSidebar from "../../../../layout/progress_sidebar/progress_sideba
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import "../../../../components/client/ClientDashboardLayout.css";
 import "./projects.css";
+import "../../dashboard.css";
 import Views from "./View/View";
 import CreateProject from "./create_projects/create_project";
 import ProjectsView from "./projects_view/Projects";
@@ -49,7 +50,7 @@ const ClientProjects = ({ full }) => {
                 element={<QualView />}
                 />
                 <Route
-                path="/video-conference"
+                path="/meeting"
                 element={<VC />}
                 />
             </Routes>

@@ -1,4 +1,4 @@
-import React, { isValidElement, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import "./analyticsHome.css";
 import { useNavigate } from "react-router-dom";
 import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
@@ -14,8 +14,9 @@ const AnalyticsHome = () => {
     const [analyticsDropdown, setAnalyticsDropdown] = useState(false);
     const [analyticsType, setAnalyticsType] = useState("surveys");
     const [slider, setSlider] = useState(0);
-    // const [scrollToId, setScrollToId] = useState(0);
-    // const [isMobile, setIsMobile] = useState(window.innerWidth <= 770);
+    const sliderRef = useRef(null);
+    const divRef = useRef(null);
+    // const [widthValue, setWidthValue] = useState(0);
 
     const initialArr = () => {
         let Arr = [];
@@ -29,6 +30,7 @@ const AnalyticsHome = () => {
     const [analyticsArray, setAnalyticsArray] = useState(initialArr());
     const routes = ["surveys","polls","trivias","questionaires"];
 
+
     const updater = (arr, chunks) => {
         if(!arr) return setAnalyticsArray(null);
         let updateArr = [];
@@ -37,6 +39,15 @@ const AnalyticsHome = () => {
         }
         setAnalyticsArray(updateArr);
     }  
+    
+    const settings = {
+        dots: false,
+        infinite: false,
+        speed: 500,
+        slidesToShow: 1,
+        slidesToScroll: 1,
+        adaptiveHeight: true
+    }
 
     //handle selection of data-type(whether surveys, trivias etc...) of current project
     const handleSelectedAnalyticsType = (val) => {
@@ -64,15 +75,12 @@ const AnalyticsHome = () => {
         };
     }, []);
 
+    
+
     const handleRightMove = () => {
         const nextSlide = slider+1;
         if(nextSlide < analyticsArray.length) {
             setSlider(nextSlide);
-            // const ele = document.getElementById(`analytics_slide-${nextSlide}`);
-            // ele.scrollIntoView({
-            //     behavior: "smooth"
-            // });
-            // setScrollToId(nextSlide);
         }
     }
 
@@ -80,14 +88,19 @@ const AnalyticsHome = () => {
         const prevSlide = slider-1;
         if(prevSlide >= 0) {
             setSlider(prevSlide);
-            // const ele = document.getElementById(`analytics_slide-${prevSlide}`);
-            // ele.scrollIntoView({
-            //     behavior: "smooth"
-            // });
-            // setScrollToId(prevSlide);
         }
     }
 
+    const getWidth = (slideDiv, size) => {
+        // const ele = document.getElementById("main-div");
+        // if(divRef.current) {
+            // console.log(ele.clientWidth);
+            // if(slideDiv) return `${(ele.clientWidth)}px`;
+            // else return `${100/size}%`
+            if(!slideDiv) return `${size * (100)}%`;
+            else return `${slider * (100/size)}%`
+        // }
+    }
     const handleButtonClick = () => {
         // navigate()
         return;
@@ -153,7 +166,7 @@ const AnalyticsHome = () => {
                                         <span>{`No ${analyticsType} report to display`}</span>
                                     </div>
                                 </div>}
-                                {analyticsArray && <div className="AMD_content">
+                                {analyticsArray && <div className="AMD_content" ref={divRef} >
                                     {slider > 0 &&
                                         <div className="AMD_absolute_arrow left"
                                         onClick={handleLeftMove}>
@@ -168,12 +181,14 @@ const AnalyticsHome = () => {
                                     }
                                     <div className="AMD_content_main"
                                     style={{
-                                        width: `${analyticsArray.length * 100}%`,
-                                        transform: `translateX(-${slider * (window.innerWidth <= 770 ? 25 : 50)}%)`
+                                        width: getWidth(0, analyticsArray.length),
+                                        transform: `translateX(-${getWidth(1, analyticsArray.length)})`
                                     }}>
                                         {analyticsArray.map((Val, Idx) => (
-                                            <ul className="AMD_ul" key={`analytics_slides${Idx}`}
-                                            id={`analytics_slide-${Idx}`}>
+                                            <ul className="AMD_ul" 
+                                            key={`analytics_slides${Idx}`}
+                                            id={`analytics_slide-${Idx}`}
+                                            style={{width: `${100/analyticsArray.length}%`}}>
                                                 {Val.map((val, idx) => (
                                                     <li className="AMD_li" key={`AMD_li${idx}`}>
                                                         <span>
