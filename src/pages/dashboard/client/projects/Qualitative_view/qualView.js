@@ -130,7 +130,7 @@ console.log(data)
         generateAnalyticalData(dataType,formData).then(res=>{
             console.log(res)
             if(showCloud){
-                setImgCloudData(res.data)
+                setImgCloudData(res.data.image)
             }else{
                 setImgHeatData(res.data.image)
             }
@@ -147,12 +147,14 @@ const handleShowCloud = async() => {
         setShowHeat(false)
         setDataType("wordcloud")
         analyticalHelper()
-        setShowCloud(!showCloud)
+        if(imgCloudData.length>0){
+        setShowCloud(!showCloud)}
        // await toggleFullScreen("analytical-image-cloud")
         }else{
             setDataType("wordcloud")
             analyticalHelper()
-            setShowCloud(!showCloud)
+            if(imgCloudData.length>0){
+            setShowCloud(!showCloud)}
           //  await toggleFullScreen("analytical-image-cloud")
         }
 }
@@ -162,12 +164,14 @@ const handleShowHeat = async() => {
         setShowCloud(false)
         setDataType("heatmap")
         analyticalHelper()
-        setShowHeat(!showHeat)
+        if(imgHeatData.length>0){
+        setShowHeat(!showHeat)}
        // await toggleFullScreen("analytical-image-heat")
         }else{
             setDataType("heatmap")
             analyticalHelper()
-        setShowHeat(!showHeat)
+            if(imgHeatData.length>0){
+        setShowHeat(!showHeat)}
        // await toggleFullScreen("analytical-image-heat")
         }
 }
