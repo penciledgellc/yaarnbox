@@ -6,6 +6,7 @@
     border-radius: 10px;
     /* z-index: -1 !important; */
     position: relative;
+    font-family: Light;
 }
 .PCs_container {
     display: flex;
@@ -34,7 +35,7 @@
     justify-content: center;
     padding: 10px 0px;
     background: #0076F7;
-    color: #8E8E8E;
+    color: #FFFFFF;
     font-size: 15px;
     font-weight: 550;
     border-radius: 10px;

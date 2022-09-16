@@ -94,7 +94,7 @@ const DashboardHome = ({ full }) => {
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                         data={val}
-                                                        link={`/dashboard/projects/${val.researchType}-view/?id=${val._id}`}
+                                                        link={`/client/dashboard/projects/${val.researchType}-research/?id=${val._id}`}
                                                     />
                                                 </li>
                                                 </>

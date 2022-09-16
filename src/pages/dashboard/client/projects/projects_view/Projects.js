@@ -93,7 +93,7 @@ const ProjectsView = ({ viewProgress }) => {
                     <div className="projects_breadcrumb">
                         <Breadcrumb clicked={"projects"} />
                     </div>
-                    <h1>Projects</h1>
+                    <h1 className="big_h1">Projects</h1>
                     <span className="big_span">
                         Good {greeting}, see how your research is doing
                     </span>

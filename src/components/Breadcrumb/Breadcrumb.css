@@ -6,6 +6,7 @@
     align-items: center;
     box-sizing: border-box;
     padding: 10px 10px 10px 5px;
+    font-family: Light;
 }
 .breadCrumb {
     width: max-content;

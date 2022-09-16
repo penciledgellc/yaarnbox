@@ -4,6 +4,7 @@
 .Analytics_charts_container_polls .custom_polls {
     width: 100%;
     height: auto;
+    font-family: Light;
 }
 .custom_polls, .polls_display {
     display: flex;

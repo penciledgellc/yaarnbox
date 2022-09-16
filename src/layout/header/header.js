@@ -117,7 +117,7 @@ const Header = ({ toggleSidebar, full }) => {
                         <div className="logout_dropdown">
                             <div className="logout_dropdown_content">
                                 <div style={{border: "none"}}
-                                onClick={() => navigate("/dashboard/settings")}
+                                onClick={() => navigate("/client/dashboard/settings")}
                                 >
                                      
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" style={{color: "black"}} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-user mb-1 md:my-4 md:mr-2 text-lg w-6 h-6 md:w-6 md:h-6">

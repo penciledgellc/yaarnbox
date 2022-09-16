@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Signup from "./pages/signup/signup";
 import Login from "./pages/login/Login";
 import Onboarding from "./pages/onboarding/onboarding";
-import Dashboard from "./pages/dashboard/dashboard";
+// import Dashboard from "./pages/dashboard/dashboard";
 import AccountSetup from "./pages/account_setup/account_setup";
 import EmailVerify from "./pages/email_verification/email_verification";
 import { ToastContainer } from "react-toastify";
@@ -13,15 +13,14 @@ import VideoConferencing from "./pages/dashboard/videoConferencing/VC";
 import { MeetingContext } from "./context/MeetContext";
 import { connectWithSocketIOServer } from "./utils/wss";
 // import HomePage from "./pages/HomePage";
-import { UserContext } from "./context/UserContext";
-import LandingPage from "./pages/landing-page/LandingPage";
-import UserDashboard from "./pages/User/Index";
-import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
-import Signin from "./pages/signin/signin";
 import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
 import ClientProjects from "./pages/dashboard/client/projects/projects";
 import ClientSettings from "./pages/dashboard/client/settings/Settings";
 import ClientAnalytics from "./pages/dashboard/client/analytics/Analytics";
+import { UserContext } from "./context/UserContext";
+import LandingPage from "./pages/landing-page/LandingPage";
+import UserDashboard from "./pages/User/Index";
+import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
 
 
 function App() {
@@ -41,7 +40,7 @@ connectWithSocketIOServer(user)
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/*" element={<LandingPage />} />
-        <Route path="/dashboard/*" element={ 
+        <Route path="/user-dashboard/*" element={ 
           <ProjectsContextProvider>
             <UserDashboard />
           </ProjectsContextProvider>
@@ -57,22 +56,21 @@ connectWithSocketIOServer(user)
             <VideoConferencing />
         } />
         {/* <Route path="/join-meeting" element={<VideoConferencing/>}/> */}
+        <Route path="/client/dashboard" element={
+            <ProjectsContextProvider>
+                <DashboardHome/>
+            </ProjectsContextProvider>}
+        />
+        <Route path="/client/dashboard/projects/*" element={
+            <ProjectsContextProvider>
+                <ClientProjects/>
+            </ProjectsContextProvider>}
+        />
+        <Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} />
+        {/* <Route path="/meeting" element={<VC />} /> */}
+        <Route path="/client/dashboard/settings/*" element={<ClientSettings />} />
 
-         {/* routes for clients */}
-<Route path="/client/dashboard" element={
-  <ProjectsContextProvider>
-<DashboardHome/>
-  </ProjectsContextProvider>
-}/>
-<Route path="/client/dashboard/projects/*" element={
-  <ProjectsContextProvider>
-<ClientProjects/>
-  </ProjectsContextProvider>
-}/>
-
-<Route path="/client/dashboard/settings/*" element={<ClientSettings/>}/>
-<Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} />
-{/* end */}
+         
       </Routes>
 
 

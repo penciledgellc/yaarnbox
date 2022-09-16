@@ -50,7 +50,7 @@ const ClientProjects = ({ full }) => {
                 element={<QualView />}
                 />
                 <Route
-                path="/video-conference"
+                path="/meeting"
                 element={<VC />}
                 />
             </Routes>

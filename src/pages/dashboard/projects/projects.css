@@ -5,6 +5,7 @@
     transition: width 1s ease-in-out;
     overflow-x: hidden;
     display: flex;
+    font-family: Light;
 }
 .projects {  
     width: calc(100% - 250px);
@@ -172,5 +173,25 @@
 @media screen and (max-width: 450px) {
     .PSD_toggler_full {
         right: calc(100vw - 55px);
+    }
+}
+
+.big_h1 {
+    margin-top: 25px !important;
+    font-size: 25px !important;
+    line-height: 2rem !important;
+    font-family: Bold !important;
+}
+.big_span {
+    font-size: 18px !important;
+    margin-top: 2px !important;
+    color: #8E8E8E;
+    font-family: Light !important;
+    font-weight: 600 !important;
+    line-height: 2.5rem !important;
+}
+@media screen and (max-width: 400px) {
+    .big_span {
+        font-size: 16px !important;
     }
 }

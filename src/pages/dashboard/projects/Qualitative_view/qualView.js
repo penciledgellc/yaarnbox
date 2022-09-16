@@ -72,7 +72,7 @@ const dispatch = useDispatch()
     // }) 
     dispatch(setIsRoomHost(true))
 
-return navigate("/dashboard/projects/meeting",{state:{
+return navigate("/client/dashboard/projects/meeting",{state:{
     projectId:currentData._id,
     title:currentData.title,
 }})
