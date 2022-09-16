@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import "../../createReport.css";
 import "./Page2.css";
-import Select, { components } from "react-select";
+import Select from "react-select";
 import BarChart from "../../../../../../components/BarChart";
 import DoughnutChart from "../../../../../../components/Doughnuts";
 import CustomPolls from "../../../../../../components/Polls/Polls";
-const { Options } = components;
+// const { Options } = components;
 
 const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
 
@@ -20,11 +20,11 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         </svg>,
         horizontal_bars:
         <svg width="31" height="37" viewBox="0 0 31 37" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M15.627 1.68311C16.8999 1.68311 18.1249 2.16863 19.0523 3.04068L27.6976 11.1706C28.7024 12.1156 29.2722 13.4337 29.2722 14.8131V29.5882C29.2722 32.3496 27.0337 34.5882 24.2722 34.5882H7.05719C4.29577 34.5882 2.05719 32.3496 2.05719 29.5882V6.6831C2.05719 3.92168 4.29577 1.68311 7.05719 1.68311H15.627Z" stroke="#0060FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M16.6367 1.68311V6.73743C16.6367 9.49885 18.8753 11.7374 21.6367 11.7374H29.2723" stroke="#0060FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M9.83301 27.2759V21.7917" stroke="#0060FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M15.6647 27.2759V19.9636" stroke="#0060FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M21.4965 27.276V18.1357" stroke="#0060FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15.627 1.68311C16.8999 1.68311 18.1249 2.16863 19.0523 3.04068L27.6976 11.1706C28.7024 12.1156 29.2722 13.4337 29.2722 14.8131V29.5882C29.2722 32.3496 27.0337 34.5882 24.2722 34.5882H7.05719C4.29577 34.5882 2.05719 32.3496 2.05719 29.5882V6.6831C2.05719 3.92168 4.29577 1.68311 7.05719 1.68311H15.627Z" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M16.6367 1.68311V6.73743C16.6367 9.49885 18.8753 11.7374 21.6367 11.7374H29.2723" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M9.83301 27.2759V21.7917" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M15.6647 27.2759V19.9636" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M21.4965 27.276V18.1357" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
     }
 
@@ -54,13 +54,16 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         label: "Dano Vs Peak",
         labels: ["Dano", "Peak"],
         data: [19, 5],
-        total: 3043
+        total: 24
     }
+    const [showDropdown, setShowDropdown] = useState(false);
     const [selected, setSelected] = useState(
         [{
-            dataType: "Pies Chart",data: chartsData
+            dataType: "Pie Chart",data: chartsData
         }]
     );
+
+    const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
 
     const dataSourceType = ["PPT","PDF","CSV"];
     const chartsType = {
@@ -75,31 +78,53 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         {label: "Horizontal Bars", value: "Horizontal Bars"}
     ]
 
-    const CustomOption = props => (
-        <Options {...props}>
-            <div className="CR2_options">
-                {SVG[props.data.label.toLowerCase().join("_")]||SVG["pie_chart"]}
-                <span>{props.data.label}</span>
-            </div>
-        </Options>
+    const CustomOption = ({ value, label }) => (
+        <div className="CR2_options">
+            {SVG[label.toLowerCase().split(" ").join("_")] || SVG["pie_chart"]}
+            <span>{label}</span>
+        </div>
     );
 
-    const handleMultiSelect = (val) => {
-        // const newArray = [];
-        setSelected([...selected, {dataType: val.value, data: chartsData}]);
+    const handleMultiSelect = (values) => {
+        const newArray = values.map(val => (
+            {
+                dataType: val.value,
+                data: chartsData,
+            }
+        ));
+        console.log(newArray);
+        setSelected(newArray);
     }
     return (
         <div className="report_content">
             <h1 className="CR2_h1">My Report Presentation</h1>
             <div className="CR2">
                 <div className="CR2_top">
-                    <div className="CR2_multi" style={{background: "none", padding:"0px"}}>
+                    <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
+                        {/* <div className="CR2_selector">
+                            {selected.map((val,idx) => (
+                                <div className="CR2_options">
+                                    {SVG[label.toLowerCase().split(" ").join("_")] || SVG["pie_chart"]}
+                                    <span>{val.dataType}</span>
+                                </div>
+                            ))}
+                            <span onClick>{">"}</span>
+                        </div>
+                        <div className="CR2_multi_dropdown" onMouseLeave={() => setShowDropdown(false)}>
+                            {showDropdown && selectOptions.map((val,idx) => (
+                                <div className="CR2_options" key={`select-${idx}`}>
+                                    {SVG[val.toLowerCase().split(" ").join("_")] || SVG["pie_chart"]}
+                                    <span>{val}</span>
+                                </div>
+                            ))}
+                        </div> */}
                         <Select
                         isMulti
                         className="select"
                         styles={customStyles}
+                        defaultValue={Data[0]}
                         options={Data}
-                        components={{Option: CustomOption }}
+                        formatOptionLabel={CustomOption}
                         isClearable={true}
                         isSearchable={true}
                         onChange={(val) => handleMultiSelect(val)}
@@ -107,14 +132,14 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
                         />
                     </div>
                     <div className="CR2_tops">
-                        <div className="CR2_dropdown_initial">
+                        <div className="CR2_dropdown_initial" onClick={() => setShowDropdown(!showDropdown)}>
                             <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M11 13.2333V1.06519M11 13.2333L7 9.17729M11 13.2333L15 9.17729M1 15.2614L1.621 17.7812C1.72915 18.2199 1.97882 18.6094 2.33033 18.8878C2.68184 19.1661 3.11501 19.3173 3.561 19.3174H18.439C18.885 19.3173 19.3182 19.1661 19.6697 18.8878C20.0212 18.6094 20.2708 18.2199 20.379 17.7812L21 15.2614" stroke="#0060FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M11 13.2333V1.06519M11 13.2333L7 9.17729M11 13.2333L15 9.17729M1 15.2614L1.621 17.7812C1.72915 18.2199 1.97882 18.6094 2.33033 18.8878C2.68184 19.1661 3.11501 19.3173 3.561 19.3174H18.439C18.885 19.3173 19.3182 19.1661 19.6697 18.8878C20.0212 18.6094 20.2708 18.2199 20.379 17.7812L21 15.2614" stroke="#0060FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
                             <span style={{color: "#0060FF"}}>Export</span>
                         </div>
                         <div className="CR2_dropdown">
-                            {dataSourceType.map((val, idx) => (
+                            {showDropdown && dataSourceType.map((val, idx) => (
                                 <div key={`dataSourceType-${idx}`}>
                                     <span>Export as {val}</span>
                                 </div>
@@ -126,7 +151,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
                     <ul className="CR2_main_lists">
                         {selected.map((val, idx) => (
                             <li key={`charts-data-${idx}`}>
-                                {chartsType[val.dataType.join(" ")](val.data)}
+                                {chartsType[val.dataType.split(" ").join("")](val.data)}
                             </li>
                         ))}
                     </ul>

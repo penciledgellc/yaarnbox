@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "../../createReport.css";
 import "./Page1.css";
 import letter from "../../../../../../assets/csv.png";
 
 const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
 
+    useEffect(() => {
+        updateNextRoute("/dashboard/reports/presentation");
+    }, []);
     const [listSelect, setListSelect] = useState(null);
     const handleListSelect = (val) => {
         setListSelect(val);

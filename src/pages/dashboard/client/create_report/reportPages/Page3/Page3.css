@@ -30,9 +30,14 @@
     width: 75%;
     height: 50px;
     background-color: #DDE9F6;
+    overflow-x: scroll;
     border-radius: 10px;
     box-sizing: border-box;
     padding: 10px 15px 10px 20px;
+}
+.RI_box::-webkit-scrollbar {
+    width: 0px;
+    height: 0px;
 }
 .RI_div > div span {
     margin-left: 10px;
@@ -58,6 +63,7 @@
     background-color: #0076F7;
     border-radius: 10px;
     color: white;
+    margin-left: 15px;
 }
 .link_copied {
     position: absolute;
