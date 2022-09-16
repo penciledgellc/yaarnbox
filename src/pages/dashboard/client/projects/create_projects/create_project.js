@@ -674,6 +674,7 @@ const CreateProject = () => {
                                 path="/success" 
                                 element={
                                     <CreateSuccess 
+                                    createData={createData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
                                     />

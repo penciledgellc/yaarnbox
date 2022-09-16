@@ -5,11 +5,22 @@ import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useEffect } from "react";
+import check from "../../../../../assets/Checkmark.png";
+import { toast } from "react-toastify";
 
 
 const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
 
-    const handleChange = (e) => {
+    const [ questions, setQuestions ] = useState([]);
+    const [ answers, setAnswers ] = useState([]);
+
+    const handleChange = (e, itemIndexToUpdate, questionIndexToUpdate, value) => {
+
+        const currentSurveyAnswers = answers.slice();
+        currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
+
+        setAnswers(currentSurveyAnswers);
+        
         if (e.target.type === "range") e.target.style.setProperty(`--value`, `${e.target.valueAsNumber}`);
 
         if (e.target.dataset.isParent !== "true") return
@@ -51,14 +62,27 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
         }
     }
 
-    const [ dataToPost, setDataToPost ] = useState([]);
-
     useEffect(() => {
 
-        let allAnswers = data.map(item => "")
-        setDataToPost(allAnswers)
+        let totalQuestions = data.map(item => item.questions.map(question => question._id));
+        let totalAnswersCount = data.map(item => item.questions.map(question => ""));
+
+        setAnswers(totalAnswersCount);
+        setQuestions(totalQuestions);
 
     }, [data])
+
+    const handleSubmitSurvey = (currentSurvey, currentSurveyIndexToSubmit) => {
+        
+        const dataToPost = {
+            questions: questions[currentSurveyIndexToSubmit],
+            answers: answers[currentSurveyIndexToSubmit],
+        }
+
+        if (answers[currentSurveyIndexToSubmit].every(answer => answer === "")) return toast.info("You have not yet answered any questions");
+
+        handleSubmitBtnClick(currentSurvey, dataToPost)
+    }
 
     return <>
         <div className="view_Quan__Data_Item view__All__Surveys__Container">
@@ -87,13 +111,20 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                     </div>    
                 </> :
 
-                React.Children.toArray(data.map(item => {
+                React.Children.toArray(data.map((item, itemIndex) => {
+                    if (item.answered) return <div className="research_tools_div">
+                        <div className="research_tool_img">
+                            <img src={check} />
+                            <span>Survey completed</span>
+                        </div>
+                    </div>
+
                     return <>
                         <div className="view__Item__Container">
                             <span className="title__Item">Title: {item.title}</span>
                             <div className="active__Item">
                                 {
-                                    React.Children.toArray(item.questions && item.questions.map(question => {
+                                    React.Children.toArray(item.questions && item.questions.map((question, questionIndex) => {
                                         if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`}>
                                             {/* <>child</> */}
                                             {
@@ -101,7 +132,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'text'} />
+                                                            <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
                                                         </label>
                                                     </div>
                                                 </> :
@@ -110,7 +141,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <textarea></textarea>
+                                                            <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}></textarea>
                                                         </label>
                                                     </div>
                                                     
@@ -122,7 +153,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         {
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <label>
-                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={option}  />
+                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  />
                                                                     {option}
                                                                 </label> 
                                                             }))
@@ -137,7 +168,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         {
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <label>
-                                                                    <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} />
+                                                                    <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
                                                                     {option}
                                                                 </label>
                                                             }))
@@ -150,7 +181,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input className="rating" onChange={handleChange} type={'range'} />
+                                                            <input className="rating" onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} type={'range'} />
                                                         </label> 
                                                     </div>
                                                     
@@ -167,7 +198,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input type={'text'} onChange={handleChange}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
                                                             </label>
                                                         </div>
                                                     </> :
@@ -176,7 +207,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <textarea onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} ></textarea>
+                                                                <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} ></textarea>
                                                             </label>
                                                         </div>
                                                         
@@ -189,7 +220,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
                                                                             {option}
                                                                         </label>
                                                                     </div> 
@@ -206,7 +237,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={handleChange}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
                                                                             {option}
                                                                         </label>
                                                                     </div>
@@ -220,7 +251,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                <input className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
                                                             </label> 
                                                         </div>
                                                         
@@ -233,7 +264,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                     }))
                                 }
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitBtnClick(item, dataToPost)}>Submit Survey</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitSurvey(item, itemIndex)}>Submit Survey</button> }
                         </div>
                     </>
                 }))

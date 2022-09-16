@@ -36,7 +36,7 @@ const ProjectsComponent = ({ data, link, type }) => {
                         </div>
                     </div>
                 }
-                {type!=="user" && <span className="PCs_small">{ NumberFormatter.format(data.participantsCount)}+ participants</span>}
+                {type!=="user" && <span className="PCs_small">{ data.participantsCount ? data.participantsCount : 0}+ participants</span>}
             </div>
         </div>
     )
