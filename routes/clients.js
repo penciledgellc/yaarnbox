@@ -24,10 +24,14 @@ const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../mod
 const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
 const { LicenseManagerUserSubscriptions } = require("aws-sdk");
 const {User:Participants} = require("../models/participant");
+<<<<<<< HEAD
 const validateObjectId = require("../middlewares/validateObjectId");
 const GroupMessages = require("../models/groupMessage");
 const fs = require('fs');
 
+=======
+const { ParticipantProjects } = require("../models/participantProjects");
+>>>>>>> b1df1c06d14ce29f67f320ebca5b9b87466f7794
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
@@ -84,7 +88,8 @@ router.get("/profile", clientAuth, async (req, res) => {
 
 router.get("/all-projects", clientAuth, async (req, res) => {
     if (!req.user) return res.status(401).send("Not authenticated!");
-    const allProjects = await Project.find({ owner: req.user.user }).sort({ createdAt: 'desc' });
+    const allProjects = await Project.find({ owner: req.user.user }).sort({ createdAt: 'desc' }).lean();
+
     return res.status(200).send(allProjects);
 })
 
@@ -365,7 +370,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     
     req.body.pollChoices.forEach(async (choice) => {
         const pollChoice = new PollChoice({
-            pollChoices: choice,
+            pollChoice: choice,
             poll_id: poll._id,
         });
 
@@ -642,7 +647,7 @@ router.get("/participant-users",clientAuth,async(req,res)=>{
             function mailUsers(users=[],
                 researchType,
                 projectTitle,moderator,roomId,
-                template="addParticipantMeeting", subject="Invitation to research project"){
+                template="addParticipantMeeting", subject="Invitation to research project", participantsCount){
                     const fields =["email","name"];
                     if( method==="upload"){
                     users.find(user=>{
@@ -668,7 +673,9 @@ if(researchType==="qualitative"){
             title:projectTitle,
             moderator,
             template:"inviteParticipant",
-            subject
+            subject,
+            count: participantsCount,
+            projectId: roomId,
         })
     })
 }
@@ -696,12 +703,13 @@ else{
   return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
   }
   else{
-    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name)
+    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
     return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
 
 }})
 
+<<<<<<< HEAD
 
 router.get("/group-messages/:id", validateObjectId, async(req,res)=>{
 const project = await Project.findById(req.params.id);
@@ -720,6 +728,11 @@ return res.status(200).send(groupMessages)
 }) 
 
 
+=======
+router.get("/projects/get-analytics", clientAuth, async (req, res) => {
+    return res.status(200).send("in development")
+})
+>>>>>>> b1df1c06d14ce29f67f320ebca5b9b87466f7794
     module.exports = router;
 
 

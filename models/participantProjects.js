@@ -32,6 +32,7 @@ const participantProjectSchema = new Schema({
     },
     rewardsEarned: {
         type: Number,
+        default: 0
     }
 
 }, { timestamps: true });

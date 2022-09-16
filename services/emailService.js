@@ -24,6 +24,15 @@ function returnContent(){
             moderator:content.moderator,
             subject:content.subject
           }
+        case "inviteParticipant":
+          return {
+            participant_name:content.participant_name,
+            inviteUrl:`${process.env.PROD_FRONTEND_URL}/user-dashboard/join/${content.projectId}`,
+            title:content.title,
+            moderator:content.moderator,
+            subject:content.subject,
+            count: content.count,
+          }
     }
 }
 

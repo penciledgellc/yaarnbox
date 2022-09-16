@@ -7,12 +7,8 @@ const pollChoiceSchema = new mongoose.Schema({
         required: true,
         ref: "survey-poll"
     },
-    pollChoices: {
+    pollChoice: {
         countFor: {
-            type: Number,
-            default: 0,
-        },
-        countAgainst: {
             type: Number,
             default: 0,
         },

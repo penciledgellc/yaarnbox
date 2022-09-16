@@ -30,7 +30,11 @@ const projectSchema = new mongoose.Schema({
         type: mongoose.Types.ObjectId,
         ref: "client",
         required: true,
-    }
+    },
+    participantsCount: {
+        type: Number,
+        default: 0
+    },
 }, {timestamps: true})
 
 const Project = mongoose.model("project", projectSchema);
