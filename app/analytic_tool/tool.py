@@ -65,9 +65,12 @@ def generate_wordcloud(file_contents, img_name):
     """Function to generate the wordcloud image"""
     myimage = _calculate_frequencies(file_contents, "wordcloud")
 
-    plt.imshow(myimage, interpolation='nearest')
-    plt.axis('off')
-    plt.savefig(img_name)
+    fig, ax = plt.subplots()
+
+    new_img = ax.imshow(myimage, interpolation='nearest')
+    ax.axis('off')
+    fig.savefig(img_name)
+    plt.close(fig)
 
     return _generate_image_bytes_array(image_path=img_name)
 
@@ -75,7 +78,11 @@ def generate_wordcloud(file_contents, img_name):
 def generate_heatmap(file_contents, img_name):
     """Function to generate the heatmap image"""
     myimage = _calculate_frequencies(file_contents, "heatmap")
-    sns.heatmap(myimage, xticklabels=2, cmap="YlGnBu", annot=True)
-    plt.savefig(img_name)
+
+    # creating a new plt reference
+    fig, ax = plt.subplots()
+    new_image = sns.heatmap(myimage, xticklabels=2, cmap="YlGnBu", annot=True)
+    fig.savefig(img_name)
+    plt.close(fig)
 
     return _generate_image_bytes_array(image_path=img_name)
