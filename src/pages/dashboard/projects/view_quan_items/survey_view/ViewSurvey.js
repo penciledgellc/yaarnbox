@@ -17,7 +17,12 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
     const handleChange = (e, itemIndexToUpdate, questionIndexToUpdate, value) => {
 
         const currentSurveyAnswers = answers.slice();
-        currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
+        if (e.target.type === "checkbox") {
+            const selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling.data);
+            currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ");
+        } else{
+            currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
+        }
 
         setAnswers(currentSurveyAnswers);
         
@@ -153,7 +158,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         {
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <label>
-                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  />
+                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  />
                                                                     {option}
                                                                 </label> 
                                                             }))
@@ -168,7 +173,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         {
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <label>
-                                                                    <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                                    <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} />
                                                                     {option}
                                                                 </label>
                                                             }))
@@ -220,7 +225,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
                                                                             {option}
                                                                         </label>
                                                                     </div> 
@@ -237,7 +242,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
                                                                             {option}
                                                                         </label>
                                                                     </div>
