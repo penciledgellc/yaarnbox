@@ -20,6 +20,7 @@ const { ParticipantQuantitativeActivity, validateParticipantQuantitativeActivity
 const { quantitativeResearchTypes } = require("../utils/quantitativeData");
 const { PollChoice } = require("../models/pollQuestions");
 const { SurveyQuestion } = require("../models/surveyQuestions");
+const { QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -365,8 +366,10 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     
     if (!isMongooseIdValid(req.params.questionnaireId)) return res.status(400).send("Invalid questionnaire id provided");
     
+    if (!req.body.questions) return res.status(400).send("'questions' required");
     if (!req.body.answers) return res.status(400).send("'answers' required");
     
+    if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
     if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
     const existingQuestionnaire = await Questionnaire.findById(req.params.questionnaireId);
@@ -377,16 +380,39 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     
     if (participantAlreadyTookQuestionnaire) return res.status(409).send("Sorry, you have already taken this questionnaire");
     
+    const questionnaireQuestions = await QuestionnaireQuestion.find({ questionnaireId: existingQuestionnaire._id })
+    const isEveryQuestionValid = req.body.questions.every(question => questionnaireQuestions.find(questionnaireQuestion => questionnaireQuestion._id.toString() === question));
     
-    return res.status(200).send("in development")
+    if (!isEveryQuestionValid) return res.status(400).send("Every question in 'questions' must be a valid questionnaire question id");
+
+    const newParticipantActivityObj = {
+        questions: req.body.questions,
+        answers: req.body.answers,
+        typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire,
+    }
+
+    const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
+
+    if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.refToQuestion = existingQuestionnaire._id;
+
+    const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+
+    await newParticipantActivity.save();
+
+    return res.status(200).send("Successfully submitted questionnaire!")
 })
 
 router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, res) => {
     
     if (!isMongooseIdValid(req.params.surveyId)) return res.status(400).send("Invalid survey id provided");
     
+    if (!req.body.questions) return res.status(400).send("'questions' required");
     if (!req.body.answers) return res.status(400).send("'answers' required");
-    
+
+    if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
     if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
     const existingSurvey = await Survey.findById(req.params.surveyId);
@@ -397,10 +423,30 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
     
     if (participantAlreadyTookSurvey) return res.status(409).send("Sorry, you have already taken this survey");
 
-    const surveyQuestions = await SurveyQuestion.find({ surveyId: existingSurvey._id })
+    const surveyQuestions = await SurveyQuestion.find({ surveyId: existingSurvey._id });
+
+    const isEveryQuestionValid = req.body.questions.every(question => surveyQuestions.find(surveyQuestion => surveyQuestion._id.toString() === question));
     
-    console.log(surveyQuestions)
-    return res.status(200).send("in development")
+    if (!isEveryQuestionValid) return res.status(400).send("Every question in 'questions' must be a valid survey question id");
+
+    const newParticipantActivityObj = {
+        questions: req.body.questions,
+        answers: req.body.answers,
+        typeOfQuantitativeResearch: quantitativeResearchTypes.survey,
+    }
+
+    const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
+
+    if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.refToQuestion = existingSurvey._id;
+
+    const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+
+    await newParticipantActivity.save();
+
+    return res.status(200).send("Successfully submitted survey!")
 })
 
 module.exports = router;
