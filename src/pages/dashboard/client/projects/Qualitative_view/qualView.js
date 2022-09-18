@@ -112,67 +112,60 @@ getGroupMessages(userTokenDetails?.token,currentData._id).then(res=>{
 
 
 
-function analyticalHelper(){
-    if(groupMessages.length>0){
-        let copiedData=[]
-        groupMessages.map(message=>{
-            copiedData.push(`name:${message.name}\ncontent:${message.content}\n\n`)
-        })
-        var data = new Blob([copiedData.join('')],{type:"text/plain;charset=utf-8"});
-const formData = new FormData()
+function generateTextFile(){
+    let copiedData=[]
+    groupMessages.map(message=>{
+        copiedData.push(`name:${message.name}\ncontent:${message.content}\n\n`)
+    })
+    var data = new Blob([copiedData.join('')],{type:"text/plain;charset=utf-8"});
 const file = new File([data], 'data.txt', {
-    type: data.type,
+type: data.type,
 });
-console.log(file)
-console.log(data)
-formData.append("file",file)
-console.log(data)
-        generateAnalyticalData(dataType,formData).then(res=>{
-            console.log(res)
-            if(showCloud){
-                setImgCloudData(res.data.image)
-            }else{
-                setImgHeatData(res.data.image)
-            }
-        }).catch(err=>{
-            console.log(err)
-        })
-    }
+return file
 }
+
+useEffect(()=>{
+if(groupMessages.length>0){
+    const formData = new FormData()
+    const file = generateTextFile()
+    formData.append("file",file)
+    generateAnalyticalData("wordcloud",formData).then(res=>{
+        console.log(res)
+        setImgCloudData(res.data.image)
+    }).catch(err=>{
+        console.log(err)
+    })
+
+    generateAnalyticalData("heatmap",formData).then(res=>{
+        console.log(res)
+        setImgHeatData(res.data.image)
+    }).catch(err=>{
+        console.log(err)
+    })
+}
+},[groupMessages.length])
 
 
 const handleShowCloud = async() => {
  
     if(showHeat){
         setShowHeat(false)
-        setDataType("wordcloud")
-        analyticalHelper()
         if(imgCloudData.length>0){
         setShowCloud(!showCloud)}
-       // await toggleFullScreen("analytical-image-cloud")
         }else{
-            setDataType("wordcloud")
-            analyticalHelper()
             if(imgCloudData.length>0){
             setShowCloud(!showCloud)}
-          //  await toggleFullScreen("analytical-image-cloud")
         }
 }
 
 const handleShowHeat = async() => {
     if(showCloud){
         setShowCloud(false)
-        setDataType("heatmap")
-        analyticalHelper()
         if(imgHeatData.length>0){
         setShowHeat(!showHeat)}
-       // await toggleFullScreen("analytical-image-heat")
         }else{
-            setDataType("heatmap")
-            analyticalHelper()
             if(imgHeatData.length>0){
         setShowHeat(!showHeat)}
-       // await toggleFullScreen("analytical-image-heat")
         }
 }
 
@@ -238,12 +231,13 @@ const handleShowHeat = async() => {
                                         <div className="LS_div_base">
                                             <div className="LS_div_base_left">
                                                 <span className="qualview_mid"
-                                                style={{padding: "0px 10px 0px 0px"}} 
-                                                // onClick={()=>handleShowCloud()}
+                                                style={{padding: "0px 10px 0px 0px",color:showCloud&&"#0076F7"}} 
+                                                onClick={()=>handleShowCloud()}
                                                 >
                                                     Word Cloud</span>
                                                 <span className="qualview_mid"
-                                                //  onClick={()=> handleShowHeat()}
+                                                 onClick={()=> handleShowHeat()}
+                                                 style={{color:showHeat&&"#0076F7"}}
                                                  >Heat map</span>
                                             </div>
                                             <div className="LS_div_base_right">
