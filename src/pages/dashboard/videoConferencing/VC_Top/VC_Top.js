@@ -55,7 +55,7 @@ function closeModal() {
   }
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 const {user:userInfo,userTokenDetails} = useContext(UserContext)
-const {roomId,moderator,projectTitle,participants} = useSelector(state=>state.meet)
+const {roomId,moderator,projectTitle,participants,isRoomHost} = useSelector(state=>state.meet)
 const [users,setUsers] = useState([]);
 const [selectedUsers,setSelectedUsers] = useState([])
 const [email,setEmail] = useState('')
@@ -89,7 +89,7 @@ const industry = ["Industrial and Consumer Goods",
 
 
 useEffect(()=>{
-    if(userTokenDetails?.token){
+    if(userTokenDetails?.token && isRoomHost){
         getParticipantsUsers(userTokenDetails?.token).then(res=>{
            console.log(res)
            setUsers(res.data) 
@@ -361,10 +361,12 @@ if(selectedUsers.length==0 && inviteMethod.email){
                                 </div>
                             </div>
                         </div>
-                        <div className="add_participants" onClick={openModal}>
+
+                      {isRoomHost&& <div className="add_participants" onClick={openModal}>
                             <span>Add Participants</span>
                             {SVGs.addParticipant}
-                        </div>
+                        </div>}
+
                     </div>
                 </div>
             </div>

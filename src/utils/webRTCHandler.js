@@ -228,7 +228,7 @@ const addStream = async (stream,connUserSocketId,participant) => {
     mainContainer.appendChild(videoElement);
   }else{
     const galleryContainer = document.getElementById("VC_LCB_video");
-    galleryContainer.appendChild(videoElement);
+    galleryContainer?.appendChild(videoElement);
   }
 
 };
