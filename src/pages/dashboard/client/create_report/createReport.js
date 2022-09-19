@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import "./createReport.css";
-import "../projects.css";
+import "../../projects/projects.css";
 import Breadcrumb from "../../../../components/Breadcrumb/Breadcrumb";
 import { Routes, Route, Link, useNavigate } from "react-router-dom";
 import Button from "../../../../components/Button/Button";
@@ -19,7 +19,7 @@ const CreateReport = ({ full }) => {
     //this is one you can send to backend after last route
     //last route being invite page
     const [createData, setCreateData] = useState({});
-    const [nextRoute, setNextRoute] = useState("/dashboard/reports/presentation");
+    const [nextRoute, setNextRoute] = useState("/client/dashboard/reports/presentation");
     const updateCreateData = (name, value) => {
         setCreateData({
             ...createData,
@@ -35,10 +35,10 @@ const CreateReport = ({ full }) => {
     }
 
     const getBackwardLink = () => {
-        if(path.includes("presentation")) return "/dashboard/reports/";
-        else if(path.includes("success")) return "/dashboard/reports/share";
-        else if(path.includes("share")) return "/dashboard/reports/presentation";
-        else return "/dashboard/reports/";
+        if(path.includes("presentation")) return "/client/dashboard/reports/";
+        else if(path.includes("success")) return "/client/dashboard/reports/share";
+        else if(path.includes("share")) return "/client/dashboard/reports/presentation";
+        else return "/client/dashboard/reports/";
     }
     const handleBack = () => {
         const backPath = getBackwardLink();

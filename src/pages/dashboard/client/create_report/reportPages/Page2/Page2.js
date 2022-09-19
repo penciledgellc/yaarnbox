@@ -29,7 +29,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
     }
 
     useEffect(() => {
-        updateNextRoute("/dashboard/reports/share");
+        updateNextRoute("/client/dashboard/reports/share");
     }, [])
 
     

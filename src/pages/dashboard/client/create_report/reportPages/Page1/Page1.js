@@ -6,13 +6,13 @@ import letter from "../../../../../../assets/csv.png";
 const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
 
     useEffect(() => {
-        updateNextRoute("/dashboard/reports/presentation");
+        updateNextRoute("/client/dashboard/reports/presentation");
     }, []);
     const [listSelect, setListSelect] = useState(null);
     const handleListSelect = (val) => {
         setListSelect(val);
         if(val===2) return;
-        else updateNextRoute("/dashboard/reports/presentation");
+        else updateNextRoute("/client/dashboard/reports/presentation");
     }
 
     return (
