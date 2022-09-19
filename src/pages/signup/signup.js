@@ -34,7 +34,7 @@ const {name,email,password} = user;
         const meetId = new URLSearchParams(search).get("meetId");
         e.preventDefault();
         // return toast.info("Still in development")
-        register(details).then(res=>{
+        register({...details,meetId:meetId?meetId:""}).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")
 

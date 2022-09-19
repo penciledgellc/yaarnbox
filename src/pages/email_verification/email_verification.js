@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import "./email_verification.css";
 import Button from "../../components/Button/Button";
 import image from "../../assets/Ellipse 4.png";
@@ -8,6 +8,7 @@ import image2 from "../../assets/Ellipse 5.png";
 import { verifyAccount } from "../../services/userService";
 import { toast } from "react-toastify";
 import logo from "../../assets/yaarnbox-dark.png";
+import { UserContext,USER_TOKEN } from "../../context/UserContext";
 
 const EmailVerify = () => {
 const [code,setCode] = useState("")
@@ -15,6 +16,7 @@ const {state,search} = useLocation()
 const navigate = useNavigate()
 const { verificationCode } = useParams();
     
+const {userTokenDetailsDispatch} = useContext(UserContext)
 
 useEffect(()=>{
 
@@ -34,11 +36,18 @@ function handleAccountVerification(codePassed){
         verifyAccount(codePassed).then(res=>{
             console.log(res)
             toast.success(res.data)
+            userTokenDetailsDispatch({
+                type:USER_TOKEN,
+                payload:res.headers["auth-token"]
+            })
+
             if(meetId){
-                navigate(`/signin?meetId=${meetId}`)
+            // navigate(`/login?meetId=${meetId}`)
+            navigate(`/onboarding?meetId=${meetId}`)
             }else{
-                navigate("/signin")
+               navigate(`/onboarding`)
             }
+            
         }).catch(err=>{
             console.log(err)
             toast.error(err.response.data)
