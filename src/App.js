@@ -17,10 +17,12 @@ import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
 import ClientProjects from "./pages/dashboard/client/projects/projects";
 import ClientSettings from "./pages/dashboard/client/settings/Settings";
 import ClientAnalytics from "./pages/dashboard/client/analytics/Analytics";
+import ClientReports from "./pages/dashboard/client/reports/Reports";
 import { UserContext } from "./context/UserContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
+import Presentation from "./pages/PresentationPage/Presentation";
 
 
 function App() {
@@ -69,6 +71,8 @@ connectWithSocketIOServer(user)
         {/* <Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} /> */}
         {/* <Route path="/meeting" element={<VC />} /> */}
         <Route path="/client/dashboard/settings/*" element={<ClientSettings />} />
+        <Route path="/client/dashboard/reports/*" element={<ClientReports />} />
+        <Route path="/research/reports" element={<Presentation />} />
 
          {/* routes for clients */}
 <Route path="/client/dashboard" element={
