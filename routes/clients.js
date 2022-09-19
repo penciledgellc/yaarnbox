@@ -737,6 +737,26 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
         },
     ]);
 
+    function getPollData (data) {
+        let res = []
+        data.map(poll =>  {
+            title = poll.title
+            labels = poll.polls.map(singlePoll => singlePoll.pollChoice.pollOption)
+            data = poll.polls.map(singlePoll => singlePoll.pollChoice.countFor)
+            total = data.reduce((prev, next) => prev + next, 0)
+            
+            let outputData = {
+                title,
+                labels,
+                data,
+                total
+            }
+            res.push(outputData)
+            return outputData
+        })
+        return res
+    }
+
     async function getSurveyOrQuestionnaireDataForCharts (data, typeOfQuantitativeResearch) {
         let result = await Promise.all(data.map(async (dataItem) => {
             if (!dataItem.questions) return
@@ -789,26 +809,17 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
         return result.flat().filter(res => res)
     }
 
+    const pollData = getPollData(polls)
     const surveyData = await getSurveyOrQuestionnaireDataForCharts(surveys, quantitativeResearchTypes.survey);
     const questionnaireData = await getSurveyOrQuestionnaireDataForCharts(questionnaires, quantitativeResearchTypes.questionnaire);
-    // console.log("survey chart info->", surveyData)
-    // console.log("questionnaire chart info", questionnaireData)
+    console.log("poll data", pollData);
+    console.log("survey chart info->", surveyData)
+    console.log("questionnaire chart info", questionnaireData)
     
     return res.status(200).send({
-        surveyData: surveyData,
-        questionnaireData: questionnaireData,
-        pollData: polls.map(poll =>  {
-            let title = poll.title
-            let labels = poll.polls.map(singlePoll => singlePoll.pollChoice.pollOption)
-            let data = poll.polls.map(singlePoll => singlePoll.pollChoice.countFor)
-            let total = data.reduce((prev, next) => prev + next, 0)
-            return {
-                title,
-                labels,
-                data,
-                total
-            }
-        }),
+        surveyData,
+        questionnaireData,
+        pollData,
         triviaData: []
     });
 })
