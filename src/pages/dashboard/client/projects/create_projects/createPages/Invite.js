@@ -146,7 +146,7 @@ if(selectedUsers.length==0 && inviteMethod.csv){
                 console.log(res.data)
                 toast.success(res.data)
                 handleButtonClick()
-                setLoading(false)
+                setLoading(false) 
             }).catch(err=>{
                 toast.error(err.response.data)
                 setLoading(false)
