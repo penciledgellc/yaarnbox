@@ -119,6 +119,8 @@ export const submitQuestionnaire = async(token, accountType, questionnaireId, da
 
 export const submitSurvey = async(token, accountType, surveyId, data) => await http.post(`/users/${accountType}/projects/submit-survey/${surveyId}`, data, headers(token))
 
+export const getClientAnalytics = async(token, accountType, projectId) => await http.get(`/users/${accountType}/projects/${projectId}/get-analytics`, headers(token))
+
 //export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){
         try{

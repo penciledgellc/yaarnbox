@@ -149,7 +149,7 @@ const ResearchView = () => {
                                                             data={val} 
                                                             type={"user"}
                                                             link={`/user-dashboard/research/${val.researchType==="quantitative"?
-                                                            `participate/?id=${val._id}&projectId=${val.project}`:
+                                                            `quantitative/?id=${val._id}&projectId=${val.project}`:
                                                             `join-meeting?meetId=${val.room}`}`}
                                                         />
                                                     </li>

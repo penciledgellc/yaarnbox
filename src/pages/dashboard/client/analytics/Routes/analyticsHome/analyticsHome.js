@@ -6,6 +6,11 @@ import data from "./data";
 import AnalyticsComponent from "../../../../../../components/AnalyticsComponent/AnalyticsComponent";
 import Button from "../../../../../../components/Button/Button";
 import noVal from "../../../../../../assets/man_and_woman.png";
+import { yaarnBoxMaxToken } from "../../../../../../context/UserContext";
+import { getAllProjects, getClientAnalytics } from "../../../../../../services/userService";
+import { useProjectsContext } from "../../../../../../context/ProjectsContext";
+import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
+import { toast } from "react-toastify";
 
 const ClientAnalyticsHome = () => {
 
@@ -18,16 +23,16 @@ const ClientAnalyticsHome = () => {
     const divRef = useRef(null);
     // const [widthValue, setWidthValue] = useState(0);
 
-    const initialArr = () => {
+    const initialArr = (inputArr) => {
         let Arr = [];
-        const arr = analyticsSelected["surveys"];
+        const arr = inputArr["surveyData"];
         const chunks = window.innerWidth <= 770 ? 2 : 4;
         for(var i=0;i<arr.length;i+=chunks) {
             Arr.push(arr.slice(i, i+chunks));
         }
         return Arr;
     }
-    const [analyticsArray, setAnalyticsArray] = useState(initialArr());
+    const [analyticsArray, setAnalyticsArray] = useState([]);
     const routes = ["surveys","polls","trivias","questionaires"];
 
 
@@ -106,6 +111,61 @@ const ClientAnalyticsHome = () => {
         return;
     }
 
+    const { projects, setProjects } = useProjectsContext();
+    const [ currentProjectSelected, setCurrentProjectSelected ] = useState(null);
+    const [ analyticsDataLoading, setAnalyticsDataLoading] = useState(true);
+    const [ analyticsData, setAnalyticsData ] = useState([]);
+
+    useEffect(() => {
+        if (currentProjectSelected) return
+
+        setCurrentProjectSelected(projects[0]);
+    }, [projects, currentProjectSelected])
+
+    useEffect(() => {
+
+        if (projects.length > 1) return;
+
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+
+        if (!token) return;
+
+        getAllProjects(token, "clients").then(res => {
+            const quantitativeProjects = res.data.filter(project => project.researchType !== "qualitative");
+            setProjects(quantitativeProjects);
+            setCurrentProjectSelected(quantitativeProjects[0]);
+        }).catch(err => {
+            console.log(err)
+        })
+        
+    }, [])
+
+    useEffect(() => {
+
+        if (!currentProjectSelected) return
+
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return;
+
+        getClientAnalytics(token, "clients", currentProjectSelected._id).then(res => {
+            console.log(res.data)
+            setAnalyticsDataLoading(false);
+            console.log(res.data.surveyData)
+            console.log(updater(res.data.surveyData, 4))
+            // setAnalyticsArray(initialArr(res.data))
+        }).catch(err => {
+            console.log(err);
+            toast.error(err.response.data ? err.response.data : err.message);
+        })
+
+    }, [currentProjectSelected])
+
+    const handleProjectSelection = (selection) => {
+        setCurrentProjectSelected(selection)
+        setAnalyticsDropdown(false);
+        setAnalyticsDataLoading(true);
+    }
+
     return (
         <div className="analyticsHome">
             <div className="analyticsHome_wrapper">
@@ -122,7 +182,7 @@ const ClientAnalyticsHome = () => {
                             <div className="analyticsHome_main_top">
                                 <div className="analytics_Name">
                                     <div className="analytics_name">
-                                        <h1>{analyticsSelected.name}</h1>
+                                        <h1>{currentProjectSelected ? currentProjectSelected.title : ""}</h1>
                                         <div className="analyticsDropdown_toggler"
                                         onClick={() => setAnalyticsDropdown(!analyticsDropdown)}>
                                             <svg width="14" height="8" viewBox="0 0 14 8" 
@@ -136,11 +196,11 @@ const ClientAnalyticsHome = () => {
                                     {analyticsDropdown &&
                                         <div className="analytics_absolute_dropdown"
                                         onMouseLeave={() => setAnalyticsDropdown(false)}>
-                                            {data.map((val, idx) => (
+                                            {projects.map((val, idx) => (
                                                 <div className="analytics_dropdown_list"
                                                 key={`analytics-${idx}`}
-                                                onClick={() => handleAnalyticsSelect(idx)}
-                                                >{val.name}</div>
+                                                onClick={() => handleProjectSelection(val)}
+                                                >{val.title}</div>
                                             ))}
                                         </div>
                                     }
@@ -159,64 +219,67 @@ const ClientAnalyticsHome = () => {
                                     </div>
                                 ))}
                             </div>
-                            <div className="analyticsHome_Main_display">
-                                {!analyticsArray && <div className="AMD_no_content">
-                                    <div className="AMD_no_content_div">
-                                        <img src={noVal} />
-                                        <span>{`No ${analyticsType} report to display`}</span>
-                                    </div>
-                                </div>}
-                                {analyticsArray && <div className="AMD_content" ref={divRef} >
-                                    {slider > 0 &&
-                                        <div className="AMD_absolute_arrow left"
-                                        onClick={handleLeftMove}>
-                                            <svg width="14" height="8" viewBox="0 0 14 8" 
-                                            style={{transform: `rotate(-90deg)`}}
-                                            fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M1 7L7 1L13 7" stroke="#0060FF" 
-                                                strokeWidth="2" strokeLinecap="round" 
-                                                strokeLinejoin="round"/>
-                                            </svg>
+                            {
+                                analyticsDataLoading ? <LoadingSpinner width={'6rem'} height={'6rem'} /> :
+                                <div className="analyticsHome_Main_display">
+                                    {!analyticsArray && <div className="AMD_no_content">
+                                        <div className="AMD_no_content_div">
+                                            <img src={noVal} />
+                                            <span>{`No ${analyticsType} report to display`}</span>
                                         </div>
-                                    }
-                                    <div className="AMD_content_main"
-                                    style={{
-                                        width: getWidth(0, analyticsArray.length),
-                                        transform: `translateX(-${getWidth(1, analyticsArray.length)})`
-                                    }}>
-                                        {analyticsArray.map((Val, Idx) => (
-                                            <ul className="AMD_ul" 
-                                            key={`analytics_slides${Idx}`}
-                                            id={`analytics_slide-${Idx}`}
-                                            style={{width: `${100/analyticsArray.length}%`}}>
-                                                {Val.map((val, idx) => (
-                                                    <li className="AMD_li" key={`AMD_li${idx}`}>
-                                                        <span>
-                                                            {`${analyticsType.slice(0, analyticsType.length-1)} ${(analyticsArray[0].length*Idx)+1+idx}`}
-                                                        </span>
-                                                        <AnalyticsComponent
-                                                            data={val}
-                                                            type={analyticsType}
-                                                        />
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        ))}
-                                    </div>
-                                    {slider < analyticsArray.length-1 &&
-                                        <div className="AMD_absolute_arrow right" 
-                                        onClick={handleRightMove}>
-                                            <svg width="14" height="8" viewBox="0 0 14 8" 
-                                            style={{transform: `rotate(90deg)`}}
-                                            fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M1 7L7 1L13 7" stroke="#0060FF" 
-                                                strokeWidth="2" strokeLinecap="round" 
-                                                strokeLinejoin="round"/>
-                                            </svg>
+                                    </div>}
+                                    {analyticsArray && <div className="AMD_content" ref={divRef} >
+                                        {slider > 0 &&
+                                            <div className="AMD_absolute_arrow left"
+                                            onClick={handleLeftMove}>
+                                                <svg width="14" height="8" viewBox="0 0 14 8" 
+                                                style={{transform: `rotate(-90deg)`}}
+                                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1 7L7 1L13 7" stroke="#0060FF" 
+                                                    strokeWidth="2" strokeLinecap="round" 
+                                                    strokeLinejoin="round"/>
+                                                </svg>
+                                            </div>
+                                        }
+                                        <div className="AMD_content_main"
+                                        style={{
+                                            width: getWidth(0, analyticsArray.length),
+                                            transform: `translateX(-${getWidth(1, analyticsArray.length)})`
+                                        }}>
+                                            {analyticsArray.map((Val, Idx) => (
+                                                <ul className="AMD_ul" 
+                                                key={`analytics_slides${Idx}`}
+                                                id={`analytics_slide-${Idx}`}
+                                                style={{width: `${100/analyticsArray.length}%`}}>
+                                                    {Val.map((val, idx) => (
+                                                        <li className="AMD_li" key={`AMD_li${idx}`}>
+                                                            <span>
+                                                                {`${analyticsType.slice(0, analyticsType.length-1)} ${(analyticsArray[0].length*Idx)+1+idx}`}
+                                                            </span>
+                                                            <AnalyticsComponent
+                                                                data={val}
+                                                                type={analyticsType}
+                                                            />
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            ))}
                                         </div>
-                                    }
-                                </div>}
-                            </div>
+                                        {slider < analyticsArray.length-1 &&
+                                            <div className="AMD_absolute_arrow right" 
+                                            onClick={handleRightMove}>
+                                                <svg width="14" height="8" viewBox="0 0 14 8" 
+                                                style={{transform: `rotate(90deg)`}}
+                                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1 7L7 1L13 7" stroke="#0060FF" 
+                                                    strokeWidth="2" strokeLinecap="round" 
+                                                    strokeLinejoin="round"/>
+                                                </svg>
+                                            </div>
+                                        }
+                                    </div>}
+                                </div>
+                            }
                         </div>
                     </div>
                     <div className="create_report_container">
