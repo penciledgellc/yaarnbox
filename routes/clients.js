@@ -25,6 +25,8 @@ const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQues
 const { LicenseManagerUserSubscriptions } = require("aws-sdk");
 const {User:Participants} = require("../models/participant");
 const { ParticipantProjects } = require("../models/participantProjects");
+const { ParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
+const { quantitativeResearchTypes } = require("../utils/quantitativeData");
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
@@ -684,8 +686,131 @@ else{
 
 }})
 
-router.get("/projects/get-analytics", clientAuth, async (req, res) => {
-    return res.status(200).send("in development")
+router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) => {
+
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    if(!existingProject) return res.status(404).send("Project not found");
+
+    const polls = await Poll.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-poll-choices",
+                localField: "_id",
+                foreignField: "poll_id",
+                as: "polls",
+            }
+        },
+    ]);
+
+    // getting all surveys
+    const surveys = await Survey.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questions",
+                localField: "_id",
+                foreignField: "surveyId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    // getting all questionnaires
+    const questionnaires = await Questionnaire.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questionnaire-questions",
+                localField: "_id",
+                foreignField: "questionnaireId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    async function getSurveyOrQuestionnaireDataForCharts (data, typeOfQuantitativeResearch) {
+        let result = await Promise.all(data.map(async (dataItem) => {
+            if (!dataItem.questions) return
+
+            return await Promise.all(dataItem.questions.map(async(question) => {
+                if (question.type === 'singleOpen' || question.type === 'multipleOpen') return
+        
+                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: dataItem._id, typeOfQuantitativeResearch: typeOfQuantitativeResearch, questions: question._id.toString() })
+                
+                // console.log("question ->", question._id.toString())
+                // console.log("answers-> ", participantAnswers)
+
+                let outputDataObj = {
+                    answers: [],
+                    labels: [],
+                    datasets: [],
+                }
+
+                participantAnswers.forEach(answer => {
+                    let questionIndex = answer.questions.findIndex(foundQuestion => foundQuestion === question._id.toString());
+                    let answerr = answer.answers[questionIndex];
+                    outputDataObj.answers.push(answerr)
+                })
+                
+                let totalCountOfAnswers = outputDataObj.answers.reduce((allAnswers, label) => {
+                    const currCount = allAnswers[label] ?? 0;
+                    return {
+                        ...allAnswers,
+                        [label]: currCount + 1,
+                    };
+                }, {});
+
+                let datasetObj = {
+                    label: question.text,
+                    data: Object.values(totalCountOfAnswers),              
+                }
+                
+                outputDataObj.labels = Object.keys(totalCountOfAnswers);
+                outputDataObj.datasets = [datasetObj];
+
+                delete outputDataObj.answers;
+
+                // console.log('answer count -> ', totalCountOfAnswers)
+                // console.log('dataset obj -> ', datasetObj)
+                // console.log("data obj -> ", outputDataObj)
+                
+                return outputDataObj
+            }))
+        }))
+        return result.flat().filter(res => res)
+    }
+
+    const surveyData = await getSurveyOrQuestionnaireDataForCharts(surveys, quantitativeResearchTypes.survey);
+    const questionnaireData = await getSurveyOrQuestionnaireDataForCharts(questionnaires, quantitativeResearchTypes.questionnaire);
+    // console.log("survey chart info->", surveyData)
+    // console.log("questionnaire chart info", questionnaireData)
+    
+    return res.status(200).send({
+        surveyData: surveyData,
+        questionnaireData: questionnaireData,
+        pollData: polls.map(poll =>  {
+            let title = poll.title
+            let labels = poll.polls.map(singlePoll => singlePoll.pollChoice.pollOption)
+            let data = poll.polls.map(singlePoll => singlePoll.pollChoice.countFor)
+            let total = data.reduce((prev, next) => prev + next, 0)
+            return {
+                title,
+                labels,
+                data,
+                total
+            }
+        }),
+        triviaData: []
+    });
 })
     module.exports = router;
 
