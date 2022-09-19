@@ -120,7 +120,7 @@ if(roomParticipant){
   roomParticipant.socketId=socket.id;
   await roomParticipant.save()
 }else{
-  await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true,image:participant.image_url}).save()
+  await new RoomParticipants({room:roomId,user:userId,socketId:socket.id,connected:true,image:participant?.image_url}).save()
   await new ParticipantProjects({
     room:roomId,
     participant:participant._id,

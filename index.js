@@ -56,8 +56,8 @@ require("./startup/socket")(io)
 // });
 
  app.get("/api/get-turn-credentials", (req, res) => {
-  const accountSid = "AC7cff1792ce0f8d410f4790a5048eeeb7";
-  const authToken = "c9f5e65fe22c2e6764d5ca5530d4970c";
+  const accountSid = "ACc981a853e08da6f08557739a067ff8af";
+  const authToken = "ad83dd14f8cde65e81cf36e3cc13b49c";
 
   const client = twilio(accountSid, authToken);
 

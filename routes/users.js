@@ -34,11 +34,13 @@ router.post("/signup",async(req,res)=>{
     user.password = await generateHashedPassword(user.password);
     await user.save();
 
+    console.log("meetId-->",req.body)
     //mail user
     emailService(user.email,{verificationCode:user.verificationCode,
         subject:"Your account has been created!",
         template:"verifyAccount",
-        name:user.name
+        name:user.name,
+        meetId:req.body.meetId,
     })
     console.log("Mail user");
     return res.status(200).send(_.pick(user,["_id","name","email",
