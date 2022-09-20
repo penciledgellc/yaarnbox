@@ -55,7 +55,7 @@ require("./startup/socket")(io)
 //   }
 // });
 
- app.get("/api/get-turn-credentials", (req, res) => {
+ app.get("/api/get-turn-credentials",  (req, res) => {
   const accountSid = "ACc981a853e08da6f08557739a067ff8af";
   const authToken = "ad83dd14f8cde65e81cf36e3cc13b49c";
 
@@ -63,7 +63,8 @@ require("./startup/socket")(io)
 
   res.send({ token: null });
   try {
-    client.tokens.create().then((token) => {
+     client.tokens.create().then((token) => {
+      console.log("twillio-token-->",token)
       res.send({ token });
     });
   } catch (err) {
