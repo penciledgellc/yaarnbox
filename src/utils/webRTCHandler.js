@@ -68,7 +68,7 @@ const getConfiguration = () => {
     return {
       iceServers: [
         {
-          urls: "stun:stun.l.google.com:19302?transport=tcp",
+          urls: "stun:stun.l.google.com:19302",
         },
         ...turnIceServers,
       ],
@@ -78,7 +78,7 @@ const getConfiguration = () => {
     return {
       iceServers: [
         {
-          urls: "stun:stun.l.google.com:19302?transport=tcp",
+          urls: "stun:stun.l.google.com:19302",
         },
       ],
     };

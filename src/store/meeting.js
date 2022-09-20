@@ -90,6 +90,7 @@ case Actions.SET_ROOM_INFO:
 projectTitle:action.payload.title,
 moderator:action.payload.moderator
   }
+  
   case Actions.SET_ICE_SERVERS:
     return{
       ...state,
