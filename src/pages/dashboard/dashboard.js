@@ -3,12 +3,12 @@ import "./dashboard.css";
 import Header from "../../layout/header/header";
 import { Routes, Route, useNavigate } from "react-router-dom";
 import Sidebar from "../../layout/sidebar/sidebar";
-import DashboardHome from "./dashboard_home/dashboard_home";
-import VC from "./videoConferencing/VC";
-import Projects from "./projects/projects";
+import DashboardHome from "./client/home/DashboardHome";
+import ClientProjects from "./client/projects/projects";
 import { UserContext } from "../../context/UserContext";
-import Settings from "./Settings/Settings";
-import Analytics from "./analytics/Analytics";
+import ClientSettings from "./client/settings/Settings";
+import ClientAnalytics from "./client/analytics/Analytics";
+import { ProjectsContextProvider } from "../../context/ProjectsContext";
 // import Modal from "react-modal";
 // Modal.setAppElement("#root");
 
@@ -33,11 +33,19 @@ if(userTokenDetails?.accountType==="new"|| userTokenDetails?.accountType==="part
             <div className="dashboard_contents">
                 <Sidebar full={full} />
                 <Routes>
-                    <Route path="/" element={<DashboardHome full={full} />} />
-                    <Route path="/projects/*" element={<Projects full={full} />} />
-                    <Route path="/analytics/*" element={<Analytics full={full} />} />
-                    <Route path="/video-conference" element={<VC />} />
-                    <Route path="/settings/*" element={<Settings full={full} />} />
+                    <Route path="/" element={
+                        <ProjectsContextProvider>
+                            <DashboardHome full={full}/>
+                        </ProjectsContextProvider>}
+                    />
+                    <Route path="/projects/*" element={
+                        <ProjectsContextProvider>
+                            <ClientProjects full={full}/>
+                        </ProjectsContextProvider>}
+                    />
+                    <Route path="/analytics/*" element={<ClientAnalytics full={full} />} />
+                    {/* <Route path="/meeting" element={<VC />} /> */}
+                    <Route path="/settings/*" element={<ClientSettings full={full} />} />
                 </Routes>
             </div>         
         </div>

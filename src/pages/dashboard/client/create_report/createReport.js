@@ -1,0 +1,149 @@
+import React, { useState, useRef } from "react";
+import "./createReport.css";
+import "../../projects/projects.css";
+import Breadcrumb from "../../../../components/Breadcrumb/Breadcrumb";
+import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import Button from "../../../../components/Button/Button";
+import ReportsProgressSidebar from "../../../../layout/progress_sidebar/reportProgress";
+import CreateReport1 from "./reportPages/Page1/Page1";
+import CreateReport2 from "./reportPages/Page2/Page2";
+import CreateReport3 from "./reportPages/Page3/Page3";
+import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
+
+
+const CreateReport = ({ full }) => {
+    
+    const path = window.location.pathname;
+    const navigate = useNavigate();
+    //createData is the entire data created
+    //this is one you can send to backend after last route
+    //last route being invite page
+    const [createData, setCreateData] = useState({});
+    const [nextRoute, setNextRoute] = useState("/client/dashboard/reports/presentation");
+    const updateCreateData = (name, value) => {
+        setCreateData({
+            ...createData,
+            [name]: value
+        })
+    }
+    const [viewProgress, setViewProgress] = useState(true);
+    const toggleProgressView = () => {
+        setViewProgress(!viewProgress);
+    }
+    const updateNextRoute = (val) => {
+        setNextRoute(val);
+    }
+
+    const getBackwardLink = () => {
+        if(path.includes("presentation")) return "/client/dashboard/reports/";
+        else if(path.includes("success")) return "/client/dashboard/reports/share";
+        else if(path.includes("share")) return "/client/dashboard/reports/presentation";
+        else return "/client/dashboard/reports/";
+    }
+    const handleBack = () => {
+        const backPath = getBackwardLink();
+        navigate(backPath);
+    }
+    const handleButtonClick = () => {
+        // const forwardPath = getForwardLink();
+        const forwardPath = nextRoute;
+        navigate(forwardPath);
+    }
+    
+       
+    return (
+        <ClientDashboardLayout>
+        <div className={`createReport${full?"":"_full"}`}>
+            <div className={`createReport_container ${viewProgress?"":"block"}`}>
+            <div className={`createReport_wrapper${viewProgress?"":"_full"}`}>
+                <div className="createReport_content">
+                    <Breadcrumb clicked={"new"} />
+                    <h1 className="big_h1">Create new report</h1>
+                    <span className="big_span">
+                        Transform your data into powerful presentation
+                    </span>
+                    <div className="report_container">
+                        <Routes>
+                            <Route 
+                                path="/" 
+                                element={
+                                    <CreateReport1
+                                    updateCreateData={updateCreateData}
+                                    updateNextRoute={updateNextRoute} 
+                                    />
+                                } 
+                            />
+                            <Route 
+                                path="/presentation" 
+                                element={
+                                    <CreateReport2
+                                    updateCreateData={updateCreateData} 
+                                    updateNextRoute={updateNextRoute} 
+                                    />
+                                } 
+                            />
+                            <Route 
+                                path="/share" 
+                                element={
+                                    <CreateReport3
+                                    updateCreateData={updateCreateData} 
+                                    updateNextRoute={updateNextRoute} 
+                                    />
+                                } 
+                            />
+                            {/* <Route 
+                                path="/success" 
+                                element={
+                                    <CreateSuccess 
+                                    updateCreateData={updateCreateData} 
+                                    updateNextRoute={updateNextRoute} 
+                                    />
+                                } 
+                            /> */}
+                        </Routes>
+                    </div>
+                    <div className="createReport_base">
+                               {!path.includes("share") && <div className="createReport_base_content">
+                                    <div className="createReport_back">
+                                        <svg width="50" height="50" viewBox="0 0 66 66" fill="none" 
+                                        xmlns="http://www.w3.org/2000/svg" 
+                                        onClick={() => handleBack()}>
+                                            <path d="M33 0.999997C50.6747 0.999996 65 15.3253 65 33C65 50.6747 50.6747 65 33 65C15.3253 65 1 50.6747 1 33C1 15.3253 15.3253 0.999999 33 0.999997Z" 
+                                            stroke="#2C75D3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            <path d="M18.7778 33L47.2223 33" stroke="#2C75D3" strokeWidth="2" strokeLinecap="round" 
+                                            strokeLinejoin="round"/>
+                                            <path d="M29.4445 44.1514L18.7778 33.4847L29.4445 22.8181" stroke="#2C75D3" 
+                                            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        </svg>
+                                    </div>
+                                    <div className="createReport_base_button">
+                                        <Button 
+                                        text={path.includes("presentatition")?"Share": "Start Presentation"} 
+                                        handleButtonClick={handleButtonClick}
+                                        />
+                                    </div>
+                                
+                                </div> }
+                    </div>
+                </div>
+            </div>
+            <div 
+            className={viewProgress ? "PSD_toggler_full" : "PSD_toggler"}
+            onClick={() => setViewProgress(!viewProgress)}>
+                <svg width="25" height="20" viewBox="0 0 25 20" fill="none" 
+                xmlns="http://www.w3.org/2000/svg">
+                    <rect width="20" height="2" fill="white"/>
+                    <rect y="8" width="20" height="2" fill="white"/>
+                    <rect y="16" width="20" height="2" fill="white"/>
+                </svg>
+            </div>
+            {/* {viewProgress && */}
+                <ReportsProgressSidebar viewProgress={viewProgress} />
+            {/* } */}
+            </div>
+        </div>
+        </ClientDashboardLayout>
+    )
+}
+
+export default CreateReport;

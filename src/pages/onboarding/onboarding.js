@@ -6,13 +6,14 @@ import image from "../../assets/Ellipse 4.png";
 import image2 from "../../assets/Ellipse 5.png";
 import {UserContext} from "../../context/UserContext";
 import { toast } from "react-toastify";
-import {useNavigate} from "react-router-dom";
+import {useNavigate,useLocation} from "react-router-dom";
 
 const Onboarding = () => {
     const [selected, setSelected] = useState(null);
     const ref1 = useRef(null);
     const ref2 = useRef(null);
     const navigate = useNavigate()
+    const {search} = useLocation()
 
     const handleClick = (e) => {
         if(ref1.current && ref2.current) {
@@ -35,8 +36,10 @@ const Onboarding = () => {
         },[]) 
 
     function handleOnClick(){
+        const meetId = new URLSearchParams(search).get("meetId");
         if(selected && selected==="worker"){
-            navigate("/participant-setup")
+            if(meetId) return navigate(`/participant-setup?meetId=${meetId}`)
+           return navigate("/participant-setup")
         }else if(selected && selected==="business"){
             navigate("/account_setup")
         }

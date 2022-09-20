@@ -16,7 +16,7 @@ const Data = [
         img: projects
     },
     {
-        text: "Sync Data", link: "#",
+        text: "Reports", link: "/client/dashboard/reports",
         img: sync
     },
     {

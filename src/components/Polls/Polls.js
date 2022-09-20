@@ -12,7 +12,9 @@ const CustomPolls = ({ data }) => {
         <div className="custom_polls">
             <span>{data.title}</span>
             <div className="polls_display">
-                {data.data.map((val, idx) => (
+                {
+                !data.data ? <></> :
+                data.data.map((val, idx) => (
                     <div className="polls_bars" key={idx}>
                         <div className="polls_details">
                             <div className="polls_bar_width"

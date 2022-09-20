@@ -55,7 +55,7 @@ const ProjectsView = ({ viewProgress }) => {
             const update = projects.filter(val => val.type == value);
             let updateData = [];
             for(var i=0;i<update.length;i+=6) updateData.push(update.slice(i, i+6));
-            setCurrentData(updateData);
+            setCurrentData(breakDown(updateData));
         }
     }
     const settings = {
@@ -146,7 +146,7 @@ const ProjectsView = ({ viewProgress }) => {
                                                 {Val.map((val, idx) => (
                                                     <li className="Projects_list" key={idx}>
                                                         <ProjectsComponent data={val} 
-                                                        link={`/dashboard/projects/${val.researchType}-view/?id=${val._id}`} />
+                                                        link={`/client/dashboard/projects/${val.researchType}-research/?id=${val._id}`} />
                                                     </li>
                                                 ))}
                                             </ul>

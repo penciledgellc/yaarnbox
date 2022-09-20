@@ -8,7 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
 import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { useContext } from "react";
-import { getAllProjects, getPolls, getQuestionnaires, getSurveys, getTrivias, submitPoll, submitTrivia } from "../../../../services/userService";
+import { getAllProjects, getPolls, getQuestionnaires, getSurveys, getTrivias, submitPoll, submitQuestionnaire, submitSurvey, submitTrivia } from "../../../../services/userService";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import ViewSurvey from "../../../dashboard/projects/view_quan_items/survey_view/ViewSurvey";
@@ -113,6 +113,13 @@ const ParticipateResearch = () => {
                     if (data._id === currentQuanData._id) return { ...data, answered: true }
                     return data
                 })
+                submitSurvey(token, "participants", currentQuanData._id, dataToPost).then(res => {
+                    setProjectData((prevData) => { return { ...prevData, surveys : updatedSurveyData } })
+                    toast.success(res.data);
+                }).catch(err => {
+                    console.log(err)
+                    toast.error(err.response.data ? err.response.data : err.message)
+                })
                 break;
             case "polls":
                 let updatedPollData = projectData.polls.map(data => {
@@ -144,6 +151,13 @@ const ParticipateResearch = () => {
                 let updatedQuestionnaireData = projectData.questionnnaires.map(data => {
                     if (data._id === currentQuanData._id) return { ...data, answered: true }
                     return data
+                })
+                submitQuestionnaire(token, "participants", currentQuanData._id, dataToPost).then(res => {
+                    setProjectData((prevData) => { return { ...prevData, questionnnaires : updatedQuestionnaireData } })
+                    toast.success(res.data);
+                }).catch(err => {
+                    console.log(err)
+                    toast.error(err.response.data ? err.response.data : err.message)
                 })
                 break;
             default:

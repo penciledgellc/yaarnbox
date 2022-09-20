@@ -72,7 +72,7 @@ const dispatch = useDispatch()
     // }) 
     dispatch(setIsRoomHost(true))
 
-return navigate("/meeting",{state:{
+return navigate("/client/dashboard/projects/meeting",{state:{
     projectId:currentData._id,
     title:currentData.title,
 }})
@@ -134,7 +134,7 @@ return navigate("/meeting",{state:{
                                                  Start Session Now</div>}
 
                                                  {room._id&&
-                                                 <button className="roomId-join-btn" onClick={handleStartSession}>Join Room</button>
+                                                 <button className="session_button" onClick={handleStartSession}>Join Room</button>
                                                  }
                                                  
                                             </div>

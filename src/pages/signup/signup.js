@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Banner from "../../components/Banner/Banner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+//import logo from "../../assets/yaarnbox-dark.png";
 import logo from "../../assets/yaarnbox-dark.png";
 import "./signup.css";
 import {register} from "../../services/userService";
@@ -27,13 +28,21 @@ const {name,email,password} = user;
         })
     }
 
+    const {search} = useLocation()
+
     const handleSubmit = (e) => {
+        const meetId = new URLSearchParams(search).get("meetId");
         e.preventDefault();
         // return toast.info("Still in development")
         register(details).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")
-     navigate("/verify-account",{state:{usrEmail:res.data.email}})
+
+            if(meetId){
+                navigate(`/verify-account?meetId=${meetId}`,{state:{usrEmail:res.data.email}})
+            }else{
+                navigate(`/verify-account`,{state:{usrEmail:res.data.email}})
+            }
         }).catch(err=>{
             console.log(err)
             toast.error(err.response.data ?  err.response.data : err.message)
@@ -78,7 +87,6 @@ const {name,email,password} = user;
                             <label>Password</label>
                             <div className="input_password">
                                 <input placeholder="Enter password" 
-                                onChange={(e) => handleChange(e, "password")}
                                 type={!show?"password":"text"}
                                 minLength={5}
                                 required />

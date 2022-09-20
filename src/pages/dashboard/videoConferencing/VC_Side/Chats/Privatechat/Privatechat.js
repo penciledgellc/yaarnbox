@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect,useContext } from "react";
 import "./Privatechat.css";
 import "../Chat.css";
 import SVGs from "../../../../../../assets/SVGs";
@@ -18,7 +18,8 @@ const getDirectChatHistory = (directChatHistory, userSocketId = null) => {
     return chatHistory ? chatHistory : [];
 }
 
-const Privatechat = ({handleHide, hide }) => {
+const Privatechat = ({ handleHide, hide }) => {
+
     const {activeConversation, directChatHistory,participants,roomId} = useSelector(state=>state.meet)
     const {userTokenDetails,user:userInfo}= useContext(UserContext);
 
@@ -34,29 +35,30 @@ console.log("messages-->",messages)
 },[activeConversation, directChatHistory])
 
 const user = participants.find(p=>p.user._id===userTokenDetails.id);
-console.log("user",user)
 
-    function sendMessage(){
-        if(activeConversation._id.length>1&&newMessage.length>=1){
-        wss.sendDirectMessage({
-            senderId: user._id,
-            receiverId:activeConversation._id,
-            content:newMessage,
-            room:roomId,
-            senderSocketId:user.socketId,
-            receiverSocketId:activeConversation.socketId,
-            senderName:user.user.name
 
-        })}
-        setNewMessage("");
+function sendMessage(){
+    if(activeConversation._id.length>1&&newMessage.length>=1){
+    wss.sendDirectMessage({
+        senderId: user._id,
+        receiverId:activeConversation._id,
+        content:newMessage,
+        room:roomId,
+        senderSocketId:user.socketId,
+        receiverSocketId:activeConversation.socketId,
+        senderName:user.user.name
+
+    })}
+    setNewMessage("");
+}
+
+const handleKeyPressed = (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage();
     }
+  };
 
-    const handleKeyPressed = (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          sendMessage();
-        }
-      };
     return (
         //!hide ? "PC_div_in":"PC_div_out"}>
         <div className={"PC_div"}
@@ -95,9 +97,8 @@ console.log("user",user)
                 <div className="sendmessage_wrapper">
                     <div className="sendmessage_content">
                         {SVGs.paperClip}
-                        <input placeholder="Type Something..." value={newMessage}
-                        onKeyDown={handleKeyPressed}
-                         onChange={(e)=>setNewMessage(e.target.value)}/>
+                        <input placeholder="Type Something..." value={newMessage}  onKeyDown={handleKeyPressed}
+                         onChange={(e)=>setNewMessage(e.target.value)} />
                         <div className="sendmessage_button" onClick={() => sendMessage()}>
                             {SVGs.sendMessage} 
                         </div>

@@ -97,7 +97,7 @@ const ProgressSidebar = ({ viewProgress }) => {
                     <div className="PS_base">
                         <div className="PS_base_txt">
                             <span className="PS_span">Need help?</span>
-                            <Link to="#" className="PS_span" style={{marginLeft: "5px"}}>
+                            <Link to="#" className="PS_span" style={{marginLeft: "15px"}}>
                                 Connect with support
                             </Link>
                         </div>

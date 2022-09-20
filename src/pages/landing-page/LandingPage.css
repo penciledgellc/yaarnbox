@@ -39,7 +39,7 @@
     background: #68aef8;
 }
 .LP_big {
-    font-size: 60px;
+    font-size: 45px;
     font-weight: 800;
     font-family: Bold;
     color: black;
@@ -50,7 +50,7 @@
     line-height: 5rem;
     color: black;
     font-family: Bold;
-    font-size: 45px;
+    font-size: 43px;
 }
 
 .LP_med_thin {
@@ -77,43 +77,46 @@
     color: #3734A9;
     font-weight: 600;
 }
-@media screen and (max-width: 1080px) {
+@media screen and (max-width: 1440px) {
     .LP_big {
         font-size: 40px;
-        line-height: 5rem;
+        line-height: 5.5rem;
     }
 
+    .LP_med_thin {
+        font-size: 19px;
+    }
     .LP_heading {
-        font-size: 40px;
+        font-size: 39px;
         /* text-align: center; */
     }
 }
-@media scren and (max-width: 1024px) {
+@media screen and (max-width: 1024px) {
+    .LP_big {
+        font-size: 35px;  
+        line-height: 5rem;  
+    }
     .LP_heading {
+        font-size: 33px;
+        line-height: 5rem;  
+    }
+    .LP_small_thin {
+        font-size: 15px;
+    }
+}
+@media screen and (max-width: 1000px) {
+    .LP_big {
         font-size: 30px;
     }
 }
-@media screen and (min-width: 771px) and (max-width: 1024px) {
+@media screen and (max-width: 853px) {
+    .LP_big {
+        font-size: 29px;
+        line-height: 4.5rem;
+    }
     .LP_heading {
-        margin-top: 10px !important;
-        font-size: 30px;
+        font-size: 29px;
         line-height: 4rem;
-    }
-}
-@media screen and (max-width: 908px) {
-    .LP_big {
-        font-size: 40px;
-        line-height: 5rem;
-    }
-    .LP_heading {
-        font-size: 28px;
-        line-height: 3.7rem;
-    }
-}
-@media screen and (max-width: 840px) {
-    .LP_big {
-        font-size: 35px;
-        
     }
 }
 @media screen and (max-width: 770px) {
@@ -131,33 +134,74 @@
     }
     .LP_big {
         text-align: center;
-        font-size: 45px;
+        font-size: 36px;
     }
     .LP_heading {
-        font-size: 35px;
+        font-size: 33px;
         line-height: 4.5rem;
         /* text-align: center; */
     }
     
     .LP_med_thick {
-        font-size: 23px;
+        font-size: 20px;
         line-height: 3rem;
     }
     .LP_med_thin {
-        font-size: 20px;
+        font-size: 18px;
         text-align: center;
     }
     .Base_one_left .LP_small_thin {
         margin-top: 15px !important;
     }
+    .LP_small_thin {
+        font-size: 14px;
+    }
 }
-@media screen and (max-width: 500px) {
+@media screen and (max-width: 550px) {
     .LP_big {
-        line-height: 4.5rem;
-        font-size: 35px;
+        line-height: 4rem;
+        font-size: 30px;
     }
     .LP_heading {
-        font-size: 30px;
+        font-size: 28px;
         line-height: 4rem;
+    }
+}
+@media screen and (max-width: 450px) {
+    .LP_big {
+        font-size: 24px;
+        line-height: 3.5rem;
+    }
+    .LP_heading {
+        font-size: 23px;
+        line-height: 3.5rem;
+    }
+    .LP_med_thin {
+        font-size: 15px;
+        line-height: 2rem;
+    }
+    .LP_small_thin {
+        font-size: 13px;
+    }
+
+    .LP_med_thick {
+        font-size: 18px;
+    }
+}
+@media screen and (max-width: 340px) {
+    .LP_big {
+        font-size: 20px;
+        line-height: 2.5rem;
+    }
+    .LP_heading {
+        font-size: 19px;
+        line-height: 2.5rem;
+    }
+    .LP_med_thin {
+        font-size: 14px;
+        line-height: 2rem;
+    }
+    .LP_small_thick, .LP_med_thick {
+        font-size: 15px;
     }
 }

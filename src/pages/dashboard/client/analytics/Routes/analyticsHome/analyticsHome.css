@@ -1,15 +1,10 @@
-.dashboard_contents .analytics_full .analyticsHome,
-.dashboard_contents .analytics .analyticsHome {
+.analytics_full .analyticsHome,
+.analytics .analyticsHome {
+    width: 100%;
     background: #DDE9F6;
     box-sizing: border-box;
     transition: width .5s ease-in-out;
     font-family: Light;
-}
-.analyticsHome {  
-    width: calc(100% - 250px);
-}
-.analyticsHome_full {  
-    width: calc(100% - 100px);
 }
 .analyticsHome .analyticsHome_wrapper {
     box-sizing: border-box;
@@ -75,9 +70,7 @@
 .analyticsHome_main .analyticsHome_main_content,
 .analyticsHome_main_content .analyticsHome_main_top
 .analyticsHome_main_content .analyticsHome_Main_display,
-.analyticsHome_Main_display .AMD_content,
-.AMD_content .AMD_content_main,
-.AMD_content_main ul {
+.analyticsHome_Main_display .AMD_content {
     width: 100%;
     height: auto;
 }
@@ -163,7 +156,7 @@
 .analyticsHome_Main_display {
     margin-top: 20px;
     box-sizing: border-box;
-    padding: 30px;
+    /* padding: 30px; */
     border: 1px solid #e2e8f0;
     border-radius: 20px;
     position: relative;
@@ -193,7 +186,7 @@
     overflow-x: hidden;
     box-sizing: border-box;
     /* padding: 0px 30px; */
-    /* position: relative; */
+    position: relative;
 }
 .AMD_absolute_arrow {
     width: max-content;
@@ -217,6 +210,10 @@
     display: flex;
     transition: transform .5s ease-in-out;
 }
+.AMD_content_main .AMD_ul {
+    width: 100%;
+    height: auto;
+}
 .AMD_ul {
     display: grid;
     grid-template-columns: 47% 47%;
@@ -226,7 +223,7 @@
     list-style: none;
     box-sizing: border-box;
     margin: 0px;
-    padding: 20px;
+    padding: 40px 30px;
 }
 /* .AMD_li {
     background: grey;
@@ -239,6 +236,16 @@
 .AMD_li > div {
     width: 100%;
     height: auto;
+}
+.AMD_li_title {
+    position: absolute;
+    width: calc(100% - calc(30px * 2));
+    left: 50%;
+    transform: translateX(-50%);
+    height: max-content;
+    font-size: 17px;
+    text-transform: capitalize;
+    top: 20px;
 }
 .analyticsHome_content .create_report_container {
     width: 100%;
@@ -255,6 +262,10 @@
     padding: 10px 15px; */
 }
 @media screen and (max-width: 770px) {
+    .AMD_content_main .AMD_ul {
+        width: 100%;
+        height: auto;
+    }
     .AMD_ul {
         display: flex;
         flex-direction: column;
@@ -289,13 +300,19 @@
         padding: 10px 20px;
     }
 }
-@media screen and (max-width: 399px) {
+@media screen and (max-width: 445px) {
     .analytics_routes_div > div {
         width: max-content;
         padding: 10px;
     }
+    .AMD_ul {
+        padding: 20px;
+    }
+    .AMD_li > span {
+        font-size: 15px;
+    }
 }
-@media screen and (max-width: 330px) {
+@media screen and (max-width: 360px) {
     .analytics_routes_div > div {
         font-size: 13px;
         padding: 8px 7px;

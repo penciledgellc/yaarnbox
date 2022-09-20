@@ -229,7 +229,10 @@ switch (value) {
 
 const ageBracket = ["36 and Above","25-30","31-35","19-24","Below 18"]
 const gender = ["Male","Female"]
-const industry = ["Industrial and Consumer Goods", "Technology, Media, and Telecommunication", "Healthcare & Pharmaceuticals", "Power & Utilities", "Financial Services", "Agriculture", "Oil & Gas"]
+const industry = ["Industrial and Consumer Goods",
+ "Technology, Media, and Telecommunication",
+  "Healthcare & Pharmaceuticals", "Power & Utilities", 
+"Financial Services", "Agriculture", "Oil & Gas"]
 const [filter,setFilter] =useState("")
 
     function handleAgeChange({target:{value}}){
