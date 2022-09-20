@@ -62,13 +62,13 @@ let peers = {};
 let streams = [];
 
 const getConfiguration = () => {
-  const turnIceServers = getTurnIceServers();
-
+  const turnIceServers = store.getState().meet.iceServers
+  console.log("turnIceServers-->",turnIceServers)
   if (turnIceServers) {
     return {
       iceServers: [
         {
-          urls: "stun:stun.l.google.com:19302",
+          urls: "stun:stun.l.google.com:19302?transport=tcp",
         },
         ...turnIceServers,
       ],
@@ -78,7 +78,7 @@ const getConfiguration = () => {
     return {
       iceServers: [
         {
-          urls: "stun:stun.l.google.com:19302",
+          urls: "stun:stun.l.google.com:19302?transport=tcp",
         },
       ],
     };
@@ -93,8 +93,12 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
   peers[connUserSocketId] = new Peer({
     initiator: isInitiator,
     config: configuration,
+    reconnectTimer: 100,
+      iceTransportPolicy: 'relay',
+      trickle: false, 
     stream: localStream,
     channelName: messengerChannel,
+
   });
 
   console.log(peers)

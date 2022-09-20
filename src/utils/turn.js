@@ -1,5 +1,6 @@
 import { getTURNCredentials } from "../services/userService";
-
+import store from "../store"
+import {setIceServers} from "../store/meeting"
 
 let TURNIceServers = null;
 
@@ -8,9 +9,10 @@ export const fetchTURNCredentials = async () => {
 
   if (responseData.token?.iceServers) {
     TURNIceServers = responseData.token.iceServers;
+    store.dispatch(setIceServers(responseData.token.iceServers))
   }
 
-  return TURNIceServers;
+  return null;
 };
 
 export const getTurnIceServers = () => {
