@@ -741,7 +741,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
         let result = await Promise.all(data.map(async (dataItem) => {
             if (!dataItem.questions) return
 
-            return await Promise.all(dataItem.questions.map(async(question) => {
+            let outputData = await Promise.all(dataItem.questions.map(async(question) => {
                 if (question.type === 'singleOpen' || question.type === 'multipleOpen') return
         
                 const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: dataItem._id, typeOfQuantitativeResearch: typeOfQuantitativeResearch, questions: question._id.toString() })
@@ -785,8 +785,10 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 
                 return outputDataObj
             }))
+            
+            return { title: dataItem.title, chartData: outputData.filter(res => res) }
         }))
-        return result.flat().filter(res => res)
+        return result
     }
 
     const surveyData = await getSurveyOrQuestionnaireDataForCharts(surveys, quantitativeResearchTypes.survey);
