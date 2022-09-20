@@ -6,10 +6,41 @@ import data from "./data";
 import AnalyticsComponent from "../../../../../../components/AnalyticsComponent/AnalyticsComponent";
 import Button from "../../../../../../components/Button/Button";
 import noVal from "../../../../../../assets/man_and_woman.png";
+import { useProjectsContext } from "../../../../../../context/ProjectsContext";
+import { UserContext, yaarnBoxMaxToken } from "../../../../../../context/UserContext";
+import { getAnalytics } from "../../../../../../services/userService";
 
 const ClientAnalyticsHome = () => {
+    const { projects } = useProjectsContext()
+    console.log('projects', projects);
 
+    const getAnalyticsData = (token, project) => {
+        getAnalytics(token, project._id).then(res => {
+            // data.filter(project => )
+            data.push({
+                id: project._id,
+                name: project.title,
+                surveys: res.data.surveyData,
+                polls: res.data.pollData,
+                trivia: res.data.triviaData
+            })
+            console.log(res);
+            // console.log('data', data);
+        }).catch(err => {
+            console.log(err)
+        })
+    }
+
+
+    useEffect(() => {
+        // data = []
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return;   
+        getAnalyticsData(token, projects[0])
+    }, [])
+    
     const navigate = useNavigate();
+    const [project, setProject] = useState(projects.length > 0 ? projects[0] : null)
     const [analyticsSelected, setAnalyticsSelected] = useState(data[0]);
     const [analyticsDropdown, setAnalyticsDropdown] = useState(false);
     const [analyticsType, setAnalyticsType] = useState("surveys");
@@ -127,7 +158,7 @@ const ClientAnalyticsHome = () => {
                                                 <div className="analytics_dropdown_list"
                                                 key={`analytics-${idx}`}
                                                 onClick={() => handleAnalyticsSelect(idx)}
-                                                >{val.name}</div>
+                                                >{val.title}</div>
                                             ))}
                                         </div>
                                     }

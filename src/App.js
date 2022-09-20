@@ -69,7 +69,10 @@ connectWithSocketIOServer(user)
   </ProjectsContextProvider>
 }/>
 <Route path="client/dashboard/settings/*" element={<ClientSettings/>}/>
-<Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} />
+<Route path="/client/dashboard/analytics/*" element={
+  <ProjectsContextProvider>
+    <ClientAnalytics />
+  </ProjectsContextProvider>} />
 {/* end */}
       </Routes>
 

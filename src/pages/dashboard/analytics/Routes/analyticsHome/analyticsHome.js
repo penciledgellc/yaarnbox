@@ -7,8 +7,8 @@ import AnalyticsComponent from "../../../../../components/AnalyticsComponent/Ana
 import Button from "../../../../../components/Button/Button";
 import noVal from "../../../../../assets/man_and_woman.png";
 
-const AnalyticsHome = () => {
 
+const AnalyticsHome = () => {
     const navigate = useNavigate();
     const [analyticsSelected, setAnalyticsSelected] = useState(data[0]);
     const [analyticsDropdown, setAnalyticsDropdown] = useState(false);
