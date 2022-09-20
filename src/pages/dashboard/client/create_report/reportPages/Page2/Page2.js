@@ -5,10 +5,13 @@ import Select from "react-select";
 import BarChart from "../../../../../../components/BarChart";
 import DoughnutChart from "../../../../../../components/Doughnuts";
 import CustomPolls from "../../../../../../components/Polls/Polls";
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 // const { Options } = components;
 
-const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
+const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
 
+    const navigate = useNavigate();
     const SVG = {
         pie_chart:
         <svg width="21" height="24" viewBox="0 0 21 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -56,12 +59,23 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         data: [19, 5],
         total: 24
     }
+    
+    const [ dataForCharts, setDataForCharts ] = useState([]);
+
+    useEffect(() => {
+        if (!chartData) {
+            toast.info("No chart data.")
+            return navigate(-1)
+        }
+        
+        let data = Object.values(chartData).flat().map(dataItem => { return dataItem });
+        
+        setDataForCharts(data)
+
+    }, [chartData])
+    
     const [showDropdown, setShowDropdown] = useState(false);
-    const [selected, setSelected] = useState(
-        [{
-            dataType: "Pie Chart",data: chartsData
-        }]
-    );
+    const [selected, setSelected] = useState([]);
 
     const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
 
@@ -89,7 +103,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         const newArray = values.map(val => (
             {
                 dataType: val.value,
-                data: chartsData,
+                data: dataForCharts.map(data => data.data ? data.data : data.chartData).flat().filter(item => typeof item === "object"),
             }
         ));
         console.log(newArray);
@@ -149,11 +163,20 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
                 </div>
                 <div className="CR2_main">
                     <ul className="CR2_main_lists">
-                        {selected.map((val, idx) => (
-                            <li key={`charts-data-${idx}`}>
-                                {chartsType[val.dataType.split(" ").join("")](val.data)}
-                            </li>
-                        ))}
+                        {selected.map((val, idx) => {
+                            return <>
+                            {/* // <li key={`charts-data-${idx}`}> */}
+                                {
+                                    React.Children.toArray(val.data.map(chartDataItem => {
+                                        return <li>
+                                            {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
+                                        </li>
+                                    }))
+                                }
+                                {/* {chartsType[val.dataType.split(" ").join("")](val.data)} */}
+                            {/* </li> */}
+                            </>
+                        })}
                     </ul>
                 </div>
             </div>

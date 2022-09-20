@@ -9,6 +9,10 @@ import CreateReport1 from "./reportPages/Page1/Page1";
 import CreateReport2 from "./reportPages/Page2/Page2";
 import CreateReport3 from "./reportPages/Page3/Page3";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
+import { toast } from "react-toastify";
+import { getClientAnalytics } from "../../../../services/userService";
+import { yaarnBoxMaxToken } from "../../../../context/UserContext";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 
 
 const CreateReport = ({ full }) => {
@@ -27,6 +31,9 @@ const CreateReport = ({ full }) => {
         })
     }
     const [viewProgress, setViewProgress] = useState(true);
+    const [ analyticsData, setAnalyticsData ] = useState(null);
+    const [ dataLoading, setDataLoading ] = useState(false);
+
     const toggleProgressView = () => {
         setViewProgress(!viewProgress);
     }
@@ -47,7 +54,37 @@ const CreateReport = ({ full }) => {
     const handleButtonClick = () => {
         // const forwardPath = getForwardLink();
         const forwardPath = nextRoute;
-        navigate(forwardPath);
+
+        switch (forwardPath) {
+            case "/client/dashboard/reports/presentation":
+                if (!createData.title) return toast.info("Please enter a title for your report");
+                if (!createData.projectSelected) return toast.info("Please select a research project");
+
+                const token = localStorage.getItem(yaarnBoxMaxToken);
+
+                if (!token) return
+                
+                setDataLoading(true);
+
+                getClientAnalytics(token, "clients", createData.projectSelected._id).then(res => {
+                    setAnalyticsData(res.data);
+                    setDataLoading(false);
+                    navigate(forwardPath);
+                }).catch(err => {
+                    console.log(err)
+                    setDataLoading(false);
+                    toast.error(err.response.data ? err.response.data : err.message);
+                })
+
+                break;
+            case "/client/dashboard/reports/qual-presentation":
+                if (!createData.title) return toast.info("Please enter a title for your report");
+                if (!createData.projectSelected) return toast.info("Please select a research project");
+                toast.info("still in development")
+                break;
+            default:
+                break;
+        }
     }
     
        
@@ -77,6 +114,7 @@ const CreateReport = ({ full }) => {
                                 path="/presentation" 
                                 element={
                                     <CreateReport2
+                                    chartData={analyticsData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
                                     />
@@ -118,7 +156,7 @@ const CreateReport = ({ full }) => {
                                     </div>
                                     <div className="createReport_base_button">
                                         <Button 
-                                        text={path.includes("presentatition")?"Share": "Start Presentation"} 
+                                        text={dataLoading ? <LoadingSpinner /> : path.includes("presentatition")?"Share": "Start Presentation"} 
                                         handleButtonClick={handleButtonClick}
                                         />
                                     </div>
