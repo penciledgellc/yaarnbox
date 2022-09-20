@@ -3,10 +3,11 @@ import { Bar } from "react-chartjs-2";
 ChartJS.register(...registerables);
 
 const BarChart = ({ data }) => {
-    console.log(data)
     const repeatColor = () => {
         let colorArr = [];
         if (!data.data) {
+            if (!data.datasets) return colorArr;
+            
             for(var i=0;i<data.datasets[0].data.length;i++) {
                 if(i%2) colorArr.push("rgba(0, 96, 255, 0.9)")
                 else colorArr.push("rgba(0, 96, 255, 0.5)")

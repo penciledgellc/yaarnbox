@@ -17,7 +17,7 @@ const ClientAnalyticsHome = () => {
     const navigate = useNavigate();
     const [analyticsSelected, setAnalyticsSelected] = useState(data[0]);
     const [analyticsDropdown, setAnalyticsDropdown] = useState(false);
-    const [analyticsType, setAnalyticsType] = useState("surveys");
+    const [analyticsType, setAnalyticsType] = useState("surveyData");
     const [slider, setSlider] = useState(0);
     const sliderRef = useRef(null);
     const divRef = useRef(null);
@@ -33,11 +33,16 @@ const ClientAnalyticsHome = () => {
         return Arr;
     }
     const [analyticsArray, setAnalyticsArray] = useState([]);
-    const routes = ["surveys","polls","trivias","questionaires"];
+    const routes = [
+        {title: "surveys", dataKey: "surveyData" },
+        {title: "polls", dataKey: "pollData" },
+        {title: "trivias", dataKey: "triviaData" }, 
+        {title: "questionnaires", dataKey: "questionnaireData"}
+    ];
 
 
     const updater = (arr, chunks) => {
-        if(!arr) return setAnalyticsArray(null);
+        if(!arr) return setAnalyticsArray([]);
         let updateArr = [];
         for(var i=0;i<arr.length;i+=chunks) {
             updateArr.push(arr.slice(i, i+chunks));
@@ -57,20 +62,24 @@ const ClientAnalyticsHome = () => {
     //handle selection of data-type(whether surveys, trivias etc...) of current project
     const handleSelectedAnalyticsType = (val) => {
         setAnalyticsType(val);
-        if (window.innerWidth <= 770) updater(analyticsSelected[val], 2);
-        else updater(analyticsSelected[val], 4);
+        if ((!analyticsData) || (!analyticsData[val])) return;
+
+        if (window.innerWidth <= 770) updater(analyticsData[val], analyticsData[val].length);
+        else updater(analyticsData[val], analyticsData[val].length);
     }
     
     //handle selection of a project from dropdown
     const handleAnalyticsSelect = (idx) => {
-        setAnalyticsSelected(data[idx]);
+        // setAnalyticsSelected(data[idx]);
         if (window.innerWidth <= 770) updater(data[idx][analyticsType], 2);
         else updater(data[idx][analyticsType], 4);
     }
 
     const handleResize = () => {
-        if (window.innerWidth <= 770) updater(analyticsSelected[analyticsType], 2);
-        else updater(analyticsSelected[analyticsType], 4);
+        if ((!analyticsData) || (!analyticsData[analyticsType])) return;
+        return
+        if (window.innerWidth <= 770) updater(analyticsData[`${analyticsType}`], analyticsData[`${analyticsType}`].length)
+        else updater(analyticsData[`${analyticsType}`], analyticsData[`${analyticsType}`].length);
     }
 
     useEffect(() => {
@@ -114,7 +123,7 @@ const ClientAnalyticsHome = () => {
     const { projects, setProjects } = useProjectsContext();
     const [ currentProjectSelected, setCurrentProjectSelected ] = useState(null);
     const [ analyticsDataLoading, setAnalyticsDataLoading] = useState(true);
-    const [ analyticsData, setAnalyticsData ] = useState([]);
+    const [ analyticsData, setAnalyticsData ] = useState(null);
 
     useEffect(() => {
         if (currentProjectSelected) return
@@ -142,26 +151,26 @@ const ClientAnalyticsHome = () => {
 
     useEffect(() => {
 
-        if (!currentProjectSelected) return
+        if (!currentProjectSelected) return setAnalyticsDataLoading(false);
 
         const token = localStorage.getItem(yaarnBoxMaxToken);
-        if (!token) return;
+        if (!token) return setAnalyticsDataLoading(false);
 
         getClientAnalytics(token, "clients", currentProjectSelected._id).then(res => {
             console.log(res.data)
             setAnalyticsDataLoading(false);
-            console.log(res.data.surveyData)
-            console.log(updater(res.data.surveyData, 4))
-            // setAnalyticsArray(initialArr(res.data))
+            setAnalyticsData(res.data)
+            updater(res.data[`${analyticsType}`], res.data[`${analyticsType}`].length);
         }).catch(err => {
             console.log(err);
+            setAnalyticsDataLoading(false);
             toast.error(err.response.data ? err.response.data : err.message);
         })
 
     }, [currentProjectSelected])
 
     const handleProjectSelection = (selection) => {
-        setCurrentProjectSelected(selection)
+        setCurrentProjectSelected(selection);
         setAnalyticsDropdown(false);
         setAnalyticsDataLoading(true);
     }
@@ -210,25 +219,25 @@ const ClientAnalyticsHome = () => {
                                 {routes.map((val, idx) => (
                                     <div className="analytics_routes" 
                                     key={`analytics-routes-${idx}`}
-                                    onClick={() => handleSelectedAnalyticsType(val)}
+                                    onClick={() => handleSelectedAnalyticsType(val.dataKey)}
                                     style={{
-                                        background: analyticsType===val ? "#DDE9F6" : "#F9F9F9", 
-                                        color: analyticsType===val ? "#0076F7" : "#7D8083"
+                                        background: analyticsType===val.dataKey ? "#DDE9F6" : "#F9F9F9", 
+                                        color: analyticsType===val.dataKey ? "#0076F7" : "#7D8083"
                                     }}>
-                                        {val}
+                                        {val.title}
                                     </div>
                                 ))}
                             </div>
                             {
                                 analyticsDataLoading ? <LoadingSpinner width={'6rem'} height={'6rem'} /> :
                                 <div className="analyticsHome_Main_display">
-                                    {!analyticsArray && <div className="AMD_no_content">
+                                    {analyticsArray.length === 0 && <div className="AMD_no_content">
                                         <div className="AMD_no_content_div">
                                             <img src={noVal} />
-                                            <span>{`No ${analyticsType} report to display`}</span>
+                                            <span>{`No ${routes.find(route => route.dataKey === analyticsType).title} report to display`}</span>
                                         </div>
                                     </div>}
-                                    {analyticsArray && <div className="AMD_content" ref={divRef} >
+                                    {analyticsArray.length > 0 && <div className="AMD_content" ref={divRef} >
                                         {slider > 0 &&
                                             <div className="AMD_absolute_arrow left"
                                             onClick={handleLeftMove}>
@@ -246,22 +255,45 @@ const ClientAnalyticsHome = () => {
                                             width: getWidth(0, analyticsArray.length),
                                             transform: `translateX(-${getWidth(1, analyticsArray.length)})`
                                         }}>
+                                            <div className="AMD_li_title">
+                                                <span>
+                                                    {`${analyticsArray[0] ? analyticsArray[0][0].title : ''}`}
+                                                </span>
+                                            </div>
                                             {analyticsArray.map((Val, Idx) => (
                                                 <ul className="AMD_ul" 
                                                 key={`analytics_slides${Idx}`}
                                                 id={`analytics_slide-${Idx}`}
                                                 style={{width: `${100/analyticsArray.length}%`}}>
-                                                    {Val.map((val, idx) => (
-                                                        <li className="AMD_li" key={`AMD_li${idx}`}>
-                                                            <span>
+                                                    {React.Children.toArray(Val.map((val, idx) => (
+                                                        val.chartData ? <>
+                                                            {
+                                                                val.chartData.length === 0 ? <>
+                                                                    <AnalyticsComponent
+                                                                        data={val.chartData}
+                                                                        type={routes.find(route => route.dataKey === analyticsType).title}
+                                                                    />
+                                                                </> :
+                                                                React.Children.toArray(val.chartData.map(chartData => {
+                                                                    return <li className="AMD_li">
+                                                                        <AnalyticsComponent
+                                                                            data={chartData}
+                                                                            type={routes.find(route => route.dataKey === analyticsType).title}
+                                                                        />
+                                                                    </li>
+                                                                }))
+                                                            }
+                                                        </> :
+                                                        <li className="AMD_li">
+                                                            {/* <span>
                                                                 {`${analyticsType.slice(0, analyticsType.length-1)} ${(analyticsArray[0].length*Idx)+1+idx}`}
-                                                            </span>
+                                                            </span> */}
                                                             <AnalyticsComponent
                                                                 data={val}
-                                                                type={analyticsType}
+                                                                type={routes.find(route => route.dataKey === analyticsType).title}
                                                             />
                                                         </li>
-                                                    ))}
+                                                    )))}
                                                 </ul>
                                             ))}
                                         </div>

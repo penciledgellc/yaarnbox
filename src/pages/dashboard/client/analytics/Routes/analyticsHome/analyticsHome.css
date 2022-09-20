@@ -186,7 +186,7 @@
     overflow-x: hidden;
     box-sizing: border-box;
     /* padding: 0px 30px; */
-    /* position: relative; */
+    position: relative;
 }
 .AMD_absolute_arrow {
     width: max-content;
@@ -223,7 +223,7 @@
     list-style: none;
     box-sizing: border-box;
     margin: 0px;
-    padding: 30px;
+    padding: 40px 30px;
 }
 /* .AMD_li {
     background: grey;
@@ -236,6 +236,16 @@
 .AMD_li > div {
     width: 100%;
     height: auto;
+}
+.AMD_li_title {
+    position: absolute;
+    width: calc(100% - calc(30px * 2));
+    left: 50%;
+    transform: translateX(-50%);
+    height: max-content;
+    font-size: 17px;
+    text-transform: capitalize;
+    top: 20px;
 }
 .analyticsHome_content .create_report_container {
     width: 100%;
