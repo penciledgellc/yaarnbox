@@ -49,7 +49,7 @@ def _calculate_frequencies(file_contents, analytic_type):
         df = df.sort_values(by="count", ascending=False)
 
         # getting the first 50 rows in case of a large dataset(the heatmap for large datasets come out distorted)
-        return df.head(50).transpose()
+        return df.head(30).transpose()
 
 
 def _generate_image_bytes_array(image_path):
@@ -82,7 +82,7 @@ def generate_heatmap(file_contents, img_name):
     # creating a new plt reference
     fig, ax = plt.subplots()
     new_image = sns.heatmap(myimage, xticklabels=2, cmap="YlGnBu", annot=True)
-    fig.savefig(img_name)
+    fig.savefig(img_name, bbox_inches="tight")
     plt.close(fig)
 
     return _generate_image_bytes_array(image_path=img_name)

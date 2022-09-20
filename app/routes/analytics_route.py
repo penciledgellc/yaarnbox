@@ -57,7 +57,7 @@ def analyze(selection):
             new_heatmap_image = tool.generate_heatmap(contents, new_image_name)
 
             # deleting the file passed as well as the new image generated
-            delete_files([uploaded_file.filename, new_image_name])
+            delete_files([uploaded_file.filename])
 
             # returning the image as a bytes array
             return jsonify({"image": new_heatmap_image}), 200
