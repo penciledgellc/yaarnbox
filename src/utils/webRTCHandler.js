@@ -63,6 +63,7 @@ let streams = [];
 
 const getConfiguration = () => {
   const turnIceServers = store.getState().meet.iceServers
+ //const turnIceServers = getTurnIceServers()
   console.log("turnIceServers-->",turnIceServers)
   if (turnIceServers) {
     return {
