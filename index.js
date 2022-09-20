@@ -55,23 +55,31 @@ require("./startup/socket")(io)
 //   }
 // });
 
- app.get("/api/get-turn-credentials",  (req, res) => {
+ app.get("/api/get-turn-credentials",  async (req, res) => {
   const accountSid = "ACc981a853e08da6f08557739a067ff8af";
   const authToken = "ad83dd14f8cde65e81cf36e3cc13b49c";
 
   const client = twilio(accountSid, authToken);
 
   // res.send({ token: null });
-  try {
-     client.tokens.create().then((token) => {
-      console.log("twillio-token-->",token)
-      res.send({ token });
-    });
-  } catch (err) {
-    console.log("error occurred when fetching turn server credentials");
-    console.log(err);
-    res.send({ token: null });
-  }
+  // try {
+  //    client.tokens.create().then((token) => {
+  //     console.log("twillio-token-->",token)
+  //     res.send({ token });
+  //   });
+  // } catch (err) {
+  //   console.log("error occurred when fetching turn server credentials");
+  //   console.log(err);
+  //   res.send({ token: null });
+  // }
+
+ const token = await client.tokens.create()
+ console.log("twillio-token-->",token)
+ if(!data){
+  return res.send({token:null})
+ }else{
+  return res.send({token})
+ }
 });
 
 
