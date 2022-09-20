@@ -75,7 +75,7 @@ require("./startup/socket")(io)
 
  const token = await client.tokens.create()
  console.log("twillio-token-->",token)
- if(!data){
+ if(!token){
   return res.send({token:null})
  }else{
   return res.send({token})
