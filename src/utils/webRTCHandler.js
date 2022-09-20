@@ -33,7 +33,7 @@ export const getLocalPreviewAndInitRoomConnection = async (
   title,
   onlyAudio,
 ) => {
-  //await fetchTURNCredentials();
+  await fetchTURNCredentials();
   const constraints = onlyAudio ? onlyAudioConstraints : defaultConstraints;
 console.log("control",store)
   navigator.mediaDevices
