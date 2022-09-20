@@ -61,7 +61,7 @@ require("./startup/socket")(io)
 
   const client = twilio(accountSid, authToken);
 
-  res.send({ token: null });
+  // res.send({ token: null });
   try {
      client.tokens.create().then((token) => {
       console.log("twillio-token-->",token)
