@@ -693,6 +693,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
     const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
     if(!existingProject) return res.status(404).send("Project not found");
 
+    // getting all polls
     const polls = await Poll.aggregate([
         { 
             $match: { project: existingProject._id }
@@ -703,6 +704,21 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 localField: "_id",
                 foreignField: "poll_id",
                 as: "polls",
+            }
+        },
+    ]);
+
+    // getting all trivia
+    const trivias = await Trivia.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-trivia-questions",
+                localField: "_id",
+                foreignField: "trivia_id",
+                as: "trivias",
             }
         },
     ]);
@@ -750,6 +766,42 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 labels,
                 data,
                 total
+            }
+            res.push(outputData)
+            return outputData
+        })
+        return res
+    }
+
+    function getTriviaData (data) {
+        let res = []
+        data.map(trivia =>  {
+            label = "Score Summary"
+            labels = trivia.trivias.map(singleTrivia => {
+                let scores = []
+                let score = 0
+                singleTrivia.questions.options.map(() => {
+                    scores.push(score)
+                    score += 1
+                })
+                scores.push(singleTrivia.questions.options.length)
+                return scores
+            })
+
+            data = trivia.trivias.map(async (singleTrivia) => {
+                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: singleTrivia.trivia_id })
+                let scoreCount = new Array(labels[0].length).fill(0)
+                participantAnswers.map(answer => {
+                    scoreCount[answer.score] += 1
+                })
+                console.log('data', scoreCount);
+                return scoreCount
+            })
+            console.log('labels', labels);
+            let outputData = {
+                label,
+                labels,
+                data
             }
             res.push(outputData)
             return outputData
@@ -810,17 +862,18 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
     }
 
     const pollData = getPollData(polls)
+    const triviaData = getTriviaData(trivias)
     const surveyData = await getSurveyOrQuestionnaireDataForCharts(surveys, quantitativeResearchTypes.survey);
     const questionnaireData = await getSurveyOrQuestionnaireDataForCharts(questionnaires, quantitativeResearchTypes.questionnaire);
-    console.log("poll data", pollData);
-    console.log("survey chart info->", surveyData)
-    console.log("questionnaire chart info", questionnaireData)
+    // console.log("poll data", pollData);
+    // console.log("survey chart info->", surveyData)
+    // console.log("questionnaire chart info", questionnaireData)
     
     return res.status(200).send({
         surveyData,
         questionnaireData,
         pollData,
-        triviaData: []
+        triviaData
     });
 })
     module.exports = router;
