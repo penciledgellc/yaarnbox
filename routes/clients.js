@@ -854,6 +854,15 @@ return res.status(200).send(groupMessages)
 
 }) 
 
+router.get("/projects/:projectId/all-meetings", clientAuth, async(req, res) => {
+
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const allMeetings = await Room.find({ project: req.params.projectId, owner: req.user.user });
+
+    return res.status(200).send(allMeetings.map(meeting => meeting.dateCreated));
+})
+
     module.exports = router;
 
 
