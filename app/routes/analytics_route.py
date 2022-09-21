@@ -1,6 +1,8 @@
 import os
 from flask import Blueprint, jsonify, request
 from app.analytic_tool import tool
+import pdfplumber
+import pandas as pd
 
 analytics_blueprint = Blueprint("analytics_blueprint", __name__)
 
@@ -24,19 +26,41 @@ def analyze(selection):
         if uploaded_file == "" or uploaded_file.filename == "":
             return jsonify({"message": "Please upload a file"}), 400
 
-        # checking the file is a .txt file
+        # checking if it is a blob
         if uploaded_file.filename == 'blob' and uploaded_file.content_type != "text/plain":
             return jsonify({"message": "Only 'text/plain' blob types are allowed"}), 400
 
-        if uploaded_file.filename != "blob" and uploaded_file.filename.split(".")[1].lower() != "txt":
-            return jsonify({"message": "Only .txt files are allowed"}), 400
+        allowed_file_types = ["txt", "xlsx", "pdf"]
+
+        # checking the file is part of the allowed file types
+        if uploaded_file.filename != "blob" and uploaded_file.filename.split(".")[1].lower() not in allowed_file_types:
+            return jsonify({"message": "Only '.txt', '.xlsx' and '.pdf' files are allowed"}), 400
 
         # saving the file before proceeding
         uploaded_file.save(uploaded_file.filename)
 
+        new_text_file = None
+
         # reading the contents of the uploaded file
-        with open(uploaded_file.filename, mode="r") as file:
-            contents = file.read()
+        if uploaded_file.filename.split(".")[1].lower() == "pdf":
+            with pdfplumber.open(uploaded_file.filename) as file:
+                list_of_pages, contents = file.pages, ""
+
+                for page in range(len(list_of_pages)):
+                    contents += list_of_pages[page].extract_text()
+
+        elif uploaded_file.filename.split(".")[1].lower() == "xlsx":
+            new_text_file = "new-text-file.txt"
+
+            with open(new_text_file, mode="w") as file_1:
+                pd.read_excel(uploaded_file.filename, index_col=None, header=None).to_string(file_1, index=False)
+
+            with open(new_text_file, mode="r") as file:
+                contents = file.read()
+
+        else:
+            with open(uploaded_file.filename, mode="r") as file:
+                contents = file.read()
 
         # to perform a wordcloud analysis
         if selection == "generate-wordcloud":
@@ -46,6 +70,9 @@ def analyze(selection):
 
             # deleting the file passed as well as the new image generated
             delete_files([uploaded_file.filename, new_image_name])
+
+            if new_text_file is not None:
+                delete_files([new_text_file])
 
             # returning the image as a bytes array
             return jsonify({"image": new_wordcloud_image}), 200
@@ -59,11 +86,17 @@ def analyze(selection):
             # deleting the file passed as well as the new image generated
             delete_files([uploaded_file.filename, new_image_name])
 
+            if new_text_file is not None:
+                delete_files([new_text_file])
+
             # returning the image as a bytes array
             return jsonify({"image": new_heatmap_image}), 200
 
         # deleting the file passed
         delete_files([uploaded_file.filename])
+
+        if new_text_file is not None:
+            delete_files([new_text_file])
 
         # return a message for an invalid 'selection'
         return jsonify({"message": f"{selection} not available"}), 404

@@ -69,7 +69,7 @@ def generate_wordcloud(file_contents, img_name):
 
     new_img = ax.imshow(myimage, interpolation='nearest')
     ax.axis('off')
-    fig.savefig(img_name)
+    fig.savefig(img_name, dpi=300)
     plt.close(fig)
 
     return _generate_image_bytes_array(image_path=img_name)
@@ -82,7 +82,7 @@ def generate_heatmap(file_contents, img_name):
     # creating a new plt reference
     fig, ax = plt.subplots()
     new_image = sns.heatmap(myimage, xticklabels=2, cmap="YlGnBu", annot=True)
-    fig.savefig(img_name, bbox_inches="tight")
+    fig.savefig(img_name, bbox_inches="tight", dpi=300)
     plt.close(fig)
 
     return _generate_image_bytes_array(image_path=img_name)
