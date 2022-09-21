@@ -22,11 +22,26 @@ const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
 
     const { projects, setProjects } = useProjectsContext();
     const uploadInputRef = useRef(null);
+    const [ uploadedFileName, setUploadedFileName ] = useState(null);
 
     const handleUploadLinkClick = () => {
         if (!uploadInputRef.current) return
+        if (uploadedFileName) return
 
         uploadInputRef.current.click();
+    }
+
+    const handleFileUpload = (e) => {
+        if (e.target.files.length > 1) return toast.info("You can only upload one file at a time");
+
+        let uploadedFile = e.target.files[0];
+        setUploadedFileName(uploadedFile.name);
+
+        let newFormData = new FormData();
+        newFormData.append("file", uploadedFile);
+        
+        updateCreateData("uploadedFileName", uploadedFile.name);
+        updateCreateData("uploadedFileData", newFormData);
     }
 
     const handleProjectSelection = (e) => {
@@ -113,8 +128,9 @@ const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
                             <br />
                             <div className="optional__Qual__Option">
                                 <span>or</span>
-                                <label onClick={handleUploadLinkClick}>
-                                    <input type={'file'} ref={uploadInputRef} />Upload data
+                                <label onClick={handleUploadLinkClick} style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
+                                    <input type={'file'} ref={uploadInputRef} accept={'.txt, .pdf, .xlsx'} onChange={handleFileUpload} />
+                                    { uploadedFileName ? uploadedFileName : 'Upload data(.txt, .pdf, .xlsx)' }
                                 </label>
                             </div>
                             <div className="download_sample_button">Download sample data</div> 

@@ -136,7 +136,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
                         isMulti
                         className="select"
                         styles={customStyles}
-                        defaultValue={Data[0]}
+                        // defaultValue={Data[0]}
                         options={Data}
                         formatOptionLabel={CustomOption}
                         isClearable={true}

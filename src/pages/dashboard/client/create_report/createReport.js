@@ -13,6 +13,7 @@ import { toast } from "react-toastify";
 import { getClientAnalytics } from "../../../../services/userService";
 import { yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
+import CreateQualitativeReportPage2 from "./reportPages/QualitativePage2/QualitativePage2";
 
 
 const CreateReport = ({ full }) => {
@@ -79,8 +80,10 @@ const CreateReport = ({ full }) => {
                 break;
             case "/client/dashboard/reports/qual-presentation":
                 if (!createData.title) return toast.info("Please enter a title for your report");
-                if (!createData.projectSelected) return toast.info("Please select a research project");
-                toast.info("still in development")
+                if ((!createData.projectSelected) && (!createData.uploadedFileData)) return toast.info("Please select a research project or upload a file");
+                
+                navigate(forwardPath)
+                
                 break;
             default:
                 break;
@@ -119,6 +122,17 @@ const CreateReport = ({ full }) => {
                                     updateNextRoute={updateNextRoute} 
                                     />
                                 } 
+                            />
+                            <Route
+                                path="/qual-presentation"
+                                element={
+                                    <CreateQualitativeReportPage2 
+                                        currentProject={createData.projectSelected}
+                                        uploadData={createData.uploadedFileData}
+                                        updateCreateData={updateCreateData}
+                                        updateNextRoute={updateNextRoute}
+                                    />
+                                }
                             />
                             <Route 
                                 path="/share" 
