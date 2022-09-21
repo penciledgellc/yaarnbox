@@ -41,7 +41,7 @@ console.log("control",store)
     .then((stream) => {
       console.log("successfuly received local stream");
       localStream = stream;
-      showLocalVideoPreview(localStream,store);
+      showLocalVideoPreview(localStream);
 
       // dispatch an action to hide overlay
     //   store.dispatch(setShowOverlay(false));
@@ -117,11 +117,10 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
 
   peers[connUserSocketId].on("stream", (stream) => {
     console.log("new stream came");
-    console.log("current-store-->",store.getState())
-    //looking for the participant
+    //looking for the participant thtat just got connected
     const participant = store.getState().meet.participants.find(user=>user.socketId===connUserSocketId)
-
     addStream(stream,connUserSocketId,participant);
+    console.log("stream-->",stream)
     streams = [...streams, stream];
   });
 

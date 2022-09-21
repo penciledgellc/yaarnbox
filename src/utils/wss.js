@@ -10,8 +10,8 @@ import { setDirectChatHistory, setMessages,setParticipants,setRoomId,setRoomInfo
 let socket = null;
 
 export const connectWithSocketIOServer = () => {
-  //socket = io("http://localhost:6777");
-   socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
+  socket = io("http://localhost:6777");
+   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
 
   socket.on("connect", () => {
     console.log("successfully connected with socket io server");
@@ -114,7 +114,7 @@ export const sendDirectMessage = (data) => {
 
 export const sendGroupMessage = data => socket.emit("group-message",data)
 
-export const disconnectUser = () => socket.emit("disconnect")
+//export const disconnectUser = () => socket.emit("disconnect")
 
 // export const getMessages = data => {
 //   socket.emit("get-messages",data)
