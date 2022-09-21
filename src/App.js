@@ -23,6 +23,7 @@ import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
 import Presentation from "./pages/PresentationPage/Presentation";
+import ReportsPresentation from "./components/ReportsFileLayout/reportsFile";
 
 
 function App() {
@@ -73,6 +74,7 @@ connectWithSocketIOServer(user)
         <Route path="/client/dashboard/settings/*" element={<ClientSettings />} />
         <Route path="/client/dashboard/reports/*" element={<ClientReports />} />
         <Route path="/research/reports" element={<Presentation />} />
+        <Route path="/client/dashboard/preview-report" element={<ReportsPresentation />} />
 
          
       </Routes>

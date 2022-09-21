@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import "./Presentation.css";
 import logo from "../../assets/yaarnbox-dark.png";
+import ReportsPresentation from "../../components/ReportsFileLayout/reportsFile";
 
 const Presentation = () => {
 
@@ -38,10 +39,11 @@ const Presentation = () => {
             </div>
             <div className="Presentation_main">
                 <div className="Presentation_main_content">
-                    <span className="bold">
+                    <ReportsPresentation full={false} />
+                    {/* <span className="bold">
                         Your Presentation
                     </span>
-                    <div className="PMC_main"></div>
+                    <div className="PMC_main"></div> */}
                 </div>
             </div>
         </div>
