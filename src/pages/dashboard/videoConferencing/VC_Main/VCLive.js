@@ -94,9 +94,10 @@ const {state} = useLocation()
                     </div>
                     {showGallery && <div className="VC_live_content_base">
                         <div className="VC_LCB_overflow"
+                        id="VC_LCB_overflow"
                         style={{width: `calc(${notHostParticipants.length} * 300px)`}} >
                             {/* {notHostParticipants.map((val, idx) => ( */}
-                                <div className="VC_LCB_video" id="VC_LCB_video">
+                                {/* <div className="VC_LCB_video" id="VC_LCB_video"> */}
                                     {/* <div className="VC_vid"></div> */}
                                     {/* <video muted autoPlay controls>
                                         <source src={video} type="video/mp4"></source>
@@ -112,7 +113,7 @@ const {state} = useLocation()
                                             }
                                         </div>
                                     </div> */}
-                                </div>
+                                {/* </div> */}
                             {/* ))} */}
                         </div>
                     </div>}

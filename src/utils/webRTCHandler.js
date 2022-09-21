@@ -140,7 +140,7 @@ export const handleSignalingData = (data) => {
 export const removePeerConnection = (data) => {
   const { socketId } = data;
   const participant = store.getState().meet.participants.find(user=>user.socketId===socketId)
-  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":"VC_LCB_video");
+  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":"VC_LCB_overflow");
   const videoEl = document.getElementById(`${socketId}-video`);
 
   if (videoContainer && videoEl) {
@@ -189,8 +189,13 @@ const showLocalVideoPreview = (stream) => {
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
   }else{
-    const galleryContainer = document.getElementById("VC_LCB_video");
-    galleryContainer.appendChild(videoElement);
+    const galleryContainer = document.getElementById("VC_LCB_overflow");
+
+    const wrapperElement = document.createElement("div")
+    wrapperElement.className=`VC_LCB_video ${store.getState().meet.socketId}-video`
+    wrapperElement.appendChild(videoElement)
+
+    galleryContainer.appendChild(wrapperElement);
   }
 
 };
@@ -231,8 +236,13 @@ const addStream = async (stream,connUserSocketId,participant) => {
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
   }else{
-    const galleryContainer = document.getElementById("VC_LCB_video");
-    galleryContainer?.appendChild(videoElement);
+    const galleryContainer = document.getElementById("VC_LCB_overflow");
+
+    const wrapperElement = document.createElement("div")
+    wrapperElement.className=`VC_LCB_video ${connUserSocketId}-video`
+    wrapperElement.appendChild(videoElement)
+
+    galleryContainer.appendChild(wrapperElement);
   }
 
 };
