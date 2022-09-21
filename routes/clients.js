@@ -908,26 +908,17 @@ router.get("/group-messages/:id", validateObjectId, async(req,res)=>{
 const project = await Project.findById(req.params.id);
 if(!project) return res.status(404).send("Project not found!")
 const room = await Room.findOne({project:project._id})
-if(!room) return res.status(404).send("Project not found!")
+if(!room) return res.status(404).send("Room not found!")
 const groupMessages = await GroupMessages.find({room:room._id})
 
 if(groupMessages.length>0){
 return res.status(200).send(groupMessages)
 }else {
     console.log("No group message")
-    return ;
+    return res.status(200).send(groupMessages);
 };
 
 }) 
-
-router.get("/projects/:projectId/all-meetings", clientAuth, async(req, res) => {
-
-    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
-    
-    const allMeetings = await Room.find({ project: req.params.projectId, owner: req.user.user });
-
-    return res.status(200).send(allMeetings.map(meeting => meeting.dateCreated));
-})
 
     module.exports = router;
 
