@@ -24,6 +24,10 @@ const { validateQuestionnaireQuestion, QuestionnaireQuestion } = require("../mod
 const { validateSurveyQuestion, SurveyQuestion } = require("../models/surveyQuestions");
 const { LicenseManagerUserSubscriptions } = require("aws-sdk");
 const {User:Participants} = require("../models/participant");
+const validateObjectId = require("../middlewares/validateObjectId");
+const GroupMessages = require("../models/groupMessage");
+const fs = require('fs');
+
 const { ParticipantProjects } = require("../models/participantProjects");
 const { ParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
 const { quantitativeResearchTypes } = require("../utils/quantitativeData");
@@ -553,10 +557,24 @@ return res.status(200).send(trivia)
 })
 
         router.put("/edit-profile", clientAuth, async (req, res) => {
-            const { error } = validateNewClient(req.body)
+            const {companyName,companyType,userRole,email} = req.body;
+            const { error } = validateNewClient(null,{companyName,companyType,userRole,email})
             if (error) return res.status(400).send(error.details[0].message)
-
-            const client = await Client.findByIdAndUpdate(req.user._id, req.body, { new: true })
+if(email){
+    const user = await User.findById(req.user.user._id)
+    if(user.email !== email){
+        const message = "Email has already been registered to another user!"
+    const emailRegistered = await User.findOne({email})
+    if(emailRegistered){
+    if(emailRegistered.accountType==="participant") return res.status(409).send(message)
+    if(emailRegistered.accountType==="client") return res.status(409).send(message)
+}else{
+    user.email=email;
+    await user.save()
+}
+    }
+}
+            const client = await Client.findByIdAndUpdate(req.user._id, {companyName,companyType,userRole}, { new: true }).populate("user",["-password"])
             return res.status(201).send(client);
         })
 
@@ -564,6 +582,7 @@ return res.status(200).send(trivia)
         router.put("/edit-image", [clientAuth, upload.single('image')], async (req, res) => {
             const client = await Client.findById(req.user._id);
             if (!req.file) return res.status(400).send('Please upload a file!')
+            console.log(req.file);
             if (client.image) {
                 deleteUploadedFile(client.image_id)
                 const { Key, Location } = await uploadFile(req.file.path,`users-images/${req.file.filename}`)
@@ -590,12 +609,18 @@ return res.status(200).send(trivia)
 const project = await Project.findById(req.params.projectId);
 if(project) {
     const room = await Room.findOne({project:req.params.projectId})
- if(room) return res.status(200).send(room)
+    if(room){
+ const participant = await RoomParticipant.findOne({room:room._id})
+ console.log(participant)
+ if(participant) return res.status(200).send(participant)
+ else return;
+}
  else return;
 }else{
     return res.status(404).send('Project not found!');
 }
     })
+    
 
 router.get("/get-participants/:email", clientAuth,async(req,res)=>{
 
@@ -680,9 +705,6 @@ else{
     mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
     return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
-
-
-
 
 }})
 
@@ -813,7 +835,25 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
         }),
         triviaData: []
     });
+
 })
+
+router.get("/group-messages/:id", validateObjectId, async(req,res)=>{
+const project = await Project.findById(req.params.id);
+if(!project) return res.status(404).send("Project not found!")
+const room = await Room.findOne({project:project._id})
+if(!room) return res.status(404).send("Project not found!")
+const groupMessages = await GroupMessages.find({room:room._id})
+
+if(groupMessages.length>0){
+return res.status(200).send(groupMessages)
+}else {
+    console.log("No group message")
+    return ;
+};
+
+}) 
+
     module.exports = router;
 
 

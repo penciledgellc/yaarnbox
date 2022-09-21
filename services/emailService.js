@@ -9,16 +9,18 @@ module.exports = function (email, content) {
 function returnContent(){
     switch(content.template){
         case "verifyAccount":
+          const url= `${process.env.PROD_FRONTEND_URL}/verify-account/${content.verificationCode}`
+          const redirectUrl=!content.meetId?url:`${url}?meetId=${content.meetId}`;
             return {
                 name:content.name,
-                redirectUrl:`${process.env.PROD_FRONTEND_URL}/verify-account/${content.verificationCode}`,
+                redirectUrl,
                 code:content.verificationCode,
                 subject:content.subject
             }
         case "addParticipantMeeting":
           return {
             participant_name:content.participant_name,
-            redirectUrl:`${process.env.PROD_FRONTEND_URL}/login`,
+            redirectUrl:`${process.env.PROD_FRONTEND_URL}/login?meetId=${content.roomId}`,
             roomId:content.roomId,
             title:content.title,
             moderator:content.moderator,

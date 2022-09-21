@@ -10,6 +10,7 @@ const  User = require("../models/user")
 const s3 = new AWS.S3({
   accessKeyId:process.env.AWS_SECRET_KEY_ID,
   secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY,
+  region:"us-east-1"
 })
 
 exports.yaarnSocketIO = 'yaarn-socketio';
@@ -26,7 +27,8 @@ exports.validateRequestBody = function(newUser,oldUser,emailOnly,passwordOnly){
     const newUserSchema = Joi.object({
 name:Joi.string().min(5).required(),
 email:Joi.string().required().min(5).email(),
-password:Joi.string().required().min(5)
+password:Joi.string().required().min(5),
+meetId:Joi.string().allow(null, '')
     })
 
     const oldUserSchema = Joi.object({

@@ -15,12 +15,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 //  console.log(path.join(__dirname,'public/uploads'))
 const server = http.createServer(app);
 
-const io = require('socket.io')(server,{
-  cors:{
-    origin: "*",
-    methods: ["GET", "POST"],
-  }
-})
+
 
 let connectedUsers = [];
 let rooms = [];
@@ -28,6 +23,12 @@ let rooms = [];
 
 // app.set(yaarnSocketIO,io)
 require("./startup/cors")(app);
+const io = require('socket.io')(server,{
+  cors:{
+    origin: "*",
+    methods: ["GET", "POST"],
+  }
+})
 require("./startup/logging")();
 require("./startup/routes")(app,io);
 require("./startup/config")();
@@ -54,23 +55,32 @@ require("./startup/socket")(io)
 //   }
 // });
 
-// app.get("/api/get-turn-credentials", (req, res) => {
-//   const accountSid = "AC7cff1792ce0f8d410f4790a5048eeeb7";
-//   const authToken = "c9f5e65fe22c2e6764d5ca5530d4970c";
+ app.get("/api/get-turn-credentials",  async (req, res) => {
+  const accountSid = "ACc981a853e08da6f08557739a067ff8af";
+  const authToken = "ad83dd14f8cde65e81cf36e3cc13b49c";
 
-//   const client = twilio(accountSid, authToken);
+  const client = twilio(accountSid, authToken);
 
-//   res.send({ token: null });
-//   try {
-//     client.tokens.create().then((token) => {
-//       res.send({ token });
-//     });
-//   } catch (err) {
-//     console.log("error occurred when fetching turn server credentials");
-//     console.log(err);
-//     res.send({ token: null });
-//   }
-// });
+  // res.send({ token: null });
+  // try {
+  //    client.tokens.create().then((token) => {
+  //     console.log("twillio-token-->",token)
+  //     res.send({ token });
+  //   });
+  // } catch (err) {
+  //   console.log("error occurred when fetching turn server credentials");
+  //   console.log(err);
+  //   res.send({ token: null });
+  // }
+
+ const token = await client.tokens.create()
+ console.log("twillio-token-->",token)
+ if(!token){
+  return res.send({token:null})
+ }else{
+  return res.send({token})
+ }
+});
 
 
 const port = process.env.PORT || 6777;

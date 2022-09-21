@@ -21,6 +21,10 @@ const participantProjectSchema = new Schema({
         minLength: 5,
         required: true,
     },
+    room:{
+        type:Schema.Types.ObjectId,
+        ref:"room"
+    },
     researchType: {
         type: String,
         required: true,

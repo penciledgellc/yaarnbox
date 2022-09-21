@@ -34,11 +34,13 @@ router.post("/signup",async(req,res)=>{
     user.password = await generateHashedPassword(user.password);
     await user.save();
 
+    console.log("meetId-->",req.body)
     //mail user
     emailService(user.email,{verificationCode:user.verificationCode,
         subject:"Your account has been created!",
         template:"verifyAccount",
-        name:user.name
+        name:user.name,
+        meetId:req.body.meetId,
     })
     console.log("Mail user");
     return res.status(200).send(_.pick(user,["_id","name","email",
@@ -139,9 +141,23 @@ if(req.user){
 
 function authUser(req,res,next){
     if(req.params.accountType==="client") return clientAuth(req,res,next)
-    else return participantAuth(req,res,next)
+    else if(req.params.accountType==="participant") return participantAuth(req,res,next)
 }
 
+
+router.put("/update-password/:accountType",authUser,async(req,res)=>{
+    const user = await User.findById(req.user.user._id)
+    if(!user) return res.status(404).send('User not found!')
+
+const {newPassword,oldPassword} = req.body;
+
+const validPassword = await bcrypt.compare(oldPassword, user.password);
+  if (!validPassword) return res.status(409).send("Current password is incorrect!");
+
+  user.password = await generateHashedPassword(newPassword)
+  await user.save()
+  return res.status(201).send('Password updated successfully!')
+})
 
 
 
