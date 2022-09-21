@@ -41,7 +41,7 @@ function sendMessage(){
     if(activeConversation._id.length>1&&newMessage.length>=1){
     wss.sendDirectMessage({
         senderId: user._id,
-        receiverId:activeConversation._id,
+        receiverId:activeConversation?._id,
         content:newMessage,
         room:roomId,
         senderSocketId:user.socketId,

@@ -14,7 +14,8 @@ export const Actions = Object.freeze({
   'SET_MUTE_CAMERA':'SET_MUTE_CAMERA',
   'GET_STATE':'GET_STATE',
   'SET_SHOW_GALLERY':'SET_SHOW_GALLERY',
-  'SET_ROOM_INFO':'SET_ROOM_INFO'
+  'SET_ROOM_INFO':'SET_ROOM_INFO',
+  'SET_ICE_SERVERS':'SET_ICE_SERVERS'
 })
 
 const initState = {
@@ -30,7 +31,8 @@ const initState = {
   socketId: null,
   showGallery:true,
   projectTitle:"",
-  moderator:""
+  moderator:"",
+  iceServers:[]
 };
 
 export function meetReducer(state=initState,action){
@@ -88,6 +90,12 @@ case Actions.SET_ROOM_INFO:
 projectTitle:action.payload.title,
 moderator:action.payload.moderator
   }
+  
+  case Actions.SET_ICE_SERVERS:
+    return{
+      ...state,
+      iceServers:action.payload
+    }
   default:
       return state;
   }
@@ -168,3 +176,4 @@ moderator:action.payload.moderator
 
   export const setRoomInfo = (data) => ({type:Actions.SET_ROOM_INFO,payload:data})
 
+export const setIceServers = data => ({type:Actions.SET_ICE_SERVERS,payload:data})

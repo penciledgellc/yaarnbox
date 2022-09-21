@@ -33,7 +33,7 @@ export const getLocalPreviewAndInitRoomConnection = async (
   title,
   onlyAudio,
 ) => {
-//   await fetchTURNCredentials();
+  await fetchTURNCredentials();
   const constraints = onlyAudio ? onlyAudioConstraints : defaultConstraints;
 console.log("control",store)
   navigator.mediaDevices
@@ -62,8 +62,9 @@ let peers = {};
 let streams = [];
 
 const getConfiguration = () => {
-  const turnIceServers = getTurnIceServers();
-
+  const turnIceServers = store.getState().meet.iceServers
+ //const turnIceServers = getTurnIceServers()
+  console.log("turnIceServers-->",turnIceServers)
   if (turnIceServers) {
     return {
       iceServers: [
@@ -93,8 +94,12 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
   peers[connUserSocketId] = new Peer({
     initiator: isInitiator,
     config: configuration,
+    reconnectTimer: 100,
+      iceTransportPolicy: 'relay',
+      trickle: false, 
     stream: localStream,
     channelName: messengerChannel,
+
   });
 
   console.log(peers)
@@ -223,12 +228,12 @@ const addStream = async (stream,connUserSocketId,participant) => {
   //then display user's stream in the main div
   console.log("stream-->",stream)
 
-  if(participant.isRoomHost){
+  if(participant?.isRoomHost){
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
   }else{
     const galleryContainer = document.getElementById("VC_LCB_video");
-    galleryContainer.appendChild(videoElement);
+    galleryContainer?.appendChild(videoElement);
   }
 
 };
