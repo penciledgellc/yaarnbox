@@ -199,11 +199,13 @@ module.exports = async function (io, rooms, connectedUsers) {
         // emit to all users which are still in the room that user disconnected
         io.to(roomId).emit("user-disconnected", { socketId: socket.id });
 
-        const roomParticipants = await RoomParticipants.find({ room: user.room, connected: true })
+        const roomParticipants = await RoomParticipants.find({ room: user.room, connected: true }).populate("user", ["name"])
         // emit an event to rest of the users which left in the toom new connectedUsers in room
         io.to(roomId).emit("room-update", {
           connectedUsers: roomParticipants,
         });
+
+        // console.log("remainingPartcicpants--->",roomParticipants)
       } else {
         const rooms = await Room.find({})
         return rooms.filter((r) => r._id !== user.roomId);
