@@ -797,7 +797,8 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
 
     function getTriviaData (data) {
         let res = []
-        data.map(trivia =>  {
+        data.map(async (trivia) =>  {
+            title = trivia.title
             label = "Score Summary"
             labels = trivia.trivias.map(singleTrivia => {
                 let scores = []
@@ -810,20 +811,21 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 return scores
             })
 
-            data = trivia.trivias.map(async (singleTrivia) => {
-                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: singleTrivia.trivia_id })
+            data = await Promise.all(trivia.trivias.map(async (singleTrivia) => {
+                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: singleTrivia.trivia_id }).lean()
                 let scoreCount = new Array(labels[0].length).fill(0)
                 participantAnswers.map(answer => {
                     scoreCount[answer.score] += 1
                 })
                 console.log('data', scoreCount);
                 return scoreCount
-            })
+            }))
             console.log('labels', labels);
             let outputData = {
+                title,
                 label,
-                labels,
-                data
+                labels: labels.flat(),
+                data: data.flat(),
             }
             res.push(outputData)
             return outputData
@@ -838,7 +840,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
             let outputData = await Promise.all(dataItem.questions.map(async(question) => {
                 if (question.type === 'singleOpen' || question.type === 'multipleOpen') return
         
-                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: dataItem._id, typeOfQuantitativeResearch: typeOfQuantitativeResearch, questions: question._id.toString() })
+                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: dataItem._id, typeOfQuantitativeResearch: typeOfQuantitativeResearch, questions: question._id.toString() }).lean()
                 
                 // console.log("question ->", question._id.toString())
                 // console.log("answers-> ", participantAnswers)
