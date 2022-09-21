@@ -71,7 +71,11 @@ connectWithSocketIOServer(user)
         {/* <Route path="/client/dashboard/analytics/*" element={<ClientAnalytics />} /> */}
         {/* <Route path="/meeting" element={<VC />} /> */}
         <Route path="/client/dashboard/settings/*" element={<ClientSettings />} />
-        <Route path="/client/dashboard/reports/*" element={<CreateReport />} />
+        <Route path="/client/dashboard/reports/*" element={
+          <ProjectsContextProvider>
+            <CreateReport />
+          </ProjectsContextProvider>} 
+        />
         <Route path="/research/reports" element={<Presentation />} />
 
          {/* routes for clients */}

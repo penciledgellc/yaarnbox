@@ -44,3 +44,18 @@
 .create_report_title input::placeholder {
     color: #AAAAAA;
 }
+.select__Project__For__Report__Container, .optional__Qual__Option__Container {
+    width: 97%;
+    position: relative;
+}
+.select__Project__For__Report__Container, .optional__Qual__Option__Container .optional__Qual__Option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.optional__Qual__Option__Container label {
+    cursor: pointer;
+}
+.optional__Qual__Option__Container input[type='file']{
+    display: none;
+}
