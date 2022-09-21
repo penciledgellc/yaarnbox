@@ -156,6 +156,8 @@ const ClientAnalyticsHome = () => {
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return setAnalyticsDataLoading(false);
 
+        setAnalyticsDataLoading(true);
+        
         getClientAnalytics(token, "clients", currentProjectSelected._id).then(res => {
             console.log(res.data)
             setAnalyticsDataLoading(false);
@@ -172,7 +174,6 @@ const ClientAnalyticsHome = () => {
     const handleProjectSelection = (selection) => {
         setCurrentProjectSelected(selection);
         setAnalyticsDropdown(false);
-        setAnalyticsDataLoading(true);
     }
 
     return (
