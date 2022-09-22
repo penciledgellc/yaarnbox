@@ -21,6 +21,11 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
         console.log("child ->", childQuestionElem)
 
         const insertChildAfterElem = () => {
+            if (e.target.type === "radio" || e.target.type === "checkbox") {
+                e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
+                childQuestionElem.style.display = "block";
+                return
+            }
             e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
             childQuestionElem.style.display = "block";
         }
