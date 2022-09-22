@@ -140,7 +140,7 @@ export const handleSignalingData = (data) => {
 export const removePeerConnection = (data) => {
   const { socketId } = data;
   const participant = store.getState().meet.participants.find(user=>user.socketId===socketId)
-  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":"VC_LCB_overflow");
+  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${store.getState().meet.socketId}-video`);
   const videoEl = document.getElementById(`${socketId}-video`);
 
   if (videoContainer && videoEl) {
@@ -149,9 +149,11 @@ export const removePeerConnection = (data) => {
     tracks.forEach((t) => t.stop());
 
     videoEl.srcObject = null;
-    videoContainer.removeChild(videoEl);
+    videoEl.remove()
+  //  videoContainer.removeChild(videoEl);
 
-    videoContainer.parentNode.removeChild(videoContainer);
+   // videoContainer.parentNode.removeChild(videoContainer);
+videoContainer.remove()
 
     if (peers[socketId]) {
       peers[socketId].destroy();
@@ -192,7 +194,8 @@ const showLocalVideoPreview = (stream) => {
     const galleryContainer = document.getElementById("VC_LCB_overflow");
 
     const wrapperElement = document.createElement("div")
-    wrapperElement.className=`VC_LCB_video ${store.getState().meet.socketId}-video`
+    wrapperElement.className=`VC_LCB_video ${store.getState().meet.socketId}-video`;
+    wrapperElement.id=`${store.getState().meet.socketId}-video`
     wrapperElement.appendChild(videoElement)
 
     galleryContainer.appendChild(wrapperElement);
@@ -240,6 +243,8 @@ const addStream = async (stream,connUserSocketId,participant) => {
 
     const wrapperElement = document.createElement("div")
     wrapperElement.className=`VC_LCB_video ${connUserSocketId}-video`
+    wrapperElement.id=`${store.getState().meet.socketId}-video`
+
     wrapperElement.appendChild(videoElement)
 
     galleryContainer.appendChild(wrapperElement);
