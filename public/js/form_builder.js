@@ -242,6 +242,7 @@ $(document).ready(function () {
         var op_val = $(this).val();
         var field = $(this).closest('.row').attr('data-field');
         var option = $(this).closest('.row').attr('data-opt');
+        $('.radio_list_' + field).find('.r_opt_name_' + option).html(op_val);
         $('.radio_list_' + field).find('input[data-opt=' + option + ']').val(op_val);
         getPreview();
     });
@@ -256,6 +257,7 @@ $(document).ready(function () {
         var op_val = $(this).val();
         var field = $(this).closest('.row').attr('data-field');
         var option = $(this).closest('.row').attr('data-opt');
+        $('.checkbox_list_' + field).find('.c_opt_name_' + option).html(op_val);
         $('.checkbox_list_' + field).find('input[data-opt=' + option + ']').val(op_val);
         getPreview();
     });
@@ -701,7 +703,7 @@ $(document).ready(function () {
                 $(this).find('.mt-radio').each(function () {
                     var option = $(this).find('p').html();
                     var value = $(this).find('input[type=radio]').val();
-                    option_html += '<div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="' + name + '" value="' + value + '">' + option + '</label></div>';
+                    option_html += '<div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="' + name + '" value="' + value + '">' + value + '</label></div>';
                 });
 
                 if (checkboxes.length === 0) {
@@ -731,7 +733,7 @@ $(document).ready(function () {
                 $(this).find('.mt-checkbox').each(function () {
                     var option = $(this).find('p').html();
                     var value = $(this).find('input[type=checkbox]').val();
-                    option_html += '<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="' + name + '[]" value="' + value + '">' + option + '</label></div>';
+                    option_html += '<div class="form-check"><label class="form-check-label"><input type="checkbox" class="form-check-input" name="' + name + '[]" value="' + value + '">' + value + '</label></div>';
                 });
 
                 if (checkboxes.length === 0) {
