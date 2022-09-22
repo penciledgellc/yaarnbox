@@ -158,6 +158,14 @@ const CreateReport = ({ full }) => {
                 }
                 
                 break;
+            case "/client/dashboard/preview-report":
+                if (!createData.presentationData) return toast.info("You haven't selected any chart yet")
+                
+                navigate(forwardPath, {
+                    state: {data: createData.presentationData, type: "PPTX"}
+                });
+                
+                break
             default:
                 console.log("not done yet");
                 navigate(forwardPath);

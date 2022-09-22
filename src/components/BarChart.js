@@ -3,7 +3,6 @@ import { Bar } from "react-chartjs-2";
 ChartJS.register(...registerables);
 
 const BarChart = ({ data }) => {
-    console.log(data)
     const repeatColor = () => {
         let colorArr = [];
         if (!data.data) {

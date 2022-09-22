@@ -34,7 +34,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
     }
 
     useEffect(() => {
-        updateNextRoute("/client/dashboard/reports/share");
+        updateNextRoute("/client/dashboard/preview-report");
     }, [])
 
     
@@ -108,6 +108,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                 data: dataForCharts.map(data => data.data ? data.data : data.chartData).flat().filter(item => typeof item === "object"),
             }
         ));
+        updateCreateData("presentationData", newArray);
         setSelected(newArray);
     }
     const handleCreate = (val) => {

@@ -6,14 +6,17 @@ import Select from "react-select";
 import React from "react";
 
 import "./style.css";
+import { useRef } from "react";
 
 const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNextRoute, title }) => {
     
     const navigate = useNavigate();
     const [ selected, setSelected ] = useState([]);
+    const dropdownRef = useRef(null);
+    const [showDropdown, setShowDropdown] = useState(false);
 
     useEffect(() => {
-        updateNextRoute("/client/dashboard/reports/share");
+        updateNextRoute("/client/dashboard/preview-report");
     }, [])
 
     useEffect(() => {
@@ -29,6 +32,8 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
         {label: "Word Cloud", value: "Word Cloud"},
         {label: "Heat Map", value: "Heat Map"},
     ]
+
+    const dataSourceType = ["Preview PPTX","Preview PDF","Export as CSV"];
 
     const customStyles = {
         control: (styles) => ({
@@ -79,24 +84,62 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
         ));
 
         console.log(newArray);
+        updateCreateData("presentationData", newArray);
         setSelected(newArray);
+    }
+
+    const handleCreate = (val) => {
+        if(val.includes("PDF")) {
+            navigate("/client/dashboard/preview-report", {
+                state: {data: selected, type: "PDF"}
+            });
+        } else if (val.includes("PPTX")) {
+            navigate("/client/dashboard/preview-report", {
+                state: {data: selected,type: "PPTX"}
+            });
+        } else {
+            // create csv
+            return;
+        }
     }
 
     return <>
         <div className="qualitative__Report__Content">
             <h1 className="CR2_h1">{ title ? title : "My Report Presentation" }</h1>
 
-            <Select
-                isMulti
-                className="select"
-                styles={customStyles}
-                options={Data}
-                formatOptionLabel={CustomOption}
-                isClearable={true}
-                isSearchable={true}
-                onChange={(val) => handleMultiSelect(val)}
-            />
-
+            <div className="CR2">
+                <div className="CR2_top">
+                    <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
+                        <Select
+                            isMulti
+                            className="select"
+                            styles={customStyles}
+                            options={Data}
+                            formatOptionLabel={CustomOption}
+                            isClearable={true}
+                            isSearchable={true}
+                            onChange={(val) => handleMultiSelect(val)}
+                        />
+                    </div>
+                    <div className="CR2_tops">
+                        <div className="CR2_dropdown_initial" ref={dropdownRef}
+                        onClick={() => setShowDropdown(!showDropdown)}>
+                            <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M11 13.2333V1.06519M11 13.2333L7 9.17729M11 13.2333L15 9.17729M1 15.2614L1.621 17.7812C1.72915 18.2199 1.97882 18.6094 2.33033 18.8878C2.68184 19.1661 3.11501 19.3173 3.561 19.3174H18.439C18.885 19.3173 19.3182 19.1661 19.6697 18.8878C20.0212 18.6094 20.2708 18.2199 20.379 17.7812L21 15.2614" stroke="#0060FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                            <span style={{color: "#0060FF"}}>Export</span>
+                        </div>
+                        <div className="CR2_dropdown">
+                            {showDropdown && dataSourceType.map((val, idx) => (
+                                <div key={`dataSourceType-${idx}`}
+                                onClick={() => handleCreate(val)}>
+                                    <span>{val}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div className="report__Content">
                 <ul>
                     {
