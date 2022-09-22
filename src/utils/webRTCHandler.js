@@ -140,7 +140,7 @@ export const handleSignalingData = (data) => {
 export const removePeerConnection = (data) => {
   const { socketId } = data;
   const participant = store.getState().meet.participants.find(user=>user.socketId===socketId)
-  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${store.getState().meet.socketId}-video`);
+  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${socketId}-video`);
   const videoEl = document.getElementById(`${socketId}-video`);
 
   if (videoContainer && videoEl) {
@@ -243,7 +243,7 @@ const addStream = async (stream,connUserSocketId,participant) => {
 
     const wrapperElement = document.createElement("div")
     wrapperElement.className=`VC_LCB_video ${connUserSocketId}-video`
-    wrapperElement.id=`${store.getState().meet.socketId}-video`
+    wrapperElement.id=`${connUserSocketId}-video`
 
     wrapperElement.appendChild(videoElement)
 
