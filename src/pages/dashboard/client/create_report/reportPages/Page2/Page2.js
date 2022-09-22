@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../../createReport.css";
 import "./Page2.css";
 import Select from "react-select";
@@ -9,9 +9,11 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 // const { Options } = components;
 
-const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
+const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) => {
 
+    const [image, setImage] = useState(null);
     const navigate = useNavigate();
+    const dropdownRef = useRef(null);
     const SVG = {
         pie_chart:
         <svg width="21" height="24" viewBox="0 0 21 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -79,7 +81,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
 
     const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
 
-    const dataSourceType = ["PPT","PDF","CSV"];
+    const dataSourceType = ["Preview PPTX","Preview PDF","Export as CSV"];
     const chartsType = {
         BarChart: (values) => <BarChart data={values} />,
         PieChart: (values) => <DoughnutChart data={values} />,
@@ -106,32 +108,35 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
                 data: dataForCharts.map(data => data.data ? data.data : data.chartData).flat().filter(item => typeof item === "object"),
             }
         ));
-        console.log(newArray);
         setSelected(newArray);
+    }
+    const handleCreate = (val) => {
+        if(val.includes("PDF")) {
+            navigate("/client/dashboard/preview-report", {
+                state: {data: selected, type: "PDF"}
+            });
+        } else if (val.includes("PPTX")) {
+            navigate("/client/dashboard/preview-report", {
+                state: {data: selected,type: "PPTX"}
+            });
+        } else {
+            // export csv
+            return;
+        }
+    }
+
+    const load = true;
+    const handleCreateReport = () => {
+        return;
     }
     return (
         <div className="report_content">
-            <h1 className="CR2_h1">My Report Presentation</h1>
+            <h1 className="CR2_h1">{title ? title : "My Report Presentation"}</h1>
             <div className="CR2">
+                {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />}
                 <div className="CR2_top">
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
-                        {/* <div className="CR2_selector">
-                            {selected.map((val,idx) => (
-                                <div className="CR2_options">
-                                    {SVG[label.toLowerCase().split(" ").join("_")] || SVG["pie_chart"]}
-                                    <span>{val.dataType}</span>
-                                </div>
-                            ))}
-                            <span onClick>{">"}</span>
-                        </div>
-                        <div className="CR2_multi_dropdown" onMouseLeave={() => setShowDropdown(false)}>
-                            {showDropdown && selectOptions.map((val,idx) => (
-                                <div className="CR2_options" key={`select-${idx}`}>
-                                    {SVG[val.toLowerCase().split(" ").join("_")] || SVG["pie_chart"]}
-                                    <span>{val}</span>
-                                </div>
-                            ))}
-                        </div> */}
+                       
                         <Select
                         isMulti
                         className="select"
@@ -146,7 +151,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
                         />
                     </div>
                     <div className="CR2_tops">
-                        <div className="CR2_dropdown_initial" onClick={() => setShowDropdown(!showDropdown)}>
+                        <div className="CR2_dropdown_initial" ref={dropdownRef}
+                        onClick={() => setShowDropdown(!showDropdown)}>
                             <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M11 13.2333V1.06519M11 13.2333L7 9.17729M11 13.2333L15 9.17729M1 15.2614L1.621 17.7812C1.72915 18.2199 1.97882 18.6094 2.33033 18.8878C2.68184 19.1661 3.11501 19.3173 3.561 19.3174H18.439C18.885 19.3173 19.3182 19.1661 19.6697 18.8878C20.0212 18.6094 20.2708 18.2199 20.379 17.7812L21 15.2614" stroke="#0060FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
@@ -154,18 +160,18 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
                         </div>
                         <div className="CR2_dropdown">
                             {showDropdown && dataSourceType.map((val, idx) => (
-                                <div key={`dataSourceType-${idx}`}>
-                                    <span>Export as {val}</span>
+                                <div key={`dataSourceType-${idx}`}
+                                onClick={() => handleCreate(val)}>
+                                    <span>{val}</span>
                                 </div>
                             ))}
                         </div>
                     </div>
                 </div>
                 <div className="CR2_main">
-                    <ul className="CR2_main_lists">
-                        {selected.map((val, idx) => {
+                    {load  && <ul className="CR2_main_lists">
+                        {React.Children.toArray(selected.map((val, idx) => {
                             return <>
-                            {/* // <li key={`charts-data-${idx}`}> */}
                                 {
                                     React.Children.toArray(val.data.map(chartDataItem => {
                                         return <li>
@@ -173,11 +179,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData }) => {
                                         </li>
                                     }))
                                 }
-                                {/* {chartsType[val.dataType.split(" ").join("")](val.data)} */}
-                            {/* </li> */}
                             </>
-                        })}
-                    </ul>
+                        }))}
+                    </ul>}
                 </div>
             </div>
         </div>

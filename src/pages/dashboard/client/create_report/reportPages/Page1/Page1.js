@@ -11,11 +11,10 @@ import useClickOutside from "../../../../../../hooks/useClickOutside";
 import { AiFillFilePdf, AiFillFileText, AiOutlineClose } from "react-icons/ai";
 import { SiMicrosoftexcel } from "react-icons/si";
 
-const CreateReport1 = ({ setCreateData, updateCreateData, updateNextRoute }) => {
+const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNextRoute }) => {
 
     useEffect(() => {
-        updateCreateData("title", null)
-        // updateNextRoute("/client/dashboard/reports/presentation");
+        updateNextRoute("/client/dashboard/reports/");
     }, []);
     const [listSelect, setListSelect] = useState(null);
     const handleListSelect = (val) => {
@@ -87,7 +86,7 @@ const CreateReport1 = ({ setCreateData, updateCreateData, updateNextRoute }) => 
         <div className="report_content" style={{paddingBottom: "60px"}}>
             <div className="create_report_title">
                 <span className="CRT_span">Report Title</span>
-                <input type="text" placeholder="Title" onChange={(e) => updateCreateData("title", e.target.value)} />
+                <input type="text" placeholder="Title" onChange={(e) => updateCreateData("title", e.target.value)} value={createData.title ? createData.title : ""} />
             </div>
             <ul className="report_content_lists">
                 <li className="report_content_list relative-li" 
@@ -159,7 +158,7 @@ const CreateReport1 = ({ setCreateData, updateCreateData, updateNextRoute }) => 
                         showDownloadPreviewOptions && <div className="scratch___Options__Overlay">
                             <div className="scratch__Options__Container" ref={downloadPreviewOptionsRef}>
                                 <AiOutlineClose className="close__Icon" onClick={() => setShowDownloadPreviewOptions(false)} />
-                                <span className="report_big_txt">Select Sample File</span>
+                                <span className="report_big_txt">Download Sample File</span>
                                 <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>What file type would you like to download?</span>
                             
                                 <ul>

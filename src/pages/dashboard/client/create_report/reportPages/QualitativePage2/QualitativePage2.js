@@ -7,7 +7,7 @@ import React from "react";
 
 import "./style.css";
 
-const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNextRoute}) => {
+const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNextRoute, title }) => {
     
     const navigate = useNavigate();
     const [ selected, setSelected ] = useState([]);
@@ -84,7 +84,7 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
 
     return <>
         <div className="qualitative__Report__Content">
-            <h1 className="CR2_h1">My Report Presentation</h1>
+            <h1 className="CR2_h1">{ title ? title : "My Report Presentation" }</h1>
 
             <Select
                 isMulti

@@ -93,6 +93,21 @@
     cursor: pointer;
 }
 
+.form-check-label {
+    width: 100%;
+    display: flex;
+    /* justify-content: space-between; */
+}
+
+.form-check-label p {
+    width: 100%;
+    margin-left: 10%;
+}
+
+.form-check-input {
+    margin-right: 10%;
+}
+
 .form-check-input {
     margin-right: 8px;
 }

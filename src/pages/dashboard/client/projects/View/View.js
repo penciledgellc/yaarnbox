@@ -11,7 +11,7 @@ import CustomPolls from "../../../../../components/Polls/Polls";
 import ParticipantsLists from "./ViewRoutes/ParticipantsLists";
 import { useProjectsContext } from "../../../../../context/ProjectsContext";
 import { UserContext, yaarnBoxMaxToken } from "../../../../../context/UserContext";
-import { getAllProjects, getPolls, getSurveys, getTrivias } from "../../../../../services/userService";
+import { getAllProjects, getPolls, getSurveys, getTrivias, getClientAnalytics } from "../../../../../services/userService";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
 import ViewPolls from "../view_quan_items/polls_view/ViewPolls";
@@ -28,7 +28,7 @@ const Views = () => {
         return updatedData;
     }
     const initial = loadArr(data[selectedInsights]);
-    const [currentInsight, setCurrentInsight] = useState(initial);
+    const [currentInsight, setCurrentInsight] = useState([]);
     const [currentIdx, setCurrentIdx] = useState(0);
     const images = new Array(30).fill({
         img: image2,
@@ -41,8 +41,17 @@ const Views = () => {
         setCurrentInsight(updatedData);    
     }
     const handleResize = () => {
-        if (window.innerWidth <= 770) updater(data[selectedInsights], 1);
-        else updater(data[selectedInsights], 2);
+        function updateDataOnResize (inputData, dataKey) {
+            if (window.innerWidth <= 770) updater(inputData[dataKey], 1);
+            else updater(inputData[dataKey], 2);
+        }
+        if (!analyticsData) return
+        
+        return
+
+        if (selectedInsights === "polls") return updateDataOnResize(analyticsData, "pollData")
+        if (selectedInsights === "surveys") return updateDataOnResize(analyticsData, "surveyData")
+        if (selectedInsights === "trivias") return updateDataOnResize(analyticsData, "triviaData")
     }
     useEffect(() => {
         window.addEventListener("resize", handleResize);
@@ -54,8 +63,17 @@ const Views = () => {
     const handleSelectedInsight = (val) => {
         setSelectedInsights(val);
         setCurrentIdx(0);
-        if (window.innerWidth <= 770) updater(data[val], 1);
-        else updater(data[val], 2);
+
+        function updateDataShown (inputData, dataKey) {
+            if (window.innerWidth <= 770) updater(inputData[dataKey], 1);
+            else updater(inputData[dataKey], 2);
+        }
+
+        if (!analyticsData) return
+        
+        if (val === "polls") return updateDataShown(analyticsData, "pollData")
+        if (val === "surveys") return updateDataShown(analyticsData, "surveyData")
+        if (val === "trivias") return updateDataShown(analyticsData, "triviaData")
     }
 
     const handleLeftSlide = () => {
@@ -81,6 +99,8 @@ const Views = () => {
     const [ quanItemData, setQuanItemData ] = useState([]);
     const { userTokenDetails } = useContext(UserContext);
     const [ quanDataLoading, setQuanDataLoading ] = useState(false);
+    const [ analyticsDataLoading, setAnalyticsDataLoading ] = useState(false);
+    const [ analyticsData, setAnalyticsData ] = useState({});
     
     const handleLinkToQuanItemClick = (e) => {
         e.preventDefault();
@@ -113,12 +133,29 @@ const Views = () => {
         const currentProjectId = params.get('id');
         const view = params.get('view');
         
-        if ((!currentProjectId) || (!view)) return setViewQuanItem(false);
-        
-        setSelectedInsights(view);
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return setViewQuanItem(false)
 
+        if (currentProjectId) {
+            setAnalyticsDataLoading(true);
+
+            getClientAnalytics(token, "clients", currentProjectId).then(res => {
+                console.log("analytic data ->", res.data)
+                setAnalyticsData(res.data);
+                setAnalyticsDataLoading(false);
+                
+                if (selectedInsights === "polls") return setCurrentInsight(loadArr(res.data["pollData"]))
+                if (selectedInsights === "surveys") return setCurrentInsight(loadArr(res.data["surveyData"]))
+                if (selectedInsights === "trivias") return setCurrentInsight(loadArr(res.data["triviaData"]))
+            }).catch(err => {
+                setAnalyticsDataLoading(false);
+                toast.error(err.response.data ? err.response.data : err.message);
+            })
+        }
+
+        if ((!currentProjectId) || (!view)) return setViewQuanItem(false);
+        
+        setSelectedInsights(view);
         setQuanDataLoading(true);
 
         switch (view) {
@@ -270,76 +307,90 @@ const Views = () => {
                                         </Link>
                                     </div>
                                     <div className="PV_field_box">
-                                        <div className="Data_insight_data">
-                                            {currentIdx > 0 &&
-                                                <div className="absolute_left_slider"
-                                                onClick={handleLeftSlide}
-                                                >
-                                                    {"<"}
-                                                </div>
-                                            }
-                                            <div className="Data_insight_charts">
-                                                {selectedInsights==="polls" &&
-                                                <div id="polls" className="Polls">
-                                                    <div className="Display_charts"
-                                                    style={{width: `calc(${currentInsight.length} * 100%)`}}>
-                                                        {currentInsight.map((Val, Idx) => (
-                                                            <div id={`polls-${Idx}`}
-                                                            className="Display_chart" key={`chart${Idx}`}>
-                                                                {Val.map((val, idx) => (
-                                                                    <div className="flex_charts" key={Idx+idx}>
-                                                                        <CustomPolls data={val} />
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        ))}
+                                        {
+                                            analyticsDataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                                            
+                                            <div className="Data_insight_data">
+                                                {currentIdx > 0 &&
+                                                    <div className="absolute_left_slider"
+                                                    onClick={handleLeftSlide}
+                                                    >
+                                                        {"<"}
                                                     </div>
-                                                </div>
                                                 }
-                                                {selectedInsights==="surveys" &&
-                                                <div id="surveys" className="Surveys">
-                                                    <div className="Display_charts"
-                                                    style={{width: `calc(${currentInsight.length} * 100%)`}}>
-                                                        {currentInsight.map((Val, Idx) => (
-                                                            <div id={`surveys-${Idx}`}
-                                                            className="Display_chart" key={`chart${Idx}`}>
-                                                                {Val.map((val, idx) => (
-                                                                    <div className="flex_charts" key={Idx+idx}>
-                                                                        <BarChart data={val} />
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        ))}
+                                                <div className="Data_insight_charts">
+                                                    {selectedInsights==="polls" &&
+                                                    <div id="polls" className="Polls">
+                                                        <div className="Display_charts"
+                                                        style={{width: `calc(${currentInsight.length} * 100%)`}}>
+                                                            {currentInsight.map((Val, Idx) => (
+                                                                <div id={`polls-${Idx}`}
+                                                                className="Display_chart" key={`chart${Idx}`}>
+                                                                    {Val.map((val, idx) => (
+                                                                            <div className="flex_charts" key={Idx+idx}>
+                                                                                <CustomPolls data={val} />
+                                                                            </div>
+                                                                        ))
+                                                                    }
+                                                                </div>
+                                                            ))}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                }
-                                                {selectedInsights==="trivias" &&
-                                                <div id="trivias" className="Trivias">
-                                                    <div className="Display_charts"
-                                                    style={{width: `calc(${currentInsight.length} * 100%)`}}>
-                                                        {currentInsight.map((Val, Idx) => (
-                                                            <div id={`trivias-${Idx}`}
-                                                            className="Display_chart" key={`chart${Idx}`}>
-                                                                {/* <BarChart data={Val} /> */}
-                                                                {Val.map((val, idx) => (
-                                                                    <div className="flex_charts" key={Idx+idx}>
-                                                                        <DoughnutChart data={val} />
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        ))}
+                                                    }
+                                                    {selectedInsights==="surveys"  &&
+                                                    <div id="surveys" className="Surveys">
+                                                        <div className="Display_charts"
+                                                        style={{width: `calc(${currentInsight.length} * 100%)`}}>
+                                                            {React.Children.toArray(currentInsight.map((Val, Idx) => {
+                                                                return <>
+                                                                    {React.Children.toArray(Val.map((val, idx) => {
+                                                                        return <>
+                                                                            {
+                                                                                val.chartData.length === 0 ? <></> :
+
+                                                                                React.Children.toArray(val.chartData.map(dataItem => {
+                                                                                    return <div id={`surveys-${Idx}`} className="Display_chart">
+                                                                                        <div className="flex_charts">
+                                                                                            <BarChart data={dataItem} />
+                                                                                        </div>
+                                                                                    </div>
+                                                                                }))
+                                                                            }
+                                                                        </>
+                                                                    }))}
+                                                                </>
+                                                            }))}
+                                                        </div>
                                                     </div>
+                                                    }
+                                                    {selectedInsights==="trivias" &&
+                                                    <div id="trivias" className="Trivias">
+                                                        <div className="Display_charts"
+                                                        style={{width: `calc(${currentInsight.length} * 100%)`}}>
+                                                            {currentInsight.map((Val, Idx) => (
+                                                                <div id={`trivias-${Idx}`}
+                                                                className="Display_chart" key={`chart${Idx}`}>
+                                                                    {/* <BarChart data={Val} /> */}
+                                                                    {Val.map((val, idx) => (
+                                                                        <div className="flex_charts" key={Idx+idx}>
+                                                                            <DoughnutChart data={val} />
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    }
                                                 </div>
+                                                {currentIdx < currentInsight.length-1 && 
+                                                    <div className="absolute_right_slider"
+                                                    onClick={handleRightSlide}
+                                                    >
+                                                        {">"}
+                                                    </div>
                                                 }
                                             </div>
-                                            {currentIdx < currentInsight.length-1 && 
-                                                <div className="absolute_right_slider"
-                                                onClick={handleRightSlide}
-                                                >
-                                                    {">"}
-                                                </div>
-                                            }
-                                        </div>
+                                        }
                                         <div className="Data_insight">
                                             <div className="Data_insight_left">
                                                 <span 
@@ -358,8 +409,8 @@ const Views = () => {
                                                     Trivias
                                                 </span>
                                             </div>
-                                            <Link to="#"
-                                            onClick={(e) => e.preventDefault()} 
+                                            <Link to={`/client/dashboard/analytics?projectId=${currentData._id}`}
+                                            // onClick={(e) => e.preventDefault()} 
                                             className="PV_links"
                                             style={{textDecoration: "none"}}>
                                                 Analyse data

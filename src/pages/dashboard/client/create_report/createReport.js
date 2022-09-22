@@ -172,7 +172,7 @@ const CreateReport = ({ full }) => {
             <div className={`createReport_container ${viewProgress?"":"block"}`}>
             <div className={`createReport_wrapper${viewProgress?"":"_full"}`}>
                 <div className="createReport_content">
-                    <Breadcrumb clicked={"new"} />
+                    <Breadcrumb title={"Reports"} clicked={"new"} />
                     <h1 className="big_h1">Create new report</h1>
                     <span className="big_span">
                         Transform your data into powerful presentation
@@ -183,6 +183,7 @@ const CreateReport = ({ full }) => {
                                 path="/" 
                                 element={
                                     <CreateReport1
+                                    createData={createData}
                                     updateCreateData={updateCreateData}
                                     updateNextRoute={updateNextRoute} 
                                     setCreateData={setCreateData}
@@ -193,6 +194,7 @@ const CreateReport = ({ full }) => {
                                 path="/presentation" 
                                 element={
                                     <CreateReport2
+                                    title={createData.title}
                                     chartData={analyticsData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
@@ -203,6 +205,7 @@ const CreateReport = ({ full }) => {
                                 path="/qual-presentation"
                                 element={
                                     <CreateQualitativeReportPage2
+                                        title={createData.title}
                                         reportData={createData.generatedData}
                                         updateCreateData={updateCreateData}
                                         updateNextRoute={updateNextRoute}
@@ -213,6 +216,7 @@ const CreateReport = ({ full }) => {
                                 path="/share" 
                                 element={
                                     <CreateReport3
+                                    title={createData.title}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
                                     />

@@ -13,7 +13,7 @@ import jotna from "../../../../assets/jotna.png";
 import kpmg from "../../../../assets/kpmg.png";
 
 const Brands = () => {
-    const [allowSlider, setAllowSlider] = useState(false);
+    const [allowSlider, setAllowSlider] = useState(window.innerWidth <= 770);
     const slider = useRef(null);
     const images = [coke,multichoice,mckinsey,arla,alat,diageo,insight,jotna,kpmg];
 
