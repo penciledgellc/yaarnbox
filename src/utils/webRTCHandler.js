@@ -149,11 +149,11 @@ export const removePeerConnection = (data) => {
     tracks.forEach((t) => t.stop());
 
     videoEl.srcObject = null;
-    videoEl.remove()
-  //  videoContainer.removeChild(videoEl);
+   // videoEl.remove()
+   videoContainer.removeChild(videoEl);
 
-   // videoContainer.parentNode.removeChild(videoContainer);
-videoContainer.remove()
+    videoContainer.parentNode.removeChild(videoContainer);
+//videoContainer.remove()
 
     if (peers[socketId]) {
       peers[socketId].destroy();
