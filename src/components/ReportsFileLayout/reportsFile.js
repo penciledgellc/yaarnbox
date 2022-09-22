@@ -8,7 +8,6 @@ import ReportPolls from "./ReportPolls/ReportPolls";
 import pages from "./data";
 import jsPDF from "jspdf";
 import pptxgen from "pptxgenjs";
-import ClientDashboardLayout from "../client/ClientDashboardLayout";
 
 
 const ReportsPresentation = ({ full }) => {
@@ -145,7 +144,6 @@ const ReportsPresentation = ({ full }) => {
     }
 
     return (
-        <ClientDashboardLayout>
         <div className={`rp__Container${full?"":"_full"}`}>
             <div className="rp__Wrapper">
                 <div className="rp__Top">
@@ -260,7 +258,6 @@ const ReportsPresentation = ({ full }) => {
                 </div>
             </div>
         </div>
-        </ClientDashboardLayout>
     )
 }
 

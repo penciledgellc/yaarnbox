@@ -120,7 +120,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                 state: {data: selected,type: "PPTX"}
             });
         } else {
-            // export csv
+            // create csv
             return;
         }
     }

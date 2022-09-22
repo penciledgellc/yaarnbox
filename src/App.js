@@ -23,7 +23,7 @@ import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
 import Presentation from "./pages/PresentationPage/Presentation";
-import ReportsPresentation from "./components/ReportsFileLayout/reportsFile";
+import ReportsPreview from "./pages/dashboard/client/create_report/reportPages/ReportPreview";
 
 
 function App() {
@@ -79,7 +79,7 @@ connectWithSocketIOServer(user)
           </ProjectsContextProvider>} 
         />
         <Route path="/research/reports" element={<Presentation />} />
-        <Route path="/client/dashboard/preview-report" element={<ReportsPresentation />} />
+        <Route path="/client/dashboard/preview-report" element={<ReportsPreview />} />
 
          {/* routes for clients */}
 <Route path="/client/dashboard" element={
