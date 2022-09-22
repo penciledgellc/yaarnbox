@@ -6,7 +6,8 @@
     width: calc(100% - 100px);
     height: 100%;
 }
-.Presentation_main_content .rp__Container_full {
+.Presentation_main_content .rp__Container_full,
+.Presentation_main_content .rp__Container {
     width: 100%;
     height: 100%;
     overflow: hidden;

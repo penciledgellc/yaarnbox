@@ -110,15 +110,15 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
     }
     const handleCreate = (val) => {
         if(val.includes("PDF")) {
-            navigate("/dashboard/preview-report", {
+            navigate("/client/dashboard/preview-report", {
                 state: {data: selected, type: "PDF"}
             });
         } else if (val.includes("PPTX")) {
-            navigate("/dashboard/preview-report", {
+            navigate("/client/dashboard/preview-report", {
                 state: {data: selected,type: "PPTX"}
             });
         } else {
-            // export csv
+            // create csv
             return;
         }
     }
