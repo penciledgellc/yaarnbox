@@ -109,16 +109,18 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
 
             <div className="CR2">
                 <br />
-                <Select
-                    isMulti
-                    className="select"
-                    styles={customStyles}
-                    options={Data}
-                    formatOptionLabel={CustomOption}
-                    isClearable={true}
-                    isSearchable={true}
-                    onChange={(val) => handleMultiSelect(val)}
-                />
+                <div className="CR2_multi">
+                    <Select
+                        isMulti
+                        className="select"
+                        styles={customStyles}
+                        options={Data}
+                        formatOptionLabel={CustomOption}
+                        isClearable={true}
+                        isSearchable={true}
+                        onChange={(val) => handleMultiSelect(val)}
+                    />
+                </div>
                 <div className="CR2_top">
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
                         {/* <Select

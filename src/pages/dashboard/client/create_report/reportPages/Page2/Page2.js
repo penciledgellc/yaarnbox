@@ -136,18 +136,20 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             <div className="CR2">
                 {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />}
                 <br />
-                <Select
-                    isMulti
-                    className="select"
-                    styles={customStyles}
-                    // defaultValue={Data[0]}
-                    options={Data}
-                    formatOptionLabel={CustomOption}
-                    isClearable={true}
-                    isSearchable={true}
-                    onChange={(val) => handleMultiSelect(val)}
-                    // isOptionDisabled={() => state.jobs.length == 3}
-                />
+                <div className="CR2_multi">
+                    <Select
+                        isMulti
+                        className="select"
+                        styles={customStyles}
+                        // defaultValue={Data[0]}
+                        options={Data}
+                        formatOptionLabel={CustomOption}
+                        isClearable={true}
+                        isSearchable={true}
+                        onChange={(val) => handleMultiSelect(val)}
+                        // isOptionDisabled={() => state.jobs.length == 3}
+                    />
+                </div>
                 <div className="CR2_top">
                     
                     {/* <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
