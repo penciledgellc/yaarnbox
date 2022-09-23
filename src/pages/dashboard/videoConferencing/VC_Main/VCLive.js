@@ -6,6 +6,7 @@ import * as webRTCHandler from "../../../../utils/webRTCHandler";
 import { useSelector } from "react-redux";
 //import { disconnectUser } from "../../../../utils/wss";
 import Video from "./Video";
+// import { disconnectUser } from "../../../../utils/wss";
 
 const VCLive = ({ showSide, showSideView }) => {
     const constraints = {
@@ -64,11 +65,14 @@ const {state} = useLocation()
             const handleRoomDisconnection = () => {
                 if(state.redirectUrl){
                 window.location.href = state.redirectUrl;
+              //  disconnectUser()
               }else{
                 if(isRoomHost){
                     window.location.href="/client/dashboard/projects"
+                  //  disconnectUser()
                 }else{
                     window.location.href="/user-dashboard/research"
+                    //disconnectUser()
                 }
               }
             }

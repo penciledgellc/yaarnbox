@@ -12,7 +12,7 @@ let socket = null;
 export const connectWithSocketIOServer = () => {
   //socket = io("http://localhost:6777");
    //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-   socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+  socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
   socket.on("connect", () => {
     console.log("successfully connected with socket io server");
@@ -61,11 +61,12 @@ export const connectWithSocketIOServer = () => {
 
   socket.on("user-disconnected", (data) => {
     webRTCHandler.removePeerConnection(data);
+    // store.dispatch(setParticipants(data.connectedUsers));
   });
 
-  socket.on("disconnect",data=>{
-    console.log(data)
-  })
+  // socket.on("disconnect",data=>{
+  //   console.log(data)
+  // })
 
 
   socket.on("direct-message", (data) => {
@@ -115,7 +116,7 @@ export const sendDirectMessage = (data) => {
 
 export const sendGroupMessage = data => socket.emit("group-message",data)
 
-//export const disconnectUser = () => socket.emit("disconnect")
+ //export const disconnectUser = () => socket.emit("disconnect")
 
 // export const getMessages = data => {
 //   socket.emit("get-messages",data)

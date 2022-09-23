@@ -4,7 +4,7 @@ import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
 import { meetActions,meet } from "../context/MeetContext";
 import store from "../store";
-import { setMessages } from "../store/meeting"
+import { setMessages,setParticipants } from "../store/meeting"
 import { checkUserRoom } from "../services/userService";
 
 
@@ -138,10 +138,15 @@ export const handleSignalingData = (data) => {
 };
 
 export const removePeerConnection = (data) => {
-  const { socketId } = data;
+  const { socketId,connectedUsers } = data;
+  store.dispatch(setParticipants(connectedUsers))
+  console.log("data-disconnection-->",data)
   const participant = store.getState().meet.participants.find(user=>user.socketId===socketId)
   const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${socketId}-video`);
   const videoEl = document.getElementById(`${socketId}-video`);
+
+  console.log("videoContainer-->",videoContainer)
+  console.log("videoEl-->",videoEl)
 
   if (videoContainer && videoEl) {
     const tracks = videoEl.srcObject.getTracks();
