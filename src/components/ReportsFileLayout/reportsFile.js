@@ -51,7 +51,7 @@ const ReportsPresentation = ({ full }) => {
                     labels: item.labels,
                     datasets: item.datasets ? item.datasets : [],
                     total: item.datasets ? item.datasets[0].data.reduce((a, b) => a + b, 0) : 0,
-                    chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType,
+                    chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar",
                 }
             })
         })
@@ -102,7 +102,7 @@ const ReportsPresentation = ({ full }) => {
             handleObserver();
             setLoading(false);
         }, 1000);
-    }, []);
+    }, [slideData]);
 
     const handlePageSelected = (index) => {
         const ele = document.getElementById(`pg-${index+1}`);
