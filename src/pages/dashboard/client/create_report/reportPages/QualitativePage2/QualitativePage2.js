@@ -108,9 +108,20 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
             <h1 className="CR2_h1">{ title ? title : "My Report Presentation" }</h1>
 
             <div className="CR2">
+                <br />
+                <Select
+                    isMulti
+                    className="select"
+                    styles={customStyles}
+                    options={Data}
+                    formatOptionLabel={CustomOption}
+                    isClearable={true}
+                    isSearchable={true}
+                    onChange={(val) => handleMultiSelect(val)}
+                />
                 <div className="CR2_top">
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
-                        <Select
+                        {/* <Select
                             isMulti
                             className="select"
                             styles={customStyles}
@@ -119,9 +130,9 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
                             isClearable={true}
                             isSearchable={true}
                             onChange={(val) => handleMultiSelect(val)}
-                        />
+                        /> */}
                     </div>
-                    <div className="CR2_tops">
+                    {/* <div className="CR2_tops">
                         <div className="CR2_dropdown_initial" ref={dropdownRef}
                         onClick={() => setShowDropdown(!showDropdown)}>
                             <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -137,7 +148,7 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
             </div>
             <div className="report__Content">

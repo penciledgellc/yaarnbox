@@ -135,9 +135,23 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             <h1 className="CR2_h1">{title ? title : "My Report Presentation"}</h1>
             <div className="CR2">
                 {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />}
+                <br />
+                <Select
+                    isMulti
+                    className="select"
+                    styles={customStyles}
+                    // defaultValue={Data[0]}
+                    options={Data}
+                    formatOptionLabel={CustomOption}
+                    isClearable={true}
+                    isSearchable={true}
+                    onChange={(val) => handleMultiSelect(val)}
+                    // isOptionDisabled={() => state.jobs.length == 3}
+                />
                 <div className="CR2_top">
-                    <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
-                       
+                    
+                    {/* <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
+                        
                         <Select
                         isMulti
                         className="select"
@@ -150,8 +164,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                         onChange={(val) => handleMultiSelect(val)}
                         // isOptionDisabled={() => state.jobs.length == 3}
                         />
-                    </div>
-                    <div className="CR2_tops">
+                    </div> */}
+                    {/* <div className="CR2_tops">
                         <div className="CR2_dropdown_initial" ref={dropdownRef}
                         onClick={() => setShowDropdown(!showDropdown)}>
                             <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -167,7 +181,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
                 <div className="CR2_main">
                     {load  && <ul className="CR2_main_lists">
