@@ -170,6 +170,7 @@ module.exports = async function (io, rooms, connectedUsers) {
 
 
   const disconnectHandler = async (socket) => {
+    console.log("socket-->", socket)
     console.log("disconnected", socket.id)
     const roomParticipants = await RoomParticipants.find({})
     // find if user has been registered - if yes remove him from room and connected users array
@@ -192,20 +193,26 @@ module.exports = async function (io, rooms, connectedUsers) {
 
       // leave socket io room
       const roomId = Object(user.room).toString()
+      console.log("roomId-->", roomId)
+
       socket.leave(roomId);
 
       // close the room if amount of the users which will stay in room will be 0
       if (roomParticipants?.length > 0) {
-        // emit to all users which are still in the room that user disconnected
-        io.to(roomId).emit("user-disconnected", { socketId: socket.id });
 
         const roomParticipants = await RoomParticipants.find({ room: user.room, connected: true }).populate("user", ["name"])
-        // emit an event to rest of the users which left in the toom new connectedUsers in room
-        io.to(roomId).emit("room-update", {
-          connectedUsers: roomParticipants,
-        });
 
-        // console.log("remainingPartcicpants--->",roomParticipants)
+        console.log("remainingPartcicpants--->", roomParticipants)
+
+        // emit to all users which are still in the room that user disconnected
+        io.to(roomId).emit("user-disconnected", { socketId: socket.id, connectedUsers: roomParticipants});
+
+
+        // emit an event to rest of the users which left in the toom new connectedUsers in room
+        // io.to(roomId).emit("room-update", {
+        //   connectedUsers: roomParticipants,
+        // });
+
       } else {
         const rooms = await Room.find({})
         return rooms.filter((r) => r._id !== user.roomId);
@@ -305,8 +312,8 @@ module.exports = async function (io, rooms, connectedUsers) {
       await joinRoomHandler(data, socket);
     });
 
-    socket.on("disconnect", async () => {
-      await disconnectHandler(socket);
+    socket.on("disconnect",  () => {
+     disconnectHandler(socket);
     });
 
     socket.on("conn-signal", (data) => {
