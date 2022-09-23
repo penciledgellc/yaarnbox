@@ -11,7 +11,7 @@ import base64
 plt.switch_backend("agg")
 
 
-def _calculate_frequencies(file_contents, analytic_type):
+def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_to_ignore):
     """Function to get the frequencies of words in a string."""
     # List of punctuations and commmon words used to process text
     punctuations = r'''!()-[]{};:'"\,<>./?@#$%^&*_~\n'''
@@ -24,7 +24,7 @@ def _calculate_frequencies(file_contents, analytic_type):
     dict_of_word_count = {}
 
     for word in file_contents.split(" "):
-        if word in punctuations.split() or word in words_to_ignore:
+        if word in punctuations.split() or word in words_to_ignore or word in external_list_of_words_to_ignore:
             pass
         else:
             if word in dict_of_word_count:
@@ -61,9 +61,9 @@ def _generate_image_bytes_array(image_path):
     return encoded_str.decode("utf-8")
 
 
-def generate_wordcloud(file_contents, img_name):
+def generate_wordcloud(file_contents, img_name, excluded_words):
     """Function to generate the wordcloud image"""
-    myimage = _calculate_frequencies(file_contents, "wordcloud")
+    myimage = _calculate_frequencies(file_contents, "wordcloud", excluded_words)
 
     fig, ax = plt.subplots()
 
@@ -75,9 +75,9 @@ def generate_wordcloud(file_contents, img_name):
     return _generate_image_bytes_array(image_path=img_name)
 
 
-def generate_heatmap(file_contents, img_name):
+def generate_heatmap(file_contents, img_name, excluded_words):
     """Function to generate the heatmap image"""
-    myimage = _calculate_frequencies(file_contents, "heatmap")
+    myimage = _calculate_frequencies(file_contents, "heatmap", excluded_words)
 
     # creating a new plt reference
     fig, ax = plt.subplots()

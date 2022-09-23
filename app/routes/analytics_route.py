@@ -62,11 +62,14 @@ def analyze(selection):
             with open(uploaded_file.filename, mode="r") as file:
                 contents = file.read()
 
+        # getting a list of words from the request body to be excluded from the analysis
+        words_to_be_excluded = request.form.getlist("ignored_words")
+
         # to perform a wordcloud analysis
         if selection == "generate-wordcloud":
             # generating a new wordcloud image
             new_image_name = "wordcloud.png"
-            new_wordcloud_image = tool.generate_wordcloud(contents, new_image_name)
+            new_wordcloud_image = tool.generate_wordcloud(contents, new_image_name, words_to_be_excluded)
 
             # deleting the file passed as well as the new image generated
             delete_files([uploaded_file.filename, new_image_name])
@@ -81,7 +84,7 @@ def analyze(selection):
         if selection == "generate-heatmap":
             # generating a new heatmap image
             new_image_name = "heatmap.png"
-            new_heatmap_image = tool.generate_heatmap(contents, new_image_name)
+            new_heatmap_image = tool.generate_heatmap(contents, new_image_name, words_to_be_excluded)
 
             # deleting the file passed as well as the new image generated
             delete_files([uploaded_file.filename, new_image_name])
