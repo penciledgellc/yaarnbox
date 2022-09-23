@@ -606,6 +606,7 @@ if(email){
     router.get("/check-room/:projectId",clientAuth,async(req,res)=>{
 const project = await Project.findById(req.params.projectId);
 if(project) {
+    console.log("project-->",project)
     const room = await Room.findOne({project:req.params.projectId})
     if(room){
  const participant = await RoomParticipant.findOne({room:room._id})
