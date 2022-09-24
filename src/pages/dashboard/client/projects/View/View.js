@@ -37,6 +37,10 @@ const Views = () => {
 
     const updater = (arr, inc) => {
         const updatedData = [];
+        if (!arr) {
+            for(var i=0;i<[].length;i+=inc) updatedData.push([].slice(i, i+inc));
+            return setCurrentInsight(updatedData);    
+        }
         for(var i=0;i<arr.length;i+=inc) updatedData.push(arr.slice(i, i+inc));
         setCurrentInsight(updatedData);    
     }
