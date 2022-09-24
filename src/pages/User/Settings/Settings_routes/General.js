@@ -3,13 +3,14 @@ import { useEffect } from "react";
 import { useContext } from "react";
 import { toast } from "react-toastify";
 import Button from "../../../../components/Button/Button";
-import { UserContext } from "../../../../context/UserContext";
+import { UserContext ,USER_PROFILE} from "../../../../context/UserContext";
 import { editUserImage, editUserProfile } from "../../../../services/userService";
 import "./Settings_routes.css";
 
+
 const General = () => {
 
-    const {userTokenDetails,user} = useContext(UserContext)
+    const {userTokenDetails,user,userDispatch} = useContext(UserContext)
     const [image, setImage] = useState(null);
     const [settingsData, setSettingsData] = useState({ name:"",
     industry:"",
@@ -69,8 +70,14 @@ setSettingsData({
         editUserImage(userTokenDetails.token,
             userTokenDetails.accountType,formData).then(res=>{
                 console.log(user)
+                toast.success("Successfully updated profile!")
+                userDispatch({
+                    type:USER_PROFILE,
+                    payload:res.data
+                })
             }).catch(err=>{
                 console.log(err)
+                toast.error("Something went wrong!")
             })
     }}
 
