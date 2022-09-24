@@ -120,7 +120,7 @@
 }
 .form_builder_area {
     width:100%;
-    min-height:50px;
+    min-height:300px;
     position: absolute;
     flex-direction: column;
 }
@@ -145,6 +145,17 @@
 input[type="range"].rating {
     width: 50%;
 }
+
+.row .li_row span.external_options_upload {
+    cursor: pointer; 
+    margin-bottom: 5%;
+}
+
+.row .li_row span.external_options_upload:hover {
+    opacity: 0.5;
+    color: #0076F7;
+}
+
 
 .rating {
     --dir: right;

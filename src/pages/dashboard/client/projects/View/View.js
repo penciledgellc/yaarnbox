@@ -346,6 +346,7 @@ const Views = () => {
                                                                     {React.Children.toArray(Val.map((val, idx) => {
                                                                         return <>
                                                                             {
+                                                                                !val.chartData ? <></> :
                                                                                 val.chartData.length === 0 ? <></> :
 
                                                                                 React.Children.toArray(val.chartData.map(dataItem => {
