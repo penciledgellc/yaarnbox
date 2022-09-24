@@ -9,7 +9,6 @@ import { useDispatch } from "react-redux";
 import { setIsRoomHost } from "../../../../../store/meeting";
 import { useProjectsContext } from "../../../../../context/ProjectsContext";
 import { toast } from "react-toastify";
-import { toggleFullScreen } from "../../../../../utils/webRTCHandler";
 
 
 const QualView = () => {

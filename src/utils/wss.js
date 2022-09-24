@@ -9,29 +9,29 @@ import { setDirectChatHistory, setMessages,setParticipants,setRoomId,setRoomInfo
 
 let socket = null;
 
-export const connectWithSocketIOServer = () => {
-  //socket = io("http://localhost:6777");
+export const connectWithSocketIOServer = (userId) => {
+  socket = io("http://localhost:6777");
    //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-  socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+  //socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+
 
   socket.on("connect", () => {
     console.log("successfully connected with socket io server");
     console.log(socket.id);
     store.dispatch(setSocketId(socket.id));
+
+    const roomId =store.getState().meet.roomId
+    if(roomId){
+   socket.emit("user-id",{userId,roomId})}
   });
 
-  socket.on("room-id", (data) => {
-    console.log("roomid-->",data)
-    const { roomId,title,moderator } = data;
-   store.dispatch(setRoomId(roomId));
-
-   store.dispatch(setRoomInfo({moderator,title}))
-  });
+  // socket.on("room-id", (data) => {
+  //   console.log("roomid-->",data)
+  //  store.dispatch(setRoomInfo(data))
+  // });
 
   socket.on("room-update", (data) => {
-    const { connectedUsers } = data;
-    console.log("room-update-->",connectedUsers)
-     store.dispatch(setParticipants(connectedUsers));
+     store.dispatch(setRoomInfo(data));
    
   });
 
@@ -42,7 +42,7 @@ export const connectWithSocketIOServer = () => {
 
   socket.on("conn-prepare", (data) => {
     const { connUserSocketId } = data;
-
+console.log("conn-prepare-->",data)
     webRTCHandler.prepareNewPeerConnection(connUserSocketId, false);
 
     // inform the user which just join the room that we have prepared for incoming connection
@@ -115,6 +115,8 @@ export const sendDirectMessage = (data) => {
 };
 
 export const sendGroupMessage = data => socket.emit("group-message",data)
+
+export const updateSocketId = userId =>  socket.emit("user-id",{userId})
 
  //export const disconnectUser = () => socket.emit("disconnect")
 

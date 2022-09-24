@@ -1,5 +1,4 @@
 import React,{useEffect,useRef} from 'react';
-import { toggleFullScreen } from '../../../../utils/webRTCHandler';
 
 const Video = ({stream,socketId}) => {
     const localVideoRef = useRef();
@@ -19,7 +18,10 @@ const Video = ({stream,socketId}) => {
 
      
 return(
-    <video id={videoId} muted autoPlay ref={localVideoRef} onClick={()=>toggleFullScreen(videoId)} controls={false}/>
+    <video id={videoId}
+      // className="local_screen_share_preview" 
+      style={{pointerEvents:"none"}}
+      muted autoPlay ref={localVideoRef} controls={false}/>
      )
 }
 

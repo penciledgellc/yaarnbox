@@ -25,6 +25,7 @@ const {state} = useLocation()
 
     const handleScreenShareToggle = async () => {
         setIsScreenSharingActive(!isScreenSharingActive)
+        const video = document.getElementById(`${socketId}-video`)
           if (!isScreenSharingActive) {
             let stream = null;
             try {
@@ -39,10 +40,23 @@ const {state} = useLocation()
       
               webRTCHandler.toggleScreenShare(isScreenSharingActive, stream);
               setIsScreenSharingActive(true);
+
+            
+              if(!isRoomHost){
+                  video.srcObject=stream;
+                }else{
+                  video.style.display = 'none'
+
+              }
               // execute here function to switch the video track which we are sending to other users
             }
           } else {
-            setIsScreenSharingActive(!isScreenSharingActive)
+            if(isRoomHost){
+              video.style.display = 'block'
+            }else{
+                video.srcObject=webRTCHandler.localStream
+            }
+           // setIsScreenSharingActive(!isScreenSharingActive)
             webRTCHandler.toggleScreenShare(isScreenSharingActive);
             setIsScreenSharingActive(false);
       
@@ -84,19 +98,20 @@ const {state} = useLocation()
                 <div className="VC_live_content">
                     <div className={`VC_Live_video${showGallery?"":"_full"}`} id={!isScreenSharingActive&&"VC_Live_video"}>
                         <div className="full_video_toggler"
-                        // onClick={() => setShowGallery(!showGallery)}
+                        id="full_video_toggler"
+                        onClick={() => setShowGallery(!showGallery)}
                         >
                             {SVGs.maximizer}
                         </div>
+                        {isScreenSharingActive&&isRoomHost? <Video socketId={socketId} stream={screenSharingStream}/>:null}
                         {/* <video muted autoPlay controls>
                             <source src={video} type="video/mp4"></source>
                         </video> */}
                         {/* <div className="full_video_absolute_base">
                             <div className="full_video_bearer_name">Paul</div>
                         </div> */}
-                        {isScreenSharingActive&& <Video socketId={socketId} stream={screenSharingStream}/>}
                     </div>
-                    {showGallery && <div className="VC_live_content_base">
+                   <div className="VC_live_content_base" style={{height:!showGallery?"0px":"150px"}}>
                         <div className="VC_LCB_overflow"
                         id="VC_LCB_overflow"
                         style={{width: `calc(${notHostParticipants.length} * 300px)`}} >
@@ -120,7 +135,7 @@ const {state} = useLocation()
                                 {/* </div> */}
                             {/* ))} */}
                         </div>
-                    </div>}
+                    </div>
                 </div>
                 <div className="VC_live_bottom">
                     <div className="VC_live_bottom_div">

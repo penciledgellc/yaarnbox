@@ -21,7 +21,7 @@ const onlyAudioConstraints = {
   video: false,
 };
 
-let localStream;
+export let localStream;
 
  export const toggleFullScreen = async (id) => await document.getElementById(id).requestFullscreen()
 
@@ -62,8 +62,8 @@ let peers = {};
 let streams = [];
 
 const getConfiguration = () => {
-  const turnIceServers = store.getState().meet.iceServers
- //const turnIceServers = getTurnIceServers()
+  //const turnIceServers = store.getState().meet.iceServers
+ const turnIceServers = getTurnIceServers()
   console.log("turnIceServers-->",turnIceServers)
   if (turnIceServers) {
     return {
@@ -89,6 +89,8 @@ const getConfiguration = () => {
 const messengerChannel = "messenger";
 
 export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
+  console.log("prepare-new-peer-->")
+  console.log("peers before-->",peers)
   const configuration = getConfiguration();
 
   peers[connUserSocketId] = new Peer({
@@ -102,7 +104,7 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
 
   });
 
-  console.log(peers)
+  console.log("peers after-->",peers)
 
   peers[connUserSocketId].on("signal", (data) => {
     // webRTC offer, webRTC Answer (SDP informations), ice candidates
@@ -139,32 +141,39 @@ export const handleSignalingData = (data) => {
 
 export const removePeerConnection = (data) => {
   const { socketId,connectedUsers } = data;
-  store.dispatch(setParticipants(connectedUsers))
+
   console.log("data-disconnection-->",data)
   const participant = store.getState().meet.participants.find(user=>user.socketId===socketId)
-  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${socketId}-video`);
+  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${socketId}-container`);
   const videoEl = document.getElementById(`${socketId}-video`);
 
   console.log("videoContainer-->",videoContainer)
   console.log("videoEl-->",videoEl)
 
   if (videoContainer && videoEl) {
+   
     const tracks = videoEl.srcObject.getTracks();
 
     tracks.forEach((t) => t.stop());
 
     videoEl.srcObject = null;
-   // videoEl.remove()
-   videoContainer.removeChild(videoEl);
+   videoEl.remove()
+  // videoContainer.removeChild(videoEl);
 
-    videoContainer.parentNode.removeChild(videoContainer);
-//videoContainer.remove()
+  //  videoContainer.parentNode.removeChild(videoContainer);
+videoContainer.remove()
 
     if (peers[socketId]) {
       peers[socketId].destroy();
     }
     delete peers[socketId];
+  }else{
+    console.log("elements not found")
   }
+
+
+
+  store.dispatch(setParticipants(connectedUsers))
 };
 
 ////////////////////////////////// UI Videos //////////////////////////////////
@@ -175,32 +184,37 @@ const showLocalVideoPreview = (stream) => {
   videoElement.muted = true;
   videoElement.srcObject = stream;
   videoElement.id = `${store.getState().meet.socketId}-video`;
+  videoElement.style.pointerEvents="none";
 
   videoElement.onloadedmetadata = () => {
     videoElement.play();
   };
-
-  // videoElement.addEventListener("click", () => {
-  //   if (videoElement.classList.contains("full_screen")) {
-  //     videoElement.classList.remove("full_screen");
-  //   } else {
-  //     videoElement.classList.add("full_screen");
-  //   }
-  // });
-
- // videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
  
+//  const toggleIcon = document.getElementById("full_video_toggler")
+  
+
+//  toggleIcon.addEventListener("click", () => {
+//   console.log('toggle was clicked!  ')
+//    if (videoElement.classList.contains("VC_Live_video_full")) {
+//      videoElement.classList.remove("VC_Live_video_full")
+//      videoElement.classList.add("VC_Live_video");
+//    } else {
+//      videoElement.classList.add("VC_Live_video");
+//    }
+//  });
+
   //check if user is the host
   //then display user's stream in the main div
   if(store.getState().meet.isRoomHost){
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
+
   }else{
     const galleryContainer = document.getElementById("VC_LCB_overflow");
 
     const wrapperElement = document.createElement("div")
-    wrapperElement.className=`VC_LCB_video ${store.getState().meet.socketId}-video`;
-    wrapperElement.id=`${store.getState().meet.socketId}-video`
+    wrapperElement.className=`VC_LCB_video`;
+    wrapperElement.id=`${store.getState().meet.socketId}-container`
     wrapperElement.appendChild(videoElement)
 
     galleryContainer.appendChild(wrapperElement);
@@ -216,25 +230,15 @@ const addStream = async (stream,connUserSocketId,participant) => {
   videoElement.autoplay = true;
   videoElement.srcObject = stream;
   videoElement.id = `${connUserSocketId}-video`;
+  videoElement.style.pointerEvents="none";
 
   videoElement.onloadedmetadata = () => {
     videoElement.play();
   };
 
-  const mainVideo = document.createElement("video")
-  
 
-  // videoElement.addEventListener("click", () => {
-  //   if (videoElement.classList.contains("full_screen")) {
-  //     videoElement.classList.remove("full_screen");
-  //   } else {
-  //     videoElement.classList.add("full_screen");
-  //   }
-  // });
 
-  //videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
 
-  //videoElement.addEventListener("click",e=>toggleFullScreen())
 
 //check if user is the host
   //then display user's stream in the main div
@@ -247,8 +251,8 @@ const addStream = async (stream,connUserSocketId,participant) => {
     const galleryContainer = document.getElementById("VC_LCB_overflow");
 
     const wrapperElement = document.createElement("div")
-    wrapperElement.className=`VC_LCB_video ${connUserSocketId}-video`
-    wrapperElement.id=`${connUserSocketId}-video`
+    wrapperElement.className=`VC_LCB_video`
+    wrapperElement.id=`${connUserSocketId}-container`
 
     wrapperElement.appendChild(videoElement)
 

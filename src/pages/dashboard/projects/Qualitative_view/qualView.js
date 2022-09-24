@@ -75,6 +75,7 @@ const dispatch = useDispatch()
 return navigate("/client/dashboard/projects/meeting",{state:{
     projectId:currentData._id,
     title:currentData.title,
+    moderator:"",
 }})
     }
 
