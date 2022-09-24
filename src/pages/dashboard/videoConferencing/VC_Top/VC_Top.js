@@ -325,6 +325,8 @@ if(selectedUsers.length==0 && inviteMethod.email){
     setLoading(false)
     }
 }
+
+const host = participants.find(user=>user.isRoomHost)
     return (
         <>
         <div className="VC_top_container">
@@ -354,7 +356,7 @@ if(selectedUsers.length==0 && inviteMethod.email){
                                 }
                             </div>
                             <div className="moderator">
-                                <div className="moderator_pic">  {!false?<i class="fa fa-user" style={{margin:"10px auto"}} aria-hidden="true"></i>:<img src="" />}</div>
+                                <div className="moderator_pic">  {!host?.image?<i class="fa fa-user" style={{margin:"10px auto"}} aria-hidden="true"></i>:<img src={host.image} alt="" />}</div>
                                 <div className="moderator_txts">
                                     <span className="moderator_name">{moderator}</span>
                                     <span className="moderator_desc">Moderator</span>
