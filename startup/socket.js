@@ -111,6 +111,7 @@ module.exports = async function (io, rooms, connectedUsers) {
       // await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
       roomParticipant.connected = true;
       roomParticipant.socketId = socket.id;
+      roomParticipant.image=participant?.image_url;
       await roomParticipant.save()
     } else {
       await new RoomParticipants({ room: roomId, user: userId, socketId: socket.id, connected: true, image: participant?.image_url }).save()

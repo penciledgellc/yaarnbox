@@ -65,8 +65,9 @@ return res
 router.get("/profile", participantAuth, async(req, res) => {
     if(req.user){
  const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
- const participant = _.pick(req.user,["industry"])
-        return res.status(200).send({participantId:req.user._id,user,...participant})
+ console.log(req.user)
+ const participant = _.pick(req.user,["industry","image_url"])
+        return res.status(200).send({participantId:req.user._id,user,...participant,image:participant.image_url})
     }
 })  
 
