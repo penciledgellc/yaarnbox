@@ -110,26 +110,33 @@ const participant = await ParticipantUser.findByIdAndUpdate(req.user._id,req.bod
 return res.status(201).send(participant);
 })
 
-router.put("/edit-image",[participantAuth, upload.single('logo')],async(req,res)=>{
+router.put("/edit-image",[participantAuth, upload.single('image')],async(req,res)=>{
     const participant = await ParticipantUser.findById(req.user._id);
     if(!req.file) return res.status(400).send('Please upload a file!')
     if(participant.image){
-        deleteUploadedFile(user.image_id)
-        const {Key,Location} = await uploadFile(req.file.path)
+        deleteUploadedFile(participant.image_id)
+        const {secure_url,public_id  } = await uploadFile(req.file.path)
+        console.log(secure_url+"\n"+public_id)
         participant.image=req.file.filename
-        participant.image_id=Key
-        participant.image_url=Location
-        await client.save()
+        participant.image_id=public_id
+        participant.image_url=secure_url
+        await participant.save()
         await deleteFile(req.file.filename)
-        return res.status(200).send("Successfully uploaded file!")
+        const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
+ const participantUser = _.pick(req.user,["industry"])
+        return res.status(200).send({participantId:req.user._id,user,...participantUser,image:secure_url})
+       // return res.status(200).send("Successfully uploaded file!")
     }else{
-        const {Key,Location} = await uploadFile(req.file.path)
+        const {secure_url,public_id} = await uploadFile(req.file.path)
+        console.log(secure_url+"\n"+public_id)
         participant.image=req.file.filename
-        participant.image_id=Key
-        participant.image_url=Location
-        await client.save()
+        participant.image_id=public_id
+        participant.image_url=secure_url
+        await participant.save()
         await deleteFile(req.file.filename)
-        return res.status(200).send("Successfully uploaded file!")
+        const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
+        const participantUser = _.pick(req.user,["industry"])
+               return res.status(200).send({participantId:req.user._id,user,...participantUser,image:secure_url})
     }
     })
 
