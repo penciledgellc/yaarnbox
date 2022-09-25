@@ -177,8 +177,7 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
 })
 
 router.get("/all-projects", participantAuth, async(req, res) => {
-    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user._id }).sort({ createdAt: 'desc' });
-
+    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user.user._id }).sort({ createdAt: 'desc' });
     return res.status(200).send(projectsForParticipant);
 })
 
