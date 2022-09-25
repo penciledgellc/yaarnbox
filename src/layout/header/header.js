@@ -18,7 +18,7 @@ const Header = ({ toggleSidebar, full }) => {
         {img: "RW",text:"Did some research work", when: "yesterday"}
     ]
 
-    const {userTokenDetailsDispatch} = useContext(UserContext);
+    const {userTokenDetailsDispatch,user} = useContext(UserContext);
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -112,7 +112,7 @@ const Header = ({ toggleSidebar, full }) => {
                     <div className="profile"> 
                     {/* onClick={() => setShowNotifications(false)}> */}
                         <div className="avatar">
-                            <img src={image} />
+                            <img src={user?.image?user.image:image} />
                         </div>
                         <div className="logout_dropdown">
                             <div className="logout_dropdown_content">

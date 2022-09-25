@@ -88,7 +88,9 @@ case Actions.SET_ROOM_INFO:
   return {
     ...state,
 projectTitle:action.payload.title,
-moderator:action.payload.moderator
+moderator:action.payload.moderator,
+roomId:action.payload.roomId,
+participants:action.payload.connectedUsers
   }
   
   case Actions.SET_ICE_SERVERS:

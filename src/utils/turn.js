@@ -8,8 +8,8 @@ export const fetchTURNCredentials = async () => {
   const {data} = await getTURNCredentials();
 console.log("responseData-->", data)
   if (data.token?.iceServers) {
-   // TURNIceServers = data.token.iceServers;
-   store.dispatch(setIceServers(data.token.iceServers))
+   TURNIceServers = data.token.iceServers;
+  // store.dispatch(setIceServers(data.token.iceServers))
   }
 
   return null;

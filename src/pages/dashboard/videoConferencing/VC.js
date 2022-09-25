@@ -8,6 +8,7 @@ import VCLive from "./VC_Main/VCLive";
 import { UserContext } from "../../../context/UserContext";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
+import { connectWithSocketIOServer } from "../../../utils/wss";
 
 const VC = () => {
     const {isRoomHost,roomId,participants:meetParticipants} = useSelector(state=>state.meet)

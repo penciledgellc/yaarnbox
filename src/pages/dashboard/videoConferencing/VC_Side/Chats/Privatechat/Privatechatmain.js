@@ -4,9 +4,12 @@ import Privatechat from "./Privatechat";
 import { meetActions, MeetingContext } from "../../../../../../context/MeetContext";
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveConversation } from "../../../../../../store/meeting";
+import { useContext } from "react";
+import { UserContext } from "../../../../../../context/UserContext";
 
 const PrivateChartMain = () => {
     const {activeConversation,participants,socketId} = useSelector(state=>state.meet);
+    const {userTokenDetails} = useContext(UserContext)
     const [personalChat, setPersonalChat] = useState({});
     const [hide, setHide] = useState(true);
     const dispatch = useDispatch()
@@ -20,7 +23,8 @@ const PrivateChartMain = () => {
         setHide(true);
     }
 
-    const newPariticipants = participants?.filter(p=>p.socketId!==socketId)
+
+    const newPariticipants = participants?.filter(p=>p?.user?._id!==userTokenDetails?.id)
     return (
         <div className="PC_container">
             <div className="PC_wrapper">

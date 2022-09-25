@@ -7,6 +7,7 @@ import * as wss from "../../../../../../utils/wss";
 import { getUsersDirectMessage } from "../../../../../../services/userService";
 import { UserContext } from "../../../../../../context/UserContext";
 import { useSelector } from "react-redux";
+import { useMemo } from "react";
 
 const getDirectChatHistory = (directChatHistory, userSocketId = null) => {
     console.log(directChatHistory);
@@ -26,13 +27,22 @@ const Privatechat = ({ handleHide, hide }) => {
 const [messages,setMessages] = useState([])
 const [newMessage,setNewMessage] =useState('')
 
+
 useEffect(()=>{
-setMessages(getDirectChatHistory(
-directChatHistory,
-activeConversation?activeConversation.socketId:null
-))
-console.log("messages-->",messages)
-},[activeConversation, directChatHistory])
+    setMessages(getDirectChatHistory(
+    directChatHistory,
+    activeConversation?activeConversation.socketId:null
+    ))
+    console.log("messages-->",messages)
+    },[activeConversation?.socketId,directChatHistory?.length])
+
+// useEffect(()=>{
+// setMessages(getDirectChatHistory(
+// directChatHistory,
+// activeConversation?activeConversation.socketId:null
+// ))
+// console.log("messages-->",messages)
+// },[activeConversation, directChatHistory])
 
 const user = participants.find(p=>p.user._id===userTokenDetails.id);
 
