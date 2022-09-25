@@ -317,6 +317,8 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
         
         if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
 
+        if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
+
         if (question.hasChildQuestion) {
             const newChildQuestion = new SurveyQuestion({
                 surveyId: survey._id,
@@ -479,6 +481,8 @@ router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) =>
         });
         
         if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+
+        if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
 
         if (question.hasChildQuestion) {
             const newChildQuestion = new QuestionnaireQuestion({
