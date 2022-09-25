@@ -3,12 +3,26 @@ import React from "react";
 import manAndWomanSvg from "../../../../../../assets/man_and_woman_.svg";
 import { Link } from "react-router-dom";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
+import { convertFileObjectToImageStr } from "../../../../../../utils/imageHelper";
 
-
-const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
+const ViewSurvey = ({ data, dataLoading, projectId }) => {
 
     const handleChange = (e) => {
         if (e.target.type === "range") e.target.style.setProperty(`--value`, `${e.target.valueAsNumber}`);
+
+        if (e.target.type === "file") {
+            if (e.target.files && e.target.files[0]){
+                if (!["image/png", "image/jpeg", "image/jpg"].includes(e.target.files[0].type)) return;
+                
+                convertFileObjectToImageStr(e.target.files[0]).then(res => {
+                    const imgPreviewContainer = e.target.nextSibling;
+                    imgPreviewContainer.style.display = "block";
+                    imgPreviewContainer.lastChild.src = res;
+                }).catch(err => {
+                    console.log(err);
+                })
+            }
+        }
 
         if (e.target.dataset.isParent !== "true") return
         if (e.target.dataset.showChildIfAnswered !== "true") return
@@ -60,7 +74,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
             <span className="page__Title">
                 Surveys
                 {
-                    !participantView && <Link 
+                    <Link 
                         to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=survey`}
                         className="create__New__Quan__Link"
                     >
@@ -77,7 +91,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                 data.length === 0 ? <>
                     <div className="view__Item__Container empty__Item">
                         <img src={manAndWomanSvg} alt="no research illustration" />
-                        <span className="title__Item">{ participantView ? 'No surveys yet. Check back later' : 'Surveys you create will appear here' }</span> 
+                        <span className="title__Item">{ 'Surveys you create will appear here' }</span> 
                     </div>    
                 </> :
 
@@ -220,6 +234,21 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         
                                                     </>:
                                                     
+                                                    question.type === "upload" ? <>
+                                                        <div className="form-item">
+                                                            <label className="full__Width">
+                                                                <span className="mini__Title__Item">{question.text}</span>
+                                                                <input type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+
+                                                                <div className="form_img_container">
+                                                                    <span className="mini__Title__Item">Your uploaded image:</span>
+                                                                    <img src="" alt="question answer" />
+                                                                </div>
+                                                            </label> 
+                                                        </div>
+                                                        
+                                                    </>:
+
                                                     <></>
                                                 }
                                             </div>
@@ -227,7 +256,6 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                     }))
                                 }
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Survey</button> }
                         </div>
                     </>
                 }))

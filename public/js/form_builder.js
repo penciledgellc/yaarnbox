@@ -862,8 +862,8 @@ $(document).ready(function () {
             if (data_type === 'file') {
                 let field = $(this).data('field');
                 let fileElemPrevAcceptTypes = $(document).find(`.preview .form-group input[type="file"][data-field=${field}]`).attr('accept');
-                if (fileElemPrevAcceptTypes) return html += '<div class="form-group"><p class="text-dark">' + label + '</p><input type="file" data-field="' + field + '" accept="' + fileElemPrevAcceptTypes + '" /></div>';
-                html += '<div class="form-group"><p class="text-dark">' + label + '</p><input type="file" data-field="' + field + '" /></div>';
+                if (fileElemPrevAcceptTypes) return html += '<div class="form-group file"><p class="text-dark">' + label + '</p><input type="file" data-field="' + field + '" accept="' + fileElemPrevAcceptTypes + '" /></div>';
+                html += '<div class="form-group file"><p class="text-dark">' + label + '</p><input type="file" data-field="' + field + '" /></div>';
             }
         });
         if (html.length) {

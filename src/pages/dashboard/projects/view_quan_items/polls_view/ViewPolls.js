@@ -37,7 +37,7 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                 React.Children.toArray(data.map(item => {
                     if (item.answered) return <div className="research_tools_div">
                         <div className="research_tool_img">
-                            <img src={check} />
+                            <img src={check} alt="poll completed" />
                             <span>Poll completed</span>
                         </div>
                     </div>

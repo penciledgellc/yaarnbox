@@ -198,6 +198,7 @@ const CreateProject = () => {
                 const ratingElems = formData.filter(elem => elem.classList[1] === "range");
                 const checkboxElems = formData.filter(elem => elem.classList[1] === "checkbox");
                 const newRadioElems = formData.filter(elem => elem.classList[1] === "radio");
+                const fileUploadElems = formData.filter(elem => elem.classList[1] === "file");
                 
                 function getIndexes(arr, val) {
                     var indexes = [], i;
@@ -424,6 +425,24 @@ const CreateProject = () => {
                         allQuestions.push(questionFormat);
                         questionFormat = {};
                     });
+
+                    fileUploadElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "P")[0].innerText;
+                        const fileInput = elemNodes.filter(node => node.type === "file")[0];
+                        
+                        if (fileInput.accept !== "") {
+                            if (fileInput.accept.includes("image")) questionFormat.uploadType = "image";
+                            if (fileInput.accept.includes("audio")) questionFormat.uploadType = "audio";
+                            if (fileInput.accept.includes("video")) questionFormat.uploadType = "video";
+                        }
+                        
+                        questionFormat.text = question;
+                        questionFormat.type = "upload";
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    })
                     
                     const data = {
                         title: headers[0].innerText,
