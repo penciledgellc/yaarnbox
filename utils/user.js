@@ -6,12 +6,22 @@ const { default: mongoose } = require("mongoose");
 const AWS  = require("aws-sdk");
 const fs = require("fs")
 const  User = require("../models/user")
+const cloudinary = require("cloudinary").v2;
+const {unlink} = require("fs")
 
 const s3 = new AWS.S3({
   accessKeyId:process.env.AWS_SECRET_KEY_ID,
   secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY,
   region:"us-east-1"
 })
+
+function uploadConfig(){
+return cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});}
 
 exports.yaarnSocketIO = 'yaarn-socketio';
 
@@ -89,25 +99,61 @@ exports.generateVerificationCode=function(){
   }
 
 
-  exports.uploadFile = async function(filePath,uniqueKey){
-    const blob = fs.readFileSync(filePath)
-    return await s3.upload({
-      Bucket:"yaarnbox",
-      Key:uniqueKey,
-      Body:blob,
-    }).promise()
+  // exports.uploadFile = async function(filePath,uniqueKey){
+  //   const blob = fs.readFileSync(filePath)
+  //   return await s3.upload({
+  //     Bucket:"yaarnbox",
+  //     Key:uniqueKey,
+  //     Body:blob,
+  //   }).promise()
+  // }
+
+  exports.uploadFile = (file) => {
+    uploadConfig()
+    return new Promise((resolve,reject) => {
+      cloudinary.uploader.upload(
+        file,
+        { resource_type: "auto", folder:`yaarnboxmax` },
+        (error, result) => {
+          if (result) {
+            resolve(result);
+          } else {
+            reject(error)
+          }
+        },
+        
+      );
+    });
+  };
+  
+  exports.deleteUploadedFile = function (id) {
+    uploadConfig()
+    return new Promise((resolve, reject) => { 
+      cloudinary.uploader.destroy(
+        id,
+        { resource_type: "video" },
+        (error, result) => {
+          if (result) {
+            resolve(result);
+          } else {
+            reject(error);
+          }
+        }
+      );
+    })
   }
   
+  // exports.deleteUploadedFile = function(key){
+  // return s3.deleteObject({
+  //   Bucket:"yaarnbox",
+  //   Key:key
+  // },function(err,data){
+  //   if (err) console.log(err);  // error
+  //   else console.log("Deleted item on s3!");                 
+  // })
+  // }
+
   
-  exports.deleteUploadedFile = function(key){
-  return s3.deleteObject({
-    Bucket:"yaarnbox",
-    Key:key
-  },function(err,data){
-    if (err) console.log(err);  // error
-    else console.log("Deleted item on s3!");                 
-  })
-  }
 
   exports.deleteFile = async (file) => {  
     await unlink(`uploads/${file}`, function (err) {

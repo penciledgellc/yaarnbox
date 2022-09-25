@@ -1,17 +1,14 @@
 const Room = require("../models/room");
 const { User: Client } = require("../models/client")
-const { User: Participant } = require("../models/participant")
+const { User: Participant } = require("../models/participant") 
 const RoomParticipants = require("../models/roomParticipants");
 const { v4: uuidv4 } = require("uuid");
 const { isUserAllowed } = require("../utils/user");
 const DirectMessage = require("../models/directMessage");
-const RoomParticipant = require("../models/roomParticipants");
 const GroupMessage = require("../models/groupMessage");
 const { ParticipantProjects } = require("../models/participantProjects");
 
 module.exports = async function (io, rooms, connectedUsers) {
-  // const rooms = await Room.find({})
-  // const roomUsers = await RoomParticipants.find({})
 
   // socket.io handlers
 
@@ -54,25 +51,15 @@ module.exports = async function (io, rooms, connectedUsers) {
 
 
       // emit to that client which created that room roomId
-      socket.emit("room-id", { roomId, title, moderator: client.user.name });
+      //socket.emit("room-id", { roomId, title, moderator: client.user.name });
 
       // emit an event to all users connected
       // to that room about new users which are right in this room
-      console.log("room-->", room)
-      console.log("roomParticipants-->", roomParticipants)
-      console.log("roomParticipant-->", roomParticipant)
 
-      socket.emit("room-update", { connectedUsers: roomParticipants });
+      socket.emit("room-update", { connectedUsers: roomParticipants,roomId, title, moderator: client.user.name});
     } else {
 
       console.log("true was called")
-      // const user = await RoomParticipants.findOneAndUpdate({user:userId,room:checksRoom._id},{
-      //   connected:true,
-      //   socketId:socket.id,
-      //   image:client.image_url,
-      //  },{new:true})
-      //  console.log(user)
-      //  console.log(checksRoom._id)
 
       const user = await RoomParticipants.findOne({ user: userId, room: checksRoom._id })
 
@@ -98,8 +85,10 @@ module.exports = async function (io, rooms, connectedUsers) {
 
       socket.join(roomId);
 
-      socket.emit("room-id", { roomId, title, moderator: client.user?.name });
-      socket.emit("room-update", { connectedUsers: roomParticipants });
+      // socket.emit("room-id", { roomId, title, moderator: client.user?.name });
+      // socket.emit("room-update", { connectedUsers: roomParticipants, });
+
+      socket.emit("room-update", { connectedUsers: roomParticipants, roomId, title, moderator: client.user?.name  });
     }
     //getMessages({userId:roomParticipant._id, roomId},socket.id)
   };
@@ -122,6 +111,7 @@ module.exports = async function (io, rooms, connectedUsers) {
       // await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
       roomParticipant.connected = true;
       roomParticipant.socketId = socket.id;
+      roomParticipant.image=participant?.image_url;
       await roomParticipant.save()
     } else {
       await new RoomParticipants({ room: roomId, user: userId, socketId: socket.id, connected: true, image: participant?.image_url }).save()
@@ -132,7 +122,6 @@ module.exports = async function (io, rooms, connectedUsers) {
         goal: room.project.goal,
         project: room.project._id,
         researchType: "qualitative",
-        room: roomId,
       }).save()
     }
 
@@ -153,15 +142,17 @@ module.exports = async function (io, rooms, connectedUsers) {
         };
 
         io.to(user.socketId).emit("conn-prepare", data);
+        console.log("conn-prepare-->",data)
+        console.log("clients--->",Object.keys(io.engine.clients))
       }
     });
 
-    io.to(parsedRoomId).emit("room-update", { connectedUsers: roomParticipants });
+    io.to(parsedRoomId).emit("room-update", { connectedUsers: roomParticipants ,roomId, title: room.title, moderator: room.owner?.name});
 
 
     console.log("room->", room)
 
-    io.to(parsedRoomId).emit("room-id", { roomId, title: room.title, moderator: room.owner?.name });
+   // io.to(parsedRoomId).emit("room-id", { roomId, title: room.title, moderator: room.owner?.name });
 
 
     //getMessages({userId:roomParticipant?._id, roomId:parsedRoomId},socket.id)
@@ -192,27 +183,35 @@ module.exports = async function (io, rooms, connectedUsers) {
 
       // leave socket io room
       const roomId = Object(user.room).toString()
+      console.log("roomId-->", roomId)
+
       socket.leave(roomId);
 
       // close the room if amount of the users which will stay in room will be 0
       if (roomParticipants?.length > 0) {
-        // emit to all users which are still in the room that user disconnected
-        io.to(roomId).emit("user-disconnected", { socketId: socket.id });
 
-        const roomParticipants = await RoomParticipants.find({ room: user.room, connected: true })
+        const roomParticipants = await RoomParticipants.find({ room: user.room, connected: true }).populate("user", ["name"])
+
+        console.log("remainingPartcicpants--->", roomParticipants)
+
+        // emit to all users which are still in the room that user disconnected
+        io.to(roomId).emit("user-disconnected", { socketId: socket.id, connectedUsers: roomParticipants});
+
+
         // emit an event to rest of the users which left in the toom new connectedUsers in room
-        io.to(roomId).emit("room-update", {
-          connectedUsers: roomParticipants,
-        });
-      } else {
-        const rooms = await Room.find({})
-        return rooms.filter((r) => r._id !== user.roomId);
-      }
+        // io.to(roomId).emit("room-update", {
+        //   connectedUsers: roomParticipants,
+        // });
+
+      } 
+      // else {
+      //   const rooms = await Room.find({})
+      //   return rooms.filter((r) => r._id !== user.roomId);
+      // }
     }
   };
 
   const signalingHandler = async (data, socket) => {
-    console.log("signal-->", data)
     const { connUserSocketId, signal } = data;
     const signalingData = { signal, connUserSocketId: socket.id };
     io.to(connUserSocketId).emit("conn-signal", signalingData);
@@ -220,6 +219,7 @@ module.exports = async function (io, rooms, connectedUsers) {
 
   // information from clients which are already in room that They have preapred for incoming connection
   const initializeConnectionHandler = (data, socket) => {
+    console.log("init conn handler called--->", data)
     const { connUserSocketId } = data;
 
     const initData = { connUserSocketId: socket.id };
@@ -278,22 +278,41 @@ module.exports = async function (io, rooms, connectedUsers) {
 
   const groupMessageHandler = async (data, socket) => {
     const { content, room, user } = data;
-    const roomParticipant = await RoomParticipant.findOne({ user, room }).populate("user", ["name"])
+    const roomParticipant = await RoomParticipants.findOne({ user, room }).populate("user", ["name"])
     if (roomParticipant) {
       const message = await new GroupMessage({ content, room, user, isAuthor: true, name: roomParticipant.user.name }).save()
       // socket.emit("group-message", {messageHistory:message})
       const roomId = Object(room).toString()
       io.to(roomId).emit("group-message", { messageHistory: message });
       console.log("message--->", message)
-    } else {
+    } else {  
       console.log("user-not-found")
     }
   }
 
+  const socketIdHandler = async (data,socket) =>{
+    const roomParticipant = await RoomParticipants.findOne({user:data.userId})
+if(roomParticipant){
+   roomParticipant.socketId=socket.id;
+   await roomParticipant.save()
+}
+  }
 
 
   io.on("connection", (socket) => {
     console.log(`user connected ${socket.id}`);
+
+socket.on("user-id", async (data)=>{
+// await socketIdHandler(data,socket)
+const {userId,roomId} = data;
+const roomParticipant = await RoomParticipants.findOne({user:userId,room:roomId})
+if(roomParticipant&& roomParticipant.socketId !== socket.id){
+roomParticipant.socketId=socket.id;
+await roomParticipant.save()
+const room = Object(roomId).toString()
+      socket.join(room );
+}
+})
 
     socket.on("create-new-room", async (data) => {
       await createNewRoomHandler(data, socket);
@@ -303,9 +322,13 @@ module.exports = async function (io, rooms, connectedUsers) {
       await joinRoomHandler(data, socket);
     });
 
-    socket.on("disconnect", async () => {
-      await disconnectHandler(socket);
+    socket.on("disconnect",  () => {
+     disconnectHandler(socket);
     });
+
+    socket.on("reconnect",(data)=>{
+console.log("reconnect-->",data)
+    })
 
     socket.on("conn-signal", (data) => {
       signalingHandler(data, socket);

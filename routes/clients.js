@@ -74,7 +74,7 @@ router.get("/profile", clientAuth, async (req, res) => {
         return res.status(200).send({
             clientId: req.user._id, user,
             companyName: req.user.companyName, companyType: req.user.companyType,
-            country: req.user.country, state: req.user.state, userRole: req.user.userRole
+            country: req.user.country, state: req.user.state, userRole: req.user.userRole, image:req.user.image_url
         })
         // return res.status(200).send({
         //     _id:req.user._id,
@@ -585,29 +585,41 @@ if(email){
             console.log(req.file);
             if (client.image) {
                 deleteUploadedFile(client.image_id)
-                const { Key, Location } = await uploadFile(req.file.path,`users-images/${req.file.filename}`)
+                const { secure_url,public_id  } = await uploadFile(req.file.path)
+                console.log(secure_url+"\n"+public_id)
                 client.image = req.file.filename
-                client.image_id = Key
-                client.image_url = Location
+                client.image_id = public_id
+                client.image_url = secure_url
                 await client.save()
                 await deleteFile(req.file.filename)
-                console.log(client)
-                return res.status(200).send("Successfully uploaded file!")
+                const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
+                return res.status(200).send({
+                    clientId: req.user._id, user,
+                    companyName: req.user.companyName, companyType: req.user.companyType,
+                    country: req.user.country, state: req.user.state, userRole: req.user.userRole, image:secure_url
+                })
             } else {
-                const { Key, Location } = await uploadFile(req.file.path,`users-images/${req.file.filename}`)
+                const {secure_url,public_id } = await uploadFile(req.file.path)
+                console.log(secure_url+"\n"+public_id)
                 client.image = req.file.filename
-                client.image_id = Key
-                client.image_url = Location
+                client.image_id = public_id
+                client.image_url = secure_url
                 await client.save()
                 await deleteFile(req.file.filename)
                 console.log(client)
-                return res.status(200).send("Successfully uploaded file!")
+                const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
+                return res.status(200).send({
+                    clientId: req.user._id, user,
+                    companyName: req.user.companyName, companyType: req.user.companyType,
+                    country: req.user.country, state: req.user.state, userRole: req.user.userRole, image:secure_url
+                })
             }
         })
 
     router.get("/check-room/:projectId",clientAuth,async(req,res)=>{
 const project = await Project.findById(req.params.projectId);
 if(project) {
+    console.log("project-->",project)
     const room = await Room.findOne({project:req.params.projectId})
     if(room){
  const participant = await RoomParticipant.findOne({room:room._id})

@@ -29,6 +29,7 @@ const io = require('socket.io')(server,{
     methods: ["GET", "POST"],
   }
 })
+
 require("./startup/logging")();
 require("./startup/routes")(app,io);
 require("./startup/config")();
