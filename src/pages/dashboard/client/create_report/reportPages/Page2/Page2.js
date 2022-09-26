@@ -123,13 +123,23 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         {label: "Labels", key: "labels"},
         {label: "Total", key: "total"}
     ];
-    const csvData = selected.map(val => (
-        {
-            title: val.data.title,
-            labels: val.data.labels.map((label, index) => label + " - " + val.data.data[index]),
-            total: String(val.data.total)
+    const csvData = selected.map(val => {
+        if (val.data.title) {
+            return {
+                title: val.data.title,
+                labels: val.data.labels.map((label, index) => label + " - " + val.data.data[index]),
+                total : String(val.data.total) 
+            }
         }
-    ));
+        
+        return val.data.map(dataItem => {
+            return {
+                title: dataItem.datasets ? dataItem.datasets[0].label : "",
+                labels: dataItem.labels ? dataItem.labels.map((label, index) => label + " - " + dataItem.datasets[0].data[index]) : [],
+                total: dataItem.datasets ? String(dataItem.datasets[0].data.reduce((a, b) => a + b, 0)) : '0'
+            }
+        })
+    });
     const csvReport = {
         //add report title here
         filename: (title||"report")+".csv",
@@ -141,7 +151,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             <h1 className="CR2_h1">{title ? title : "My Report Presentation"}</h1>
             <div className="CR2">
                 {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />}
-                {/* <br />
+                <br />
                 <div className="CR2_multi">
                     <Select
                         isMulti
@@ -155,8 +165,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                         onChange={(val) => handleMultiSelect(val)}
                         // isOptionDisabled={() => state.jobs.length == 3}
                     />
-                </div> */}
-                <div className="CR2_top">
+                </div>
+                {/* <div className="CR2_top">
                     
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
                         
@@ -192,13 +202,15 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                             </>}
                         </div>
                     </div>
-                </div>
+                </div> */}
                 <div className="CR2_main">
                     {load  && <ul className="CR2_main_lists">
                         {React.Children.toArray(selected.map((val, idx) => {
                             return <>
                                 {
                                     React.Children.toArray(val.data.map(chartDataItem => {
+                                        if (chartDataItem && chartDataItem.datasets[0].data.length < 1) return <></>
+
                                         return <li>
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
                                         </li>

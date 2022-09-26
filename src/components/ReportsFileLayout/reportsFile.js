@@ -23,12 +23,14 @@ const ReportsPresentation = ({ full }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const [ slideData, setSlideData ] = useState([]);
+    const [ reportTitle, setReportTitle ] = useState(null);
 
     useEffect(() => {
-        if (!location.state || !location.state.data || !location.state.type) return
+        if (!location.state || !location.state.data || !location.state.type || !location.state.reportTitle) return
         
         console.log('passed data ->', location.state.data)
         console.log('passed data type ->', location.state.type)
+        console.log('report title ->', location.state.reportTitle)
         
         let presentationSlideData = location.state.data.map(dataItem => {
             if (dataItem.dataType === "Word Cloud") return [
@@ -59,6 +61,7 @@ const ReportsPresentation = ({ full }) => {
         })
         
         setSlideData(presentationSlideData);
+        setReportTitle(location.state.reportTitle);
 
     }, [location])
 
@@ -130,7 +133,7 @@ const ReportsPresentation = ({ full }) => {
         <div className={`rp__Container${full?"":"_full"}`}>
             <div className="rp__Wrapper">
                 <div className="rp__Top">
-                    <h1>My Report</h1>
+                    <h1>{reportTitle ? reportTitle : 'My Report'}</h1>
                     <div className="rp__Top__Left">
                         <div className="publish__Button"
                         onClick={() => navigate("/client/dashboard/reports/share")}>

@@ -162,7 +162,7 @@ const CreateReport = ({ full }) => {
                 if (!createData.presentationData) return toast.info("You haven't selected any chart yet")
                 
                 navigate(forwardPath, {
-                    state: {data: createData.presentationData, type: "PPTX"}
+                    state: {data: createData.presentationData, reportTitle: createData.title}
                 });
                 
                 break

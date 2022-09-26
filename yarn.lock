@@ -8937,6 +8937,11 @@
   "resolved" "https://registry.npmjs.org/react-country-region-selector/-/react-country-region-selector-3.6.1.tgz"
   "version" "3.6.1"
 
+"react-csv@^2.2.2":
+  "integrity" "sha512-RG5hOcZKZFigIGE8LxIEV/OgS1vigFQT4EkaHeKgyuCbUAu9Nbd/1RYq++bJcJJ9VOqO/n9TZRADsXNDR4VEpw=="
+  "resolved" "https://registry.npmjs.org/react-csv/-/react-csv-2.2.2.tgz"
+  "version" "2.2.2"
+
 "react-datepicker@^3.4.1":
   "integrity" "sha512-iFVNEp8DJoX5yEvEiciM7sJKmLGrvE70U38KhpG13XrulNSijeHw1RZkhd/0UmuXR71dcZB/kdfjiidifstZjw=="
   "resolved" "https://registry.npmjs.org/react-datepicker/-/react-datepicker-3.8.0.tgz"
