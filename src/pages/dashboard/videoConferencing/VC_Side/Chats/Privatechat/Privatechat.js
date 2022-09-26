@@ -69,6 +69,10 @@ const handleKeyPressed = (event) => {
     }
   };
 
+  async function handleFileUpload(){
+    console.log("clicked")
+  }
+
     return (
         //!hide ? "PC_div_in":"PC_div_out"}>
         <div className={"PC_div"}
@@ -106,8 +110,10 @@ const handleKeyPressed = (event) => {
             <div className="sendmessage">
                 <div className="sendmessage_wrapper">
                     <div className="sendmessage_content">
-                        {SVGs.paperClip}
-                        <input placeholder="Type Something..." value={newMessage}  onKeyDown={handleKeyPressed}
+                       <div onClick={()=>handleFileUpload()}> {SVGs.paperClip}</div>
+                        <input placeholder="Type Something..." 
+                        id="message-input"
+                        value={newMessage}  onKeyDown={handleKeyPressed}
                          onChange={(e)=>setNewMessage(e.target.value)} />
                         <div className="sendmessage_button" onClick={() => sendMessage()}>
                             {SVGs.sendMessage} 
