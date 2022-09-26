@@ -26,10 +26,10 @@ const ReportsPresentation = ({ full }) => {
     const [ reportTitle, setReportTitle ] = useState(null);
 
     useEffect(() => {
-        if (!location.state || !location.state.data || !location.state.type || !location.state.reportTitle) return
+        if (!location.state || !location.state.data || !location.state.reportTitle) return
         
         console.log('passed data ->', location.state.data)
-        console.log('passed data type ->', location.state.type)
+        // console.log('passed data type ->', location.state.type)
         console.log('report title ->', location.state.reportTitle)
         
         let presentationSlideData = location.state.data.map(dataItem => {
