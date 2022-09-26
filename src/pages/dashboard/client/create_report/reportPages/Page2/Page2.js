@@ -6,6 +6,7 @@ import BarChart from "../../../../../../components/BarChart";
 import DoughnutChart from "../../../../../../components/Doughnuts";
 import CustomPolls from "../../../../../../components/Polls/Polls";
 import { useNavigate } from "react-router-dom";
+import { CSVLink } from "react-csv";
 
 const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
 
@@ -79,7 +80,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
 
     const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
 
-    const dataSourceType = ["Preview PPTX","Preview PDF","Export as CSV"];
+    const dataSourceType = ["Preview Report","Export as CSV"];
     const chartsType = {
         BarChart: (values) => <BarChart data={values} />,
         PieChart: (values) => <DoughnutChart data={values} />,
@@ -108,30 +109,36 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         ));
         setSelected(newArray);
     }
-    const handleCreate = (val) => {
-        if(val.includes("PDF")) {
-            navigate("/client/dashboard/preview-report", {
-                state: {data: selected, type: "PDF"}
-            });
-        } else if (val.includes("PPTX")) {
-            navigate("/client/dashboard/preview-report", {
-                state: {data: selected,type: "PPTX"}
-            });
-        } else {
-            // create csv
-            return;
-        }
+    const handleCreate = () => {
+        navigate("/client/dashboard/preview-report", {
+            state: {data: selected}
+        });
     }
 
     const load = true;
-    const handleCreateReport = () => {
-        return;
+    const headers = [
+        {label: "Title", key: "title"},
+        {label: "Labels", key: "labels"},
+        {label: "Total", key: "total"}
+    ];
+    const csvData = selected.map(val => (
+        {
+            title: val.data.title,
+            labels: val.data.labels.map((label, index) => label + " - " + val.data.data[index]),
+            total: String(val.data.total)
+        }
+    ));
+    const csvReport = {
+        //add report title here
+        filename: "report.csv",
+        headers,
+        data: csvData
     }
     return (
         <div className="report_content">
             <h1 className="CR2_h1">My Report Presentation</h1>
             <div className="CR2">
-                {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />}
+                {/* {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />} */}
                 <div className="CR2_top">
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
                        
@@ -157,12 +164,14 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
                             <span style={{color: "#0060FF"}}>Export</span>
                         </div>
                         <div className="CR2_dropdown">
-                            {showDropdown && dataSourceType.map((val, idx) => (
-                                <div key={`dataSourceType-${idx}`}
-                                onClick={() => handleCreate(val)}>
-                                    <span>{val}</span>
+                            {showDropdown && <>
+                                <div onClick={() => handleCreate()}>
+                                    <span>Preview Report</span>
                                 </div>
-                            ))}
+                                <div>
+                                    <CSVLink {...csvReport}>Export as CSV</CSVLink>
+                                </div>
+                            </>}
                         </div>
                     </div>
                 </div>

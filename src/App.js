@@ -74,7 +74,7 @@ connectWithSocketIOServer(user)
         <Route path="/client/dashboard/settings/*" element={<ClientSettings />} />
         <Route path="/client/dashboard/reports/*" element={<ClientReports />} />
         <Route path="/research/reports" element={<Presentation />} />
-        <Route path="/client/dashboard/preview-report" element={<ReportsPreview />} />
+        <Route path="/client/dashboard/preview-report/*" element={<ReportsPreview />} />
 
          
       </Routes>

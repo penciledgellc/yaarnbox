@@ -1,23 +1,25 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import html2canvas from "html2canvas";
 import "./reportsFile.css";
 import ReportBarChart from "./ReportBarChart";
 import ReportDoughnutChart from "./ReportDoughnut";
 import ReportPolls from "./ReportPolls/ReportPolls";
 import pages from "./data";
-import jsPDF from "jspdf";
-import pptxgen from "pptxgenjs";
+import { LoadingSpinner } from "../LoadingSpinner/Spinner";
+import ReportModal from "../ReportsModal/reportsModal";
+import PresentationProgressSidebar from "../../layout/progress_sidebar/presentationProgress";
 
 
 const ReportsPresentation = ({ full }) => {
 
     const [loading, setLoading] = useState(true);
-    const [pagesSnaps, setPagesSnaps] = useState(["blue","green","red"]);
+    const [pagesSnaps, setPagesSnaps] = useState([]);
     const [selectedIdx, setSelectedIdx] = useState(0);
     const [percent, setPercent] = useState(100);
     const [showSlides, setShowSlides] = useState(true);
     const path = window.location.pathname;
+    const [viewProgress, setViewProgress] = useState(!path.includes("research/reports") ? true : false);
     const navigate = useNavigate();
 
     const chartForm = {
@@ -84,72 +86,42 @@ const ReportsPresentation = ({ full }) => {
         setPercent(Math.max(70, percent-10));
     }
 
-    const handleDownload = () => {
-        const type = "PPTX";
-        if(type==="PDF") {
-            const pdf = new jsPDF("p", "pt", "a4");
-            for(var i=0;i<pagesSnaps.length;i+=2) {
-                if(i) pdf.addPage();
-                let { width, height, img } = pagesSnaps[i];
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const pageHeight = pdf.internal.pageSize.getHeight();
-                let widthRatio = pageWidth / width;
-                let heightRatio = pageHeight / height;
-                let ratio = widthRatio > heightRatio ? heightRatio : widthRatio;
-                let docWidth = width * ratio;
-                let docHeight = height * ratio;
-                let marginX = (pageWidth - docWidth) / 2;
-                let marginY = 20;
-                pdf.setPage(i+1);
-                pdf.addImage(img, "PNG", marginX, marginY, docWidth, docHeight,"alias1");
-
-                if(pagesSnaps[i+1]) {
-                    let { width, height, img } = pagesSnaps[i+1];
-                    widthRatio = pageWidth / width;
-                    heightRatio = pageHeight / height;
-                    ratio = widthRatio > heightRatio ? heightRatio : widthRatio;
-                    docWidth = width * ratio;
-                    docHeight = height * ratio;
-                    marginX = (pageWidth - docWidth) / 2;
-                    marginY = docHeight + 20;
-                    pdf.addImage(img, "PNG", marginX, marginY, docWidth, docHeight,"alias2");
-                }
-            }
-            pdf.save(`pdf_demo.pdf`);
-        } else {
-            const pptx = new pptxgen();
-            for(var i=0;i<pagesSnaps.length;i++) {
-                let slide = pptx.addSlide();
-                slide.addImage({ 
-                    data: pagesSnaps[i].img,
-                    x: "10%", 
-                    y: "10%", 
-                    w: "80%", 
-                    h: "80%",
-                    sizing: {
-                        type: "contain",
-                        w: "80%",
-                        height: "80%"
-                    } 
-                });
-            }
-            pptx.writeFile({ fileName: `pptx-demo.pptx`});
-        }
-    }
-
     return (
         <div className={`rp__Container${full?"":"_full"}`}>
             <div className="rp__Wrapper">
                 <div className="rp__Top">
                     <h1>My Reports</h1>
-                    <div className="publish__Button"
-                    onClick={() => navigate("/dashboard/reports/share")}>
-                        <span>+</span>
-                        <span style={{marginLeft: "15px"}}>Publish</span>
+                    <div className="rp__Top__Left">
+                        <div className="publish__Button"
+                        onClick={() => navigate("/client/dashboard/reports/share")}>
+                            <svg version="1.1" id="Capa_1" 
+                            xmlns="http://www.w3.org/2000/svg" 
+                            xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                            fill="white"
+                            width="27.361px" height="27.361px" viewBox="0 0 27.361 27.361" 
+                            style={{enableBackground:"new 0 0 27.361 27.361",color:"white"}}
+                            xmlSpace="preserve">
+                                <g>
+                                    <path d="M18.033,21.351v-5.389H8.707C3.898,15.962,0,19.857,0,24.667v-9.12c0-4.809,3.898-8.706,8.707-8.706h9.326V2.695
+                                        l9.328,9.328L18.033,21.351z" fill="white"/>
+                                </g>
+                            </svg>
+                            <span style={{marginLeft: "10px"}}>Publish</span>
+                        </div>
+                        {!path.includes("research/reports") && <div className="progress__Button"
+                        onClick={() => setViewProgress(!viewProgress)}>
+                            <svg width="25" height="20" viewBox="0 0 25 20" fill="none" 
+                            xmlns="http://www.w3.org/2000/svg">
+                                <rect width="20" height="2" fill="white"/>
+                                <rect y="8" width="20" height="2" fill="white"/>
+                                <rect y="16" width="20" height="2" fill="white"/>
+                            </svg>
+                            <span style={{marginLeft: "10px"}}>{viewProgress?"Hide":"Show"} Progress</span>
+                        </div>}
                     </div>
                 </div>
                 <div className="rp__Main">
-                    <div className={`rp__Main__Div ${showSlides?"shrink":"grow"}`}>
+                    <div className={`rp__Main__Div ${(showSlides||viewProgress)?"shrink":"grow"}`}>
                         <div className="rp__Main__Container">
                             {!showSlides && <div className="rp__Side__Toggler"
                             onClick={() => setShowSlides(true)}>
@@ -192,15 +164,16 @@ const ReportsPresentation = ({ full }) => {
                                         rx="1" transform="translate(-55 -824)"></rect>
                                     </svg>
                                 </div>
-                                <div style={{marginTop: "10px"}}>
+                                {/* <div style={{marginTop: "10px"}}>
                                     <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="rp__Svg__FullScreen">
                                         <path fill="#6f76a7" d="M18.061 0C19.132 0 20 .868 20 1.939v3.877a.83.83 0 11-1.662 0V1.94a.277.277 0 00-.277-.277h-3.877a.83.83 0 110-1.662h3.877zM.831 13.353a.83.83 0 01.83.83v3.878c0 .153.125.277.278.277h3.877a.83.83 0 110 1.662H1.94A1.939 1.939 0 010 18.061v-3.877a.83.83 0 01.83-.831z"></path>
                                         <path fill="#6f76a7" d="M1.552 18.448a.909.909 0 010-1.285l3.48-3.48a.91.91 0 011.286 1.285l-3.48 3.48a.909.909 0 01-1.286 0zM18.448 1.552a.91.91 0 010 1.285l-3.48 3.48a.909.909 0 11-1.286-1.285l3.48-3.48a.909.909 0 011.286 0z"></path>
                                     </svg>
-                                </div>
+                                </div> */}
                             </div>
                         </div>
                     </div>
+                    {!path.includes("research/reports") && <PresentationProgressSidebar viewProgress={viewProgress} />}
                     <div className={`rp__Side ${showSlides?"":"hide"}`}>
                         <div className="rp__Side__Top">
                             <div className="rp__Side__Slide">
@@ -220,10 +193,12 @@ const ReportsPresentation = ({ full }) => {
                                 </svg>
                             </div>
                         </div>
-                        {loading && <div className="rp__Side__Nocontent">Loading...</div>}
+                        {loading && <div className="rp__Side__Nocontent">
+                            <LoadingSpinner width={"200px"} height={"200px"} />
+                        </div>}
                         {!loading && <div className="rp__Side__Main">
                             <ul className="rp__Side__Pages"
-                            style={{height: !path.includes("presentation") ? "calc(100% - 60px)" : "100%"}}>
+                            style={{height: !path.includes("research/reports") ? "calc(100% - 60px)" : "100%"}}>
                                 {pagesSnaps.map((val, idx) => (
                                     <li onClick={() => handlePageSelected(idx)}
                                     key={`pgSnaps-${idx+1}`}
@@ -237,7 +212,7 @@ const ReportsPresentation = ({ full }) => {
                                     </li>
                                 ))}
                             </ul>
-                            {!path.includes("presentation") && <div className="rp__Side__Bottom">
+                            {!path.includes("research/reports") && <div className="rp__Side__Bottom">
                                 <div className="rp__Side__Bottom__Button" onClick={handleDownload}>
                                     <div>
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 14" role="presentation">
@@ -250,6 +225,11 @@ const ReportsPresentation = ({ full }) => {
                         </div>}
                     </div>
                 </div>
+                <Routes>
+                    <Route path="download" 
+                    element={<ReportModal pagesSnaps={pagesSnaps} />} 
+                    />
+                </Routes>
             </div>
         </div>
     )

@@ -67,6 +67,10 @@
     padding: 10px 20px 10px 10px;
     cursor: pointer;
 }
+.CR2_dropdown > div a {
+    text-decoration: none !important;
+    color: black !important;
+}
 .CR2_dropdown_initial svg,
 .CR2_dropdown svg {
     width: 20px;

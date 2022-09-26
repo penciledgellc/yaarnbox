@@ -23,7 +23,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 40px;
+    margin-top: 20px;
 }
 /* .Presentation_top .message,  */
 .Presentation_top .avatar {
@@ -45,7 +45,7 @@
 }
 .Presentation .Presentation_main {
     width: 100%;
-    height: calc(100% - 110px);
+    height: calc(100% - 90px);
     display: flex;
     justify-content: center;
 }
@@ -55,7 +55,7 @@
     display: flex;
     flex-direction: column;
     align-content: space-around;
-    margin-top: 60px;
+    margin-top: 20px;
     align-items: center;
 }
 .bold {

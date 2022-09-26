@@ -116,7 +116,7 @@ const VCLive = ({ showSide, showSideView }) => {
                             <div className="VC_live_icon_blue"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>{isCameraMuted?SVGs.svg_1:SVGs.videoWhite}</div>
                             <div className="VC_live_icon_lightblue"  onClick={handleScreenShareToggle}>{SVGs.sendSquare}</div>
                             <div className="VC_live_record">{SVGs.recordCircleRed}</div>
-                            <div className="VC_live_icon_lightblue"
+                            <div className="VC_live_icon_lightblue message"
                             onClick={() => showSideView()}>{SVGs.messageBlue}</div>
                             {/* <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div> */}
                         </div>
