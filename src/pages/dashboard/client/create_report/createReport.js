@@ -177,8 +177,8 @@ const CreateReport = ({ full }) => {
     return (
         <ClientDashboardLayout>
         <div className={`createReport${full?"":"_full"}`}>
-            <div className={`createReport_container block`}>
-            <div className={`createReport_wrapper_full`}>
+            <div className={`createReport_container ${viewProgress?"":"block"}`}>
+            <div className={`createReport_wrapper${viewProgress?"":"_full"}`}>
                 <div className="createReport_content">
                     <Breadcrumb title={"Reports"} clicked={"new"} />
                     <h1 className="big_h1">Create new report</h1>
@@ -266,8 +266,8 @@ const CreateReport = ({ full }) => {
                     </div>
                 </div>
             </div>
-            {/* <div  */}
-            {/* className={viewProgress ? "PSD_toggler_full" : "PSD_toggler"}
+            <div 
+            className={viewProgress ? "PSD_toggler_full" : "PSD_toggler"}
             onClick={() => setViewProgress(!viewProgress)}>
                 <svg width="25" height="20" viewBox="0 0 25 20" fill="none" 
                 xmlns="http://www.w3.org/2000/svg">
@@ -275,9 +275,9 @@ const CreateReport = ({ full }) => {
                     <rect y="8" width="20" height="2" fill="white"/>
                     <rect y="16" width="20" height="2" fill="white"/>
                 </svg>
-            </div> */}
+            </div>
             {/* {viewProgress && */}
-                {/* <ReportsProgressSidebar viewProgress={viewProgress} /> */}
+                <ReportsProgressSidebar viewProgress={viewProgress} />
             {/* } */}
             </div>
         </div>
