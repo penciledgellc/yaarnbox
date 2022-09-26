@@ -14,6 +14,12 @@ const DirectMessage = mongoose.model('direct-message',{
         type:String,
         required:true,
     },
+    file:{
+type:String,
+    },
+    file_id:{
+        type:String,
+    },
     isAuthor:{
 type:Boolean,
 default:false

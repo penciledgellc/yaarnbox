@@ -159,6 +159,11 @@ const validPassword = await bcrypt.compare(oldPassword, user.password);
   return res.status(201).send('Password updated successfully!')
 })
 
+router.post("/upload-message-file/:accountType",[authUser,upload.single("file")],async(req,res)=>{
+const data = await uploadFile(req.file.path)
+return res.status(200).send({id:data.public_id,url:data.secure_url})
+})
+
 
 
 

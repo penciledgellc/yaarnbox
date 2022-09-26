@@ -3,10 +3,13 @@ const { User: Client } = require("../models/client")
 const { User: Participant } = require("../models/participant") 
 const RoomParticipants = require("../models/roomParticipants");
 const { v4: uuidv4 } = require("uuid");
-const { isUserAllowed } = require("../utils/user");
-const DirectMessage = require("../models/directMessage");
+const { isUserAllowed, uploadMessagefile } = require("../utils/user");
+const DirectMessage = require("../models/directMessage"); 
 const GroupMessage = require("../models/groupMessage");
 const { ParticipantProjects } = require("../models/participantProjects");
+const { writeFile }  = require("fs");
+const upload = require("../middlewares/upload")
+const path = require("path")
 
 module.exports = async function (io, rooms, connectedUsers) {
 
@@ -228,7 +231,7 @@ module.exports = async function (io, rooms, connectedUsers) {
 
   const directMessageHandler = async (data, socket) => {
 
-    const { receiverId, receiverSocketId, content, room, senderId, senderSocketId, senderName } = data;
+    const { receiverId, receiverSocketId, content, room, senderId, senderSocketId, senderName,file } = data;
     const roomParticipant = await RoomParticipants.findOne({ room, socketId: receiverSocketId }).populate("user", ["name"])
 
 
@@ -246,32 +249,60 @@ module.exports = async function (io, rooms, connectedUsers) {
       //   isAuthor: false,
       //   identity: data.identity,
       // };
-      const receiverDirectMessage = await new DirectMessage({
+
+
+
+      const receiverDirectMessage = await new DirectMessage(!file?{
         name: roomParticipant.user.name,
         receiver: receiverId,
         sender: senderId,
         room,
         content,
         isAuthor: false,
+      }:{
+        name: roomParticipant.user.name,
+        receiver: receiverId,
+        sender: senderId,
+        room,
+        file:file.url,
+        file_id:file.id,
+        content,
+        isAuthor: false,
       }).save()
       const { isAuthor: isAuthor_1, content: content_1, name: name_1 } = receiverDirectMessage;
       socket.to(receiverSocketId).emit("direct-message",
-        { chatHistory: { isAuthor: isAuthor_1, content: content_1, name: name_1, userSocketId: senderSocketId, time: `${date.getHours()}:${date.getMinutes()}` } });
+        { chatHistory: { isAuthor: isAuthor_1,
+           content: content_1, 
+           name: name_1,
+            userSocketId: senderSocketId, 
+            time: `${date.getHours()}:${date.getMinutes()}`,
+            file:file?.url?file.url:""
+          } });
 
-      const senderDirectMessage = await new DirectMessage({
+      const senderDirectMessage = await new DirectMessage(!file?{
         name: senderName,
         receiver: receiverId,
         sender: senderId,
         room,
         content,
         isAuthor: true,
+      }:{
+        name: roomParticipant.user.name,
+        receiver: receiverId,
+        sender: senderId,
+        room,
+        file:file.url,
+        file_id:file.id,
+        content,
+        isAuthor: true,
       }).save()
 
-      const messages = await DirectMessage.find({ room, sender: senderId, receiver: receiverId })
 
 
       const { isAuthor: isAuthor_2, content: content_2, name: name_2 } = senderDirectMessage;
-      socket.emit("direct-message", { chatHistory: { isAuthor: isAuthor_2, content: content_2, name: name_2, userSocketId: receiverSocketId, time: `${date.getHours()}:${date.getMinutes()}` } });
+      socket.emit("direct-message", { chatHistory: { isAuthor: isAuthor_2, content: content_2,
+         name: name_2, userSocketId: receiverSocketId, 
+         time: `${date.getHours()}:${date.getMinutes()}`, file:file?.url?file.url:"" } });
     }
   };
 
@@ -290,13 +321,8 @@ module.exports = async function (io, rooms, connectedUsers) {
     }
   }
 
-  const socketIdHandler = async (data,socket) =>{
-    const roomParticipant = await RoomParticipants.findOne({user:data.userId})
-if(roomParticipant){
-   roomParticipant.socketId=socket.id;
-   await roomParticipant.save()
-}
-  }
+ 
+
 
 
   io.on("connection", (socket) => {
@@ -342,6 +368,7 @@ console.log("reconnect-->",data)
       console.log("direct-message-->", data)
       await directMessageHandler(data, socket);
     });
+
 
     socket.on("get-messages", async data => {
       await getMessages(data, socket.id)
