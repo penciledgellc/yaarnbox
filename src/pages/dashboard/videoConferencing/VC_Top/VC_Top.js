@@ -327,6 +327,7 @@ if(selectedUsers.length==0 && inviteMethod.email){
 }
 
 const host = participants.find(user=>user.isRoomHost)
+const notHostParticipants = participants.filter(user=>!user.isRoomHost);
     return (
         <>
         <div className="VC_top_container">
@@ -344,7 +345,7 @@ const host = participants.find(user=>user.isRoomHost)
                     <div className="VC_top_right">
                         <div className="VC_top_pics">
                             <div className="participants_pics">
-                                {participants.slice(0, 4).map((val, idx) => (
+                                {notHostParticipants.slice(0, 4).map((val, idx) => (
                                     <div className="participant_pic" key={idx}>
                                       {val.image?<img src={val.image} />:<i class="fa fa-user" aria-hidden="true"></i>}
                                     </div>

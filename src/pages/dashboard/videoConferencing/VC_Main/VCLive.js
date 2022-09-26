@@ -149,7 +149,7 @@ const {state} = useLocation()
                             {/* <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div> */}
                         </div>
                     </div>
-                    <div className="end_call" onClick={() => handleRoomDisconnection()}>End Call</div>
+                    <div className="end_call" onClick={() => handleRoomDisconnection()}>{isRoomHost?"End Call":"Leave Call"}</div>
                 </div>
             </div>
         </div>

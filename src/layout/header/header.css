@@ -266,6 +266,7 @@ li .notification_img {
 .avatar img {
     width: 80%;
     height: 80%;
+    border-radius: 50%;
 }
 @media screen and (max-width: 1440px) {
     

@@ -118,6 +118,11 @@ export const sendGroupMessage = data => socket.emit("group-message",data)
 
 export const updateSocketId = userId =>  socket.emit("user-id",{userId})
 
+
+export const uploadFileToServer = (data) => {
+  console.log("emitting upload events")
+  socket.emit("upload",data)
+}
  //export const disconnectUser = () => socket.emit("disconnect")
 
 // export const getMessages = data => {
