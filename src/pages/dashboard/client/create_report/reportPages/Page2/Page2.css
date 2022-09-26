@@ -95,6 +95,10 @@
     padding: 0px;
     margin: 0px;
 }
+.CR2_multi .select span {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
 .CR2_main {
     margin-top: 25px;
     border: 1px solid #e2e8f0;
@@ -132,6 +136,7 @@
     margin-top: 20px;
     border-radius: 10px;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
     padding: 10px;

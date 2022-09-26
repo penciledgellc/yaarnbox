@@ -8,7 +8,7 @@ import PPTX from "../../assets/pptxMain.png";
 import Modal from "react-modal";
 Modal.setAppElement("#root");
 
-const ReportModal = ({ pagesSnaps }) => {
+const ReportModal = ({ pagesSnaps, title }) => {
 
     const navigate = useNavigate();
     const [selectedId, setSelectedId] = useState(null);
@@ -90,7 +90,7 @@ const ReportModal = ({ pagesSnaps }) => {
                     pdf.addImage(img, "PNG", marginX, marginY, docWidth, docHeight,"alias2");
                 }
             }
-            pdf.save(`pdf_demo.pdf`);
+            pdf.save((title||"My_Reports")+".pdf");
         } else {
             const pptx = new pptxgen();
             for(var i=0;i<pagesSnaps.length;i++) {
@@ -108,7 +108,7 @@ const ReportModal = ({ pagesSnaps }) => {
                     } 
                 });
             }
-            pptx.writeFile({ fileName: `pptx-demo.pptx`});
+            pptx.writeFile({ fileName: (title||"My_Reports")+".pptx"});
         }
     }
 

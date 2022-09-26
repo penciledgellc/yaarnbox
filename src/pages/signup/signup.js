@@ -34,7 +34,7 @@ const {name,email,password} = user;
         const meetId = new URLSearchParams(search).get("meetId");
         e.preventDefault();
         // return toast.info("Still in development")
-        register(details).then(res=>{
+        register({...details,meetId:meetId?meetId:""}).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")
 
@@ -86,7 +86,8 @@ const {name,email,password} = user;
                         <div className="input_field">
                             <label>Password</label>
                             <div className="input_password">
-                                <input placeholder="Enter password" 
+                                <input placeholder="Enter password"
+                                  onChange={(e) => handleChange(e, "password")} 
                                 type={!show?"password":"text"}
                                 minLength={5}
                                 required />

@@ -58,15 +58,12 @@ const JoinMeeting = () => {
     }, [])
 
     function handleStartSession() {
-        if (!roomId) return toast.error("Enter room ID!")
-        joinRoomMeeting(roomId, userTokenDetails?.token).then(res => {
+        if (!meetId) return toast.error("Room not found!")
             dispatch(setIsRoomHost(false))
-            dispatch(setStoreRoomId(roomId))
-            console.log(res)
-            return navigate("/user-dashboard/research/meeting")
-        }).catch(err => {
-            console.log(err)
-        })
+            dispatch(setStoreRoomId(meetId))
+             navigate("/user-dashboard/research/meeting",{state:{
+                redirectUrl:`/user-dashboard/research/join-meeting?meetId=${meetId}`
+            }})
 
     }
 
@@ -128,10 +125,10 @@ const JoinMeeting = () => {
                                                 {/* {!room._id&&<div className="session_button"
                                                  onClick={handleStartSession}>
                                                  Join Meeting</div>} */}
-
+{/* 
                                                 {room.title && <input type="text" className="session_input"
                                                     value={roomId}
-                                                    onChange={e => setRoomId(e.target.value)} />}
+                                                    onChange={e => setRoomId(e.target.value)} />} */}
                                                 {room.title &&
                                                     <button className="session_button" style={{ width: "100%" }} onClick={handleStartSession}>Join Meeting</button>
                                                 }

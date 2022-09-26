@@ -5,10 +5,11 @@ import Select from "react-select";
 import BarChart from "../../../../../../components/BarChart";
 import DoughnutChart from "../../../../../../components/Doughnuts";
 import CustomPolls from "../../../../../../components/Polls/Polls";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { CSVLink } from "react-csv";
 
-const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
+const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) => {
 
     const [image, setImage] = useState(null);
     const navigate = useNavigate();
@@ -31,6 +32,10 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         <path d="M21.4965 27.276V18.1357" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
     }
+
+    useEffect(() => {
+        updateNextRoute("/client/dashboard/preview-report");
+    }, [])
 
     
     const customStyles = {
@@ -56,27 +61,23 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         data: [19, 5],
         total: 24
     }
-    const [showDropdown, setShowDropdown] = useState(false);
-    const [selected, setSelected] = useState(
-        [{
-            dataType: "Pie Chart",data: chartsData
-        }]
-    );
+    
+    const [ dataForCharts, setDataForCharts ] = useState([]);
+
     useEffect(() => {
-        // const arr = new Array(amount).fill()
-        updateNextRoute("/dashboard/reports/share");
-        const handleClickOutside = (e) => {
-            if(dropdownRef.current) {
-                if(!dropdownRef.current.contains(e.target)) {
-                    setShowDropdown(false);
-                } 
-            }
+        if (!chartData) {
+            toast.info("No chart data.")
+            return navigate(-1)
         }
-        document.addEventListener("click", handleClickOutside);
-        return () => {
-            document.removeEventListener("click", handleClickOutside);
-        }
-    }, [])
+        
+        let data = Object.values(chartData).flat().map(dataItem => { return dataItem });
+        
+        setDataForCharts(data)
+
+    }, [chartData])
+    
+    const [showDropdown, setShowDropdown] = useState(false);
+    const [selected, setSelected] = useState([]);
 
     const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
 
@@ -104,19 +105,20 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
         const newArray = values.map(val => (
             {
                 dataType: val.value,
-                data: chartsData,
+                data: dataForCharts.map(data => data.data ? data.data : data.chartData).flat().filter(item => typeof item === "object"),
             }
         ));
+        updateCreateData("presentationData", newArray);
         setSelected(newArray);
     }
     const handleCreate = () => {
         navigate("/client/dashboard/preview-report", {
-            state: {data: selected}
+            state: {data: selected, reportTitle: title}
         });
     }
 
     const load = true;
-    const headers = [
+    const csvHeaders = [
         {label: "Title", key: "title"},
         {label: "Labels", key: "labels"},
         {label: "Total", key: "total"}
@@ -130,23 +132,39 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
     ));
     const csvReport = {
         //add report title here
-        filename: "report.csv",
-        headers,
+        filename: (title||"report")+".csv",
+        headers: csvHeaders,
         data: csvData
     }
     return (
         <div className="report_content">
-            <h1 className="CR2_h1">My Report Presentation</h1>
+            <h1 className="CR2_h1">{title ? title : "My Report Presentation"}</h1>
             <div className="CR2">
-                {/* {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />} */}
+                {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />}
+                {/* <br />
+                <div className="CR2_multi">
+                    <Select
+                        isMulti
+                        className="select"
+                        styles={customStyles}
+                        // defaultValue={Data[0]}
+                        options={Data}
+                        formatOptionLabel={CustomOption}
+                        isClearable={true}
+                        isSearchable={true}
+                        onChange={(val) => handleMultiSelect(val)}
+                        // isOptionDisabled={() => state.jobs.length == 3}
+                    />
+                </div> */}
                 <div className="CR2_top">
+                    
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
-                       
+                        
                         <Select
                         isMulti
                         className="select"
                         styles={customStyles}
-                        defaultValue={Data[0]}
+                        // defaultValue={Data[0]}
                         options={Data}
                         formatOptionLabel={CustomOption}
                         isClearable={true}
@@ -176,12 +194,18 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute }) => {
                     </div>
                 </div>
                 <div className="CR2_main">
-                    {load && <ul className="CR2_main_lists">
-                        {selected.map((val, idx) => (
-                            <li key={`charts-data-${idx}`} id={`reportsChart-${idx}`}>
-                                {chartsType[val.dataType.split(" ").join("")](val.data)}
-                            </li>
-                        ))}
+                    {load  && <ul className="CR2_main_lists">
+                        {React.Children.toArray(selected.map((val, idx) => {
+                            return <>
+                                {
+                                    React.Children.toArray(val.data.map(chartDataItem => {
+                                        return <li>
+                                            {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
+                                        </li>
+                                    }))
+                                }
+                            </>
+                        }))}
                     </ul>}
                 </div>
             </div>

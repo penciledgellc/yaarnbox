@@ -102,7 +102,7 @@ const UserDashboardHome = ({ full }) => {
                                                 <li key={idx}>
                                                     <ProjectsComponent 
                                                     data={val} type={"user"} 
-                                                    link={`/user-dashboard/research/${val.researchType==="quantitative"?`participate/?id=${val._id}&projectId=${val.project}`:
+                                                    link={`/user-dashboard/research/${val.researchType==="quantitative"?`quantitative/?id=${val._id}&projectId=${val.project}`:
                                                     `join-meeting?meetId=${val.room}`}`}
                                                     />
                                                 </li>

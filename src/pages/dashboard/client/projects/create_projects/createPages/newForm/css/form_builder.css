@@ -93,6 +93,21 @@
     cursor: pointer;
 }
 
+.form-check-label {
+    width: 100%;
+    display: flex;
+    /* justify-content: space-between; */
+}
+
+.form-check-label p {
+    width: 100%;
+    margin-left: 10%;
+}
+
+.form-check-input {
+    margin-right: 10%;
+}
+
 .form-check-input {
     margin-right: 8px;
 }
@@ -105,7 +120,7 @@
 }
 .form_builder_area {
     width:100%;
-    min-height:50px;
+    min-height:300px;
     position: absolute;
     flex-direction: column;
 }
@@ -128,8 +143,19 @@
 }
 
 input[type="range"].rating {
-    width: 55%;
+    width: 50%;
 }
+
+.row .li_row span.external_options_upload {
+    cursor: pointer; 
+    margin-bottom: 5%;
+}
+
+.row .li_row span.external_options_upload:hover {
+    opacity: 0.5;
+    color: #0076F7;
+}
+
 
 .rating {
     --dir: right;

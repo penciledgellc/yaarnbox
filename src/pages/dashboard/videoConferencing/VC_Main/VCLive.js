@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import SVGs from "../../../../assets/SVGs";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./VCLive.css";
 import * as webRTCHandler from "../../../../utils/webRTCHandler";
 import { useSelector } from "react-redux";
-import { disconnectUser } from "../../../../utils/wss";
+//import { disconnectUser } from "../../../../utils/wss";
 import Video from "./Video";
+// import { disconnectUser } from "../../../../utils/wss";
 
 const VCLive = ({ showSide, showSideView }) => {
     const constraints = {
@@ -18,10 +19,13 @@ const VCLive = ({ showSide, showSideView }) => {
     const [isScreenSharingActive, setIsScreenSharingActive] = useState(false);
     const [isMicMuted,setIsMicMuted] = useState(false);
     const [isCameraMuted,setIsCameraMuted] = useState(false);
-    const {socketId,participants} = useSelector(state=>state.meet)
+    const {socketId,participants,isRoomHost} = useSelector(state=>state.meet)
+const {state} = useLocation()
+
 
     const handleScreenShareToggle = async () => {
         setIsScreenSharingActive(!isScreenSharingActive)
+        const video = document.getElementById(`${socketId}-video`)
           if (!isScreenSharingActive) {
             let stream = null;
             try {
@@ -36,10 +40,23 @@ const VCLive = ({ showSide, showSideView }) => {
       
               webRTCHandler.toggleScreenShare(isScreenSharingActive, stream);
               setIsScreenSharingActive(true);
+
+            
+              if(!isRoomHost){
+                  video.srcObject=stream;
+                }else{
+                  video.style.display = 'none'
+
+              }
               // execute here function to switch the video track which we are sending to other users
             }
           } else {
-            setIsScreenSharingActive(!isScreenSharingActive)
+            if(isRoomHost){
+              video.style.display = 'block'
+            }else{
+                video.srcObject=webRTCHandler.localStream
+            }
+           // setIsScreenSharingActive(!isScreenSharingActive)
             webRTCHandler.toggleScreenShare(isScreenSharingActive);
             setIsScreenSharingActive(false);
       
@@ -60,10 +77,19 @@ const VCLive = ({ showSide, showSideView }) => {
             }
 
             const handleRoomDisconnection = () => {
-                const siteUrl = window.location.origin;
-                window.location.href = siteUrl;
-                disconnectUser()
-              };
+                if(state.redirectUrl){
+                window.location.href = state.redirectUrl;
+              //  disconnectUser()
+              }else{
+                if(isRoomHost){
+                    window.location.href="/client/dashboard/projects"
+                  //  disconnectUser()
+                }else{
+                    window.location.href="/user-dashboard/research"
+                    //disconnectUser()
+                }
+              }
+            }
             
     return (
         <div 
@@ -72,23 +98,25 @@ const VCLive = ({ showSide, showSideView }) => {
                 <div className="VC_live_content">
                     <div className={`VC_Live_video${showGallery?"":"_full"}`} id={!isScreenSharingActive&&"VC_Live_video"}>
                         <div className="full_video_toggler"
-                        // onClick={() => setShowGallery(!showGallery)}
+                        id="full_video_toggler"
+                        onClick={() => setShowGallery(!showGallery)}
                         >
                             {SVGs.maximizer}
                         </div>
+                        {isScreenSharingActive&&isRoomHost? <Video socketId={socketId} stream={screenSharingStream}/>:null}
                         {/* <video muted autoPlay controls>
                             <source src={video} type="video/mp4"></source>
                         </video> */}
                         {/* <div className="full_video_absolute_base">
                             <div className="full_video_bearer_name">Paul</div>
                         </div> */}
-                        {isScreenSharingActive&& <Video socketId={socketId} stream={screenSharingStream}/>}
                     </div>
-                    {showGallery && <div className="VC_live_content_base">
+                   <div className="VC_live_content_base" style={{height:!showGallery?"0px":"150px"}}>
                         <div className="VC_LCB_overflow"
+                        id="VC_LCB_overflow"
                         style={{width: `calc(${notHostParticipants.length} * 300px)`}} >
                             {/* {notHostParticipants.map((val, idx) => ( */}
-                                <div className="VC_LCB_video" id="VC_LCB_video">
+                                {/* <div className="VC_LCB_video" id="VC_LCB_video"> */}
                                     {/* <div className="VC_vid"></div> */}
                                     {/* <video muted autoPlay controls>
                                         <source src={video} type="video/mp4"></source>
@@ -104,10 +132,10 @@ const VCLive = ({ showSide, showSideView }) => {
                                             }
                                         </div>
                                     </div> */}
-                                </div>
+                                {/* </div> */}
                             {/* ))} */}
                         </div>
-                    </div>}
+                    </div>
                 </div>
                 <div className="VC_live_bottom">
                     <div className="VC_live_bottom_div">

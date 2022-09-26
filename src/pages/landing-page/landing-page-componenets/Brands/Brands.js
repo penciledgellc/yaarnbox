@@ -66,7 +66,7 @@ const Brands = () => {
         <div className="LP_Brands">
             <div className="LP_Brands_content">
                 <span className="LP_small_thick" style={{color:"black", textAlign: "center"}}>
-                    Over 1k+ data research projects done by global brands
+                    Over 1k+ market research projects done by global brands
                 </span>
                 <div className="Brands_lists_div">
                     <div className="Brands_arrow left"

@@ -99,13 +99,32 @@ export const checkRoom = async (projectId,token) => await http.get(`/users/clien
 
 export const getParticipantsUsers = async (token) => await http.get("/users/clients/participant-users",headers(token))
 
-export const editUserImage = async (token,accountType,data) => await http.put(`/users/${accountType==="client"?"clients":"participants"}/edit-image`,data,headers(token,token))
+export const editUserImage = async (token,accountType,data) => await http.put(`/users/${accountType==="client"?"clients":"participants"}/edit-image`,data,headers(token,true))
 
 export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType==="client"?"clients":"participants"}/edit-profile`,data,headers(token))
+
+export const editUserPassword = async (token,data,accountType) => await http.put(`/users/update-password/${accountType}`,data,headers(token))
+
 export const participantJoinProject = async (token, projectId) => await http.post(`/users/participants/add-project/${projectId}`, {}, headers(token));
 
 export const getRoomDetails = async (token,roomId) => await http.get(`/users/participants/get-room-details/${roomId}`,headers(token))
 
+export const getGroupMessages = async (token,projectId) => await http.get(`/users/clients/group-messages/${projectId}`,headers(token))
+
+export const generateAnalyticalData = async (dataType,file) => await http.post(`https://sea-turtle-app-taaki.ondigitalocean.app/analytics/generate-${dataType}`,file,headers(null,true))
+
+
+export const submitPoll = async(token, accountType, pollId, data) => await http.post(`/users/${accountType}/projects/submit-poll/${pollId}`, data, headers(token))
+
+export const submitTrivia = async(token, accountType, triviaId, data) => await http.post(`/users/${accountType}/projects/submit-trivia/${triviaId}`, data, headers(token))
+
+export const submitQuestionnaire = async(token, accountType, questionnaireId, data) => await http.post(`/users/${accountType}/projects/submit-questionnaire/${questionnaireId}`, data, headers(token))
+
+export const submitSurvey = async(token, accountType, surveyId, data) => await http.post(`/users/${accountType}/projects/submit-survey/${surveyId}`, data, headers(token))
+
+export const getClientAnalytics = async(token, accountType, projectId) => await http.get(`/users/${accountType}/projects/${projectId}/get-analytics`, headers(token))
+
+//export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}

@@ -18,12 +18,12 @@ const BaseOne = () => {
                         <span className="LP_heading"
                         style={{marginTop: "20px"}}>
                             Earn income participating  
-                            in data research projects
+                            in market research projects
                         </span>
                         <span className="LP_small_thin"
                         style={{marginTop: "25px"}}>
                             Join research project  remotely on Yaarnbox Max and earn income 
-                            as a data research participant with points you can convert to cash.
+                            as a market research participant with points you can convert to cash.
                         </span>
                         <div className="LP_buttons" 
                         onClick={() => navigate("/signup")}

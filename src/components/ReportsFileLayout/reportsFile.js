@@ -21,6 +21,46 @@ const ReportsPresentation = ({ full }) => {
     const path = window.location.pathname;
     const [viewProgress, setViewProgress] = useState(!path.includes("research/reports") ? true : false);
     const navigate = useNavigate();
+    const location = useLocation();
+    const [ slideData, setSlideData ] = useState([]);
+
+    useEffect(() => {
+        if (!location.state || !location.state.data || !location.state.type) return
+        
+        console.log('passed data ->', location.state.data)
+        console.log('passed data type ->', location.state.type)
+        
+        let presentationSlideData = location.state.data.map(dataItem => {
+            if (dataItem.dataType === "Word Cloud") return [
+                {
+                    title: dataItem.dataType,
+                    imgStr: dataItem.imgStr,
+                    displayType: dataItem.dataType,
+                }
+            ]
+
+            if (dataItem.dataType === "Heat Map") return [
+                {
+                    title: dataItem.dataType,
+                    imgStr: dataItem.imgStr,
+                    displayType: dataItem.dataType,
+                }
+            ]
+            
+            return dataItem.data.map(item => {
+                return {
+                    title: item.datasets ? item.datasets[0].label: "",
+                    labels: item.labels,
+                    datasets: item.datasets ? item.datasets : [],
+                    total: item.datasets ? item.datasets[0].data.reduce((a, b) => a + b, 0) : 0,
+                    chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar",
+                }
+            })
+        })
+        
+        setSlideData(presentationSlideData);
+
+    }, [location])
 
     const chartForm = {
         Bar: (values) => <ReportBarChart data={values} percent={percent} />,
@@ -31,7 +71,7 @@ const ReportsPresentation = ({ full }) => {
     useEffect(() => {
         const handleLoad = async () => {
             let images = [];
-            for(var i=0;i<pages.length;i++) {
+            for(var i=0;i<slideData.length;i++) {
                 const ele = document.getElementById(`PAGE-${i+1}`);
                 const canvas = await html2canvas(ele, {logging: true, letterRendering: 1, useCORS: true, allowTaint: true});
                 const imgData = canvas.toDataURL('img/png', 1.0);
@@ -64,7 +104,7 @@ const ReportsPresentation = ({ full }) => {
             handleObserver();
             setLoading(false);
         }, 1000);
-    }, []);
+    }, [slideData]);
 
     const handlePageSelected = (index) => {
         const ele = document.getElementById(`pg-${index+1}`);
@@ -90,7 +130,7 @@ const ReportsPresentation = ({ full }) => {
         <div className={`rp__Container${full?"":"_full"}`}>
             <div className="rp__Wrapper">
                 <div className="rp__Top">
-                    <h1>My Reports</h1>
+                    <h1>My Report</h1>
                     <div className="rp__Top__Left">
                         <div className="publish__Button"
                         onClick={() => navigate("/client/dashboard/reports/share")}>
@@ -132,7 +172,7 @@ const ReportsPresentation = ({ full }) => {
                                 </svg>
                             </div>}
                             <ul className="rp__Pages">
-                                {pages.map((val, idx) => (
+                                {slideData.map((val, idx) => (
                                     <li className="rp__PageContainer"
                                     style={{width: getDimension(1185), height: "auto"}}
                                     key={`pg-${idx}`} id={`pg-${idx+1}`}>
@@ -144,7 +184,15 @@ const ReportsPresentation = ({ full }) => {
                                                 <div className="rp__PageChartCard"
                                                 style={{width: "45%", height: "90%"}}
                                                 key={`chartCard-${index+15}`}>
-                                                    {chartForm[chart.chartsType](chart)}
+                                                    {
+                                                        chart.displayType ? <>
+                                                            <div>
+                                                                <h3>{chart.displayType}</h3>
+                                                                <img src={"data:image/png;base64," + chart.imgStr} alt={chart.displayType} style={{ maxWidth: "100%" }} />
+                                                            </div>
+                                                        </> :
+                                                        chartForm[chart.chartsType](chart)
+                                                    }
                                                 </div>
                                             ))}
                                         </div>
@@ -227,7 +275,7 @@ const ReportsPresentation = ({ full }) => {
                 </div>
                 <Routes>
                     <Route path="download" 
-                    element={<ReportModal pagesSnaps={pagesSnaps} />} 
+                    element={<ReportModal pagesSnaps={pagesSnaps} title={location.state.reportTitle} />} 
                     />
                 </Routes>
             </div>

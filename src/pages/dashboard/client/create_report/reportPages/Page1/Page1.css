@@ -44,3 +44,58 @@
 .create_report_title input::placeholder {
     color: #AAAAAA;
 }
+.select__Project__For__Report__Container, .optional__Qual__Option__Container {
+    width: 97%;
+    position: relative;
+}
+.select__Project__For__Report__Container, .optional__Qual__Option__Container .optional__Qual__Option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.optional__Qual__Option__Container label {
+    cursor: pointer;
+}
+.optional__Qual__Option__Container input[type='file']{
+    display: none;
+}
+.select__Project__For__Report__Container select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url(../../../../../../assets/down-arrow.png);
+    background-repeat: no-repeat;
+    background-position: center right;
+    background-position-x: calc(100% - 1rem);
+    background-size: 1.2rem;
+    outline: none;
+    background-color: #F2F2F2;
+    border: none;
+    cursor: pointer;
+    padding: 1.5% 4%;
+    border-radius: 10px;
+    width: max-content;
+}
+.report_content .scratch___Options__Overlay .scratch__Options__Container {
+    position: relative;
+}
+.report_content .scratch___Options__Overlay .scratch__Options__Container .close__Icon {
+    position: absolute;
+    right: 6.5%;
+    top: 10%;
+    cursor: pointer;
+}
+.report_content .scratch___Options__Overlay .scratch__Options__Container ul a {
+    text-decoration: none;
+    width: 100%;
+    color: #000;
+}
+.report_content .scratch___Options__Overlay .scratch__Options__Container ul a li {
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+.report_content .scratch___Options__Overlay .scratch__Options__Container ul a li span {
+    margin: 0;
+    padding-left: 8%;
+}

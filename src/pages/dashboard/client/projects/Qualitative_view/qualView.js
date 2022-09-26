@@ -3,7 +3,7 @@ import "./qualView.css";
 import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { MeetingContext,meetActions } from "../../../../../context/MeetContext";
-import {checkRoom, getAllProjects} from "../../../../../services/userService"
+import {checkRoom, generateAnalyticalData, getAllProjects, getGroupMessages} from "../../../../../services/userService"
 import { UserContext, yaarnBoxMaxToken } from "../../../../../context/UserContext";
 import { useDispatch } from "react-redux";
 import { setIsRoomHost } from "../../../../../store/meeting";
@@ -17,7 +17,8 @@ const QualView = () => {
     const [currentData, setCurrentData] = useState({});
     const { projects, setProjects } = useProjectsContext();
     const [ dataLoading, setDataLoading ] = useState(false);
-    
+    const {pathname} = useLocation()
+
     useEffect(() => {
         if (projects.length > 1) return
         
@@ -71,9 +72,10 @@ const dispatch = useDispatch()
     // }) 
     dispatch(setIsRoomHost(true))
 
-return navigate("/client/dashboard/projects/meeting",{state:{
+return navigate("/meeting",{state:{ 
     projectId:currentData._id,
     title:currentData.title,
+    redirectUrl:`${pathname}?id=${currentData._id}`
 }})
     }
 
@@ -83,6 +85,88 @@ return navigate("/client/dashboard/projects/meeting",{state:{
     //         payload:true
     //     }) 
     // }
+
+    console.log(pathname)
+
+const [dataType,setDataType] =useState("wordcloud");
+const [groupMessages,setGroupMessages]=useState([])
+const [imgCloudData,setImgCloudData] =useState('')
+const [imgHeatData,setImgHeatData] =useState('')
+const [showCloud,setShowCloud] =useState(false)
+const [showHeat,setShowHeat] =useState(false)
+// const [showCloudImage,setShowCloudImage]=useState('')
+// const [showheatImage,setShowheatImage]=useState('')
+
+useEffect(()=>{
+    if(userTokenDetails?.token&&currentData._id){
+getGroupMessages(userTokenDetails?.token,currentData._id).then(res=>{
+    console.log(res)
+    setGroupMessages(res.data)
+}).catch(err=>{
+    console.log(err)
+})
+}
+
+},[dataType,currentData?._id])
+
+
+
+function generateTextFile(){
+    let copiedData=[]
+    groupMessages.map(message=>{
+        copiedData.push(`name:${message.name}\ncontent:${message.content}\n\n`)
+    })
+    var data = new Blob([copiedData.join('')],{type:"text/plain;charset=utf-8"});
+const file = new File([data], 'data.txt', {
+type: data.type,
+});
+return file
+}
+
+useEffect(()=>{
+if(groupMessages.length>0){
+    const formData = new FormData()
+    const file = generateTextFile()
+    formData.append("file",file)
+    generateAnalyticalData("wordcloud",formData).then(res=>{
+        console.log(res)
+        setImgCloudData(res.data.image)
+    }).catch(err=>{
+        console.log(err)
+    })
+
+    generateAnalyticalData("heatmap",formData).then(res=>{
+        console.log(res)
+        setImgHeatData(res.data.image)
+    }).catch(err=>{
+        console.log(err)
+    })
+}
+},[groupMessages.length])
+
+
+const handleShowCloud = async() => {
+ 
+    if(showHeat){
+        setShowHeat(false)
+        if(imgCloudData.length>0){
+        setShowCloud(!showCloud)}
+        }else{
+            if(imgCloudData.length>0){
+            setShowCloud(!showCloud)}
+        }
+}
+
+const handleShowHeat = async() => {
+    if(showCloud){
+        setShowCloud(false)
+        if(imgHeatData.length>0){
+        setShowHeat(!showHeat)}
+        }else{
+            if(imgHeatData.length>0){
+        setShowHeat(!showHeat)}
+        }
+}
 
     return (
         <div className="qualview">
@@ -99,7 +183,7 @@ return navigate("/client/dashboard/projects/meeting",{state:{
                         <div className="qualviewes_content">
                             <div className="qualview_field">
                                 <span className="qualviewes_top">
-                                    <span className="qualview_big">Research Goal</span>
+                                    <span className="qualview_big">Research Objective</span>
                                     <span>
                                         <svg width="25" height="25" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M14.5 0C6.49263 0 0 6.49263 0 14.5C0 22.5074 6.49263 29 14.5 29C22.5074 29 29 22.5074 29 14.5C29 6.49263 22.5074 0 14.5 0ZM14.5 26.5402C7.85201 26.5402 2.45982 21.148 2.45982 14.5C2.45982 7.85201 7.85201 2.45982 14.5 2.45982C21.148 2.45982 26.5402 7.85201 26.5402 14.5C26.5402 21.148 21.148 26.5402 14.5 26.5402Z" fill="#b9b9b9"/>
@@ -123,7 +207,11 @@ return navigate("/client/dashboard/projects/meeting",{state:{
                                 <div className="Live_sessions" style={{marginTop: "20px"}}>
                                     <span className="qualview_big">Live Sessions</span>
                                     <div className="LS_div">
-                                        <div className="LS_div_top">
+{imgCloudData.length>0&&showCloud?<img src={`data:image/png;base64,${imgCloudData}`}
+ style={{width:"100%",height:"100%"}} id="analytical-image-cloud"/>:null}
+ {imgHeatData.length>0&&showHeat?<img src={`data:image/png;base64,${imgHeatData}`}
+ style={{width:"100%",height:"100%"}} id="analytical-image-image"/>:null}
+                                     {!showCloud&&!showHeat&&<div className="LS_div_top">
                                             <div className="session_div">
                                               {!room._id&&<span className="qualview_big">
                                                     No active session
@@ -137,18 +225,24 @@ return navigate("/client/dashboard/projects/meeting",{state:{
                                                  }
                                                  
                                             </div>
-                                        </div>
+                                        </div>}
+
                                         <div className="LS_div_base">
                                             <div className="LS_div_base_left">
                                                 <span className="qualview_mid"
-                                                style={{padding: "0px 10px 0px 0px"}}>
+                                                style={{padding: "0px 10px 0px 0px",color:showCloud&&"#0076F7"}} 
+                                                onClick={()=>handleShowCloud()}
+                                                >
                                                     Word Cloud</span>
-                                                <span className="qualview_mid">Heat map</span>
+                                                <span className="qualview_mid"
+                                                 onClick={()=> handleShowHeat()}
+                                                 style={{color:showHeat&&"#0076F7"}}
+                                                 >Heat map</span>
                                             </div>
                                             <div className="LS_div_base_right">
                                                 {/* <span className="qualview_mid">Word Cloud</span> */}
                                                 <span className="qualview_mid"
-                                                style={{padding: "0px"}}>Analyse</span>
+                                                style={{padding: "0px"}} >Analyse</span>
                                             </div>
                                         </div>
                                     </div>

@@ -5,13 +5,12 @@ import { Link } from "react-router-dom";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
 
 
-const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
+const ViewTrivias = ({ data, dataLoading, projectId }) => {
     return <>
         <div className="view_Quan__Data_Item">
             <span className="page__Title">
                 Trivias
                 {
-                    !participantView &&
                     <Link 
                         to={`/client/dashboard/projects/create/scratchTriviaForm?projectId=${projectId}&projectType=trivia`}
                         className="create__New__Quan__Link"
@@ -28,7 +27,7 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
                 data.length === 0 ? <>
                     <div className="view__Item__Container empty__Item">
                         <img src={manAndWomanSvg} alt="no research illustration" />
-                        <span className="title__Item">{ participantView ? 'No trivias yet. Check back later' : 'Trivias you create will appear here' }</span>  
+                        <span className="title__Item">{ 'Trivias you create will appear here' }</span>  
                     </div> 
                 </> :
 
@@ -64,7 +63,6 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
                                     }
                                 </div>
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Trivia</button> }
                         </div>
                     </>
                 }))

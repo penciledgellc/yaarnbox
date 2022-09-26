@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import "./createReport.css";
-import "../projects.css";
+import "../../projects/projects.css";
 import Breadcrumb from "../../../../components/Breadcrumb/Breadcrumb";
 import { Routes, Route, Link, useNavigate } from "react-router-dom";
 import Button from "../../../../components/Button/Button";
@@ -9,6 +9,11 @@ import CreateReport1 from "./reportPages/Page1/Page1";
 import CreateReport2 from "./reportPages/Page2/Page2";
 import CreateReport3 from "./reportPages/Page3/Page3";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
+import { toast } from "react-toastify";
+import { generateAnalyticalData, getClientAnalytics, getGroupMessages } from "../../../../services/userService";
+import { yaarnBoxMaxToken } from "../../../../context/UserContext";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
+import CreateQualitativeReportPage2 from "./reportPages/QualitativePage2/QualitativePage2";
 
 
 const CreateReport = ({ full }) => {
@@ -19,7 +24,7 @@ const CreateReport = ({ full }) => {
     //this is one you can send to backend after last route
     //last route being invite page
     const [createData, setCreateData] = useState({});
-    const [nextRoute, setNextRoute] = useState("/dashboard/reports/presentation");
+    const [nextRoute, setNextRoute] = useState("/client/dashboard/reports/presentation");
     const updateCreateData = (name, value) => {
         setCreateData({
             ...createData,
@@ -27,6 +32,9 @@ const CreateReport = ({ full }) => {
         })
     }
     const [viewProgress, setViewProgress] = useState(true);
+    const [ analyticsData, setAnalyticsData ] = useState(null);
+    const [ dataLoading, setDataLoading ] = useState(false);
+
     const toggleProgressView = () => {
         setViewProgress(!viewProgress);
     }
@@ -35,29 +43,144 @@ const CreateReport = ({ full }) => {
     }
 
     const getBackwardLink = () => {
-        if(path.includes("presentation")) return "/dashboard/reports/";
-        else if(path.includes("success")) return "/dashboard/reports/share";
-        else if(path.includes("share")) return "/dashboard/reports/presentation";
-        else return "/dashboard/reports/";
+        if(path.includes("presentation")) return "/client/dashboard/reports/";
+        else if(path.includes("success")) return "/client/dashboard/reports/share";
+        else if(path.includes("share")) return "/client/dashboard/reports/presentation";
+        else return "/client/dashboard/reports/";
     }
     const handleBack = () => {
         const backPath = getBackwardLink();
         navigate(backPath);
     }
-    const handleButtonClick = () => {
+    const handleButtonClick = async () => {
         // const forwardPath = getForwardLink();
         const forwardPath = nextRoute;
-        navigate(forwardPath);
+
+        if (dataLoading) return;
+
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+
+        if (!token) return
+
+        switch (forwardPath) {
+            case "/client/dashboard/reports/presentation":
+                if (!createData.title) return toast.info("Please enter a title for your report");
+                if (!createData.projectSelected) return toast.info("Please select a research project");
+                
+                setDataLoading(true);
+
+                getClientAnalytics(token, "clients", createData.projectSelected._id).then(res => {
+                    setAnalyticsData(res.data);
+                    setDataLoading(false);
+                    navigate(forwardPath);
+                }).catch(err => {
+                    console.log(err)
+                    setDataLoading(false);
+                    toast.error(err.response.data ? err.response.data : err.message);
+                })
+
+                break;
+            case "/client/dashboard/reports/qual-presentation":
+                if (!createData.title) return toast.info("Please enter a title for your report");
+                if ((!createData.projectSelected) && (!createData.uploadedFileData)) return toast.info("Please select a research project or upload a file");
+                
+                setDataLoading(true);
+
+                if (createData.projectSelected)  {
+                    
+                    let messages;
+
+                    try {
+
+                        messages = await (await getGroupMessages(token, createData.projectSelected._id)).data;
+
+                    } catch (error) {
+                        console.log(error);
+                        toast.info("There are no sessions yet for this project.");
+                        return setDataLoading(false);
+                    }
+
+                    try {
+                        
+                        if (messages.length < 1) {
+                            toast.info("There are no messages available in this project to analyze.");
+                            return setDataLoading(false);
+                        }
+                        
+                        let messageContents = messages.map(messageItem => messageItem.content).flat().join("\n");
+                        
+                        let newFormData = new FormData();
+                        let testFileBlob = new Blob([messageContents], { type: "text/plain:charset=utf-8" });
+                        
+                        const dataFile = new File([testFileBlob], 'data.txt', { type: testFileBlob.type });
+                        
+                        newFormData.append("file", dataFile);
+
+                        const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.image;
+                        const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
+
+                        updateCreateData("generatedData", {
+                            wordcloud: wordcloudImg,
+                            heatmap: heatmapImg,
+                        });
+
+                        setDataLoading(false);
+                        navigate(forwardPath);
+
+                    } catch (error) {
+                        console.log(error);
+                        toast.error("Sorry, an error occured while trying to generate your report.");
+                        return setDataLoading(false);
+                    }
+                    
+                }
+
+                if (createData.uploadedFileData) {
+
+                    try {
+
+                        const wordcloudImg = await (await generateAnalyticalData("wordcloud", createData.uploadedFileData)).data.image;
+                        const heatmapImg = await (await generateAnalyticalData("heatmap", createData.uploadedFileData)).data.image;
+
+                        updateCreateData("generatedData", {
+                            wordcloud: wordcloudImg,
+                            heatmap: heatmapImg,
+                        });
+
+                        setDataLoading(false);
+                        navigate(forwardPath);
+
+                    } catch (error) {
+                        console.log(error);
+                        toast.error("Sorry, an error occured while trying to generate your report.");
+                        setDataLoading(false);
+                    }
+                }
+                
+                break;
+            case "/client/dashboard/preview-report":
+                if (!createData.presentationData) return toast.info("You haven't selected any chart yet")
+                
+                navigate(forwardPath, {
+                    state: {data: createData.presentationData, type: "PPTX"}
+                });
+                
+                break
+            default:
+                console.log("not done yet");
+                navigate(forwardPath);
+                break;
+        }
     }
     
        
     return (
         <ClientDashboardLayout>
         <div className={`createReport${full?"":"_full"}`}>
-            <div className={`createReport_container ${viewProgress?"":"block"}`}>
-            <div className={`createReport_wrapper${viewProgress?"":"_full"}`}>
+            <div className={`createReport_container block`}>
+            <div className={`createReport_wrapper_full`}>
                 <div className="createReport_content">
-                    <Breadcrumb clicked={"new"} />
+                    <Breadcrumb title={"Reports"} clicked={"new"} />
                     <h1 className="big_h1">Create new report</h1>
                     <span className="big_span">
                         Transform your data into powerful presentation
@@ -68,8 +191,10 @@ const CreateReport = ({ full }) => {
                                 path="/" 
                                 element={
                                     <CreateReport1
+                                    createData={createData}
                                     updateCreateData={updateCreateData}
                                     updateNextRoute={updateNextRoute} 
+                                    setCreateData={setCreateData}
                                     />
                                 } 
                             />
@@ -77,15 +202,29 @@ const CreateReport = ({ full }) => {
                                 path="/presentation" 
                                 element={
                                     <CreateReport2
+                                    title={createData.title}
+                                    chartData={analyticsData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
                                     />
                                 } 
                             />
+                            <Route
+                                path="/qual-presentation"
+                                element={
+                                    <CreateQualitativeReportPage2
+                                        title={createData.title}
+                                        reportData={createData.generatedData}
+                                        updateCreateData={updateCreateData}
+                                        updateNextRoute={updateNextRoute}
+                                    />
+                                }
+                            />
                             <Route 
                                 path="/share" 
                                 element={
                                     <CreateReport3
+                                    title={createData.title}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
                                     />
@@ -118,7 +257,7 @@ const CreateReport = ({ full }) => {
                                     </div>
                                     <div className="createReport_base_button">
                                         <Button 
-                                        text={path.includes("presentatition")?"Share": "Start Presentation"} 
+                                        text={dataLoading ? <LoadingSpinner /> : path.includes("presentatition")?"Share": "Start Presentation"} 
                                         handleButtonClick={handleButtonClick}
                                         />
                                     </div>
@@ -127,8 +266,8 @@ const CreateReport = ({ full }) => {
                     </div>
                 </div>
             </div>
-            <div 
-            className={viewProgress ? "PSD_toggler_full" : "PSD_toggler"}
+            {/* <div  */}
+            {/* className={viewProgress ? "PSD_toggler_full" : "PSD_toggler"}
             onClick={() => setViewProgress(!viewProgress)}>
                 <svg width="25" height="20" viewBox="0 0 25 20" fill="none" 
                 xmlns="http://www.w3.org/2000/svg">
@@ -136,9 +275,9 @@ const CreateReport = ({ full }) => {
                     <rect y="8" width="20" height="2" fill="white"/>
                     <rect y="16" width="20" height="2" fill="white"/>
                 </svg>
-            </div>
+            </div> */}
             {/* {viewProgress && */}
-                <ReportsProgressSidebar viewProgress={viewProgress} />
+                {/* <ReportsProgressSidebar viewProgress={viewProgress} /> */}
             {/* } */}
             </div>
         </div>

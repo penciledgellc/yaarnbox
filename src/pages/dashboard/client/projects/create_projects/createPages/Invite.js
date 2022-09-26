@@ -146,7 +146,7 @@ if(selectedUsers.length==0 && inviteMethod.csv){
                 console.log(res.data)
                 toast.success(res.data)
                 handleButtonClick()
-                setLoading(false)
+                setLoading(false) 
             }).catch(err=>{
                 toast.error(err.response.data)
                 setLoading(false)
@@ -229,7 +229,10 @@ switch (value) {
 
 const ageBracket = ["36 and Above","25-30","31-35","19-24","Below 18"]
 const gender = ["Male","Female"]
-const industry = ["Industrial and Consumer Goods", "Technology, Media, and Telecommunication", "Healthcare & Pharmaceuticals", "Power & Utilities", "Financial Services", "Agriculture", "Oil & Gas"]
+const industry = ["Industrial and Consumer Goods",
+ "Technology, Media, and Telecommunication",
+  "Healthcare & Pharmaceuticals", "Power & Utilities", 
+"Financial Services", "Agriculture", "Oil & Gas"]
 const [filter,setFilter] =useState("")
 
     function handleAgeChange({target:{value}}){
@@ -407,10 +410,10 @@ return toast.info("No user found!")
                         {filteredUsers.map((val, idx) => (
                             <div className="invite_dropdown" key={idx}>
                                 <div className="invite_dropdown_img">
-                                    {val.user.name[0]+val.user.name[1]}
+                                    {val?.user?.name[0]+val?.user?.name[1]}
                                 </div>
                                 <div className="invite_dropdown_txt" onClick={() => selectInviteDropdowns({email:val.user.email,name:val.user.name})}>
-                                    <span>{val.user.email}</span>
+                                    <span>{val?.user?.email}</span>
                                     <span>+</span>
                                 </div>
                             </div>

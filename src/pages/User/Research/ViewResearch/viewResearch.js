@@ -48,13 +48,13 @@ const ResearchView = () => {
     const projectsdropdowns = ["All", "Ongoing", "Completed"];
     const handleFilter = (value) => {
         if(value == "All") {
-            setCurrentData(projects);
+            setCurrentData(breakDown(projects));
         }
         else {
             const update = projects.filter(val => val.type == value);
             let updateData = [];
             for(var i=0;i<update.length;i+=6) updateData.push(update.slice(i, i+6));
-            setCurrentData(updateData);
+            setCurrentData(breakDown(updateData));
         }
     }
     const settings = {
@@ -149,7 +149,7 @@ const ResearchView = () => {
                                                             data={val} 
                                                             type={"user"}
                                                             link={`/user-dashboard/research/${val.researchType==="quantitative"?
-                                                            `participate/?id=${val._id}&projectId=${val.project}`:
+                                                            `quantitative/?id=${val._id}&projectId=${val.project}`:
                                                             `join-meeting?meetId=${val.room}`}`}
                                                         />
                                                     </li>

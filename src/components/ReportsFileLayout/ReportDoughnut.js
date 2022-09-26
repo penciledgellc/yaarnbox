@@ -3,7 +3,7 @@ import { Doughnut } from "react-chartjs-2";
 ChartJS.register(...registerables);
 
 const ReportDoughnutChart = ({ data, percent }) => {
-
+    console.log(data)
     const colors = [
         "#F39D00", "#E8DE00", "#1A70FF", "rgba(0, 96, 255, 0.5)",
         "rgba(255, 99, 132, 0.2)", "rgba(75, 192, 192, 0.2)", 
@@ -14,9 +14,9 @@ const ReportDoughnutChart = ({ data, percent }) => {
         labels: data.labels,
         datasets: [
             {
-                label: data.label,
-                data: data.data,
-                backgroundColor: colors.slice(0, data.data.length)
+                label: data.label ? data.label : data.datasets[0].label,
+                data: data.data ? data.data : data.datasets[0].data,
+                backgroundColor: colors.slice(0, data.data ? data.data.length : data.datasets[0].data.length)
             }
         ]
     };

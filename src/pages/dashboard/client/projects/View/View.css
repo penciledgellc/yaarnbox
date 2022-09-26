@@ -164,6 +164,15 @@
 .Data_insight_span-1true, .Data_insight_spantrue {
     color: blue !important;
 }
+.data__Insight__Title__Item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.data__Insight__Title__Item span {
+    font-size: 19px;
+    color: #b9b9b9;
+}
 @media screen and (max-width: 770px) {
     .Display_chart {
         display: flex;
