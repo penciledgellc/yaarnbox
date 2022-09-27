@@ -14,12 +14,9 @@
     "chart.js": "^3.9.1",
     "draft-js": "^0.11.7",
     "draftjs-to-html": "^0.9.1",
-<<<<<<< HEAD
     "file-saver": "^2.0.5",
-=======
     "html2canvas": "^1.4.1",
     "jspdf": "^2.5.1",
->>>>>>> 4cc05acd9ad0f5f24c79a1b7bcaeeea2243f3d31
     "jquery": "^3.6.1",
     "jwt-decode": "^3.1.2",
     "lottie-react": "^2.3.1",
