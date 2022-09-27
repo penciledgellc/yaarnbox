@@ -9,9 +9,29 @@ import { UserContext } from "../../../../../../context/UserContext";
 import { useSelector } from "react-redux";
 import { useMemo } from "react";
 import Modal from 'react-modal';
-import { data } from "jquery";
 import { toast } from "react-toastify";
 import { saveAs } from "file-saver";
+
+export const customStyles = {
+    content: {
+      top: '50%',
+      left: '50%',
+      right: 'auto',
+      bottom: 'auto',
+      marginRight: '-50%',
+      minWidth:"50%",
+      height:"70%",
+      transform: 'translate(-50%, -50%)',
+      borderRadius: "10px",
+      padding:"40px"
+    },
+    
+    overlay: {
+      background: "rgba(0, 0, 0, 0.4)",
+      position: "fixed",
+      zIndex: "1000000"
+  },
+  };
 
 const getDirectChatHistory = (directChatHistory, userSocketId = null) => {
     console.log(directChatHistory);
@@ -43,26 +63,7 @@ const [fileUploaded,setFileUploaded]=useState(false)
 // }]
 
 
-const customStyles = {
-    content: {
-      top: '50%',
-      left: '50%',
-      right: 'auto',
-      bottom: 'auto',
-      marginRight: '-50%',
-      minWidth:"50%",
-      height:"70%",
-      transform: 'translate(-50%, -50%)',
-      borderRadius: "10px",
-      padding:"40px"
-    },
-    
-    overlay: {
-      background: "rgba(0, 0, 0, 0.4)",
-      position: "fixed",
-      zIndex: "1000000"
-  },
-  };
+
 // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 Modal.setAppElement('#root');
 
@@ -125,7 +126,7 @@ async function sendMessage(msg){
                 senderName:user.user.name
             })
             setUploadMessage("")
-
+            closeModal()
         }catch(ex){
 console.log(ex)
 toast.error("Something went wrong!")
