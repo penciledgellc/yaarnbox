@@ -7,8 +7,8 @@ const { generateAuthToken, isMongooseIdValid, uploadFile, deleteUploadedFile,
     deleteFile } = require("../utils/user")
 const _ = require("lodash")
 const { Project, validateProject } = require("../models/project");
-const { Survey, validateSurvey } = require("../models/survey");
 const { Poll, validatePoll } = require("../models/poll");
+const { Survey, validateSurvey } = require("../models/survey");
 // const { Question, validateQuestion } = require("../models/question");
 const { Trivia, validateTrivia } = require("../models/trivia");
 const { default: mongoose } = require("mongoose");
@@ -29,6 +29,8 @@ const GroupMessages = require("../models/groupMessage");
 const fs = require('fs');
 
 const { ParticipantProjects } = require("../models/participantProjects");
+const { ParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
+const { quantitativeResearchTypes } = require("../utils/quantitativeData");
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
@@ -315,6 +317,8 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
         
         if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
 
+        if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
+
         if (question.hasChildQuestion) {
             const newChildQuestion = new SurveyQuestion({
                 surveyId: survey._id,
@@ -477,6 +481,8 @@ router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) =>
         });
         
         if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+
+        if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
 
         if (question.hasChildQuestion) {
             const newChildQuestion = new QuestionnaireQuestion({
@@ -718,29 +724,218 @@ else{
 
 }})
 
+router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) => {
+
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    
+    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    if(!existingProject) return res.status(404).send("Project not found");
+
+    // getting all polls
+    const polls = await Poll.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-poll-choices",
+                localField: "_id",
+                foreignField: "poll_id",
+                as: "polls",
+            }
+        },
+    ]);
+
+    // getting all trivia
+    const trivias = await Trivia.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-trivia-questions",
+                localField: "_id",
+                foreignField: "trivia_id",
+                as: "trivias",
+            }
+        },
+    ]);
+
+    // getting all surveys
+    const surveys = await Survey.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questions",
+                localField: "_id",
+                foreignField: "surveyId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    // getting all questionnaires
+    const questionnaires = await Questionnaire.aggregate([
+        { 
+            $match: { project: existingProject._id }
+        }, 
+        { 
+            $lookup: {
+                from: "survey-questionnaire-questions",
+                localField: "_id",
+                foreignField: "questionnaireId",
+                as: "questions",
+            }
+        },
+    ]);
+
+    function getPollData (data) {
+        let res = []
+        data.map(poll =>  {
+            title = poll.title
+            labels = poll.polls.map(singlePoll => singlePoll.pollChoice.pollOption)
+            data = poll.polls.map(singlePoll => singlePoll.pollChoice.countFor)
+            total = data.reduce((prev, next) => prev + next, 0)
+            
+            let outputData = {
+                title,
+                labels,
+                data,
+                total
+            }
+            res.push(outputData)
+            return outputData
+        })
+        return res
+    }
+
+    function getTriviaData (data) {
+        let res = []
+        data.map(async (trivia) =>  {
+            title = trivia.title
+            label = "Score Summary"
+            labels = trivia.trivias.map(singleTrivia => {
+                let scores = []
+                let score = 0
+                singleTrivia.questions.options.map(() => {
+                    scores.push(score)
+                    score += 1
+                })
+                scores.push(singleTrivia.questions.options.length)
+                return scores
+            })
+
+            data = await Promise.all(trivia.trivias.map(async (singleTrivia) => {
+                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: singleTrivia.trivia_id }).lean()
+                let scoreCount = new Array(labels[0].length).fill(0)
+                participantAnswers.map(answer => {
+                    scoreCount[answer.score] += 1
+                })
+                console.log('data', scoreCount);
+                return scoreCount
+            }))
+            console.log('labels', labels);
+            let outputData = {
+                title,
+                label,
+                labels: labels.flat(),
+                data: data.flat(),
+            }
+            res.push(outputData)
+            return outputData
+        })
+        return res
+    }
+
+    async function getSurveyOrQuestionnaireDataForCharts (data, typeOfQuantitativeResearch) {
+        let result = await Promise.all(data.map(async (dataItem) => {
+            if (!dataItem.questions) return
+
+            let outputData = await Promise.all(dataItem.questions.map(async(question) => {
+                if (question.type === 'singleOpen' || question.type === 'multipleOpen') return
+        
+                const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: dataItem._id, typeOfQuantitativeResearch: typeOfQuantitativeResearch, questions: question._id.toString() }).lean()
+                
+                // console.log("question ->", question._id.toString())
+                // console.log("answers-> ", participantAnswers)
+
+                let outputDataObj = {
+                    answers: [],
+                    labels: [],
+                    datasets: [],
+                }
+
+                participantAnswers.forEach(answer => {
+                    let questionIndex = answer.questions.findIndex(foundQuestion => foundQuestion === question._id.toString());
+                    let answerr = answer.answers[questionIndex];
+                    outputDataObj.answers.push(answerr)
+                })
+                
+                let totalCountOfAnswers = outputDataObj.answers.reduce((allAnswers, label) => {
+                    const currCount = allAnswers[label] ?? 0;
+                    return {
+                        ...allAnswers,
+                        [label]: currCount + 1,
+                    };
+                }, {});
+
+                let datasetObj = {
+                    label: question.text,
+                    data: Object.values(totalCountOfAnswers),              
+                }
+                
+                outputDataObj.labels = Object.keys(totalCountOfAnswers);
+                outputDataObj.datasets = [datasetObj];
+
+                delete outputDataObj.answers;
+
+                // console.log('answer count -> ', totalCountOfAnswers)
+                // console.log('dataset obj -> ', datasetObj)
+                // console.log("data obj -> ", outputDataObj)
+                
+                return outputDataObj
+            }))
+            
+            return { title: dataItem.title, chartData: outputData.filter(res => res) }
+        }))
+        return result
+    }
+
+    const pollData = getPollData(polls)
+    const triviaData = getTriviaData(trivias)
+    const surveyData = await getSurveyOrQuestionnaireDataForCharts(surveys, quantitativeResearchTypes.survey);
+    const questionnaireData = await getSurveyOrQuestionnaireDataForCharts(questionnaires, quantitativeResearchTypes.questionnaire);
+    // console.log("poll data", pollData);
+    // console.log("survey chart info->", surveyData)
+    // console.log("questionnaire chart info", questionnaireData)
+    
+    return res.status(200).send({
+        surveyData,
+        questionnaireData,
+        pollData,
+        triviaData
+    });
+
+})
 
 router.get("/group-messages/:id", validateObjectId, async(req,res)=>{
 const project = await Project.findById(req.params.id);
 if(!project) return res.status(404).send("Project not found!")
 const room = await Room.findOne({project:project._id})
-if(!room) return res.status(404).send("Project not found!")
+if(!room) return res.status(404).send("Room not found!")
 const groupMessages = await GroupMessages.find({room:room._id})
 
 if(groupMessages.length>0){
 return res.status(200).send(groupMessages)
 }else {
     console.log("No group message")
-    return ;
+    return res.status(200).send(groupMessages);
 };
 
 }) 
 
-
-router.get("/projects/get-analytics", clientAuth, async (req, res) => {
-    return res.status(200).send("in development")
-})
     module.exports = router;
-
-
 
 
