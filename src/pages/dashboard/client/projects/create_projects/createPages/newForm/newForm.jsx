@@ -45,6 +45,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         { class: "range", text: "Rating" },
         { class: "radio", text: "Single Choice" },
         { class: "checkbox", text: "Multiple Choice" },
+        { class: "file", text: "File Upload"},
         // { class: "email", text: "Email"},
         // { class: "number", text: "Number" },
         // { class: "password", text: "Password" },

@@ -17,7 +17,7 @@ const Footer = () => {
                             <img src={logo} />
                         </div>
                         <span className="LP_small_thin">
-                            Yaarnbox Max is a data research platform with 
+                            Yaarnbox Max is a market research platform with 
                             automations, data mining tools, chats, analytics, reporting and more 
                         </span>
                         <div className="mobile_apps">

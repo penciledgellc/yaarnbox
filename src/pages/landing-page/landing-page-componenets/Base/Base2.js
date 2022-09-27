@@ -12,7 +12,7 @@ const BaseTwo = () => {
                 <div className="Base_two_left">
                     <div className="LP_Base_txt">
                         <span className="LP_heading">
-                            Bring your data research to light with Yaarnbox Max
+                            Bring your market research to light with Yaarnbox Max
                         </span>
                         <span className="LP_small_thin"
                         style={{marginTop: "30px"}}>

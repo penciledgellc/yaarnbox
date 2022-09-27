@@ -3,12 +3,27 @@ import React from "react";
 import manAndWomanSvg from "../../../../../../assets/man_and_woman_.svg";
 import { Link } from "react-router-dom";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
+import { convertFileObjectToImageStr } from "../../../../../../utils/imageHelper";
 
 
-const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
+const ViewQuestionnaires = ({ data, dataLoading, projectId }) => {
 
     const handleChange = (e) => {
         if (e.target.type === "range") e.target.style.setProperty(`--value`, `${e.target.valueAsNumber}`);
+
+        if (e.target.type === "file") {
+            if (e.target.files && e.target.files[0]){
+                if (!["image/png", "image/jpeg", "image/jpg"].includes(e.target.files[0].type)) return;
+                
+                convertFileObjectToImageStr(e.target.files[0]).then(res => {
+                    const imgPreviewContainer = e.target.nextSibling;
+                    imgPreviewContainer.style.display = "block";
+                    imgPreviewContainer.lastChild.src = res;
+                }).catch(err => {
+                    console.log(err);
+                })
+            }
+        }
 
         if (e.target.dataset.isParent !== "true") return
         if (e.target.dataset.showChildIfAnswered !== "true") return
@@ -21,6 +36,11 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
         console.log("child ->", childQuestionElem)
 
         const insertChildAfterElem = () => {
+            if (e.target.type === "radio" || e.target.type === "checkbox") {
+                e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
+                childQuestionElem.style.display = "block";
+                return
+            }
             e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
             childQuestionElem.style.display = "block";
         }
@@ -55,7 +75,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             <span className="page__Title">
                 Questionnaires
                 {
-                    !participantView && <Link 
+                    <Link 
                         to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=questionnaire`}
                         className="create__New__Quan__Link"
                     >
@@ -72,7 +92,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                 data.length === 0 ? <>
                     <div className="view__Item__Container empty__Item">
                         <img src={manAndWomanSvg} alt="no research illustration" />
-                        <span className="title__Item">{ participantView ? 'No questionnaires yet. Check back later' : 'Questionnaires you create will appear here' }</span> 
+                        <span className="title__Item">{ 'Questionnaires you create will appear here' }</span> 
                     </div>    
                 </> :
 
@@ -214,6 +234,21 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         </div>
                                                         
                                                     </>:
+
+                                                    question.type === "upload" ? <>
+                                                    <div className="form-item">
+                                                        <label className="full__Width">
+                                                            <span className="mini__Title__Item">{question.text}</span>
+                                                            <input type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+
+                                                            <div className="form_img_container">
+                                                                <span className="mini__Title__Item">Your uploaded image:</span>
+                                                                <img src="" alt="question answer" />
+                                                            </div>
+                                                        </label> 
+                                                    </div>
+
+                                                    </>:
                                                     
                                                     <></>
                                                 }
@@ -222,7 +257,6 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                     }))
                                 }
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Survey</button> }
                         </div>
                     </>
                 }))

@@ -4,14 +4,14 @@ import colors from "./colors.js";
 ChartJS.register(...registerables);
 
 const DoughnutChart = ({ data }) => {
-
+    // console.log(data)
     const doughnutData = {
         labels: data.labels,
         datasets: [
             {
-                label: data.label,
-                data: data.data,
-                backgroundColor: colors.slice(0, data.data.length)
+                label: data.label ? data.label : data.datasets[0].label,
+                data: data.data ? data.data : data.datasets[0].data,
+                backgroundColor: colors.slice(0, data.data ? data.data.length : data.datasets[0].data.length)
             }
         ]
     };

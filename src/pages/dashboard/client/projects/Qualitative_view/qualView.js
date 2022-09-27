@@ -183,7 +183,7 @@ const handleShowHeat = async() => {
                         <div className="qualviewes_content">
                             <div className="qualview_field">
                                 <span className="qualviewes_top">
-                                    <span className="qualview_big">Research Goal</span>
+                                    <span className="qualview_big">Research Objective</span>
                                     <span>
                                         <svg width="25" height="25" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M14.5 0C6.49263 0 0 6.49263 0 14.5C0 22.5074 6.49263 29 14.5 29C22.5074 29 29 22.5074 29 14.5C29 6.49263 22.5074 0 14.5 0ZM14.5 26.5402C7.85201 26.5402 2.45982 21.148 2.45982 14.5C2.45982 7.85201 7.85201 2.45982 14.5 2.45982C21.148 2.45982 26.5402 7.85201 26.5402 14.5C26.5402 21.148 21.148 26.5402 14.5 26.5402Z" fill="#b9b9b9"/>

@@ -12,7 +12,7 @@ const DataResearch = () => {
     return (
         <div className="LP_DR" id="data-research">
             <div className="LP_DR_content">
-                <span className="LP_heading" style={{textAlign: "center"}}>Data research made easy</span>
+                <span className="LP_heading" style={{textAlign: "center"}}>Market research made easy</span>
                 <div className="LP_DR_lists">
                     <div className="LP_DR_img" id="LP_DR_2">
                         <img src={illustrate} />
