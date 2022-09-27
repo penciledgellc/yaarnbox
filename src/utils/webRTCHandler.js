@@ -6,6 +6,8 @@ import { meetActions,meet } from "../context/MeetContext";
 import store from "../store";
 import { setMessages,setParticipants } from "../store/meeting"
 import { checkUserRoom } from "../services/userService";
+import { toast } from "react-toastify";
+import {saveAs} from "file-saver";
 
 
 const defaultConstraints = {
@@ -42,6 +44,8 @@ console.log("control",store)
       console.log("successfuly received local stream");
       localStream = stream;
       showLocalVideoPreview(localStream);
+
+      const mediaRecorder = new MediaRecorder(stream);  
 
       // dispatch an action to hide overlay
     //   store.dispatch(setShowOverlay(false));
@@ -222,6 +226,47 @@ const showLocalVideoPreview = (stream) => {
 
 };
 
+let recorder =null;
+let strFile = null;
+let webcamblob =null;
+
+
+
+export const recordVideo = () => {
+if(!localStream) return;
+
+recorder = new MediaRecorder(localStream)
+let chunks =[];
+
+recorder.ondataavailable = e => {
+  console.log("record-available-->",e.data)
+  if (e.data.size > 0) {
+    chunks.push(e.data);
+  }
+}
+
+recorder.onstop = (e) => {
+  console.log("record-onstop-->",e)
+  // const blob = new Blob(chunks, {
+  //   type: 'video/webm'
+  // })
+
+  const blob = new Blob(chunks, { 'type' : 'audio/ogg; codecs=opus' });
+  chunks = [];
+  webcamblob = blob;
+  const blobUrl = URL.createObjectURL(blob);
+ 
+  strFile = blobUrl;
+  
+  saveAs(blobUrl,"audio.mp3")
+ }
+
+recorder.start(200);
+}
+
+export function stopRecording() {
+  recorder.stream.getTracks().forEach(track => track.stop());
+ }
 
 const addStream = async (stream,connUserSocketId,participant) => {
   console.log("stream-->",stream)
