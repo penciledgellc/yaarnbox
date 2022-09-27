@@ -2,7 +2,7 @@ import React from "react";
 import "./Breadcrumb.css";
 import { useNavigate } from "react-router-dom";
 
-const Breadcrumb = ({ clicked }) => {
+const Breadcrumb = ({ clicked, title }) => {
 
     const navigate = useNavigate();
     const handleBreadcrumbRoute = (val) => {
@@ -43,7 +43,7 @@ const Breadcrumb = ({ clicked }) => {
                     <span className="breadcrumb_txt" 
                     onClick={() => handleBreadcrumbRoute("projects")}
                     style={{color: clicked=="projects"?"#2F80ED":"#667085"}}>
-                        Projects
+                        {title ? title : "Projects"}
                     </span>
                     <span className="breadcrumb_txt" 
                     style={{color: clicked=="projects"?"#2F80ED":"#667085"}}>

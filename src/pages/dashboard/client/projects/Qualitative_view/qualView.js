@@ -9,7 +9,6 @@ import { useDispatch } from "react-redux";
 import { setIsRoomHost } from "../../../../../store/meeting";
 import { useProjectsContext } from "../../../../../context/ProjectsContext";
 import { toast } from "react-toastify";
-import { toggleFullScreen } from "../../../../../utils/webRTCHandler";
 
 
 const QualView = () => {
@@ -76,7 +75,7 @@ const dispatch = useDispatch()
 return navigate("/meeting",{state:{ 
     projectId:currentData._id,
     title:currentData.title,
-    redirectUrl:`${pathname}/?id=${currentData._id}`
+    redirectUrl:`${pathname}?id=${currentData._id}`
 }})
     }
 
@@ -112,67 +111,60 @@ getGroupMessages(userTokenDetails?.token,currentData._id).then(res=>{
 
 
 
-function analyticalHelper(){
-    if(groupMessages.length>0){
-        let copiedData=[]
-        groupMessages.map(message=>{
-            copiedData.push(`name:${message.name}\ncontent:${message.content}\n\n`)
-        })
-        var data = new Blob([copiedData.join('')],{type:"text/plain;charset=utf-8"});
-const formData = new FormData()
+function generateTextFile(){
+    let copiedData=[]
+    groupMessages.map(message=>{
+        copiedData.push(`name:${message.name}\ncontent:${message.content}\n\n`)
+    })
+    var data = new Blob([copiedData.join('')],{type:"text/plain;charset=utf-8"});
 const file = new File([data], 'data.txt', {
-    type: data.type,
+type: data.type,
 });
-console.log(file)
-console.log(data)
-formData.append("file",file)
-console.log(data)
-        generateAnalyticalData(dataType,formData).then(res=>{
-            console.log(res)
-            if(showCloud){
-                setImgCloudData(res.data.image)
-            }else{
-                setImgHeatData(res.data.image)
-            }
-        }).catch(err=>{
-            console.log(err)
-        })
-    }
+return file
 }
+
+useEffect(()=>{
+if(groupMessages.length>0){
+    const formData = new FormData()
+    const file = generateTextFile()
+    formData.append("file",file)
+    generateAnalyticalData("wordcloud",formData).then(res=>{
+        console.log(res)
+        setImgCloudData(res.data.image)
+    }).catch(err=>{
+        console.log(err)
+    })
+
+    generateAnalyticalData("heatmap",formData).then(res=>{
+        console.log(res)
+        setImgHeatData(res.data.image)
+    }).catch(err=>{
+        console.log(err)
+    })
+}
+},[groupMessages.length])
 
 
 const handleShowCloud = async() => {
  
     if(showHeat){
         setShowHeat(false)
-        setDataType("wordcloud")
-        analyticalHelper()
         if(imgCloudData.length>0){
         setShowCloud(!showCloud)}
-       // await toggleFullScreen("analytical-image-cloud")
         }else{
-            setDataType("wordcloud")
-            analyticalHelper()
             if(imgCloudData.length>0){
             setShowCloud(!showCloud)}
-          //  await toggleFullScreen("analytical-image-cloud")
         }
 }
 
 const handleShowHeat = async() => {
     if(showCloud){
         setShowCloud(false)
-        setDataType("heatmap")
-        analyticalHelper()
         if(imgHeatData.length>0){
         setShowHeat(!showHeat)}
-       // await toggleFullScreen("analytical-image-heat")
         }else{
-            setDataType("heatmap")
-            analyticalHelper()
             if(imgHeatData.length>0){
         setShowHeat(!showHeat)}
-       // await toggleFullScreen("analytical-image-heat")
         }
 }
 
@@ -191,7 +183,7 @@ const handleShowHeat = async() => {
                         <div className="qualviewes_content">
                             <div className="qualview_field">
                                 <span className="qualviewes_top">
-                                    <span className="qualview_big">Research Goal</span>
+                                    <span className="qualview_big">Research Objective</span>
                                     <span>
                                         <svg width="25" height="25" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M14.5 0C6.49263 0 0 6.49263 0 14.5C0 22.5074 6.49263 29 14.5 29C22.5074 29 29 22.5074 29 14.5C29 6.49263 22.5074 0 14.5 0ZM14.5 26.5402C7.85201 26.5402 2.45982 21.148 2.45982 14.5C2.45982 7.85201 7.85201 2.45982 14.5 2.45982C21.148 2.45982 26.5402 7.85201 26.5402 14.5C26.5402 21.148 21.148 26.5402 14.5 26.5402Z" fill="#b9b9b9"/>
@@ -238,9 +230,14 @@ const handleShowHeat = async() => {
                                         <div className="LS_div_base">
                                             <div className="LS_div_base_left">
                                                 <span className="qualview_mid"
-                                                style={{padding: "0px 10px 0px 0px"}} onClick={()=>handleShowCloud()}>
+                                                style={{padding: "0px 10px 0px 0px",color:showCloud&&"#0076F7"}} 
+                                                onClick={()=>handleShowCloud()}
+                                                >
                                                     Word Cloud</span>
-                                                <span className="qualview_mid" onClick={()=> handleShowHeat()}>Heat map</span>
+                                                <span className="qualview_mid"
+                                                 onClick={()=> handleShowHeat()}
+                                                 style={{color:showHeat&&"#0076F7"}}
+                                                 >Heat map</span>
                                             </div>
                                             <div className="LS_div_base_right">
                                                 {/* <span className="qualview_mid">Word Cloud</span> */}

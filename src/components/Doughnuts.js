@@ -4,7 +4,7 @@ import colors from "./colors.js";
 ChartJS.register(...registerables);
 
 const DoughnutChart = ({ data }) => {
-    console.log(data)
+    // console.log(data)
     const doughnutData = {
         labels: data.labels,
         datasets: [

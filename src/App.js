@@ -11,7 +11,7 @@ import WorkspaceSetup from "./pages/workspace_setup/workspace_setup";
 import { ProjectsContextProvider } from "./context/ProjectsContext";
 import VideoConferencing from "./pages/dashboard/videoConferencing/VC";
 import { MeetingContext } from "./context/MeetContext";
-import { connectWithSocketIOServer } from "./utils/wss";
+import { connectWithSocketIOServer, updateSocketId } from "./utils/wss";
 // import HomePage from "./pages/HomePage";
 import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
 import ClientProjects from "./pages/dashboard/client/projects/projects";
@@ -23,14 +23,15 @@ import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
 import ParticipantAccountSetup from "./pages/account_setup/participant_account_setup";
 import Presentation from "./pages/PresentationPage/Presentation";
+import ReportsPreview from "./pages/dashboard/client/create_report/reportPages/ReportPreview";
 
+import {useSelector} from "react-redux";
 
 function App() {
-// const {meetDispatch,meet} = useContext(MeetingContext);
-const {user} = useContext(UserContext)
-
+const {userTokenDetails} = useContext(UserContext)
+const {socketId} = useSelector(state=>state.meet)
   useEffect(()=>{
-connectWithSocketIOServer(user)
+connectWithSocketIOServer(userTokenDetails?.id)
   },[])
 
   return (
@@ -54,9 +55,10 @@ connectWithSocketIOServer(user)
         </Route>
         <Route path="/email" element={<EmailVerify />} />
         <Route path="/workspace_setup" element={<WorkspaceSetup />} />
-        {/* <Route path="/meeting" element={
+         <Route path="/meeting" element={
             <VideoConferencing />
         } />
+        
         {/* <Route path="/join-meeting" element={<VideoConferencing/>}/> */}
         <Route path="/client/dashboard" element={
             <ProjectsContextProvider>
@@ -77,6 +79,7 @@ connectWithSocketIOServer(user)
           </ProjectsContextProvider>} 
         />
         <Route path="/research/reports" element={<Presentation />} />
+        <Route path="/client/dashboard/preview-report/*" element={<ReportsPreview />} />
 
          {/* routes for clients */}
 <Route path="/client/dashboard" element={

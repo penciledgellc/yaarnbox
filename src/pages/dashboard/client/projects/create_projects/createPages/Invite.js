@@ -146,7 +146,7 @@ if(selectedUsers.length==0 && inviteMethod.csv){
                 console.log(res.data)
                 toast.success(res.data)
                 handleButtonClick()
-                setLoading(false)
+                setLoading(false) 
             }).catch(err=>{
                 toast.error(err.response.data)
                 setLoading(false)
@@ -410,10 +410,10 @@ return toast.info("No user found!")
                         {filteredUsers.map((val, idx) => (
                             <div className="invite_dropdown" key={idx}>
                                 <div className="invite_dropdown_img">
-                                    {val.user.name[0]+val.user.name[1]}
+                                    {val?.user?.name[0]+val?.user?.name[1]}
                                 </div>
                                 <div className="invite_dropdown_txt" onClick={() => selectInviteDropdowns({email:val.user.email,name:val.user.name})}>
-                                    <span>{val.user.email}</span>
+                                    <span>{val?.user?.email}</span>
                                     <span>+</span>
                                 </div>
                             </div>

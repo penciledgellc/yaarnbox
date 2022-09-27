@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from "react";
 import "./analyticsHome.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import BreadCrumb from "../../../../../../components/Breadcrumb/Breadcrumb2";
 import data from "./data";
 import AnalyticsComponent from "../../../../../../components/AnalyticsComponent/AnalyticsComponent";
@@ -124,12 +124,23 @@ const ClientAnalyticsHome = () => {
     const [ currentProjectSelected, setCurrentProjectSelected ] = useState(null);
     const [ analyticsDataLoading, setAnalyticsDataLoading] = useState(true);
     const [ analyticsData, setAnalyticsData ] = useState(null);
-
+    const [ params, setParams ] = useSearchParams();
+    
     useEffect(() => {
         if (currentProjectSelected) return
+        
+        const passedProjectId = params.get('projectId');
+        
+        if (passedProjectId) {
+            const foundProject = projects.find(project => project._id === passedProjectId);
+            
+            if (!foundProject) return setCurrentProjectSelected(projects[0]);
 
+            setCurrentProjectSelected(foundProject);
+            return
+        }
         setCurrentProjectSelected(projects[0]);
-    }, [projects, currentProjectSelected])
+    }, [params, projects, currentProjectSelected])
 
     useEffect(() => {
 
@@ -156,6 +167,8 @@ const ClientAnalyticsHome = () => {
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return setAnalyticsDataLoading(false);
 
+        setAnalyticsDataLoading(true);
+        
         getClientAnalytics(token, "clients", currentProjectSelected._id).then(res => {
             console.log(res.data)
             setAnalyticsDataLoading(false);
@@ -172,7 +185,6 @@ const ClientAnalyticsHome = () => {
     const handleProjectSelection = (selection) => {
         setCurrentProjectSelected(selection);
         setAnalyticsDropdown(false);
-        setAnalyticsDataLoading(true);
     }
 
     return (

@@ -118,7 +118,7 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
                 </div>
             </div>
             <div className="research_goals">
-                <span className="big">Research Goals</span>
+                <span className="big">Research Objectives</span>
                 <div className="rich_text_editor_div"> 
                     <Editor
                     editorState={editorState}

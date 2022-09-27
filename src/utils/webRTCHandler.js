@@ -4,7 +4,7 @@ import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
 import { meetActions,meet } from "../context/MeetContext";
 import store from "../store";
-import { setMessages } from "../store/meeting"
+import { setMessages,setParticipants } from "../store/meeting"
 import { checkUserRoom } from "../services/userService";
 
 
@@ -21,7 +21,7 @@ const onlyAudioConstraints = {
   video: false,
 };
 
-let localStream;
+export let localStream;
 
  export const toggleFullScreen = async (id) => await document.getElementById(id).requestFullscreen()
 
@@ -33,7 +33,7 @@ export const getLocalPreviewAndInitRoomConnection = async (
   title,
   onlyAudio,
 ) => {
-//   await fetchTURNCredentials();
+  await fetchTURNCredentials();
   const constraints = onlyAudio ? onlyAudioConstraints : defaultConstraints;
 console.log("control",store)
   navigator.mediaDevices
@@ -41,7 +41,7 @@ console.log("control",store)
     .then((stream) => {
       console.log("successfuly received local stream");
       localStream = stream;
-      showLocalVideoPreview(localStream,store);
+      showLocalVideoPreview(localStream);
 
       // dispatch an action to hide overlay
     //   store.dispatch(setShowOverlay(false));
@@ -62,8 +62,9 @@ let peers = {};
 let streams = [];
 
 const getConfiguration = () => {
-  const turnIceServers = getTurnIceServers();
-
+  //const turnIceServers = store.getState().meet.iceServers
+ const turnIceServers = getTurnIceServers()
+  console.log("turnIceServers-->",turnIceServers)
   if (turnIceServers) {
     return {
       iceServers: [
@@ -88,16 +89,22 @@ const getConfiguration = () => {
 const messengerChannel = "messenger";
 
 export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
+  console.log("prepare-new-peer-->")
+  console.log("peers before-->",peers)
   const configuration = getConfiguration();
 
   peers[connUserSocketId] = new Peer({
     initiator: isInitiator,
     config: configuration,
+    reconnectTimer: 100,
+      iceTransportPolicy: 'relay',
+      trickle: false, 
     stream: localStream,
     channelName: messengerChannel,
+
   });
 
-  console.log(peers)
+  console.log("peers after-->",peers)
 
   peers[connUserSocketId].on("signal", (data) => {
     // webRTC offer, webRTC Answer (SDP informations), ice candidates
@@ -112,11 +119,10 @@ export const prepareNewPeerConnection = (connUserSocketId, isInitiator) => {
 
   peers[connUserSocketId].on("stream", (stream) => {
     console.log("new stream came");
-    console.log("current-store-->",store.getState())
-    //looking for the participant
+    //looking for the participant thtat just got connected
     const participant = store.getState().meet.participants.find(user=>user.socketId===connUserSocketId)
-
     addStream(stream,connUserSocketId,participant);
+    console.log("stream-->",stream)
     streams = [...streams, stream];
   });
 
@@ -134,26 +140,40 @@ export const handleSignalingData = (data) => {
 };
 
 export const removePeerConnection = (data) => {
-  const { socketId } = data;
+  const { socketId,connectedUsers } = data;
+
+  console.log("data-disconnection-->",data)
   const participant = store.getState().meet.participants.find(user=>user.socketId===socketId)
-  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":"VC_LCB_video");
+  const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${socketId}-container`);
   const videoEl = document.getElementById(`${socketId}-video`);
 
+  console.log("videoContainer-->",videoContainer)
+  console.log("videoEl-->",videoEl)
+
   if (videoContainer && videoEl) {
+   
     const tracks = videoEl.srcObject.getTracks();
 
     tracks.forEach((t) => t.stop());
 
     videoEl.srcObject = null;
-    videoContainer.removeChild(videoEl);
+   videoEl.remove()
+  // videoContainer.removeChild(videoEl);
 
-    videoContainer.parentNode.removeChild(videoContainer);
+  //  videoContainer.parentNode.removeChild(videoContainer);
+videoContainer.remove()
 
     if (peers[socketId]) {
       peers[socketId].destroy();
     }
     delete peers[socketId];
+  }else{
+    console.log("elements not found")
   }
+
+
+
+  store.dispatch(setParticipants(connectedUsers))
 };
 
 ////////////////////////////////// UI Videos //////////////////////////////////
@@ -164,29 +184,40 @@ const showLocalVideoPreview = (stream) => {
   videoElement.muted = true;
   videoElement.srcObject = stream;
   videoElement.id = `${store.getState().meet.socketId}-video`;
+  videoElement.style.pointerEvents="none";
 
   videoElement.onloadedmetadata = () => {
     videoElement.play();
   };
-
-  // videoElement.addEventListener("click", () => {
-  //   if (videoElement.classList.contains("full_screen")) {
-  //     videoElement.classList.remove("full_screen");
-  //   } else {
-  //     videoElement.classList.add("full_screen");
-  //   }
-  // });
-
- // videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
  
+//  const toggleIcon = document.getElementById("full_video_toggler")
+  
+
+//  toggleIcon.addEventListener("click", () => {
+//   console.log('toggle was clicked!  ')
+//    if (videoElement.classList.contains("VC_Live_video_full")) {
+//      videoElement.classList.remove("VC_Live_video_full")
+//      videoElement.classList.add("VC_Live_video");
+//    } else {
+//      videoElement.classList.add("VC_Live_video");
+//    }
+//  });
+
   //check if user is the host
   //then display user's stream in the main div
   if(store.getState().meet.isRoomHost){
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
+
   }else{
-    const galleryContainer = document.getElementById("VC_LCB_video");
-    galleryContainer.appendChild(videoElement);
+    const galleryContainer = document.getElementById("VC_LCB_overflow");
+
+    const wrapperElement = document.createElement("div")
+    wrapperElement.className=`VC_LCB_video`;
+    wrapperElement.id=`${store.getState().meet.socketId}-container`
+    wrapperElement.appendChild(videoElement)
+
+    galleryContainer.appendChild(wrapperElement);
   }
 
 };
@@ -199,36 +230,33 @@ const addStream = async (stream,connUserSocketId,participant) => {
   videoElement.autoplay = true;
   videoElement.srcObject = stream;
   videoElement.id = `${connUserSocketId}-video`;
+  videoElement.style.pointerEvents="none";
 
   videoElement.onloadedmetadata = () => {
     videoElement.play();
   };
 
-  const mainVideo = document.createElement("video")
-  
 
-  // videoElement.addEventListener("click", () => {
-  //   if (videoElement.classList.contains("full_screen")) {
-  //     videoElement.classList.remove("full_screen");
-  //   } else {
-  //     videoElement.classList.add("full_screen");
-  //   }
-  // });
 
-  //videoElement.addEventListener("click",(e)=>toggleFullScreen(videoElement.id))
 
-  //videoElement.addEventListener("click",e=>toggleFullScreen())
 
 //check if user is the host
   //then display user's stream in the main div
   console.log("stream-->",stream)
 
-  if(participant.isRoomHost){
+  if(participant?.isRoomHost){
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
   }else{
-    const galleryContainer = document.getElementById("VC_LCB_video");
-    galleryContainer.appendChild(videoElement);
+    const galleryContainer = document.getElementById("VC_LCB_overflow");
+
+    const wrapperElement = document.createElement("div")
+    wrapperElement.className=`VC_LCB_video`
+    wrapperElement.id=`${connUserSocketId}-container`
+
+    wrapperElement.appendChild(videoElement)
+
+    galleryContainer.appendChild(wrapperElement);
   }
 
 };

@@ -7,11 +7,14 @@ import { getAllProjects } from "../../../../../../services/userService";
 import { yaarnBoxMaxToken } from "../../../../../../context/UserContext";
 import { toast } from "react-toastify";
 import { useRef } from "react";
+import useClickOutside from "../../../../../../hooks/useClickOutside";
+import { AiFillFilePdf, AiFillFileText, AiOutlineClose } from "react-icons/ai";
+import { SiMicrosoftexcel } from "react-icons/si";
 
-const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
+const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNextRoute }) => {
 
     useEffect(() => {
-        // updateNextRoute("/client/dashboard/reports/presentation");
+        updateNextRoute("/client/dashboard/reports/");
     }, []);
     const [listSelect, setListSelect] = useState(null);
     const handleListSelect = (val) => {
@@ -22,15 +25,44 @@ const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
 
     const { projects, setProjects } = useProjectsContext();
     const uploadInputRef = useRef(null);
+    const [ uploadedFileName, setUploadedFileName ] = useState(null);
+    const selectRef = useRef(null);
+    const downloadPreviewOptionsRef = useRef(null);
+    const [ showDownloadPreviewOptions, setShowDownloadPreviewOptions ] = useState(false);
+
+    useClickOutside(downloadPreviewOptionsRef, () => setShowDownloadPreviewOptions(false))
 
     const handleUploadLinkClick = () => {
         if (!uploadInputRef.current) return
+        if (uploadedFileName) return
 
         uploadInputRef.current.click();
     }
 
+    const handleFileUpload = (e) => {
+        if (e.target.files.length > 1) return toast.info("You can only upload one file at a time");
+
+        let uploadedFile = e.target.files[0];
+        setUploadedFileName(uploadedFile.name);
+
+        let newFormData = new FormData();
+        newFormData.append("file", uploadedFile);
+        
+        setCreateData(prevData => { return {...prevData, "uploadedFileName": uploadedFile.name }});
+        setCreateData(prevData => { return {...prevData, "uploadedFileData": newFormData }});
+
+        if (!selectRef.current) return
+
+        setCreateData(prevData => { return {...prevData, "projectSelected": null }});
+        selectRef.current.selectedIndex = 0;
+    }
+
     const handleProjectSelection = (e) => {
-        updateCreateData("projectSelected", JSON.parse(e.target.value))
+        if (e.target.value === "default_") return
+
+        setCreateData(prevData => { return {...prevData, "projectSelected": JSON.parse(e.target.value) }});
+        setUploadedFileName(null);
+        setCreateData(prevData => { return {...prevData, "uploadedFileData": null }});
     }
 
     useEffect(() => {
@@ -54,7 +86,7 @@ const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
         <div className="report_content" style={{paddingBottom: "60px"}}>
             <div className="create_report_title">
                 <span className="CRT_span">Report Title</span>
-                <input type="text" placeholder="Title" onChange={(e) => updateCreateData("title", e.target.value)} />
+                <input type="text" placeholder="Title" onChange={(e) => updateCreateData("title", e.target.value)} value={createData.title ? createData.title : ""} />
             </div>
             <ul className="report_content_lists">
                 <li className="report_content_list relative-li" 
@@ -89,7 +121,7 @@ const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
                 listSelect && <>
                     <div className="select__Project__For__Report__Container">
                         Select project
-                        <select defaultValue={'default_'} onChange={handleProjectSelection}>
+                        <select defaultValue={'default_'} onChange={handleProjectSelection} ref={selectRef}>
                             <option value={'default_'} disabled>Choose project</option>
                             
                             {
@@ -113,12 +145,44 @@ const CreateReport1 = ({ updateCreateData, updateNextRoute }) => {
                             <br />
                             <div className="optional__Qual__Option">
                                 <span>or</span>
-                                <label onClick={handleUploadLinkClick}>
-                                    <input type={'file'} ref={uploadInputRef} />Upload data
+                                <label onClick={handleUploadLinkClick} style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
+                                    <input type={'file'} ref={uploadInputRef} accept={'.txt, .pdf, .xlsx'} onChange={handleFileUpload} />
+                                    { uploadedFileName ? uploadedFileName : 'Upload data(.txt, .pdf, .xlsx)' }
                                 </label>
                             </div>
-                            <div className="download_sample_button">Download sample data</div> 
+                            <div className="download_sample_button" onClick={() => setShowDownloadPreviewOptions(true)}>Download sample data</div> 
                         </div>
+                    }
+                    { 
+                    
+                        showDownloadPreviewOptions && <div className="scratch___Options__Overlay">
+                            <div className="scratch__Options__Container" ref={downloadPreviewOptionsRef}>
+                                <AiOutlineClose className="close__Icon" onClick={() => setShowDownloadPreviewOptions(false)} />
+                                <span className="report_big_txt">Download Sample File</span>
+                                <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>What file type would you like to download?</span>
+                            
+                                <ul>
+                                    <a onClick={() => setShowDownloadPreviewOptions(false)} href={process.env.PUBLIC_URL + "/sample-data.txt"} download>
+                                        <li>
+                                            <AiFillFileText />
+                                            <span>Text file</span>
+                                        </li>
+                                    </a>
+                                    <a onClick={() => setShowDownloadPreviewOptions(false)} href={process.env.PUBLIC_URL + "/sample-data.txt"} download>
+                                        <li>
+                                            <AiFillFilePdf />
+                                            <span>PDF file</span>
+                                        </li>
+                                    </a>
+                                    <a onClick={() => setShowDownloadPreviewOptions(false)} href={process.env.PUBLIC_URL + "/sample-data.xlsx"} download>
+                                        <li>
+                                            <SiMicrosoftexcel />
+                                            <span>Excel file</span>
+                                        </li>
+                                    </a>
+                                </ul>
+                            </div>
+                        </div> 
                     }
                 </>
             }

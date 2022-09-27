@@ -4,8 +4,28 @@
     font-family: Light;
     transition: transform .5s ease-in-out;
 }
-.create_projects .PS_in {
+.Presentation_PS_in {
+    width: 350px;
+    font-family: Light;
+    right: 0px;
+    top: 0px;
+    transition: transform .5s ease-in-out;
+}
+.rp__Main .Presentation_PS_in,
+.create_projects .PS_in,
+.createReport .PS_in {
     height: 100%;
+}
+.Presentation_PS_in {
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 20px 0px;
+    /* transition: width 1s ease-in-out; */
+    background: #0076F7;
+    position: absolute;
+    z-index: 21;
+    /* font-family: 'Fira Sans'; */
 }
 .PS_in, .PS_out {
     display: flex;
@@ -17,9 +37,7 @@
     position: relative;
     /* font-family: 'Fira Sans'; */
 }
-.PS_in.inactive, .PS_out.inactive {
-    display: none;
-}
+.Presentation_PS_in .PS_wrapper,
 .PS_in .PS_wrapper,
 .PS_out .PS_wrapper {
     width: 80%;
@@ -123,7 +141,7 @@
     }
 }
 @media screen and (max-width: 381px) {
-    .PS_in {
+    .PS_in, .Presentation_PS_in {
         padding: 20px 0px;
         /* position: relative; */
     }
@@ -136,5 +154,12 @@
     }
     .PS_progression span, .PS_progress_info {
         font-size: 13px;
+    }
+}
+@media screen and (max-width: 350px) {
+    
+    .rp__Main .Presentation_PS_in {
+        width: 100%;
+        padding: 20px 0px;
     }
 }

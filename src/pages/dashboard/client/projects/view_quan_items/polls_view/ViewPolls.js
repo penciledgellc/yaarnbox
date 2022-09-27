@@ -5,13 +5,12 @@ import { Link } from "react-router-dom";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
 
 
-const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
+const ViewPolls = ({ data, dataLoading, projectId }) => {
     return <>
         <div className="view_Quan__Data_Item">
             <span className="page__Title">
                 Polls
                 {
-                    !participantView &&
                     <Link 
                         to={`/client/dashboard/projects/create/scratchPollForm?projectId=${projectId}&projectType=poll`}
                         className="create__New__Quan__Link"
@@ -28,7 +27,7 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                 data.length === 0 ? <>
                     <div className="view__Item__Container empty__Item">
                         <img src={manAndWomanSvg} alt="no research illustration" />
-                        <span className="title__Item">{ participantView ? 'No polls yet. Check back later' : 'Polls you create will appear here' }</span>  
+                        <span className="title__Item">{ 'Polls you create will appear here' }</span>  
                     </div> 
                 </> :
 
@@ -57,7 +56,6 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                                     }
                                 </div>
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={handleSubmitBtnClick}>Submit Poll</button> }
                         </div>
                     </>
                 }))

@@ -107,6 +107,17 @@
     background-color: #3992f0;
 }
 
+.view_Quan__Data_Item .view__Item__Container img {
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.view_Quan__Data_Item .view__Item__Container .form-item .form_img_container {
+    width: 30rem;
+    margin: 2% 0;
+    display: none;
+}
+
 @media (min-width: 768px) and (max-width: 991.98px) {
     .view_Quan__Data_Item .view__Item__Container {
         padding: 4% 3%;

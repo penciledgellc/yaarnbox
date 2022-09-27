@@ -32,7 +32,7 @@ const QualView = () => {
             setDataLoading(false);
         }).catch(err => {
             console.log(err);
-            toast.error(err.response.data ? err.response.data : err.message);
+            toast.error(err.response.data);
             setDataLoading(false);
         })
 
@@ -75,6 +75,7 @@ const dispatch = useDispatch()
 return navigate("/client/dashboard/projects/meeting",{state:{
     projectId:currentData._id,
     title:currentData.title,
+    moderator:"",
 }})
     }
 

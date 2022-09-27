@@ -235,6 +235,9 @@
 .VC_live_record {
     background-color: rgb(230, 136, 136);
 }
+.VC_live_icon_lightblue.message {
+    display: none;
+}
 .end_call {
     cursor: pointer;
     width: max-content;
@@ -257,6 +260,9 @@
     }
     .VC_mid .VC_live_container_hide {
         display: none;
+    }
+    .VC_live_icon_lightblue.message {
+        display: flex;
     }
 }
 @media screen and (max-width: 500px) {
@@ -287,3 +293,16 @@
         height: 100%;
     }
 }
+
+.local_screen_share_preview {
+    position: absolute;
+    width: 100px;
+    background-color: black;
+    border-radius: 8px;
+    border: 2px solid blue;
+    left: 1%;
+    bottom: 1%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }

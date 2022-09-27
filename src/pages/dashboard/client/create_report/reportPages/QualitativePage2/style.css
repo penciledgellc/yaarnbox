@@ -1,0 +1,24 @@
+.qualitative__Report__Content .report__Content ul li div img {
+    max-width: 100%;
+    width: 100%;
+    height: inherit;
+    object-fit: contain;
+    display: block;
+}
+
+.qualitative__Report__Content .report__Content{
+    overflow-y: auto;
+    max-height: 55rem;
+}
+
+.qualitative__Report__Content .report__Content ul {
+    margin: 0;
+    padding: 0;
+    margin-top: 5%;
+}
+
+.qualitative__Report__Content .report__Content ul li div {
+    margin: 2% 0;
+    height: 40rem;
+    width: 100%;
+}

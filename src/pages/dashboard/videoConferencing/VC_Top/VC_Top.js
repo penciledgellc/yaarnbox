@@ -55,7 +55,7 @@ function closeModal() {
   }
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
 const {user:userInfo,userTokenDetails} = useContext(UserContext)
-const {roomId,moderator,projectTitle,participants} = useSelector(state=>state.meet)
+const {roomId,moderator,projectTitle,participants,isRoomHost} = useSelector(state=>state.meet)
 const [users,setUsers] = useState([]);
 const [selectedUsers,setSelectedUsers] = useState([])
 const [email,setEmail] = useState('')
@@ -89,7 +89,7 @@ const industry = ["Industrial and Consumer Goods",
 
 
 useEffect(()=>{
-    if(userTokenDetails?.token){
+    if(userTokenDetails?.token && isRoomHost){
         getParticipantsUsers(userTokenDetails?.token).then(res=>{
            console.log(res)
            setUsers(res.data) 
@@ -199,6 +199,7 @@ function handleGenderChange({target:{value}}){
     if(!gender.includes(value)) return toast.info("Invalid gender!")
 const displayUser= users.filter(user=>user.gender===value)
 if(displayUser.length>0){
+    console.log("displayUser-->",displayUser)
     let copiedData =[]
     displayUser.map(value=>{
         copiedData.push({name:value.user.name,email:value.user.email})
@@ -308,6 +309,14 @@ if(selectedUsers.length==0 && inviteMethod.email){
             console.log(res.data)
             toast.success(res.data)
             setLoading(false)
+            setFilteredUsers([])
+            setSelectedUsers([])
+            setInviteMethod({
+                email:true,
+                categories:false,
+                csv:false
+            })
+            closeModal()
         }).catch(err=>{
             toast.error(err.response.data)
             setLoading(false)
@@ -316,6 +325,8 @@ if(selectedUsers.length==0 && inviteMethod.email){
     setLoading(false)
     }
 }
+
+const host = participants.find(user=>user.isRoomHost)
     return (
         <>
         <div className="VC_top_container">
@@ -345,17 +356,19 @@ if(selectedUsers.length==0 && inviteMethod.email){
                                 }
                             </div>
                             <div className="moderator">
-                                <div className="moderator_pic">  {!false?<i class="fa fa-user" style={{margin:"10px auto"}} aria-hidden="true"></i>:<img src="" />}</div>
+                                <div className="moderator_pic">  {!host?.image?<i class="fa fa-user" style={{margin:"10px auto"}} aria-hidden="true"></i>:<img src={host.image} alt="" />}</div>
                                 <div className="moderator_txts">
                                     <span className="moderator_name">{moderator}</span>
                                     <span className="moderator_desc">Moderator</span>
                                 </div>
                             </div>
                         </div>
-                        <div className="add_participants" onClick={openModal}>
+
+                      {isRoomHost&& <div className="add_participants" onClick={openModal}>
                             <span>Add Participants</span>
                             {SVGs.addParticipant}
-                        </div>
+                        </div>}
+
                     </div>
                 </div>
             </div>
@@ -397,22 +410,22 @@ if(selectedUsers.length==0 && inviteMethod.email){
                 <option value="industry">industry</option>
             </select>}
 
-            {category.age && <select className="invite-select-users" onChange={handleAgeChange}>
+            {category.age && inviteMethod.categories ?<select className="invite-select-users" onChange={handleAgeChange}>
             <option>Select Age Bracket</option>
                 <option value="36 and Above">36 and Above</option>
                 <option value="25-30">25-30</option>
                 <option value="31-35">31-35</option>
                 <option value="19-24">19-24</option>
                 <option value="Below 18">Below 18</option>
-            </select>}
+            </select>:null}
 
-            {category.gender && <select className="invite-select-users" onChange={handleGenderChange}>
+            {category.gender && inviteMethod.categories ? <select className="invite-select-users" onChange={handleGenderChange}>
             <option>Select Gender</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
-            </select>}
+            </select>:null}
 
-            {category.industry && <select className="invite-select-users" onChange={handleindustryChange}>
+            {category.industry && inviteMethod.categories ? <select className="invite-select-users" onChange={handleindustryChange}>
                 <option>Select industry</option>
                 <option value={"Industrial and Consumer Goods"}>Industrial and Consumer Goods</option>
                 <option value={"Technology, Media, and Telecommunication"}>Technology, Media, and Telecommunication</option>
@@ -421,7 +434,7 @@ if(selectedUsers.length==0 && inviteMethod.email){
                 <option value={"Financial Services"}>Financial Services</option>
                 <option value={"Agriculture"}>Agriculture</option>
                 <option value={"Oil & Gas"}>Oil &#38; Gas</option>
-            </select>}
+            </select>:null}
 
 
 
