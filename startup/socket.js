@@ -308,10 +308,14 @@ module.exports = async function (io, rooms, connectedUsers) {
 
 
   const groupMessageHandler = async (data, socket) => {
-    const { content, room, user } = data;
+    const { content, room, user,file} = data;
     const roomParticipant = await RoomParticipants.findOne({ user, room }).populate("user", ["name"])
     if (roomParticipant) {
-      const message = await new GroupMessage({ content, room, user, isAuthor: true, name: roomParticipant.user.name }).save()
+      const message = await new GroupMessage(!file?{ content, room, user, isAuthor: true, name: roomParticipant.user.name }:{
+        content, room, user, isAuthor: true, name: roomParticipant.user.name,
+        file:file.url,
+        file_id:file.id
+      }).save()
       // socket.emit("group-message", {messageHistory:message})
       const roomId = Object(room).toString()
       io.to(roomId).emit("group-message", { messageHistory: message });
