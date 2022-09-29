@@ -17,4 +17,4 @@ application.register_error_handler(405, handle_method_not_allowed)
 
 
 if __name__ == "__main__":
-    application.run(debug=True)
+    application.run()
