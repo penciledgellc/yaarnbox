@@ -1,0 +1,236 @@
+import pandas as pd
+from matplotlib import pyplot as plt
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.linear_model import LinearRegression
+import statsmodels.api as sm
+from sklearn.cluster import KMeans
+from app.analytic_tool.tool import _generate_image_bytes_array
+
+# To handle the runtime error that comes up between subsequent requests(main thread is not in main loop)
+plt.switch_backend("agg")
+
+
+def _convert_string_values_in_df_to_int(input_df):
+    output_df = pd.DataFrame([])
+
+    for input_col in input_df:
+        if input_df[input_col].dtype != "float64":
+            # print("col ->", input_col)
+            output_df[input_col] = np.where(input_df[input_col] != "", 1, 0)
+        else:
+            output_df[input_col] = input_df[input_col]
+
+    return output_df
+
+
+def _get_data_insight(data, analytic_type, **kwargs):
+    # looping through each answer and creating a new key-value(question-answer) pair
+    clean_data = [{data_item["question"]: answer} for data_item in data for answer in data_item["answers"]]
+    df = pd.DataFrame(clean_data)
+
+    # removing NaN values without deleting the entry
+    clean_df = df.apply(lambda x: pd.Series(x.dropna().values))
+    clean_df.fillna("")
+    df = clean_df
+
+    # changing the datatype of the columns that have integers to its proper datatype
+    for col in df:
+        try:
+            integer_column = df[col].astype('float64')
+        except ValueError:
+            pass
+        else:
+            df[col] = integer_column
+
+    # association - correlation or regression analysis, cross-tabulation analysis
+    if analytic_type == "association" or analytic_type == "cross-tabulation" or analytic_type == "descriptive-statistics":
+        return df
+
+    # co-joint analysis
+    if analytic_type == "co-joint-analysis":
+        clean_df = _convert_string_values_in_df_to_int(df)
+
+        # getting the dependent variable and independent variables
+        passed_dependent_variable, passed_independent_variables = kwargs.get("dependent_variable"), kwargs.get("independent_variables")
+
+        if passed_dependent_variable is None:
+            return [], [], 0
+
+        # getting the list of columns in the dataframe
+        independent_variables = clean_df.columns.tolist()
+
+        # removing other variables from the list of columns in the dataframe
+        independent_variables.remove(passed_dependent_variable)
+        if passed_independent_variables is not None:
+            for var in independent_variables:
+                if var not in independent_variables:
+                    independent_variables.remove(var)
+
+        # data of independent and data of dependent
+        x, y = clean_df[independent_variables], clean_df[passed_dependent_variable]
+
+        # splitting the data into two: one for training and the other testing
+        x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=10)
+
+        # transforming the data features
+        scaler = MinMaxScaler()
+        x_train = scaler.fit_transform(x_train)
+
+        # fitting a regression to the features
+        regression = LinearRegression()
+        regression.fit(x_train, y_train)
+
+        # adding a constant from 'statsmodel' to test dependency/relationship
+        x_added_constant = sm.add_constant(x_train)
+        stats_model = sm.OLS(y_train, x_added_constant)
+        stats_result = stats_model.fit()
+
+        r_squared, str_val_of_r_squared = stats_result.rsquared, str(stats_result.rsquared)
+        if str_val_of_r_squared == "nan" or str_val_of_r_squared == "-inf":
+            r_squared = 1
+        r_squared = round(r_squared, 2)
+
+        return y_train, stats_result.fittedvalues, r_squared
+
+    # cluster analysis
+    if analytic_type == "cluster-analysis":
+        # getting the variable to analyze
+        variable_to_analyze = kwargs.get("dependent_variable")
+
+        # creating a new k-means cluster object
+        k_means = KMeans(n_clusters=2, random_state=10, max_iter=300, init="k-means++")
+
+        if variable_to_analyze is None:
+            # generating an empty array to fit with the cluster object above
+            empty_numpy_array = np.zeros((6, 2))
+            y_means = k_means.fit_predict(empty_numpy_array)
+            return empty_numpy_array, y_means, k_means
+
+        # extracting the values of the data as a numpy array so it can be used with the cluster object
+        numpy_variable_values_list = np.array(df[variable_to_analyze].tolist())
+        numpy_variable_values_list = numpy_variable_values_list.reshape(numpy_variable_values_list.shape[0], -1)
+
+        y_means = k_means.fit_predict(numpy_variable_values_list)
+
+        return numpy_variable_values_list, y_means, k_means
+
+    # max difference analysis
+    if analytic_type == "max-difference-analysis":
+        # getting the variable to analyze
+        variable_to_analyze = kwargs.get("dependent_variable")
+        if variable_to_analyze is None:
+            empty_df = pd.DataFrame([])
+            return empty_df.value_counts()
+
+        # returning a series showing the count of each unique value in the data
+        return df[variable_to_analyze].value_counts()
+
+
+def generate_association(data, img_name, first_column_name, second_column_name):
+    """Function to generate an image showing the correlation or regression of data"""
+    data_insight = _get_data_insight(data, "association")
+
+    # creating a new plt reference
+    fig, ax = plt.subplots()
+
+    # adding a grid background and rotating the labels on the x-axis by 45degrees
+    ax.grid()
+    ax.tick_params(axis='x', labelrotation=45)
+
+    ax.set_title(f"Relationship between '{first_column_name}' and '{second_column_name}'")
+    ax.set_ylabel(f"{second_column_name}")
+
+    corr_image = ax.scatter(data_insight[first_column_name], data_insight[second_column_name], alpha=1, c="green")
+
+    fig.savefig(img_name, bbox_inches="tight", dpi=300)
+    plt.close(fig)
+
+    return _generate_image_bytes_array(image_path=img_name)
+
+
+def generate_cross_tabulation_insight(data, first_column_name, second_column_name):
+    """Function to generate a table showing the cross-relationship between two items/columns in a table"""
+    data_insight = _get_data_insight(data, "cross-tabulation")
+
+    # get values as number
+    cross_tab = pd.crosstab(data_insight[first_column_name], data_insight[second_column_name], margins=True,
+                            margins_name="Total")
+
+    # get values as percent fraction
+    # cross_tab = pd.crosstab(data_insight[first_column_name], data_insight[second_column_name], margins=True,
+    #                         margins_name="Total", normalize=True)
+
+    # print(cross_tab)
+
+    return cross_tab
+
+
+def generate_descriptive_statistics(data):
+    """Function to get a table showing the descriptive statistics(mean, median, mode, etc) of a set of data"""
+    data_insight = _get_data_insight(data, "descriptive-statistics")
+
+    return data_insight.describe()
+
+
+def generate_conjoint_insight(data, img_name, first_column_name, other_column_names):
+    """Function to get the image of the dependence of a column with other columns"""
+    training_data, predicted_data, r_value = _get_data_insight(data, "co-joint-analysis", dependent_variable=first_column_name, independent_variables=other_column_names)
+
+    # creating a new plt reference
+    fig, ax = plt.subplots()
+
+    ax.set_title(f"Correlation of {r_value}")
+    ax.set_ylabel(first_column_name)
+
+    ax.scatter(x=training_data, y=predicted_data, c='navy', alpha=1)
+
+    fig.savefig(img_name, bbox_inches="tight", dpi=300)
+    plt.close(fig)
+
+    return _generate_image_bytes_array(image_path=img_name)
+
+
+def generate_cluster_insight(data, img_name, column_name):
+    """Function to get the image showing the cluster of a particular data column."""
+    data_as_np_array, y_means_result, k_means_result = _get_data_insight(data, "cluster-analysis", dependent_variable=column_name)
+
+    # creating a new plt reference
+    fig, ax = plt.subplots()
+
+    ax.scatter(data_as_np_array[y_means_result == 0, 0], data_as_np_array[y_means_result == 0, 0], s=100, label=f"{data_as_np_array[y_means_result == 0, 0]}")
+    ax.scatter(data_as_np_array[y_means_result == 1, 0], data_as_np_array[y_means_result == 1, 0], s=100, label=f"{data_as_np_array[y_means_result == 1, 0]}")
+
+    ax.scatter(k_means_result.cluster_centers_[:, 0], k_means_result.cluster_centers_[:, 0:1], s=100, label=column_name)
+    ax.legend("upper right")
+
+    fig.savefig(img_name, bbox_inches="tight", dpi=300)
+    plt.close(fig)
+
+    return _generate_image_bytes_array(image_path=img_name)
+
+
+def generate_max_difference_insight(data, img_name, column_name):
+    """Function to get the image showing the max-difference insight of a particular data column."""
+    data_insight = _get_data_insight(data, "max-difference-analysis", dependent_variable=column_name)
+
+    # creating a new plt reference
+    fig, ax = plt.subplots()
+
+    bar_values = [(x_val, y_val) for (x_val, y_val) in zip(data_insight.index, data_insight.values)]
+
+    # adding a label to the top of each bar
+    for val in bar_values:
+        ax.annotate(
+            val[0], xy=val, horizontalalignment="center", verticalalignment="bottom",
+            arrowprops={"facecolor": "red", "shrink": 0.09}, rotation_mode=""
+        )
+
+    ax.set_xticks([])
+    ax.bar(data_insight.index, height=data_insight, color="green")
+
+    fig.savefig(img_name, bbox_inches="tight", dpi=300)
+    plt.close(fig)
+
+    return _generate_image_bytes_array(image_path=img_name)

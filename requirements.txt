@@ -11,3 +11,7 @@ Flask-Compress~=1.12
 Flask-Cors~=3.0.10
 pdfplumber~=0.7.4
 openpyxl~=3.0.10
+pyreadstat~=1.1.9
+scipy~=1.9.1
+scikit-learn~=1.1.2
+statsmodels~=0.13.2
