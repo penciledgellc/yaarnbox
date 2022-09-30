@@ -164,14 +164,14 @@ def generate_cross_tabulation_insight(data, first_column_name, second_column_nam
 
     # print(cross_tab)
 
-    return cross_tab
+    return cross_tab.to_json(orient="records")
 
 
 def generate_descriptive_statistics(data):
     """Function to get a table showing the descriptive statistics(mean, median, mode, etc) of a set of data"""
     data_insight = _get_data_insight(data, "descriptive-statistics")
 
-    return data_insight.describe()
+    return data_insight.describe().to_json(orient="records")
 
 
 def generate_conjoint_insight(data, img_name, first_column_name, other_column_names):
