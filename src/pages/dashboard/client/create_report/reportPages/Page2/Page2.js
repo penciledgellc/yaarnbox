@@ -689,7 +689,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                                         </>
 
                                         if (chartDataItem && chartDataItem.datasets && chartDataItem.datasets[0].data.length < 1) return <></>
-                                        if (chartDataItem && chartDataItem.data.length < 1) return <></>
+                                        if (chartDataItem && !chartDataItem.datasets && chartDataItem.data && chartDataItem.data.length < 1) return <></>
 
                                         return <>
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
