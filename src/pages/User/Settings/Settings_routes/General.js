@@ -85,10 +85,19 @@ setSettingsData({
     return (
         <div className="General">
             <div className="Profile_pic">
-                {image ? 
+                {/* {image ? 
                     <div className="img">
                         <img 
                         src={URL.createObjectURL(image)} />
+                    </div> :
+                    <label htmlFor="input" className="relative_label">
+                        <span>Change Logo</span>
+                    </label>
+                } */}
+
+                {image || user?.image ? 
+                    <div className="img">
+                    <img src={image?URL.createObjectURL(image):user?.image&&user?.image} alt=""/>
                     </div> :
                     <label htmlFor="input" className="relative_label">
                         <span>Change Logo</span>

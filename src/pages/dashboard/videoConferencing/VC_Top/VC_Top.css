@@ -18,6 +18,11 @@
     justify-content: center;
     align-items: center;
 }
+
+.participant_pic img{
+border-radius: 50%;
+}
+
 .VC_top_title, .moderator_txts {
     display: flex;
     flex-direction: column;
