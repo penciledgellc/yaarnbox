@@ -854,13 +854,8 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
             if (!dataItem.questions) return
 
             let outputData = await Promise.all(dataItem.questions.map(async(question) => {
-                if (question.type === 'singleOpen' || question.type === 'multipleOpen') return
-        
                 const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: dataItem._id, typeOfQuantitativeResearch: typeOfQuantitativeResearch, questions: question._id.toString() }).lean()
                 
-                // console.log("question ->", question._id.toString())
-                // console.log("answers-> ", participantAnswers)
-
                 let outputDataObj = {
                     answers: [],
                     labels: [],
@@ -872,6 +867,15 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                     let answerr = answer.answers[questionIndex];
                     outputDataObj.answers.push(answerr)
                 })
+
+                if (question.type === 'singleOpen' || question.type === 'multipleOpen') return {
+                    textType: true,
+                    question: question.text,
+                    answers: outputDataObj.answers,
+                }
+                
+                // console.log("question ->", question._id.toString())
+                // console.log("answers-> ", participantAnswers)
                 
                 let totalCountOfAnswers = outputDataObj.answers.reduce((allAnswers, label) => {
                     const currCount = allAnswers[label] ?? 0;
