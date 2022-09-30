@@ -13,6 +13,7 @@ import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spin
 import { generateAnalyticalData } from "../../../../../../services/userService";
 import { ReportImageContent } from "../../../../../../components/ReportsFileLayout/ReportImage";
 import { ReportJsonTableData } from "../../../../../../components/ReportsFileLayout/ReportJsonTableData";
+import axios from "axios";
 
 const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, setCreateData }) => {
 
@@ -368,7 +369,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             setInsightsLoading(true);
 
             try {
-                const data = await (await generateAnalyticalData("cross-tabulation-data", newForm)).data;
+                const data = await (await axios.post("http://localhost:5000/analytics/generate-cross-tabulation-data", newForm)).data;
                 // table data
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data }]})
                 updateCreateData("presentationData", selected)
@@ -669,6 +670,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                 <div className="CR2_main">
                     {load  && <ul className="CR2_main_lists">
                         {React.Children.toArray(selected.map((val, idx) => {
+                            console.log(val)
                             return <>
                                 {
                                     !val.data ? <>
@@ -678,7 +680,18 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                                             </> :
 
                                             val.tableType ? <>
-                                                {chartsType[val.dataType.split(" ").join("")](val)}
+                                                {
+                                                    Array.isArray(val.tableData) ? 
+                                                    
+                                                    React.Children.toArray(val.tableData.map(dataItem => {
+                                                        return <>
+                                                            {chartsType[val.dataType.split(" ").join("")]({ tableData: dataItem })}
+                                                        </>
+                                                    })) :
+                                                    <>
+                                                        {chartsType[val.dataType.split(" ").join("")](val)}
+                                                    </>
+                                                }
                                             </> : <></>
                                         }
                                     </> :
