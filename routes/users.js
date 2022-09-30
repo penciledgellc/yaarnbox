@@ -3,7 +3,7 @@ const router = express.Router();
 const User = require("../models/user");
 const {validateRequestBody, generateHashedPassword,
     generateAuthToken, generateVerificationCode,
-    generateResetPasswordToken, deleteUploadedFile, uploadFile}  = require("../utils/user")
+    generateResetPasswordToken, deleteUploadedFile, uploadFile,deleteFile}  = require("../utils/user")
 const _ = require("lodash");
 const bcrypt = require("bcrypt");
 const emailService = require("../services/emailService");
@@ -157,6 +157,12 @@ const validPassword = await bcrypt.compare(oldPassword, user.password);
   user.password = await generateHashedPassword(newPassword)
   await user.save()
   return res.status(201).send('Password updated successfully!')
+})
+
+router.post("/upload-message-file/:accountType",[authUser,upload.single("file")],async(req,res)=>{
+const data = await uploadFile(req.file.path)
+await deleteFile(req.file.filename)
+return res.status(200).send({id:data.public_id,url:data.secure_url})
 })
 
 

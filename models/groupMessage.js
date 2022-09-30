@@ -22,7 +22,13 @@ required:true
     isAuthor:{
         type:Boolean,
         default:false
-    }
+    },
+    file:{
+        type:String,
+            },
+            file_id:{
+                type:String,
+            },
 })
 
 module.exports = GroupMessage;
