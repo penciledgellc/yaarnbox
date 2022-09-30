@@ -3,15 +3,14 @@ import { Doughnut } from "react-chartjs-2";
 import colors from "./colors.js";
 ChartJS.register(...registerables);
 
-const DoughnutChart = ({ data }) => {
-    // console.log(data)
+const DoughnutChart = ({ data, addListElementWrapper }) => {
     const doughnutData = {
-        labels: data.labels,
+        labels: data.labels ? data.labels : "",
         datasets: [
             {
-                label: data.label ? data.label : data.datasets[0].label,
-                data: data.data ? data.data : data.datasets[0].data,
-                backgroundColor: colors.slice(0, data.data ? data.data.length : data.datasets[0].data.length)
+                label: data.label ? data.label : data.datasets ? data.datasets[0].label : "",
+                data: data.data ? data.data : data.datasets ? data.datasets[0].data : [],
+                backgroundColor: (!data.data && !data.datasets) ? "#fff" : colors.slice(0, data.data ? data.data.length : data.datasets[0].data.length)
             }
         ]
     };
@@ -31,9 +30,17 @@ const DoughnutChart = ({ data }) => {
         maintainAspectRatio: false,
     }
 
-    return (
-        <Doughnut data={doughnutData} options={options} />
-    )
+    return <>
+        {
+            ((!data.data) && (!data.datasets)) ? <></> :
+            
+            addListElementWrapper ? <li>
+                <Doughnut data={doughnutData} options={options} />     
+            </li> : 
+            
+            <Doughnut data={doughnutData} options={options} />
+        }
+    </>
 }
 
 export default DoughnutChart;

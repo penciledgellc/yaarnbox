@@ -115,6 +115,7 @@ const CreateReport = ({ full }) => {
                         const dataFile = new File([testFileBlob], 'data.txt', { type: testFileBlob.type });
                         
                         newFormData.append("file", dataFile);
+                        if (createData.ignoredWords) newFormData.append("ignored_words", createData.ignoredWords);
 
                         const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.image;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
@@ -139,6 +140,8 @@ const CreateReport = ({ full }) => {
 
                     try {
 
+                        if (createData.ignoredWords) createData.uploadedFileData.append("ignored_words", createData.ignoredWords);
+
                         const wordcloudImg = await (await generateAnalyticalData("wordcloud", createData.uploadedFileData)).data.image;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", createData.uploadedFileData)).data.image;
 
@@ -159,6 +162,7 @@ const CreateReport = ({ full }) => {
                 
                 break;
             case "/client/dashboard/preview-report":
+                return toast.info("Still in development.")
                 if (!createData.presentationData) return toast.info("You haven't selected any chart yet")
                 
                 navigate(forwardPath, {

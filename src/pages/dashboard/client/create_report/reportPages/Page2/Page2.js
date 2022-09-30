@@ -8,6 +8,11 @@ import CustomPolls from "../../../../../../components/Polls/Polls";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { CSVLink } from "react-csv";
+import { ReportTextContent } from "../../../../../../components/ReportsFileLayout/ReportText";
+import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
+import { generateAnalyticalData } from "../../../../../../services/userService";
+import { ReportImageContent } from "../../../../../../components/ReportsFileLayout/ReportImage";
+import { ReportJsonTableData } from "../../../../../../components/ReportsFileLayout/ReportJsonTableData";
 
 const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) => {
 
@@ -63,19 +68,99 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
     }
     
     const [ dataForCharts, setDataForCharts ] = useState([]);
+    const [ quanType, setQuanType ] = useState("surveyData");
+    const [ currentQuanTypeOptions, setCurrentQuanTypeOptions ] = useState([]);
+    const [ disableReportOptions, setDisableReportOptions ] = useState(true);
+    const [ currentData, setCurrentData ] = useState([]);
+    const [ currentDataColumns, setCurrentDataColumns ] = useState([]);
+    const [ analyticsData, setAnalyticsData ] = useState(null);
+    const [ quanItemSelected, setQuanItemSelected ] = useState(null);
+    const [ selectedQuanItemQuestionsData, setSelectedQuanItemQuestionsData ] = useState([]);
+    const [ insightsLoading, setInsightsLoading ] = useState(false);
+    const [ insightToGet, setInsightToGet ] = useState(null);
+    const [ firstColumnSelected, setFirstColumnSelected ] = useState(null);
+    const [ otherColumnSelected, setOtherColumnSelected ] = useState(null);
+    const [ selectedData, setSelectedData ] = useState([]);
+
+    const handleRouteSelection = (route) => {
+        setQuanType(route);
+        setCurrentQuanTypeOptions([]);
+        setSelectedData([]);
+        setInsightToGet(null);
+        setFirstColumnSelected(null);
+        setOtherColumnSelected(null);
+    }
+
+    const getArrayOfQuestionsAndAnswers = (inputArr) => {
+        if (!Array.isArray(inputArr)) return []
+
+        let extractedArr = inputArr.map(data => {
+            let extractedData = data.chartData.map(dataItem => {
+                if (dataItem.textType) return {
+                    "question": dataItem.question,
+                    "answers": dataItem.answers,
+                }
+
+                let questionAnswers = [];
+                dataItem.datasets[0].data.forEach((val, index) => {
+                    for (let i = 0; i < val; i++) questionAnswers.push(dataItem.labels[index]);
+                });
+
+                return {
+                    "question": dataItem.datasets[0].label,
+                    "answers": questionAnswers,
+                }
+            });
+            return {
+                "title": data.title,
+                "data": extractedData,
+            }
+        });
+
+        return extractedArr;
+    }
 
     useEffect(() => {
         if (!chartData) {
             toast.info("No chart data.")
             return navigate(-1)
         }
-        
-        let data = Object.values(chartData).flat().map(dataItem => { return dataItem });
-        
-        setDataForCharts(data)
+        // let data = Object.values(chartData).flat().map(dataItem => { return dataItem });
+        let data = chartData[quanType];
+        setAnalyticsData(chartData);
+        setDataForCharts(data);
+        setCurrentQuanTypeOptions(data.map((dataItem, index) => ({"label": dataItem.title, "value": index})));
 
     }, [chartData])
+
+    useEffect(() => {
+
+        if (!quanItemSelected || insightsLoading) return setDisableReportOptions(true);
+
+        setDisableReportOptions(false);
+
+    }, [quanItemSelected, insightsLoading])
+
+    useEffect(() => {
+
+        if (!analyticsData) return
+
+        const updatedData = analyticsData[quanType];
+        
+        setDataForCharts(updatedData);
+        setCurrentQuanTypeOptions(updatedData.map((dataItem, index) => ({"label": dataItem.title, "value": index})));
+        // setQuanItemSelected(null);
+        
+    }, [quanType, analyticsData])
     
+    useEffect(() => {
+        
+        if (quanType === "surveyData" || quanType === "questionnaireData") {
+            setSelectedQuanItemQuestionsData(getArrayOfQuestionsAndAnswers(dataForCharts));
+        }
+
+    }, [quanType, dataForCharts])
+
     const [showDropdown, setShowDropdown] = useState(false);
     const [selected, setSelected] = useState([]);
 
@@ -83,16 +168,54 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
 
     const dataSourceType = ["Preview Report","Export as CSV"];
     const chartsType = {
-        BarChart: (values) => <BarChart data={values} />,
-        PieChart: (values) => <DoughnutChart data={values} />,
-        HorizontalBars: (values) => <CustomPolls data={values} />,
+        BarChart: (values) => <BarChart data={values} addListElementWrapper={true} />,
+        PieChart: (values) => <DoughnutChart data={values} addListElementWrapper={true} />,
+        HorizontalBars: (values) => <CustomPolls data={values} addListElementWrapper={true} />,
+        TextType: (values) => <ReportTextContent data={values} />,
+        AssociationChart: (values) => <ReportImageContent data={values} />,
+        CrossTabulationData: (values) => <ReportJsonTableData data={values} />,
+        DescriptiveStatistics: (values) => <ReportJsonTableData data={values} />,
+        ClusterChart: (values) => <ReportImageContent data={values} />,
+        ConjointChart: (values) => <ReportImageContent data={values} />,
+        MaxDifferenceChart: (values) => <ReportImageContent data={values} />,
     }
 
     const Data = [
         {label: "Pie Chart",value: "Pie Chart"},
         {label: "Bar Chart", value: "Bar Chart"},
-        {label: "Horizontal Bars", value: "Horizontal Bars"}
+        {label: "Horizontal Bars", value: "Horizontal Bars"},
     ]
+
+    const DataPlus = [
+        {label: "Pie Chart",value: "Pie Chart"},
+        {label: "Bar Chart", value: "Bar Chart"},
+        {label: "Horizontal Bars", value: "Horizontal Bars"},
+        {label: "Text Data", value: "Text Type"},
+        {label: "Association Chart", value: "Association Chart"},
+        {label: "Cross Tabulation Data", value: "Cross Tabulation Data"},
+        {label: "Descriptive Statistics", value: "Descriptive Statistics"},
+        {label: "Cluster Chart", value: "Cluster Chart"},
+        {label: "Conjoint Chart", value: "Conjoint Chart"},
+        {label: "Max Difference Chart", value: "Max Difference Chart"},
+    ]
+
+    const extraInsightOptions = [
+        "Association Chart",
+        "Cross Tabulation Data",
+        "Descriptive Statistics",
+        "Cluster Chart",
+        "Conjoint Chart",
+        "Max Difference Chart"
+    ]
+
+    const insightsGenerated = [];
+
+    const quantitativeRoutes = [
+        {title: "surveys", dataKey: "surveyData" },
+        {title: "polls", dataKey: "pollData" },
+        {title: "trivias", dataKey: "triviaData" }, 
+        {title: "questionnaires", dataKey: "questionnaireData"}
+    ];
 
     const CustomOption = ({ value, label }) => (
         <div className="CR2_options">
@@ -101,7 +224,44 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         </div>
     );
 
+    const handleQuanItemSelected = (val) => {
+        setQuanItemSelected(val);
+        if (quanType === "surveyData" || quanType === "questionnaireData") {
+            const currentQuestionData = selectedQuanItemQuestionsData.find((data, index) => index === val.value);
+
+            if (currentQuestionData) {
+                setCurrentData(currentQuestionData.data);
+                setCurrentDataColumns(currentQuestionData.data.map(item => item.question));
+            }
+
+        }
+    }
+
     const handleMultiSelect = (values) => {
+        setSelectedData(values);
+        
+        if (quanType === "surveyData" || quanType === "questionnaireData") {
+            const itemSelected = values.slice(-1)[0];
+            if (itemSelected && extraInsightOptions.includes(itemSelected.label)){
+                const existingInsight = insightsGenerated.find(insight => insight === itemSelected.label);
+                
+                if (!existingInsight) {
+                    insightsGenerated.push(itemSelected.label);
+                    setInsightToGet(itemSelected.label);
+                    setFirstColumnSelected(null);
+                    setOtherColumnSelected(null);
+                    return
+                }else {
+                    setInsightToGet(null);
+                    const currentData = selected.slice();
+                    currentData.filter(item => item.dataType !== itemSelected.label);
+                    // setSelected(values);
+                    return
+                }
+            }
+
+            setInsightToGet(null);
+        }
         const newArray = values.map(val => (
             {
                 dataType: val.value,
@@ -109,8 +269,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             }
         ));
         updateCreateData("presentationData", newArray);
-        setSelected(newArray);
+        setSelected(newArray.concat(selected));
     }
+
     const handleCreate = () => {
         navigate("/client/dashboard/preview-report", {
             state: {data: selected, reportTitle: title}
@@ -124,6 +285,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         {label: "Total", key: "total"}
     ];
     const csvData = selected.map(val => {
+        if (!val.data) return {}
+
         if (val.data.title) {
             return {
                 title: val.data.title,
@@ -146,26 +309,314 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         headers: csvHeaders,
         data: csvData
     }
+
+    const handleColumnSelection = (col, val) => {
+        if (col === "first") setFirstColumnSelected(val);
+        if (col === "second") setOtherColumnSelected(val);
+
+        const currentColumns = currentDataColumns.slice();
+        let updatedColumnList;
+
+        if (!Array.isArray(val)) {
+            updatedColumnList = currentColumns.filter(column => column !== val);
+        }else {
+            updatedColumnList = currentColumns.filter(column => !val.includes(column));
+        }
+
+        setCurrentDataColumns(updatedColumnList);
+    }
+
+    const getInsights = async () => {
+        if (!quanItemSelected) return toast.info(`Please select a ${quantitativeRoutes.find(item => item.dataKey === quanType).title.slice(0, -1)}`);
+        
+        let newForm = new FormData();
+
+        if (insightToGet === "Association Chart") {
+            if (!firstColumnSelected) return toast.info("Please select a column.");
+            if (!otherColumnSelected) return toast.info("Please select another column.");
+
+            currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
+            newForm.append("column_1", firstColumnSelected.value);
+            newForm.append("column_2", otherColumnSelected.value);
+            
+            setInsightsLoading(true);
+
+            try {
+                const data = await (await generateAnalyticalData("association-data", newForm)).data;
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Association Chart", imageType: true, imgUrl: data.image }]})
+                setInsightsLoading(false);
+            } catch (error) {
+                console.log(error);
+                setInsightsLoading(false);
+            }
+        }
+        if (insightToGet === "Cross Tabulation Data") {
+            if (!firstColumnSelected) return toast.info("Please select a column.");
+            if (!otherColumnSelected) return toast.info("Please select another column.");
+
+            currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
+            newForm.append("column_1", firstColumnSelected.value);
+            newForm.append("column_2", otherColumnSelected.value);
+            
+            setInsightsLoading(true);
+
+            try {
+                const data = await (await generateAnalyticalData("cross-tabulation-data", newForm)).data;
+                // table data
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data }]})
+                setInsightsLoading(false);
+            } catch (error) {
+                console.log(error);
+                setInsightsLoading(false);
+            }
+        }
+        if (insightToGet === "Descriptive Statistics"){
+
+            currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
+            setInsightsLoading(true);
+
+            try {
+                const data = await (await generateAnalyticalData("descriptive-data", newForm)).data;
+                // table data
+                console.log(data)
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Descriptive Statistics", tableType: true, tableData: data.table_data }]})
+                setInsightsLoading(false);
+            } catch (error) {
+                console.log(error);
+                setInsightsLoading(false);
+            }
+        }
+        if (insightToGet === "Cluster Chart"){
+            if (!firstColumnSelected) return toast.info("Please select a column.");
+
+            currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
+            newForm.append("column_to_analyze", firstColumnSelected.value);
+            
+            setInsightsLoading(true);
+
+            try {
+                const data = await (await generateAnalyticalData("cluster", newForm)).data;
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Cluster Chart", imageType: true, imgUrl: data.image }]})
+                setInsightsLoading(false);
+            } catch (error) {
+                console.log(error);
+                setInsightsLoading(false);
+            }
+        }
+        if (insightToGet === "Conjoint Chart"){
+            if (!firstColumnSelected) return toast.info("Please select a column.");
+
+            currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
+            newForm.append("column_to_analyze", firstColumnSelected.value);
+            newForm.append("other_columns", otherColumnSelected.map(val => val.value));
+            
+            setInsightsLoading(true);
+
+            try {
+                const data = await (await generateAnalyticalData("conjoint-insight", newForm)).data;
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Conjoint Chart", imageType: true, imgUrl: data.image }]})
+                setInsightsLoading(false);
+            } catch (error) {
+                console.log(error);
+                setInsightsLoading(false);
+            }
+        }
+        if (insightToGet === "Max Difference Chart"){
+            if (!firstColumnSelected) return toast.info("Please select a column.");
+
+            currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
+            newForm.append("column_to_analyze", firstColumnSelected.value);
+            
+            setInsightsLoading(true);
+
+            try {
+                const data = await (await generateAnalyticalData("max-difference-insight", newForm)).data;
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Max Difference Chart", imageType: true, imgUrl: data.image }]})
+                setInsightsLoading(false);
+            } catch (error) {
+                console.log(error);
+                setInsightsLoading(false);
+            }
+        }
+    }
+
     return (
         <div className="report_content">
             <h1 className="CR2_h1">{title ? title : "My Report Presentation"}</h1>
             <div className="CR2">
-                {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} />}
+                {image && <img src={image} style={{width: "250px", height: "150px", objectFit: "contain"}} alt="" />}
+                <div className="analytics_routes_div">
+                    <>
+                    {
+                        React.Children.toArray(quantitativeRoutes.map((val, idx) => {
+                            return <div className="analytics_routes" 
+                                onClick={() => handleRouteSelection(val.dataKey)}
+                                style={{
+                                    background: quanType === val.dataKey ? "#DDE9F6" : "#F9F9F9", 
+                                    color: quanType === val.dataKey ? "#0076F7" : "#7D8083"
+                                }}>
+                                    {val.title}
+                            </div>
+                        }))
+                    }
+                    </> 
+                </div>
+                <p style={{ marginTop: "20px"}}>Your {quantitativeRoutes.find(route => route.dataKey === quanType).title}</p>
+                <div className="mini__Select__Container">
+                    <Select
+                        className="select"
+                        styles={customStyles}
+                        value={quanItemSelected}
+                        options={currentQuanTypeOptions}
+                        isClearable={true}
+                        isSearchable={true}
+                        onChange={(val) => handleQuanItemSelected(val)}
+                        isDisabled={insightsLoading ? true : false}
+                    />
+                </div>
                 <br />
+                <p>Chart Options</p>
                 <div className="CR2_multi">
                     <Select
                         isMulti
                         className="select"
                         styles={customStyles}
                         // defaultValue={Data[0]}
-                        options={Data}
+                        value={selectedData}
+                        options={(quanType === "surveyData" || quanType === "questionnaireData") ? DataPlus : Data}
                         formatOptionLabel={CustomOption}
                         isClearable={true}
                         isSearchable={true}
                         onChange={(val) => handleMultiSelect(val)}
+                        isDisabled={(insightsLoading || disableReportOptions) ? true : false}
                         // isOptionDisabled={() => state.jobs.length == 3}
                     />
                 </div>
+                {
+                    insightToGet && 
+                    <div>
+                        {
+                            insightToGet === "Association Chart" ? <div className="extra__Insights__Info__Container">
+                                <div>
+                                    <p>First Column</p>
+                                    <Select
+                                        className="select"
+                                        styles={customStyles}
+                                        value={firstColumnSelected}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions) ? true : false}
+                                        onChange={(val) => handleColumnSelection("first", val)}
+                                    />
+                                </div>
+                                <div>
+                                    <p>Second Column</p>
+                                    <Select
+                                        className="select"
+                                        styles={customStyles}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions || !firstColumnSelected) ? true : false}
+                                        onChange={(val) => handleColumnSelection("second", val)}
+                                    />
+                                </div>
+                                <button onClick={() => getInsights()}>{insightsLoading ? <LoadingSpinner /> : 'Go'}</button>
+                            </div> :
+                            insightToGet === "Cross Tabulation Data" ? <div className="extra__Insights__Info__Container">
+                                <div>
+                                    <p>First Column</p>
+                                    <Select
+                                        className="select"
+                                        styles={customStyles}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions) ? true : false}
+                                        onChange={(val) => handleColumnSelection("first", val)}
+                                    />
+                                </div>
+                                <div>
+                                    <p>Second Column</p>
+                                    <Select
+                                        className="select"
+                                        styles={customStyles}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions || !firstColumnSelected) ? true : false}
+                                        onChange={(val) => handleColumnSelection("second", val)}
+                                    />
+                                </div>
+                                <button onClick={() => getInsights()}>{insightsLoading ? <LoadingSpinner /> : 'Go'}</button>
+                            </div> :
+                            insightToGet === "Descriptive Statistics" ? <>
+                                <div className="extra__Insights__Info__Container">
+                                    <button style={{ marginLeft: "0"}} onClick={() => getInsights()}>{insightsLoading ? <LoadingSpinner /> : 'Go'}</button>
+                                </div>
+                            </> :
+                            insightToGet ===  "Cluster Chart" ? <div className="extra__Insights__Info__Container">
+                                <div>
+                                    <p>Column to analyze</p>
+                                    <Select
+                                        className="select"
+                                        styles={customStyles}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions) ? true : false}
+                                        onChange={(val) => handleColumnSelection("first", val)}
+                                    />
+                                </div>
+                                <button onClick={() => getInsights()}>{insightsLoading ? <LoadingSpinner /> : 'Go'}</button>
+                            </div> :
+                            insightToGet === "Conjoint Chart" ? <div className="extra__Insights__Info__Container">
+                                <div>
+                                    <p>First Column</p>
+                                    <Select
+                                        className="select"
+                                        styles={customStyles}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions) ? true : false}
+                                        onChange={(val) => handleColumnSelection("first", val)}
+                                    />
+                                </div>
+                                <div>
+                                    <p>Other Columns</p>
+                                    <Select
+                                        isMulti
+                                        className="select"
+                                        styles={customStyles}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions || !firstColumnSelected) ? true : false}
+                                        onChange={(val) => handleColumnSelection("second", val)}
+                                    />
+                                </div>
+                                <button onClick={() => getInsights()}>{insightsLoading ? <LoadingSpinner /> : 'Go'}</button>
+                            </div> :
+                            insightToGet === "Max Difference Chart" ? <div className="extra__Insights__Info__Container">
+                                <div>
+                                    <p>Column to analyze</p>
+                                    <Select
+                                        className="select"
+                                        styles={customStyles}
+                                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                        isClearable={true}
+                                        isSearchable={true}
+                                        isDisabled={(insightsLoading || disableReportOptions) ? true : false}
+                                        onChange={(val) => handleColumnSelection("first", val)}
+                                    />
+                                </div>
+                                <button onClick={() => getInsights()}>{insightsLoading ? <LoadingSpinner /> : 'Go'}</button>
+                            </div> : <></>
+                        }
+                    </div>
+                }
                 {/* <div className="CR2_top">
                     
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
@@ -208,12 +659,28 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                         {React.Children.toArray(selected.map((val, idx) => {
                             return <>
                                 {
+                                    !val.data ? <>
+                                        {
+                                            val.imageType ? <>
+                                                {chartsType[val.dataType.split(" ").join("")](val)}
+                                            </> :
+
+                                            val.tableType ? <>
+                                                {chartsType[val.dataType.split(" ").join("")](val)}
+                                            </> : <></>
+                                        }
+                                    </> :
+
                                     React.Children.toArray(val.data.map(chartDataItem => {
+                                        if (chartDataItem && chartDataItem.textType) return <>
+                                            {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
+                                        </>
+
                                         if (chartDataItem && chartDataItem.datasets[0].data.length < 1) return <></>
 
-                                        return <li>
+                                        return <>
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
-                                        </li>
+                                        </>
                                     }))
                                 }
                             </>

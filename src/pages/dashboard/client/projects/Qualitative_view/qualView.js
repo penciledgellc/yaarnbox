@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import "./qualView.css";
 import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { MeetingContext,meetActions } from "../../../../../context/MeetContext";
 import {checkRoom, generateAnalyticalData, getAllProjects, getGroupMessages} from "../../../../../services/userService"
 import { UserContext, yaarnBoxMaxToken } from "../../../../../context/UserContext";
@@ -228,7 +228,7 @@ const handleShowHeat = async() => {
                                         </div>}
 
                                         <div className="LS_div_base">
-                                            <div className="LS_div_base_left">
+                                            {/* <div className="LS_div_base_left">
                                                 <span className="qualview_mid"
                                                 style={{padding: "0px 10px 0px 0px",color:showCloud&&"#0076F7"}} 
                                                 onClick={()=>handleShowCloud()}
@@ -238,11 +238,15 @@ const handleShowHeat = async() => {
                                                  onClick={()=> handleShowHeat()}
                                                  style={{color:showHeat&&"#0076F7"}}
                                                  >Heat map</span>
-                                            </div>
+                                            </div> */}
                                             <div className="LS_div_base_right">
                                                 {/* <span className="qualview_mid">Word Cloud</span> */}
-                                                <span className="qualview_mid"
-                                                style={{padding: "0px"}} >Analyse</span>
+                                                <Link style={{ textDecoration: "none", color: "#000"}} to={`/client/dashboard/analytics?projectId=${currentData._id}`}>
+                                                    Analyse
+                                                </Link>
+
+                                                {/* <span className="qualview_mid"
+                                                style={{padding: "0px"}} >Analyse</span> */}
                                             </div>
                                         </div>
                                     </div>

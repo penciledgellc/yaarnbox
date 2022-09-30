@@ -354,6 +354,9 @@ const Views = () => {
                                                                                 val.chartData.length === 0 ? <></> :
 
                                                                                 React.Children.toArray(val.chartData.map(dataItem => {
+                                                                                                                  
+                                                                                    if (dataItem.textType) return <></>
+
                                                                                     return <div id={`surveys-${Idx}`} className="Display_chart">
                                                                                         <div className="flex_charts">
                                                                                             <BarChart data={dataItem} />

@@ -247,6 +247,49 @@
     text-transform: capitalize;
     top: 20px;
 }
+.AMD_li_text:first-child {
+    margin-top: 5%;
+}
+.AMD_li_text {
+    /* margin-top: 5%; */
+    grid-column: span 2;
+}
+.AMD_li_text .question__Text {
+    margin-bottom: 2px;
+    width: 100%;
+}
+.AMD_li_text .answer__Count {
+    font-size: 10px;
+    color: #8E8E8E;
+    width: 100%;
+}
+.AMD_li_text .answers__Container {
+    max-height: 15rem;
+    overflow-y: auto;
+    width: 100%;
+}
+.AMD_li_text .answers__Container p {
+    margin: 0;
+    padding: 1%;
+    width: 100%;
+}
+.AMD_li_text .answers__Container p:nth-child(odd) {
+    background-color: rgb(249, 249, 249);
+}
+.AMD_li_text .answers__Container p:nth-child(even) {
+    background-color: rgb(221, 233, 246);
+}
+.qual_AMD_Content {
+    width: 60%;
+    margin: 0 auto;
+}
+.qual_AMD_Content img {
+    max-width: 100%;
+}
+.analytics_routes_div.qual__Type > *:last-child {
+    margin-left: 4%;
+    margin-right: auto;
+}
 .analyticsHome_content .create_report_container {
     width: 100%;
     height: auto;

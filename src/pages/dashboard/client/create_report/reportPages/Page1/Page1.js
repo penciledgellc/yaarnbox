@@ -10,6 +10,7 @@ import { useRef } from "react";
 import useClickOutside from "../../../../../../hooks/useClickOutside";
 import { AiFillFilePdf, AiFillFileText, AiOutlineClose } from "react-icons/ai";
 import { SiMicrosoftexcel } from "react-icons/si";
+import { useSearchParams } from "react-router-dom";
 
 const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNextRoute }) => {
 
@@ -29,6 +30,7 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
     const selectRef = useRef(null);
     const downloadPreviewOptionsRef = useRef(null);
     const [ showDownloadPreviewOptions, setShowDownloadPreviewOptions ] = useState(false);
+    const [ params, setParams ] = useSearchParams();
 
     useClickOutside(downloadPreviewOptionsRef, () => setShowDownloadPreviewOptions(false))
 
@@ -81,6 +83,35 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
         })
         
     }, [])
+
+    useEffect(() => {
+
+        const passedProjectId = params.get("selectedProject");
+        const passedProjectType = params.get("projectType");
+
+        if (!passedProjectId || !passedProjectType) return;
+        
+        const foundProject = projects.find(project => project._id === passedProjectId);
+
+        if (!foundProject) return
+
+        if (selectRef.current) selectRef.current.value = JSON.stringify(foundProject);
+
+        setCreateData(prevData => { return {...prevData, "projectSelected": foundProject }});
+        setUploadedFileName(null);
+        setCreateData(prevData => { return {...prevData, "uploadedFileData": null }});
+
+        if (passedProjectType === "quantitative") {
+            setListSelect(1);
+            return updateNextRoute("/client/dashboard/reports/presentation");
+        }
+        
+        if (passedProjectType === "qualitative") {
+            setListSelect(2);
+            return updateNextRoute("/client/dashboard/reports/qual-presentation");
+        }
+
+    }, [params, projects])
 
     return (
         <div className="report_content" style={{paddingBottom: "60px"}}>
@@ -146,9 +177,13 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
                             <div className="optional__Qual__Option">
                                 <span>or</span>
                                 <label onClick={handleUploadLinkClick} style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
-                                    <input type={'file'} ref={uploadInputRef} accept={'.txt, .pdf, .xlsx'} onChange={handleFileUpload} />
-                                    { uploadedFileName ? uploadedFileName : 'Upload data(.txt, .pdf, .xlsx)' }
+                                    <input type={'file'} ref={uploadInputRef} accept={'.txt, .pdf, .xlsx, .sav, .csv'} onChange={handleFileUpload} />
+                                    { uploadedFileName ? uploadedFileName : 'Upload data(.txt, .pdf, .xlsx, .sav, .csv)' }
                                 </label>
+                            </div>
+                            <div className="optional__Qual__Option">
+                                <span style={{ whiteSpace: "nowrap", display: "block", marginRight: "8%" }}>Words to ignore: </span>
+                                <input onChange={(e) =>  setCreateData(prevData => { return {...prevData, "ignoredWords": e.target.value }})} placeholder="Words to ignore from analysis" style={{ width: "100%"}}/>
                             </div>
                             <div className="download_sample_button" onClick={() => setShowDownloadPreviewOptions(true)}>Download sample data</div> 
                         </div>

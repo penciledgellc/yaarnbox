@@ -7,7 +7,7 @@ import AnalyticsComponent from "../../../../../../components/AnalyticsComponent/
 import Button from "../../../../../../components/Button/Button";
 import noVal from "../../../../../../assets/man_and_woman.png";
 import { yaarnBoxMaxToken } from "../../../../../../context/UserContext";
-import { getAllProjects, getClientAnalytics } from "../../../../../../services/userService";
+import { generateAnalyticalData, getAllProjects, getClientAnalytics, getGroupMessages } from "../../../../../../services/userService";
 import { useProjectsContext } from "../../../../../../context/ProjectsContext";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
 import { toast } from "react-toastify";
@@ -18,6 +18,7 @@ const ClientAnalyticsHome = () => {
     const [analyticsSelected, setAnalyticsSelected] = useState(data[0]);
     const [analyticsDropdown, setAnalyticsDropdown] = useState(false);
     const [analyticsType, setAnalyticsType] = useState("surveyData");
+    const [qualitativeAnalyticsType, setQualitativeAnalyticsType] = useState("heatmap");
     const [slider, setSlider] = useState(0);
     const sliderRef = useRef(null);
     const divRef = useRef(null);
@@ -33,12 +34,18 @@ const ClientAnalyticsHome = () => {
         return Arr;
     }
     const [analyticsArray, setAnalyticsArray] = useState([]);
-    const routes = [
+    const [ qualitativeAnalyticsData, setQualitativeAnalyticsData ] = useState(null);
+    
+    const quantitativeRoutes = [
         {title: "surveys", dataKey: "surveyData" },
         {title: "polls", dataKey: "pollData" },
         {title: "trivias", dataKey: "triviaData" }, 
         {title: "questionnaires", dataKey: "questionnaireData"}
     ];
+    const qualitativeRoutes = [
+        { title: "heatmap", dataKey: "heatmap" },
+        { title: "wordcloud", dataKey: "wordcloud" },
+    ]
 
 
     const updater = (arr, chunks) => {
@@ -117,7 +124,11 @@ const ClientAnalyticsHome = () => {
     }
     const handleButtonClick = () => {
         // navigate()
-        return;
+        return navigate(`/client/dashboard/reports/?selectedProject=${currentProjectSelected._id}&projectType=${currentProjectSelected.researchType}`);
+    }
+
+    const handleQualitativeRouteClick = (route) => {
+        setQualitativeAnalyticsType(route);
     }
 
     const { projects, setProjects } = useProjectsContext();
@@ -151,9 +162,8 @@ const ClientAnalyticsHome = () => {
         if (!token) return;
 
         getAllProjects(token, "clients").then(res => {
-            const quantitativeProjects = res.data.filter(project => project.researchType !== "qualitative");
-            setProjects(quantitativeProjects);
-            setCurrentProjectSelected(quantitativeProjects[0]);
+            setProjects(res.data);
+            setCurrentProjectSelected(res.data[0]);
         }).catch(err => {
             console.log(err)
         })
@@ -169,6 +179,48 @@ const ClientAnalyticsHome = () => {
 
         setAnalyticsDataLoading(true);
         
+        if (currentProjectSelected.researchType === "qualitative") {
+            
+            getGroupMessages(token, currentProjectSelected._id).then(async (res) => {
+                const messages = res.data;
+
+                if (messages.length < 1) return setAnalyticsDataLoading(false);
+
+                let messageContents = messages.map(messageItem => messageItem.content).flat().join("\n");
+                        
+                let newFormData = new FormData();
+                let testFileBlob = new Blob([messageContents], { type: "text/plain:charset=utf-8" });
+                
+                const dataFile = new File([testFileBlob], 'data.txt', { type: testFileBlob.type });
+                
+                newFormData.append("file", dataFile);
+
+                try {
+                    const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.image;
+                    const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
+    
+                    let qualitativeData = {
+                        heatmap: heatmapImg,
+                        wordcloud: wordcloudImg,
+                    }
+                    
+                    setQualitativeAnalyticsData(qualitativeData);
+                    setAnalyticsDataLoading(false);
+
+                } catch (err) {
+                    console.log(err);
+                    setAnalyticsDataLoading(false);
+                }
+
+            }).catch(error => {
+                console.log(error);
+                setAnalyticsDataLoading(false);
+                toast.info("There are no sessions yet for this project.");
+            })
+
+            return
+        }
+
         getClientAnalytics(token, "clients", currentProjectSelected._id).then(res => {
             console.log(res.data)
             setAnalyticsDataLoading(false);
@@ -227,101 +279,165 @@ const ClientAnalyticsHome = () => {
                                     }
                                 </div>
                             </div>
-                            <div className="analytics_routes_div">
-                                {routes.map((val, idx) => (
-                                    <div className="analytics_routes" 
-                                    key={`analytics-routes-${idx}`}
-                                    onClick={() => handleSelectedAnalyticsType(val.dataKey)}
-                                    style={{
-                                        background: analyticsType===val.dataKey ? "#DDE9F6" : "#F9F9F9", 
-                                        color: analyticsType===val.dataKey ? "#0076F7" : "#7D8083"
-                                    }}>
-                                        {val.title}
-                                    </div>
-                                ))}
-                            </div>
+
+                            
+                            {
+                                !currentProjectSelected ? <></> :
+
+                                currentProjectSelected.researchType === "qualitative" ?
+                                
+                                <div className="analytics_routes_div qual__Type">
+                                    <>
+                                    {
+                                        React.Children.toArray(qualitativeRoutes.map(route => {
+                                            return <div className="analytics_routes" onClick={() => handleQualitativeRouteClick(route.dataKey)}
+                                            style={{
+                                                background: qualitativeAnalyticsType === route.dataKey ? "#DDE9F6" : "#F9F9F9", 
+                                                color: qualitativeAnalyticsType === route.dataKey ? "#0076F7" : "#7D8083"
+                                            }}>
+                                                {route.title}
+                                            </div>
+                                        }))
+                                    }
+                                    </>
+                                </div> :
+
+                                <div className="analytics_routes_div">
+                                    <>
+                                    {
+                                        quantitativeRoutes.map((val, idx) => (
+                                            <div className="analytics_routes" 
+                                            key={`analytics-routes-${idx}`}
+                                            onClick={() => handleSelectedAnalyticsType(val.dataKey)}
+                                            style={{
+                                                background: analyticsType===val.dataKey ? "#DDE9F6" : "#F9F9F9", 
+                                                color: analyticsType===val.dataKey ? "#0076F7" : "#7D8083"
+                                            }}>
+                                                {val.title}
+                                            </div>
+                                        ))
+                                    }
+                                    </> 
+                                </div>
+                            }
+
                             {
                                 analyticsDataLoading ? <LoadingSpinner width={'6rem'} height={'6rem'} /> :
                                 <div className="analyticsHome_Main_display">
-                                    {analyticsArray.length === 0 && <div className="AMD_no_content">
-                                        <div className="AMD_no_content_div">
-                                            <img src={noVal} />
-                                            <span>{`No ${routes.find(route => route.dataKey === analyticsType).title} report to display`}</span>
-                                        </div>
-                                    </div>}
-                                    {analyticsArray.length > 0 && <div className="AMD_content" ref={divRef} >
-                                        {slider > 0 &&
-                                            <div className="AMD_absolute_arrow left"
-                                            onClick={handleLeftMove}>
-                                                <svg width="14" height="8" viewBox="0 0 14 8" 
-                                                style={{transform: `rotate(-90deg)`}}
-                                                fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M1 7L7 1L13 7" stroke="#0060FF" 
-                                                    strokeWidth="2" strokeLinecap="round" 
-                                                    strokeLinejoin="round"/>
-                                                </svg>
+                                    {
+                                        currentProjectSelected && currentProjectSelected.researchType === "qualitative" ? <>
+                                        
+                                        {
+                                            !qualitativeAnalyticsData ? <div className="AMD_no_content">
+                                                <div className="AMD_no_content_div">
+                                                    <img src={noVal} alt="" />
+                                                    <span>{`No ${qualitativeAnalyticsType} report to display`}</span>
+                                                </div>
+                                            </div> : <div className="qual_AMD_Content">
+                                                <img src={"data:image/png;base64," + qualitativeAnalyticsData[qualitativeAnalyticsType]} alt={qualitativeAnalyticsType} />
                                             </div>
                                         }
-                                        <div className="AMD_content_main"
-                                        style={{
-                                            width: getWidth(0, analyticsArray.length),
-                                            transform: `translateX(-${getWidth(1, analyticsArray.length)})`
-                                        }}>
-                                            <div className="AMD_li_title">
-                                                <span>
-                                                    {`${analyticsArray[0] ? analyticsArray[0][0].title : ''}`}
-                                                </span>
+                                        </> : <>
+                                        
+                                        {analyticsArray.length === 0 && <div className="AMD_no_content">
+                                            <div className="AMD_no_content_div">
+                                                <img src={noVal} alt="" />
+                                                <span>{`No ${quantitativeRoutes.find(route => route.dataKey === analyticsType).title} report to display`}</span>
                                             </div>
-                                            {analyticsArray.map((Val, Idx) => (
-                                                <ul className="AMD_ul" 
-                                                key={`analytics_slides${Idx}`}
-                                                id={`analytics_slide-${Idx}`}
-                                                style={{width: `${100/analyticsArray.length}%`}}>
-                                                    {React.Children.toArray(Val.map((val, idx) => (
-                                                        val.chartData ? <>
-                                                            {
-                                                                val.chartData.length === 0 ? <>
-                                                                    <AnalyticsComponent
-                                                                        data={val.chartData}
-                                                                        type={routes.find(route => route.dataKey === analyticsType).title}
-                                                                    />
-                                                                </> :
-                                                                React.Children.toArray(val.chartData.map(chartData => {
-                                                                    return <li className="AMD_li">
+                                        </div>}
+                                        
+                                        {analyticsArray.length > 0 && <div className="AMD_content" ref={divRef} >
+                                            {slider > 0 &&
+                                                <div className="AMD_absolute_arrow left"
+                                                onClick={handleLeftMove}>
+                                                    <svg width="14" height="8" viewBox="0 0 14 8" 
+                                                    style={{transform: `rotate(-90deg)`}}
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M1 7L7 1L13 7" stroke="#0060FF" 
+                                                        strokeWidth="2" strokeLinecap="round" 
+                                                        strokeLinejoin="round"/>
+                                                    </svg>
+                                                </div>
+                                            }
+                                            <div className="AMD_content_main"
+                                            style={{
+                                                width: getWidth(0, analyticsArray.length),
+                                                transform: `translateX(-${getWidth(1, analyticsArray.length)})`
+                                            }}>
+                                                <div className="AMD_li_title">
+                                                    <span>
+                                                        {`${analyticsArray[0] ? analyticsArray[0][0].title : ''}`}
+                                                    </span>
+                                                </div>
+                                                {analyticsArray.map((Val, Idx) => (
+                                                    <ul className="AMD_ul" 
+                                                    key={`analytics_slides${Idx}`}
+                                                    id={`analytics_slide-${Idx}`}
+                                                    style={{width: `${100/analyticsArray.length}%`}}>
+                                                        {React.Children.toArray(Val.map((val, idx) => (
+                                                            val.chartData ? <>
+                                                                {
+                                                                    val.chartData.length === 0 ? <>
                                                                         <AnalyticsComponent
-                                                                            data={chartData}
-                                                                            type={routes.find(route => route.dataKey === analyticsType).title}
+                                                                            data={val.chartData}
+                                                                            type={quantitativeRoutes.find(route => route.dataKey === analyticsType).title}
                                                                         />
-                                                                    </li>
-                                                                }))
-                                                            }
-                                                        </> :
-                                                        <li className="AMD_li">
-                                                            {/* <span>
-                                                                {`${analyticsType.slice(0, analyticsType.length-1)} ${(analyticsArray[0].length*Idx)+1+idx}`}
-                                                            </span> */}
-                                                            <AnalyticsComponent
-                                                                data={val}
-                                                                type={routes.find(route => route.dataKey === analyticsType).title}
-                                                            />
-                                                        </li>
-                                                    )))}
-                                                </ul>
-                                            ))}
-                                        </div>
-                                        {slider < analyticsArray.length-1 &&
-                                            <div className="AMD_absolute_arrow right" 
-                                            onClick={handleRightMove}>
-                                                <svg width="14" height="8" viewBox="0 0 14 8" 
-                                                style={{transform: `rotate(90deg)`}}
-                                                fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M1 7L7 1L13 7" stroke="#0060FF" 
-                                                    strokeWidth="2" strokeLinecap="round" 
-                                                    strokeLinejoin="round"/>
-                                                </svg>
+                                                                    </> :
+                                                                    React.Children.toArray(val.chartData.map(chartData => {
+                                                                        return <>
+                                                                        {
+                                                                            chartData.textType ? 
+                                                                            
+                                                                            <li className="AMD_li_text">
+                                                                                <p className="question__Text">{chartData.question}</p>
+                                                                                <p className="answer__Count">{chartData.answers.length} {chartData.answers.length > 1 ? 'responses' : 'response'}</p>
+                                                                                <div className="answers__Container">
+                                                                                    {
+                                                                                        React.Children.toArray(chartData.answers.map(answer => {
+                                                                                            return <p>{answer}</p>
+                                                                                        }))
+                                                                                    }
+                                                                                </div>
+                                                                            </li> :
+                                                                            <li className="AMD_li">
+                                                                                <AnalyticsComponent
+                                                                                    data={chartData}
+                                                                                    type={quantitativeRoutes.find(route => route.dataKey === analyticsType).title}
+                                                                                />
+                                                                            </li>
+                                                                        }
+                                                                        </>
+                                                                    }))
+                                                                }
+                                                            </> :
+                                                            <li className="AMD_li">
+                                                                {/* <span>
+                                                                    {`${analyticsType.slice(0, analyticsType.length-1)} ${(analyticsArray[0].length*Idx)+1+idx}`}
+                                                                </span> */}
+                                                                <AnalyticsComponent
+                                                                    data={val}
+                                                                    type={quantitativeRoutes.find(route => route.dataKey === analyticsType).title}
+                                                                />
+                                                            </li>
+                                                        )))}
+                                                    </ul>
+                                                ))}
                                             </div>
-                                        }
-                                    </div>}
+                                            {slider < analyticsArray.length-1 &&
+                                                <div className="AMD_absolute_arrow right" 
+                                                onClick={handleRightMove}>
+                                                    <svg width="14" height="8" viewBox="0 0 14 8" 
+                                                    style={{transform: `rotate(90deg)`}}
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M1 7L7 1L13 7" stroke="#0060FF" 
+                                                        strokeWidth="2" strokeLinecap="round" 
+                                                        strokeLinejoin="round"/>
+                                                    </svg>
+                                                </div>
+                                            }
+                                        </div>}
+                                        </>
+                                    }
                                 </div>
                             }
                         </div>
