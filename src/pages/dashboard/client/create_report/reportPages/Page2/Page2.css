@@ -201,6 +201,9 @@
 .extra__Insights__Info__Container > *:last-child {
     margin-left: auto;
 }
+.extra__Insights__Info__Container .select {
+    width: 100%;
+}
 .extra__Insights__Info__Container button {
     outline: none;
     border: none;

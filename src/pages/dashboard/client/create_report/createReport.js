@@ -162,7 +162,6 @@ const CreateReport = ({ full }) => {
                 
                 break;
             case "/client/dashboard/preview-report":
-                return toast.info("Still in development.")
                 if (!createData.presentationData) return toast.info("You haven't selected any chart yet")
                 
                 navigate(forwardPath, {
@@ -208,6 +207,7 @@ const CreateReport = ({ full }) => {
                                     <CreateReport2
                                     title={createData.title}
                                     chartData={analyticsData}
+                                    setCreateData={setCreateData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
                                     />

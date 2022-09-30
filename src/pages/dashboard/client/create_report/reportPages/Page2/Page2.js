@@ -14,7 +14,7 @@ import { generateAnalyticalData } from "../../../../../../services/userService";
 import { ReportImageContent } from "../../../../../../components/ReportsFileLayout/ReportImage";
 import { ReportJsonTableData } from "../../../../../../components/ReportsFileLayout/ReportJsonTableData";
 
-const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) => {
+const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, setCreateData }) => {
 
     const [image, setImage] = useState(null);
     const navigate = useNavigate();
@@ -89,12 +89,15 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         setInsightToGet(null);
         setFirstColumnSelected(null);
         setOtherColumnSelected(null);
+        setQuanItemSelected(null);
     }
 
     const getArrayOfQuestionsAndAnswers = (inputArr) => {
         if (!Array.isArray(inputArr)) return []
 
         let extractedArr = inputArr.map(data => {
+            if (!data.chartData) return {};
+
             let extractedData = data.chartData.map(dataItem => {
                 if (dataItem.textType) return {
                     "question": dataItem.question,
@@ -253,10 +256,10 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                     return
                 }else {
                     setInsightToGet(null);
-                    const currentData = selected.slice();
-                    currentData.filter(item => item.dataType !== itemSelected.label);
-                    // setSelected(values);
-                    return
+                    // const currentData = selected.slice();
+                    // currentData.filter(item => item.dataType !== itemSelected.label);
+                    // // setSelected(values);
+                    // return
                 }
             }
 
@@ -265,11 +268,13 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         const newArray = values.map(val => (
             {
                 dataType: val.value,
-                data: dataForCharts.map(data => data.data ? data.data : data.chartData).flat().filter(item => typeof item === "object"),
+                data: dataForCharts.map(data => data.chartData ? data.chartData : data).flat().filter(item => typeof item === "object"),
             }
         ));
+        console.log(dataForCharts)
+        console.log(newArray)
         updateCreateData("presentationData", newArray);
-        setSelected(newArray.concat(selected));
+        setSelected(newArray);
     }
 
     const handleCreate = () => {
@@ -284,30 +289,30 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         {label: "Labels", key: "labels"},
         {label: "Total", key: "total"}
     ];
-    const csvData = selected.map(val => {
-        if (!val.data) return {}
+    // const csvData = selected.map(val => {
+    //     if (!val.data) return {}
 
-        if (val.data.title) {
-            return {
-                title: val.data.title,
-                labels: val.data.labels.map((label, index) => label + " - " + val.data.data[index]),
-                total : String(val.data.total) 
-            }
-        }
+    //     if (val.data.title) {
+    //         return {
+    //             title: val.data.title,
+    //             labels: val.data.labels.map((label, index) => label + " - " + val.data.data[index]),
+    //             total : String(val.data.total) 
+    //         }
+    //     }
         
-        return val.data.map(dataItem => {
-            return {
-                title: dataItem.datasets ? dataItem.datasets[0].label : "",
-                labels: dataItem.labels ? dataItem.labels.map((label, index) => label + " - " + dataItem.datasets[0].data[index]) : [],
-                total: dataItem.datasets ? String(dataItem.datasets[0].data.reduce((a, b) => a + b, 0)) : '0'
-            }
-        })
-    });
+    //     return val.data.map(dataItem => {
+    //         return {
+    //             title: dataItem.datasets ? dataItem.datasets[0].label : "",
+    //             labels: dataItem.labels ? dataItem.labels.map((label, index) => label + " - " + dataItem.datasets[0].data[index]) : [],
+    //             total: dataItem.datasets ? String(dataItem.datasets[0].data.reduce((a, b) => a + b, 0)) : '0'
+    //         }
+    //     })
+    // });
     const csvReport = {
         //add report title here
         filename: (title||"report")+".csv",
         headers: csvHeaders,
-        data: csvData
+        // data: csvData
     }
 
     const handleColumnSelection = (col, val) => {
@@ -344,6 +349,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("association-data", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Association Chart", imageType: true, imgUrl: data.image }]})
+                // setCreateData((prevData) => { return [...prevData, "presentationData": [ ...prevData["presentationData"], { dataType: "Association Chart", imageType: true, imgUrl: data.image } ]]})
+                // updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -364,6 +371,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                 const data = await (await generateAnalyticalData("cross-tabulation-data", newForm)).data;
                 // table data
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data }]})
+                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -380,6 +388,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                 // table data
                 console.log(data)
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Descriptive Statistics", tableType: true, tableData: data.table_data }]})
+                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -397,6 +406,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("cluster", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cluster Chart", imageType: true, imgUrl: data.image }]})
+                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -415,6 +425,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("conjoint-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Conjoint Chart", imageType: true, imgUrl: data.image }]})
+                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -432,6 +443,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("max-difference-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Max Difference Chart", imageType: true, imgUrl: data.image }]})
+                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -676,7 +688,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
                                         </>
 
-                                        if (chartDataItem && chartDataItem.datasets[0].data.length < 1) return <></>
+                                        if (chartDataItem && chartDataItem.datasets && chartDataItem.datasets[0].data.length < 1) return <></>
+                                        if (chartDataItem && chartDataItem.data.length < 1) return <></>
 
                                         return <>
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}

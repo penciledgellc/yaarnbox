@@ -50,6 +50,8 @@ const ReportsPresentation = ({ full }) => {
             ]
             
             return dataItem.data.map(item => {
+                if (item.data) return {...item, chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar"}
+
                 return {
                     title: item.datasets ? item.datasets[0].label: "",
                     labels: item.labels,
