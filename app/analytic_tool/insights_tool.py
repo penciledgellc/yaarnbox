@@ -107,7 +107,8 @@ def _get_data_insight(data, analytic_type, **kwargs):
             return empty_numpy_array, y_means, k_means
 
         # extracting the values of the data as a numpy array so it can be used with the cluster object
-        numpy_variable_values_list = np.array(df[variable_to_analyze].tolist())
+        int_df = _convert_string_values_in_df_to_int(df)
+        numpy_variable_values_list = np.array(int_df[variable_to_analyze].tolist())
         numpy_variable_values_list = numpy_variable_values_list.reshape(numpy_variable_values_list.shape[0], -1)
 
         y_means = k_means.fit_predict(numpy_variable_values_list)
@@ -157,12 +158,12 @@ def generate_cross_tabulation_insight(data, first_column_name, second_column_nam
                             margins_name="Total")
 
     # get values as percent fraction
-    # cross_tab = pd.crosstab(data_insight[first_column_name], data_insight[second_column_name], margins=True,
-    #                         margins_name="Total", normalize=True)
+    cross_tab_1 = pd.crosstab(data_insight[first_column_name], data_insight[second_column_name], margins=True,
+                              margins_name="Total", normalize=True)
 
     # print(cross_tab)
 
-    return cross_tab.to_json(orient="records")
+    return [cross_tab.to_json(orient="records"), cross_tab_1.to_json(orient="records")]
 
 
 def generate_descriptive_statistics(data):
@@ -222,9 +223,9 @@ def generate_max_difference_insight(data, img_name, column_name):
     for val in bar_values:
         ax.annotate(
             val[0], xy=val, horizontalalignment="center", verticalalignment="bottom",
-            arrowprops={"facecolor": "red", "shrink": 0.09}, rotation_mode=""
+            arrowprops={"facecolor": "red", "shrink": 0.09}, rotation="vertical"
         )
-
+    ax.set_axis_off()
     ax.set_xticks([])
     ax.bar(data_insight.index, height=data_insight, color="green")
 
