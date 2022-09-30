@@ -81,7 +81,7 @@ def analyze(selection):
                         return jsonify({"message": "'column_2' is required."}), 400
 
                     # generating a table showing the relationship between the data passed
-                    new_cross_tabulation_data = insights_tool.generate_cross_tabulation_insight(parsed_data_list,
+                    new_cross_tabulation_data = insights_tool.generate_cross_tabulation_insight(data_to_process,
                                                                                                 first_col, second_col)
 
                     # returning the table data
@@ -90,7 +90,7 @@ def analyze(selection):
                 # to get the descriptive statistics
                 if selection == "generate-descriptive-data":
                     # generating a table showing the descriptive statistics
-                    new_statistics_data = insights_tool.generate_descriptive_statistics(parsed_data_list)
+                    new_statistics_data = insights_tool.generate_descriptive_statistics(data_to_process)
 
                     # returning the table data
                     return jsonify({"table_data": new_statistics_data})
