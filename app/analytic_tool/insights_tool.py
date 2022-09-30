@@ -26,9 +26,7 @@ def _convert_string_values_in_df_to_int(input_df):
 
 
 def _get_data_insight(data, analytic_type, **kwargs):
-    # looping through each answer and creating a new key-value(question-answer) pair
-    clean_data = [{data_item["question"]: answer} for data_item in data for answer in data_item["answers"]]
-    df = pd.DataFrame(clean_data)
+    df = pd.DataFrame(data)
 
     # removing NaN values without deleting the entry
     clean_df = df.apply(lambda x: pd.Series(x.dropna().values))

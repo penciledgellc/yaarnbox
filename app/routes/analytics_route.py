@@ -45,6 +45,8 @@ def analyze(selection):
             try:
                 parsed_data_list = [json.loads(data) for data in passed_data]
                 # print("parsed list->>", parsed_data_list)
+
+                # looping through each answer and creating a new key-value(question-answer) pair
                 data_to_process = [{data["question"]: answer} for data in parsed_data_list for answer in
                                    data["answers"]]
                 # print("to process ->>", data_to_process)
