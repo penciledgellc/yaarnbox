@@ -90,6 +90,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
         setFirstColumnSelected(null);
         setOtherColumnSelected(null);
         setQuanItemSelected(null);
+        setSelected([]);
     }
 
     const getArrayOfQuestionsAndAnswers = (inputArr) => {
