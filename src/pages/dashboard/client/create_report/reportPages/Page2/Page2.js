@@ -13,7 +13,6 @@ import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spin
 import { generateAnalyticalData } from "../../../../../../services/userService";
 import { ReportImageContent } from "../../../../../../components/ReportsFileLayout/ReportImage";
 import { ReportJsonTableData } from "../../../../../../components/ReportsFileLayout/ReportJsonTableData";
-import axios from "axios";
 
 const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, setCreateData }) => {
 
@@ -363,13 +362,13 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             if (!otherColumnSelected) return toast.info("Please select another column.");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
-            newForm.append("column_1", firstColumnSelected.value);
-            newForm.append("column_2", otherColumnSelected.value);
+            newForm.append("col_to_analyze", firstColumnSelected.value);
+            otherColumnSelected.forEach(val => { newForm.append("other_columns[]", val.value) });
             
             setInsightsLoading(true);
 
             try {
-                const data = await (await axios.post("http://localhost:5000/analytics/generate-cross-tabulation-data", newForm)).data;
+                const data = await (await generateAnalyticalData("cross-tabulation-data", newForm)).data;
                 // table data
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data }]})
                 updateCreateData("presentationData", selected)
@@ -418,8 +417,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             if (!firstColumnSelected) return toast.info("Please select a column.");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
-            newForm.append("column_to_analyze", firstColumnSelected.value);
-            newForm.append("other_columns", otherColumnSelected.map(val => val.value));
+            newForm.append("col_to_analyze", firstColumnSelected.value);
+            otherColumnSelected.forEach(val => { newForm.append("other_columns[]", val.value) });
             
             setInsightsLoading(true);
 
@@ -511,7 +510,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                         {
                             insightToGet === "Association Chart" ? <div className="extra__Insights__Info__Container">
                                 <div>
-                                    <p>First Column</p>
+                                    <p>First Question</p>
                                     <Select
                                         className="select"
                                         styles={customStyles}
@@ -524,7 +523,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                                     />
                                 </div>
                                 <div>
-                                    <p>Second Column</p>
+                                    <p>Other Question(s)</p>
                                     <Select
                                         className="select"
                                         styles={customStyles}
@@ -539,7 +538,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                             </div> :
                             insightToGet === "Cross Tabulation Data" ? <div className="extra__Insights__Info__Container">
                                 <div>
-                                    <p>First Column</p>
+                                    <p>First Question</p>
                                     <Select
                                         className="select"
                                         styles={customStyles}
@@ -551,9 +550,10 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                                     />
                                 </div>
                                 <div>
-                                    <p>Second Column</p>
+                                    <p>Other Question(s)</p>
                                     <Select
                                         className="select"
+                                        isMulti
                                         styles={customStyles}
                                         options={currentDataColumns.map(_ => ({ label: _, value: _}))}
                                         isClearable={true}
@@ -571,7 +571,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                             </> :
                             insightToGet ===  "Cluster Chart" ? <div className="extra__Insights__Info__Container">
                                 <div>
-                                    <p>Column to analyze</p>
+                                    <p>Question to analyze</p>
                                     <Select
                                         className="select"
                                         styles={customStyles}
@@ -586,7 +586,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                             </div> :
                             insightToGet === "Conjoint Chart" ? <div className="extra__Insights__Info__Container">
                                 <div>
-                                    <p>First Column</p>
+                                    <p>First Question</p>
                                     <Select
                                         className="select"
                                         styles={customStyles}
@@ -598,7 +598,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                                     />
                                 </div>
                                 <div>
-                                    <p>Other Columns</p>
+                                    <p>Other Question(s)</p>
                                     <Select
                                         isMulti
                                         className="select"
@@ -614,7 +614,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                             </div> :
                             insightToGet === "Max Difference Chart" ? <div className="extra__Insights__Info__Container">
                                 <div>
-                                    <p>Column to analyze</p>
+                                    <p>Question to analyze</p>
                                     <Select
                                         className="select"
                                         styles={customStyles}

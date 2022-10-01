@@ -1,10 +1,10 @@
 import React from "react";
 
 export const ReportJsonTableData = ({ data }) => {
-    console.log(data)
+    // console.log(data)
     const tableData = JSON.parse(data.tableData);
-    console.log(tableData)
-    console.log(tableData.map(a => a))
+    // console.log(tableData)
+    // console.log(tableData.map(a => a))
     const columns = [...new Set(tableData.flatMap(Object.keys))];
     const rows = columns.map(item => {
         return tableData.map(data => {
