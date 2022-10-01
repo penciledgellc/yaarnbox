@@ -14,7 +14,7 @@ import { generateAnalyticalData } from "../../../../../../services/userService";
 import { ReportImageContent } from "../../../../../../components/ReportsFileLayout/ReportImage";
 import { ReportJsonTableData } from "../../../../../../components/ReportsFileLayout/ReportJsonTableData";
 
-const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, setCreateData }) => {
+const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) => {
 
     const [image, setImage] = useState(null);
     const navigate = useNavigate();
@@ -125,7 +125,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
     }
 
     useEffect(() => {
-        if (!chartData) {
+        if (!chartData && !analyticsData) {
             toast.info("No chart data.")
             return navigate(-1)
         }
@@ -167,6 +167,10 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
 
     const [showDropdown, setShowDropdown] = useState(false);
     const [selected, setSelected] = useState([]);
+
+    useEffect(() => {
+        updateCreateData("presentationData", selected);
+    }, [selected])
 
     const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
 
@@ -274,7 +278,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
         ));
         console.log(dataForCharts)
         console.log(newArray)
-        updateCreateData("presentationData", newArray);
         setSelected(newArray);
     }
 
@@ -338,8 +341,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
         let newForm = new FormData();
 
         if (insightToGet === "Association Chart") {
-            if (!firstColumnSelected) return toast.info("Please select a column.");
-            if (!otherColumnSelected) return toast.info("Please select another column.");
+            if (!firstColumnSelected) return toast.info("Please select a question.");
+            if (!otherColumnSelected) return toast.info("Please select another question.");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
             newForm.append("column_1", firstColumnSelected.value);
@@ -350,8 +353,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             try {
                 const data = await (await generateAnalyticalData("association-data", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Association Chart", imageType: true, imgUrl: data.image }]})
-                // setCreateData((prevData) => { return [...prevData, "presentationData": [ ...prevData["presentationData"], { dataType: "Association Chart", imageType: true, imgUrl: data.image } ]]})
-                // updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -359,8 +360,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             }
         }
         if (insightToGet === "Cross Tabulation Data") {
-            if (!firstColumnSelected) return toast.info("Please select a column.");
-            if (!otherColumnSelected) return toast.info("Please select another column.");
+            if (!firstColumnSelected) return toast.info("Please select a question.");
+            if (!otherColumnSelected) return toast.info("Please select another question(s).");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
             newForm.append("col_to_analyze", firstColumnSelected.value);
@@ -372,7 +373,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                 const data = await (await generateAnalyticalData("cross-tabulation-data", newForm)).data;
                 // table data
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data }]})
-                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -389,7 +389,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
                 // table data
                 console.log(data)
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Descriptive Statistics", tableType: true, tableData: data.table_data }]})
-                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -397,7 +396,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             }
         }
         if (insightToGet === "Cluster Chart"){
-            if (!firstColumnSelected) return toast.info("Please select a column.");
+            if (!firstColumnSelected) return toast.info("Please select a question.");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
             newForm.append("column_to_analyze", firstColumnSelected.value);
@@ -407,7 +406,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             try {
                 const data = await (await generateAnalyticalData("cluster", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cluster Chart", imageType: true, imgUrl: data.image }]})
-                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -415,7 +413,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             }
         }
         if (insightToGet === "Conjoint Chart"){
-            if (!firstColumnSelected) return toast.info("Please select a column.");
+            if (!firstColumnSelected) return toast.info("Please select a question.");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
             newForm.append("col_to_analyze", firstColumnSelected.value);
@@ -426,7 +424,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             try {
                 const data = await (await generateAnalyticalData("conjoint-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Conjoint Chart", imageType: true, imgUrl: data.image }]})
-                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -434,7 +431,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             }
         }
         if (insightToGet === "Max Difference Chart"){
-            if (!firstColumnSelected) return toast.info("Please select a column.");
+            if (!firstColumnSelected) return toast.info("Please select a question.");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
             newForm.append("column_to_analyze", firstColumnSelected.value);
@@ -444,7 +441,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, se
             try {
                 const data = await (await generateAnalyticalData("max-difference-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Max Difference Chart", imageType: true, imgUrl: data.image }]})
-                updateCreateData("presentationData", selected)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);

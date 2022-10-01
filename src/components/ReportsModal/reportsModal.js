@@ -91,6 +91,7 @@ const ReportModal = ({ pagesSnaps, title }) => {
                 }
             }
             pdf.save((title||"My_Reports")+".pdf");
+            closeModal();
         } else {
             const pptx = new pptxgen();
             for(var i=0;i<pagesSnaps.length;i++) {
@@ -109,6 +110,7 @@ const ReportModal = ({ pagesSnaps, title }) => {
                 });
             }
             pptx.writeFile({ fileName: (title||"My_Reports")+".pptx"});
+            closeModal();
         }
     }
 

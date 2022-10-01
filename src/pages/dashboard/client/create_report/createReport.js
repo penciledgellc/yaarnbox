@@ -207,7 +207,6 @@ const CreateReport = ({ full }) => {
                                     <CreateReport2
                                     title={createData.title}
                                     chartData={analyticsData}
-                                    setCreateData={setCreateData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
                                     />

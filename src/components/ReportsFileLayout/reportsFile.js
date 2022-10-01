@@ -9,6 +9,8 @@ import pages from "./data";
 import { LoadingSpinner } from "../LoadingSpinner/Spinner";
 import ReportModal from "../ReportsModal/reportsModal";
 import PresentationProgressSidebar from "../../layout/progress_sidebar/presentationProgress";
+import { ReportJsonTableData } from "./ReportJsonTableData";
+import { ReportTextContent } from "./ReportText";
 
 
 const ReportsPresentation = ({ full }) => {
@@ -46,6 +48,31 @@ const ReportsPresentation = ({ full }) => {
                     title: dataItem.dataType,
                     imgStr: dataItem.imgStr,
                     displayType: dataItem.dataType,
+                }
+            ]
+
+            if (dataItem.dataType === "Text Type") return [
+                {
+                    title: dataItem.dataType,
+                    displayType: dataItem.dataType,
+                    textData: true,
+                    data: dataItem.data,
+                }
+            ]
+
+            if (dataItem.dataType === "Association Chart" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
+                {
+                    title: dataItem.dataType,
+                    displayType: dataItem.dataType,
+                    imgStr: dataItem.imgUrl,
+                }
+            ]
+
+            if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") return [
+                {
+                    title: dataItem.dataType,
+                    displayType: dataItem.dataType,
+                    tableData: dataItem.tableData,
                 }
             ]
             
@@ -191,9 +218,27 @@ const ReportsPresentation = ({ full }) => {
                                                 key={`chartCard-${index+15}`}>
                                                     {
                                                         chart.displayType ? <>
-                                                            <div>
+                                                            <div style={chart.textData && { width: "100%" } }>
                                                                 <h3>{chart.displayType}</h3>
-                                                                <img src={"data:image/png;base64," + chart.imgStr} alt={chart.displayType} style={{ maxWidth: "100%" }} />
+                                                                {
+                                                                    chart.imgStr ?
+                                                                    
+                                                                    <img src={"data:image/png;base64," + chart.imgStr} alt={chart.displayType} style={{ maxWidth: "100%" }} /> :
+                                                                    
+                                                                    chart.tableData ?
+                                                                    <ReportJsonTableData data={chart} /> :
+                                                                    
+                                                                    chart.textData ?
+                                                                    <>
+                                                                        {
+                                                                            React.Children.toArray(chart.data.map(dataItem => {
+                                                                                return <ReportTextContent data={dataItem} />
+                                                                            }))
+                                                                        }
+                                                                    </> :
+
+                                                                    <></>
+                                                                }
                                                             </div>
                                                         </> :
                                                         chartForm[chart.chartsType](chart)
@@ -281,7 +326,7 @@ const ReportsPresentation = ({ full }) => {
                 </div>
                 <Routes>
                     <Route path="download" 
-                    element={<ReportModal pagesSnaps={pagesSnaps} title={location.state.reportTitle} />} 
+                    element={<ReportModal pagesSnaps={pagesSnaps} title={reportTitle ? reportTitle : "My Report"} />} 
                     />
                 </Routes>
             </div>
