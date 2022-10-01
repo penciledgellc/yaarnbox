@@ -74,15 +74,16 @@ def analyze(selection):
 
                 # to perform a cross-tabulation analysis
                 if selection == "generate-cross-tabulation-data":
-                    first_col, second_col = request.form.get("column_1"), request.form.get("column_2")
+                    first_col, other_columns = request.form.get("col_to_analyze"), request.form.getlist(
+                        "other_columns[]")
                     if first_col is None:
-                        return jsonify({"message": "'column_1' is required."}), 400
-                    if second_col is None:
-                        return jsonify({"message": "'column_2' is required."}), 400
-
+                        return jsonify({"message": "'col_to_analyze' is required."}), 400
+                    if len(other_columns) == 0:
+                        return jsonify({"message": "'other_columns' list is required."}), 400
                     # generating a table showing the relationship between the data passed
                     new_cross_tabulation_data = insights_tool.generate_cross_tabulation_insight(data_to_process,
-                                                                                                first_col, second_col)
+                                                                                                first_col,
+                                                                                                other_columns)
 
                     # returning the table data
                     return jsonify({"table_data": new_cross_tabulation_data}), 200
@@ -114,8 +115,8 @@ def analyze(selection):
 
                 # to perform a conjoint analysis
                 if selection == "generate-conjoint-insight":
-                    col_to_analyze, other_columns = request.form.get("col_to_analyze"), request.form.get(
-                        "other_columns")
+                    col_to_analyze, other_columns = request.form.get("col_to_analyze"), request.form.getlist(
+                        "other_columns[]")
                     if col_to_analyze is None:
                         return jsonify({"message": "'col_to_analyze' is required."}), 400
 

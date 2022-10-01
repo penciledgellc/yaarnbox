@@ -149,17 +149,26 @@ def generate_association(data, img_name, first_column_name, second_column_name):
     return _generate_image_bytes_array(image_path=img_name)
 
 
-def generate_cross_tabulation_insight(data, first_column_name, second_column_name):
+def generate_cross_tabulation_insight(data, first_column_name, other_columns):
     """Function to generate a table showing the cross-relationship between two items/columns in a table"""
     data_insight = _get_data_insight(data, "cross-tabulation")
 
     # get values as number
-    cross_tab = pd.crosstab(data_insight[first_column_name], data_insight[second_column_name], margins=True,
-                            margins_name="Total")
-
+    if len(other_columns) == 1:
+        cross_tab = pd.crosstab(data_insight[first_column_name], data_insight[other_columns[0]], margins=True,
+                                margins_name="Total")
+        cross_tab_1 = pd.crosstab(data_insight[first_column_name], data_insight[other_columns],
+                                  margins=True, margins_name="Total", normalize=True) * 100
     # get values as percent fraction
-    cross_tab_1 = pd.crosstab(data_insight[first_column_name], data_insight[second_column_name], margins=True,
-                              margins_name="Total", normalize=True)
+    else:
+        cols = [data_insight[col] for col in other_columns]
+
+        cross_tab = pd.crosstab(data_insight[first_column_name], columns=cols, margins=True,
+                                margins_name="Total")
+        cross_tab_1 = pd.crosstab(data_insight[first_column_name], columns=cols, margins=True,
+                                  margins_name="Total", normalize=True) * 100
+
+    cross_tab_1 = cross_tab_1.astype(str).apply(lambda x: x + "%")
 
     # print(cross_tab)
 
