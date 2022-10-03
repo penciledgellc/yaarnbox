@@ -183,7 +183,7 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
                             </div>
                             <div className="optional__Qual__Option">
                                 <span style={{ whiteSpace: "nowrap", display: "block", marginRight: "8%" }}>Words to ignore: </span>
-                                <input onChange={(e) =>  setCreateData(prevData => { return {...prevData, "ignoredWords": e.target.value.split(",") }})} placeholder="Words to ignore from analysis" style={{ width: "100%"}}/>
+                                <input onChange={(e) =>  setCreateData(prevData => { return {...prevData, "ignoredWords": e.target.value.split(",") }})} placeholder="Words to ignore from analysis(separated by commas)" style={{ width: "100%"}}/>
                             </div>
                             <div className="download_sample_button" onClick={() => setShowDownloadPreviewOptions(true)}>Download sample data</div> 
                         </div>

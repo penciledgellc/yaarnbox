@@ -156,6 +156,22 @@
     display: block;
     margin: 0 auto;
 }
+.CR2_main_lists li.AMD_li_text table thead tr th, .CR2_main_lists li.AMD_li_text table td {
+    padding: 2%;
+}
+.CR2_main_lists li.AMD_li_text table tbody td {
+    white-space: nowrap;
+}
+.CR2_main_lists li.AMD_li_text table tr:nth-child(odd) {
+    background-color: rgb(249, 249, 249);
+}
+.CR2_main_lists li.AMD_li_text table tr:nth-child(even) {
+    background-color: rgb(221, 233, 246);
+}
+.CR2_main .CR2_main_lists li.AMD_li_text table thead tr{
+    background-color: #0076F7;
+    color: #FFFFFF;
+}
 .CR2_main_lists > :first-child {
     margin-top: 0px;
 }

@@ -3,6 +3,8 @@ import React from "react";
 export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
     // console.log(data)
     const tableData = JSON.parse(data.tableData);
+    const rowNameData = data.rowNameData;
+    // console.log("rows->", rowNameData)
     // console.log(tableData)
     // console.log(tableData.map(a => a))
     const columns = [...new Set(tableData.flatMap(Object.keys))];
@@ -23,9 +25,10 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
         {
             !data.tableData ? <></> : 
 
-            <table style={{ width: "60%", margin: "0 auto" }}>
+            <table style={{ width: "80%", margin: "0 auto" }}>
                 <thead>
                     <tr>
+                        <th></th>
                         {
                             React.Children.toArray(columns.map(item => {
                                 return <th>{item}</th>
@@ -35,9 +38,19 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                 </thead>
                 <tbody>
                     {
-                        React.Children.toArray(chunkArr.map(row => {
+                        React.Children.toArray(chunkArr.map((row, index) => {
                             return <tr>
                                 <>
+                                <td>
+                                    {
+                                        rowNameData[index] === "std" ? "standard deviation" : 
+                                        rowNameData[index] === "50%" ? "median" : 
+                                        rowNameData[index] === "25%" ? "first quartile" : 
+                                        rowNameData[index] === "75%" ? "third quartile" : 
+                                        rowNameData[index] === "max" ? "mode" : 
+                                        rowNameData[index]
+                                    }
+                                </td>
                                 {
                                     React.Children.toArray(row.map(item => {
                                         return <td>{item}</td>
@@ -57,9 +70,10 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
             !data.tableData ? <></> : 
 
             <li className="AMD_li_text">
-                <table style={{ width: "60%", margin: "0 auto" }}>
+                <table style={{ width: "80%", margin: "0 auto" }}>
                     <thead>
                         <tr>
+                            <th></th>
                             {
                                 React.Children.toArray(columns.map(item => {
                                     return <th>{item}</th>
@@ -69,9 +83,19 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                     </thead>
                     <tbody>
                         {
-                            React.Children.toArray(chunkArr.map(row => {
+                            React.Children.toArray(chunkArr.map((row, index) => {
                                 return <tr>
                                     <>
+                                    <td>
+                                        {
+                                            rowNameData[index] === "std" ? "standard deviation" : 
+                                            rowNameData[index] === "50%" ? "median" : 
+                                            rowNameData[index] === "25%" ? "first quartile" : 
+                                            rowNameData[index] === "75%" ? "third quartile" : 
+                                            rowNameData[index] === "max" ? "mode" : 
+                                            rowNameData[index]
+                                        }
+                                    </td>
                                     {
                                         React.Children.toArray(row.map(item => {
                                             return <td>{item}</td>

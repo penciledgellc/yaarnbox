@@ -353,6 +353,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("association-data", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Association Chart", imageType: true, imgUrl: data.image }]})
+                setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -372,7 +373,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("cross-tabulation-data", newForm)).data;
                 // table data
-                setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data }]})
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data, rowNameData: data.rows_name_data }]})
+                setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -387,8 +389,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("descriptive-data", newForm)).data;
                 // table data
-                console.log(data)
-                setSelected((prevData) => { return [ ...prevData,  { dataType: "Descriptive Statistics", tableType: true, tableData: data.table_data }]})
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Descriptive Statistics", tableType: true, tableData: data.table_data, rowNameData: data.rows_name_data }]})
+                setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -406,6 +408,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("cluster", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cluster Chart", imageType: true, imgUrl: data.image }]})
+                setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -424,6 +427,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("conjoint-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Conjoint Chart", imageType: true, imgUrl: data.image }]})
+                setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -441,6 +445,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             try {
                 const data = await (await generateAnalyticalData("max-difference-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Max Difference Chart", imageType: true, imgUrl: data.image }]})
+                setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -680,9 +685,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                                                 {
                                                     Array.isArray(val.tableData) ? 
                                                     
-                                                    React.Children.toArray(val.tableData.map(dataItem => {
+                                                    React.Children.toArray(val.tableData.map((dataItem, index) => {
                                                         return <>
-                                                            {chartsType[val.dataType.split(" ").join("")]({ tableData: dataItem })}
+                                                            {chartsType[val.dataType.split(" ").join("")]({ tableData: dataItem, rowNameData: val.rowNameData[index]})}
                                                         </>
                                                     })) :
                                                     <>
