@@ -31,6 +31,7 @@ const fs = require('fs');
 const { ParticipantProjects } = require("../models/participantProjects");
 const { ParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
 const { quantitativeResearchTypes } = require("../utils/quantitativeData");
+const Notification = require("../models/notification");
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
@@ -88,7 +89,7 @@ router.get("/profile", clientAuth, async (req, res) => {
 router.get("/all-projects", clientAuth, async (req, res) => {
     if (!req.user) return res.status(401).send("Not authenticated!");
     const allProjects = await Project.find({ owner: req.user.user }).sort({ createdAt: 'desc' }).lean();
-
+    
     return res.status(200).send(allProjects);
 })
 
@@ -338,8 +339,17 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
         }
         await newQuestion.save();
     });
-    
     await survey.save()
+    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const projectOwner = await Client.findById(project.owner).populate("user")
+    participants.map(async (participant) => {
+        const notification = await new Notification({
+            content: `${projectOwner.companyName} has added a new survey to ${project.title}`,
+            owner: participant.user._id,
+            type: "research-update"
+        }).save()
+        console.log(notification);
+    })
     return res.status(200).send(survey)
 })
 
@@ -379,6 +389,16 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     })
 
     await poll.save();
+    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    participants.map(async (participant) => {
+        const notification = await new Notification({
+            content: `${projectOwner.companyName} has added a new poll to ${project.title}`,
+            owner: participant.user._id,
+            type: "research-update"
+        }).save()
+        console.log(notification);
+    })
     return res.status(200).send(poll);
 })
 
@@ -505,6 +525,16 @@ router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) =>
     });
 
     await questionnaire.save()
+    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    participants.map(async (participant) => {
+        const notification = await new Notification({
+            content: `${projectOwner.companyName} has added a new questionnaire to ${project.title}`,
+            owner: participant.user._id,
+            type: "research-update"
+        }).save()
+        console.log(notification);
+    })
     return res.status(200).send(questionnaire)
 });
 
@@ -557,6 +587,16 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {
     })
 
     await trivia.save();
+    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    participants.map(async (participant) => {
+        const notification = await new Notification({
+            content: `${projectOwner.companyName} has added a new trivia to ${project.title}`,
+            owner: participant.user._id,
+            type: "research-update"
+        }).save()
+        console.log(notification);
+    })
 return res.status(200).send(trivia)
 })
 
@@ -703,8 +743,24 @@ console.log("room-->",room)
 
 if(room){
     const project  = await Project.findById(room.project)
+    const projectOwner = await Client.findById(req.user._id).populate("user")
     console.log("project--->", project)
     mailUsers(users,project.researchType,project.title,room.owner.name,room._id)
+
+    // users.map(async (user) => {
+    //     notifyUser(user, project)
+    // })
+
+    users.map(async (user) => {
+        const participant = await Participants.findOne({email: user.email}).populate("user")
+        const notification = await new Notification({
+            content: `${projectOwner.companyName} invited to join ${project.title} research project`,
+            owner: participant.user._id,
+            type: "research-invite"
+        }).save()
+        console.log(notification);
+    })
+
     return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
 else{
@@ -713,12 +769,37 @@ else{
     if(!checkProject) return res.status(404).send("Project not found!")
 
     if(checkProject.researchType==="qualitative"){
+        const projectOwner = await Client.findById(req.user._id).populate("user")
   const newRoom = await new Room({owner:req.user.user._id,title:checkProject.title,dateCreated:Date.now(),project:projectId}).save()
   mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name,newRoom._id)
+  
+  users.map(async (user) => {
+    const participant = await Participants.findOne({email: user.email}).populate("user")
+    const notification = await new Notification({
+        content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
+        owner: participant.user._id,
+        type: "research-invite"
+    }).save()
+    console.log(notification);
+  })
+
   return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
   }
   else{
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    
     mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
+    users.map(async (user) => {
+        const participant = await Participants.findOne({email: user.email}).populate("user")
+        console.log('project-owner', projectOwner);
+        const notification = await new Notification({
+            content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
+            owner: participant.user._id,
+            type: "research-invite"
+        }).save()
+        console.log(notification);
+    })
+
     return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
 }
 
@@ -934,7 +1015,19 @@ return res.status(200).send(groupMessages)
     return res.status(200).send(groupMessages);
 };
 
-}) 
+})
+
+router.get("/notifications", clientAuth, async(req, res) => {
+    if (req.user) {
+        console.log(req.user)
+        const notifications = await Notification.find({owner: req.user.user._id, read: false}).sort({ createdAt: 'desc' })
+        console.log('notifications', notifications);
+        return res.status(200).send(notifications)
+    }
+    else{
+        return res.status(401).send("Not authenticated!");
+    }
+})
 
     module.exports = router;
 

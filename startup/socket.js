@@ -296,8 +296,11 @@ if(roomParticipant){
    roomParticipant.socketId=socket.id;
    await roomParticipant.save()
 }
-  }
 
+    // const notifyUser = (data, socket) => {
+    //   socket.to(userId).emit("notify-user", data)
+    // }
+  }
 
   io.on("connection", (socket) => {
     console.log(`user connected ${socket.id}`);

@@ -22,6 +22,8 @@ const { quantitativeResearchTypes } = require("../utils/quantitativeData");
 const { PollChoice } = require("../models/pollQuestions");
 const { SurveyQuestion } = require("../models/surveyQuestions");
 const { QuestionnaireQuestion } = require("../models/questionnaireQuestions");
+const Notification = require("../models/notification");
+const { validateNewClient, User: Client } = require("../models/client");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -172,6 +174,14 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
     await newParticipantProject.save();
     existingProject.participantsCount += 1;
     await existingProject.save();
+
+    const projectOwner = await Client.findById(existingProject.owner).populate("user")
+    const notification = await new Notification({
+        content: `${req.user.user.name} has joined ${existingProject.title} research project`,
+        owner:  projectOwner.user._id,
+        type: "research-join"
+    }).save()
+    console.log(notification);
 
     return res.status(200).send(newParticipantProject);
 })
@@ -357,6 +367,15 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
     await newParticipantActivity.save()
 
+    const project = await Project.findById(existingPoll.project)
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    const notification = await new Notification({
+        content: `${req.user.user.name} submitted a poll in ${project.title}`,
+        owner:  projectOwner.user._id,
+        type: "survey-submit"
+    }).save()
+    console.log(notification);
+
     return res.status(200).send("Successfully submitted poll!")
 })
 
@@ -393,6 +412,15 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
+
+    const project = await Project.findById(existingTrivia.project)
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    const notification = await new Notification({
+        content: `${req.user.user.name} submitted a trivia in ${project.title}`,
+        owner:  projectOwner.user._id,
+        type: "survey-submit"
+    }).save()
+    console.log(notification);
 
     return res.status(200).send("Successfully submitted trivia!")
 })
@@ -436,6 +464,15 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
+
+    const project = await Project.findById(existingQuestionnaire.project)
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    const notification = await new Notification({
+        content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
+        owner:  projectOwner.user._id,
+        type: "survey-submit"
+    }).save()
+    console.log(notification);
 
     return res.status(200).send("Successfully submitted questionnaire!")
 })
@@ -481,6 +518,15 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
 
     await newParticipantActivity.save();
 
+    const project = await Project.findById(existingSurvey.project)
+    const projectOwner = await Client.findById(req.user._id).populate("user")
+    const notification = await new Notification({
+        content: `${req.user.user.name} submitted a survey in ${project.title}`,
+        owner: projectOwner.user._id,
+        type: "survey-submit"
+    }).save()
+    console.log(notification);
+
     return res.status(200).send("Successfully submitted survey!")
 })
 
@@ -490,5 +536,17 @@ router.get("/get-room-details/:roomId",participantAuth,async(req,res)=>{
 
     if(room)  return res.status(200).send(room)
     else return res.status(400).send("Room not found!")
+})
+
+router.get("/notifications", participantAuth, async(req, res) => {
+    if (req.user) {
+        console.log(req.user)
+        const notifications = await Notification.find({owner: req.user.user, read: false}).sort({ createdAt: 'desc' })
+        console.log(notifications);
+        return res.status(200).send(notifications)
+    }
+    else{
+        return res.status(401).send("Not authenticated!");
+    }
 })
 module.exports = router;
