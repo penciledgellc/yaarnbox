@@ -51,7 +51,8 @@ def _get_data_insight(data, analytic_type, **kwargs):
         clean_df = _convert_string_values_in_df_to_int(df)
 
         # getting the dependent variable and independent variables
-        passed_dependent_variable, passed_independent_variables = kwargs.get("dependent_variable"), kwargs.get("independent_variables")
+        passed_dependent_variable, passed_independent_variables = kwargs.get("dependent_variable"), kwargs.get(
+            "independent_variables")
 
         if passed_dependent_variable is None:
             return [], [], 0
@@ -172,19 +173,25 @@ def generate_cross_tabulation_insight(data, first_column_name, other_columns):
 
     # print(cross_tab)
 
-    return [cross_tab.to_json(orient="records"), cross_tab_1.to_json(orient="records")]
+    return [cross_tab.to_json(orient="records"), cross_tab_1.to_json(orient="records")], (list(cross_tab.index),
+                                                                                          list(cross_tab_1.index))
 
 
 def generate_descriptive_statistics(data):
     """Function to get a table showing the descriptive statistics(mean, median, mode, etc) of a set of data"""
     data_insight = _get_data_insight(data, "descriptive-statistics")
 
-    return data_insight.describe().to_json(orient="records")
+    # converting to integers and formatting to 2 decimal places
+    descriptive_stats = _convert_string_values_in_df_to_int(data_insight.describe()).applymap('{:,.2f}'.format)
+
+    return descriptive_stats.to_json(orient="records"), list(descriptive_stats.index)
 
 
 def generate_conjoint_insight(data, img_name, first_column_name, other_column_names):
     """Function to get the image of the dependence of a column with other columns"""
-    training_data, predicted_data, r_value = _get_data_insight(data, "co-joint-analysis", dependent_variable=first_column_name, independent_variables=other_column_names)
+    training_data, predicted_data, r_value = _get_data_insight(data, "co-joint-analysis",
+                                                               dependent_variable=first_column_name,
+                                                               independent_variables=other_column_names)
 
     # creating a new plt reference
     fig, ax = plt.subplots()
@@ -202,13 +209,16 @@ def generate_conjoint_insight(data, img_name, first_column_name, other_column_na
 
 def generate_cluster_insight(data, img_name, column_name):
     """Function to get the image showing the cluster of a particular data column."""
-    data_as_np_array, y_means_result, k_means_result = _get_data_insight(data, "cluster-analysis", dependent_variable=column_name)
+    data_as_np_array, y_means_result, k_means_result = _get_data_insight(data, "cluster-analysis",
+                                                                         dependent_variable=column_name)
 
     # creating a new plt reference
     fig, ax = plt.subplots()
 
-    ax.scatter(data_as_np_array[y_means_result == 0, 0], data_as_np_array[y_means_result == 0, 0], s=100, label=f"{data_as_np_array[y_means_result == 0, 0]}")
-    ax.scatter(data_as_np_array[y_means_result == 1, 0], data_as_np_array[y_means_result == 1, 0], s=100, label=f"{data_as_np_array[y_means_result == 1, 0]}")
+    ax.scatter(data_as_np_array[y_means_result == 0, 0], data_as_np_array[y_means_result == 0, 0], s=100,
+               label=f"{data_as_np_array[y_means_result == 0, 0]}")
+    ax.scatter(data_as_np_array[y_means_result == 1, 0], data_as_np_array[y_means_result == 1, 0], s=100,
+               label=f"{data_as_np_array[y_means_result == 1, 0]}")
 
     ax.scatter(k_means_result.cluster_centers_[:, 0], k_means_result.cluster_centers_[:, 0:1], s=100, label=column_name)
     ax.legend("upper right")
@@ -234,7 +244,10 @@ def generate_max_difference_insight(data, img_name, column_name):
             val[0], xy=val, horizontalalignment="center", verticalalignment="bottom",
             arrowprops={"facecolor": "red", "shrink": 0.09}, rotation="vertical"
         )
-    ax.set_axis_off()
+    # hide the top and right borders
+    ax.spines.top.set_visible(False)
+    ax.spines.right.set_visible(False)
+
     ax.set_xticks([])
     ax.bar(data_insight.index, height=data_insight, color="green")
 

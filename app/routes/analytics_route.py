@@ -81,20 +81,21 @@ def analyze(selection):
                     if len(other_columns) == 0:
                         return jsonify({"message": "'other_columns' list is required."}), 400
                     # generating a table showing the relationship between the data passed
-                    new_cross_tabulation_data = insights_tool.generate_cross_tabulation_insight(data_to_process,
-                                                                                                first_col,
-                                                                                                other_columns)
+                    new_cross_tabulation_data, row_data = insights_tool.generate_cross_tabulation_insight(
+                        data_to_process,
+                        first_col,
+                        other_columns)
 
                     # returning the table data
-                    return jsonify({"table_data": new_cross_tabulation_data}), 200
+                    return jsonify({"table_data": new_cross_tabulation_data, "rows_name_data": row_data}), 200
 
                 # to get the descriptive statistics
                 if selection == "generate-descriptive-data":
                     # generating a table showing the descriptive statistics
-                    new_statistics_data = insights_tool.generate_descriptive_statistics(data_to_process)
+                    new_statistics_data, row_data = insights_tool.generate_descriptive_statistics(data_to_process)
 
                     # returning the table data
-                    return jsonify({"table_data": new_statistics_data})
+                    return jsonify({"table_data": new_statistics_data, "rows_name_data": row_data})
 
                 # to perform a cluster analysis
                 if selection == "generate-cluster":
@@ -220,7 +221,7 @@ def analyze(selection):
                     contents = file.read()
 
             # getting a list of words from the request body to be excluded from the analysis
-            words_to_be_excluded = request.form.getlist("ignored_words")
+            words_to_be_excluded = request.form.getlist("ignored_words[]")
 
             # to perform a wordcloud analysis
             if selection == "generate-wordcloud":
