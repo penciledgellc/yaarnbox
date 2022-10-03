@@ -37,7 +37,7 @@ const ReportsPresentation = ({ full }) => {
         let presentationSlideData = location.state.data.map(dataItem => {
             if (dataItem.dataType === "Word Cloud") return [
                 {
-                    title: dataItem.dataType,
+                    title: dataItem.title ? dataItem.title : dataItem.dataType,
                     imgStr: dataItem.imgStr,
                     displayType: dataItem.dataType,
                 }
@@ -45,7 +45,7 @@ const ReportsPresentation = ({ full }) => {
 
             if (dataItem.dataType === "Heat Map") return [
                 {
-                    title: dataItem.dataType,
+                    title: dataItem.title ? dataItem.title : dataItem.dataType,
                     imgStr: dataItem.imgStr,
                     displayType: dataItem.dataType,
                 }
@@ -53,7 +53,7 @@ const ReportsPresentation = ({ full }) => {
 
             if (dataItem.dataType === "Text Type") return [
                 {
-                    title: dataItem.dataType,
+                    title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
                     textData: true,
                     data: dataItem.data,
@@ -62,7 +62,7 @@ const ReportsPresentation = ({ full }) => {
 
             if (dataItem.dataType === "Association Chart" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
                 {
-                    title: dataItem.dataType,
+                    title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
                     imgStr: dataItem.imgUrl,
                 }
@@ -70,7 +70,7 @@ const ReportsPresentation = ({ full }) => {
 
             if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") return [
                 {
-                    title: dataItem.dataType,
+                    title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
                     tableData: dataItem.tableData,
                 }
@@ -219,7 +219,7 @@ const ReportsPresentation = ({ full }) => {
                                                     {
                                                         chart.displayType ? <>
                                                             <div style={chart.textData && { width: "100%" } }>
-                                                                <h3>{chart.displayType}</h3>
+                                                                <h3>{chart.title}</h3>
                                                                 {
                                                                     chart.imgStr ?
                                                                     
