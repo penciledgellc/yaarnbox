@@ -2,7 +2,12 @@ import React from "react";
 
 export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
     // console.log(data)
-    const tableData = JSON.parse(data.tableData);
+    let tableData;
+    try {
+        tableData = JSON.parse(data.tableData);
+    } catch (error) {
+        tableData = [];
+    }
     const rowNameData = data.rowNameData;
     // console.log("rows->", rowNameData)
     // console.log(tableData)
