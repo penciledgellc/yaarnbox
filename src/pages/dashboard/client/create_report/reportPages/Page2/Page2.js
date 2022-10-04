@@ -368,6 +368,18 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
 
             setInsightToGet(null);
         }
+        
+        if (quanItemSelected) {
+            let currentDataForCharts = dataForCharts[quanItemSelected.value];
+            const newArray = values.map(val => (
+                {
+                    dataType: val.value,
+                    data: currentDataForCharts.chartData ? currentDataForCharts.chartData.filter(item => typeof item === "object") : currentDataForCharts.data.filter(item => typeof item === "object"),
+                }
+            ));
+            return setSelected(newArray);
+        }
+
         const newArray = values.map(val => (
             {
                 dataType: val.value,
@@ -796,6 +808,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                                     </> :
 
                                     React.Children.toArray(val.data.map(chartDataItem => {
+                                        console.log(chartDataItem)
                                         if (chartDataItem && chartDataItem.textType) return <>
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
                                         </>

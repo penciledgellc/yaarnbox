@@ -60,6 +60,7 @@
     width: 100%;
 }
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=text],
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=number],
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container textarea {
     display: block;
     outline: none;
@@ -72,11 +73,15 @@
     font-family: Light;
     resize: none;
 }
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=number]{
+    width: max-content;
+}
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container label{
     cursor: pointer;
     width: 50%;
 }
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=text]:focus-within,
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=number]:focus-within,
 .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container textarea:focus-within {
     border-color: #1890ff;
 }

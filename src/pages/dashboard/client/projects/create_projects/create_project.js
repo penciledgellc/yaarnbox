@@ -199,6 +199,8 @@ const CreateProject = () => {
                 const checkboxElems = formData.filter(elem => elem.classList[1] === "checkbox");
                 const newRadioElems = formData.filter(elem => elem.classList[1] === "radio");
                 const fileUploadElems = formData.filter(elem => elem.classList[1] === "file");
+                const numberElems = formData.filter(elem => elem.classList[1] === "number");
+                console.log(numberElems)
                 
                 function getIndexes(arr, val) {
                     var indexes = [], i;
@@ -279,6 +281,10 @@ const CreateProject = () => {
                             const radioItems = Array.from(isChildQuestionRadio[0].parentElement.childNodes);
                             const question = radioItems[1].innerText;
                             const options = Array.from(radioItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
+                            
+                            if (radioItems[0].dataset.showParentOptions === "true") childQuestionFormat.showParentOptions = true;
+                            if (radioItems[0].dataset.showParentOptions === "false") childQuestionFormat.showParentOptions = false;
+
                             childQuestionFormat.text = question;
                             childQuestionFormat.type = "singleChoice";
                             childQuestionFormat.options = options;
@@ -442,7 +448,31 @@ const CreateProject = () => {
                         
                         allQuestions.push(questionFormat);
                         questionFormat = {};
-                    })
+                    });
+
+                    numberElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const numberInput = elemNodes.filter(node => node.type === "number")[0];
+                        const hasChildQuestion = numberInput.dataset.hasChild;
+                        const isChildQuestion = numberInput.dataset.isChild;
+                        const field = numberInput.dataset.field;
+                        const showChildValue = numberInput.dataset.showChildValue;
+
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "number";
+
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestion = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestion = foundChildQuestion;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    });
                     
                     const data = {
                         title: headers[0].innerText,

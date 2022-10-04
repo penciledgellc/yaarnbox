@@ -429,7 +429,14 @@ $(document).ready(function () {
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
         let field = generateField();
         let opt1 = generateField();
+        let isParentElemCheckbox = $(document).find(`input[name=checkbox_${parentFieldRef}][type='checkbox']`);
         let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
+        
+        // option to populate options with parent checkbox selected items
+        if (isParentElemCheckbox) {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-checkbox-list checkbox_list_'+ field +'"><label class="mt-checkbox mt-checkbox-outline child_"><input type="checkbox" style="margin-right: 1.2%;" data-field=' + field +'></input>Display parent options</label></div></div><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
+        }
+        
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -579,7 +586,46 @@ $(document).ready(function () {
     $(document).on('click', '.mt-radio.mt-radio-outline', function () {
         getPreview();
         updateChildRefs();
-    })
+    });
+    $(document).on('change', '.mt-checkbox.mt-checkbox-outline.child_ input[type=checkbox]', function (e) {
+        let field = $(this).data('field');
+        let radioOptionsText = Array.from($(document).find(`input[name=radio_${field}][type=radio]`));
+        let currentValueOptions = Array.from($(document).find(`.row.radio_row_${field}`));
+        let option = generateField();
+        let options = '';
+
+        currentValueOptions.forEach(optionElem => { optionElem.remove() });
+        
+        if (e.target.checked) {
+            e.target.setAttribute('use-parent-options', true);
+            
+            radioOptionsText.forEach(elem => elem.parentElement.remove() );
+            currentValueOptions.forEach(optionElem => { optionElem.remove() });
+            
+            $('.field_extra_info_' + field).append('<div data-opt="' + option + '" data-field="' + field + '" class="row radio_row_' + field + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" style="display: none;" value="Parent options will be displayed" class="r_val form-control"/></div></div></div>');
+            $('.radio_row_' + field).each(function () {
+                var opt = $(this).find('.r_opt').val();
+                var val = $(this).find('.r_val').val();
+                var s_opt = $(this).attr('data-opt');
+                options += '<label class="mt-radio mt-radio-outline"><input data-opt="' + s_opt + '" type="radio" disabled="true" checked="true" name="radio_' + field + '" value="' + val + '"> <p class="r_opt_name_' + s_opt + '">' + val + '</p><span></span></label>';
+            });
+
+        } else {
+            e.target.setAttribute('use-parent-options', false);
+
+            $('.field_extra_info_' + field).append('<div data-opt="' + option + '" data-field="' + field + '" class="row radio_row_' + field + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div>');
+            $('.radio_row_' + field).each(function () {
+                var opt = $(this).find('.r_opt').val();
+                var val = $(this).find('.r_val').val();
+                var s_opt = $(this).attr('data-opt');
+                options += '<label class="mt-radio mt-radio-outline"><input data-opt="' + s_opt + '" type="radio" name="radio_' + field + '" value="' + val + '"> <p class="r_opt_name_' + s_opt + '">' + val + '</p><span></span></label>';
+            });
+        }
+
+        $('.radio_list_' + field).html(options);
+        getPreview();
+    });
+
     function generateField() {
         return Math.floor(Math.random() * (100000 - 1 + 1) + 57);
     }
@@ -645,10 +691,10 @@ $(document).ready(function () {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
                     
-                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
+                    return html += '<div class="form-group number"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
                 }
                 
-                html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue +'></div>';
+                html += '<div class="form-group number"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue +'></div>';
             }
             if (data_type === 'email') {
                 let placeholder = $(this).find('.form_input_placeholder').val();
@@ -794,8 +840,11 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true; 
                     parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+                    let showParentOptions = $(document).find(`.mt-checkbox.mt-checkbox-outline.child_ input[type=checkbox]`);
+                    let showParentOptionsVal = Array.from(showParentOptions)[0].checked;
 
-                    return html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                    if (showParentOptionsVal) return html += '<div class="form-group radio"><input type="hidden" data-show-parent-options=' + true + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                    return html += '<div class="form-group radio"><input type="hidden"  data-show-parent-options=' + true + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
                 }
 
                 html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue +'"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
