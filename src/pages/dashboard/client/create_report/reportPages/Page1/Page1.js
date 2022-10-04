@@ -203,7 +203,7 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
                                             <span>Text file</span>
                                         </li>
                                     </a>
-                                    <a onClick={() => setShowDownloadPreviewOptions(false)} href={process.env.PUBLIC_URL + "/sample-data.txt"} download>
+                                    <a onClick={() => setShowDownloadPreviewOptions(false)} href={process.env.PUBLIC_URL + "/sample-data.pdf"} download>
                                         <li>
                                             <AiFillFilePdf />
                                             <span>PDF file</span>
