@@ -328,7 +328,10 @@ router.post("/project-survey/:projectId",clientAuth,async(req,res)=>{
                 isChildQuestion: true,
             });
 
-            if (question.childQuestion.type === 'singleChoice' || question.childQuestion.type === 'multipleChoice') newChildQuestion.options = question.childQuestion.options;
+            if (question.childQuestion.type === 'singleChoice' || question.childQuestion.type === 'multipleChoice') {
+                newChildQuestion.options = question.childQuestion.options;
+                if (question.childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = question.childQuestion.showParentOptions;
+            }
 
             newQuestion.hasChildQuestion = true;
             newQuestion.childQuestionId = newChildQuestion._id;
@@ -480,7 +483,10 @@ router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) =>
             options: null,
         });
         
-        if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+        if (question.type === 'singleChoice' || question.type === 'multipleChoice') {
+            newQuestion.options = question.options;
+            if (question.childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = question.childQuestion.showParentOptions;
+        }
 
         if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
 

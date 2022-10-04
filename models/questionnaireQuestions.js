@@ -14,12 +14,15 @@ const surveyQuestionnaireSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ["singleChoice", "multipleChoice","singleOpen", "multipleOpen", "rating", "upload"],
+        enum: ["singleChoice", "multipleChoice","singleOpen", "multipleOpen", "rating", "upload", "number"],
         default:"singleChoice",
         required: true,
     },
     options: {
         type: SchemaTypes.Mixed,
+    },
+    showParentOptions: {
+        type: Boolean,
     },
     hasChildQuestion: {
         type: Boolean,
@@ -47,7 +50,7 @@ function validateQuestionnaireQuestion(question) {
     let schema;
 
     schema = Joi.object({
-        type: Joi.string().valid("singleChoice", "multipleChoice","singleOpen", "multipleOpen", "rating", "upload").required(),
+        type: Joi.string().valid("singleChoice", "multipleChoice","singleOpen", "multipleOpen", "rating", "upload", "number").required(),
         text: Joi.string().min(3).required(),
     });
 
