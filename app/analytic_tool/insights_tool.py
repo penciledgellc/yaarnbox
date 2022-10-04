@@ -158,7 +158,7 @@ def generate_cross_tabulation_insight(data, first_column_name, other_columns):
     if len(other_columns) == 1:
         cross_tab = pd.crosstab(data_insight[first_column_name], data_insight[other_columns[0]], margins=True,
                                 margins_name="Total")
-        cross_tab_1 = pd.crosstab(data_insight[first_column_name], data_insight[other_columns],
+        cross_tab_1 = pd.crosstab(data_insight[first_column_name], data_insight[other_columns[0]],
                                   margins=True, margins_name="Total", normalize=True) * 100
     # get values as percent fraction
     else:
