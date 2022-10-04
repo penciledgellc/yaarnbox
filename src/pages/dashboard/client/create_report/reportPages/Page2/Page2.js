@@ -374,7 +374,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
             const newArray = values.map(val => (
                 {
                     dataType: val.value,
-                    data: currentDataForCharts.chartData ? currentDataForCharts.chartData.filter(item => typeof item === "object") : currentDataForCharts.data.filter(item => typeof item === "object"),
+                    data: currentDataForCharts.chartData ? currentDataForCharts.chartData.filter(item => typeof item === "object") : 
+                    [currentDataForCharts],
                 }
             ));
             return setSelected(newArray);
@@ -808,7 +809,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                                     </> :
 
                                     React.Children.toArray(val.data.map(chartDataItem => {
-                                        console.log(chartDataItem)
+                                        // console.log(chartDataItem)
                                         if (chartDataItem && chartDataItem.textType) return <>
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
                                         </>
