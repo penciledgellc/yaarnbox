@@ -62,7 +62,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
             childQuestionElem.style.display = "block";
         }
-        
+
         // checkbox question
         if (e.target.type === "checkbox") {
             const checkboxes = Array.from(document.querySelectorAll(`input[name=${e.target.name}]`));
@@ -80,6 +80,10 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                     newRadioOption.name = `singleChoice-${e.target.dataset.childId}`;
                     newRadioOption.type = "radio";
                     newRadioOption.value = checkbox.nextSibling.textContent;
+                    let currentItemIndex = itemIndexToUpdate;
+                    let currentQuestions = questions.slice();
+                    let currentQuestionIndex = currentQuestions[currentItemIndex].findIndex(question => question === e.target.dataset.childId);
+                    newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentItemIndex, currentQuestionIndex, evt.target.value));
                     labelElem.innerText = checkbox.nextSibling.textContent;
                     
                     div.appendChild(newRadioOption);
