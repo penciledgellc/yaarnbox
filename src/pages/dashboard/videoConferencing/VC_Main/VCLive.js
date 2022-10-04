@@ -41,7 +41,7 @@ const {state} = useLocation()
       
               webRTCHandler.toggleScreenShare(isScreenSharingActive, stream);
               setIsScreenSharingActive(true);
-
+console.log(stream)
             
               if(!isRoomHost){
                   video.srcObject=stream;

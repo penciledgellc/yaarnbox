@@ -6,19 +6,35 @@ import "../Chat.css";
 import { MeetingContext } from "../../../../../../context/MeetContext";
 import { sendGroupMessage } from "../../../../../../utils/wss";
 import { UserContext } from "../../../../../../context/UserContext";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { saveAs } from "file-saver";
 import Modal from 'react-modal';
 import { customStyles } from "../Privatechat/Privatechat";
-import { uploadMessagefile } from "../../../../../../services/userService";
+import { getRoomGroupMessages, uploadMessagefile } from "../../../../../../services/userService";
+import { setMessages } from "../../../../../../store/meeting";
 
 const Groupchat = () => {
     const [message, setMessage] = useState('')
     const [uploadMessage, setUploadMessage] = useState('');
     const [file, setFile] = useState({})
     const { roomId, messages, participants } = useSelector(state => state.meet)
+    const dispatch = useDispatch()
     const { userTokenDetails } = useContext(UserContext)
+
+
+// useEffect(()=>{
+//     if(userTokenDetails?.token && messages?.length===0){
+//         const accountType = userTokenDetails?.accountType === "client"?"clients":"participants";
+//  getRoomGroupMessages(userTokenDetails?.token,accountType,roomId).then(res=>{
+//     console.log(res)
+//    // dispatch(setMessages())
+//  }).catch(err=>console.log(err))
+// }
+// })
+
+  
+  
     Modal.setAppElement('#root');
 
     const [modalOpen, setModalOpen] = React.useState(false);
