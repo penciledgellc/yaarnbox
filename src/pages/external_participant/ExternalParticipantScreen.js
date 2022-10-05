@@ -17,7 +17,7 @@ const ExternalParticipantScreen = () => {
     const [ quanType, setQuanType ] = useState(null);
     const [ quanItemDataLoading, setQuanItemDataLoading ] = useState(true);
     const [ quanItemData, setQuanItemData ] = useState({});
-    const { userTokenDetails,userTokenDetailsDispatch } = useContext(UserContext)
+    const { userTokenDetails } = useContext(UserContext)
 
     const validQuanOptions = ["survey", "trivia", "questionnaire", "poll"];
 
