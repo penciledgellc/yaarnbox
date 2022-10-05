@@ -35,9 +35,10 @@ const Header = ({ toggleSidebar, full }) => {
             console.log('notifications2', notifications2);
             notifications2.data.map(notification => {
                 const type = notification.type.split('-')
-                notification.img = `${type[0].toUpperCase()}${type[1].toUpperCase()}`
+                notification.img = `${type[0][0].toUpperCase()}${type[1][0].toUpperCase()}`
                 notification.text = notification.content
                 notification.when = "Just Now"
+                console.log('notify-prev', notification.img);
             })
             return notifications2.data
         } catch (error) {
@@ -47,7 +48,7 @@ const Header = ({ toggleSidebar, full }) => {
         
     }
     
-    useEffect(async () => {
+    useEffect(() => {
         getAllNotifications().then(res => {
             console.log('response', res);
             setNotifications(res)
@@ -67,6 +68,13 @@ const Header = ({ toggleSidebar, full }) => {
         // })
         // setNotifications(notifications)
     }, [])
+
+    const handleNotificationClick = (notification) => {
+        console.log(notification);
+        if (notification.type === 'research-invite') {
+            // navigate('/')
+        } 
+    }
 
     const handleLogout = () => {
         localStorage.clear();
@@ -142,7 +150,7 @@ const Header = ({ toggleSidebar, full }) => {
                         <div className="notifications_content">
                             <ul>
                                 {notifications.map((val, idx) => (
-                                    <li key={idx} className="notification_list">
+                                    <li key={idx} className="notification_list" onClick={() => handleNotificationClick(val)}>
                                         <div className="notification_img">{val.img}</div>
                                         <div className="notification_texts">
                                             <span className="med_thick">{val.text}</span>
