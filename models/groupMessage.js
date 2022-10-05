@@ -17,7 +17,7 @@ required:true
     room:{
         type:mongoose.Types.ObjectId,
         required:true,
-        ref:"room-participant"
+        ref:"room"
     },
     isAuthor:{
         type:Boolean,

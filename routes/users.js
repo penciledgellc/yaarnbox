@@ -1,79 +1,84 @@
 const express = require("express");
 const router = express.Router();
 const User = require("../models/user");
-const {validateRequestBody, generateHashedPassword,
+const { validateRequestBody, generateHashedPassword,
     generateAuthToken, generateVerificationCode,
-    generateResetPasswordToken, deleteUploadedFile, uploadFile,deleteFile}  = require("../utils/user")
+    generateResetPasswordToken, deleteUploadedFile, uploadFile, deleteFile } = require("../utils/user")
 const _ = require("lodash");
 const bcrypt = require("bcrypt");
 const emailService = require("../services/emailService");
-const {userAuth, clientAuth, participantAuth} = require("../middlewares/auth");
+const validateObjectId = require("../middlewares/validateObjectId")
+const { userAuth, clientAuth, participantAuth } = require("../middlewares/auth");
 const upload = require("../middlewares/upload")
 const RoomParticipant = require("../models/roomParticipants")
+const GroupMessage = require("../models/groupMessage")
 
 
-router.post("/signup",async(req,res)=>{
-    const { error } = validateRequestBody(req.body,null,null,null);
+router.post("/signup", async (req, res) => {
+    const { error } = validateRequestBody(req.body, null, null, null);
     if (error) return res.status(400).send(error.details[0].message);
-  
+
     //checks if user already exists
-    let user = await User.findOne({email: req.body.email});
+    let user = await User.findOne({ email: req.body.email });
     if (user) return res.status(400).send("Email already registered !");
-  
+
     //all values of req.body sent to DB
-    const { name, email, password} = req.body;
-    
+    const { name, email, password } = req.body;
+
     user = new User({
         name, email, password,
-        verificationCode:generateVerificationCode().code,
-        verificationCodeExpires:generateVerificationCode().expires
+        verificationCode: generateVerificationCode().code,
+        verificationCodeExpires: generateVerificationCode().expires
 
     })
-  
+
     //hashing passwords
     user.password = await generateHashedPassword(user.password);
     await user.save();
 
-    console.log("meetId-->",req.body)
+    console.log("meetId-->", req.body)
     //mail user
-    emailService(user.email,{verificationCode:user.verificationCode,
-        subject:"Your account has been created!",
-        template:"verifyAccount",
-        name:user.name,
-        meetId:req.body.meetId,
+    emailService(user.email, {
+        verificationCode: user.verificationCode,
+        subject: "Your account has been created!",
+        template: "verifyAccount",
+        name: user.name,
+        meetId: req.body.meetId,
     })
     console.log("Mail user");
-    return res.status(200).send(_.pick(user,["_id","name","email",
-    "accountConfigured","accountVerified","accountType"]))
+    return res.status(200).send(_.pick(user, ["_id", "name", "email",
+        "accountConfigured", "accountVerified", "accountType"]))
 })
 
-router.post("/login",async(req,res)=>{
-    const { error } = validateRequestBody(null,req.body,null,null);
+router.post("/login", async (req, res) => {
+    const { error } = validateRequestBody(null, req.body, null, null);
     if (error) return res.status(400).send(error.details[0].message);
 
-    const user = await User.findOne({email: req.body.email});
-if(!user) return res.status(404).send("User not found!")
+    const user = await User.findOne({ email: req.body.email });
+    if (!user) return res.status(404).send("User not found!")
 
-const validPassword = await bcrypt.compare(req.body.password, user.password);
-  if (!validPassword) return res.status(400).send("Invalid email or password");
-else{
-    //returns user's JWT
-const token = generateAuthToken(user._id,user.accountType,
-    user.accountType==="new"?process.env.USER_KEY:user.accountType==="client"?
-    process.env.CLIENT_KEY:process.env.PARTICIPANT_KEY,user.accountConfigured);
+    const validPassword = await bcrypt.compare(req.body.password, user.password);
+    if (!validPassword) return res.status(400).send("Invalid email or password");
+    else {
+        //returns user's JWT
+        const token = generateAuthToken(user._id, user.accountType,
+            user.accountType === "new" ? process.env.USER_KEY : user.accountType === "client" ?
+                process.env.CLIENT_KEY : process.env.PARTICIPANT_KEY, user.accountConfigured);
 
-return res
-  .header("auth-token", token)
-  .header("access-control-expose-headers", "auth-token")
-  .status(200)
-  .send(_.pick(user,["_id","name","email","accountType","accountConfigured","accountVerified"]))
-}
+        return res
+            .header("auth-token", token)
+            .header("access-control-expose-headers", "auth-token")
+            .status(200)
+            .send(_.pick(user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"]))
+    }
 })
 
 router.get("/verify-account/:verificationCode", async (req, res) => {
 
-    const user = await User.findOne({ verificationCode: req.params.verificationCode,
-         verificationCodeExpires: { $gt: Date.now() } });
+    const user = await User.findOne({
+        verificationCode: req.params.verificationCode,
+        verificationCodeExpires: { $gt: Date.now() }
+    });
 
     if (!user) return res.status(404).send("Invalid token provided or user with token not found");
 
@@ -82,23 +87,23 @@ router.get("/verify-account/:verificationCode", async (req, res) => {
 
     await user.save();
 
-    const token = generateAuthToken(user._id,user.accountType,process.env.USER_KEY,user.accountConfigured);
+    const token = generateAuthToken(user._id, user.accountType, process.env.USER_KEY, user.accountConfigured);
 
     return res
-  .header("auth-token", token)
-  .header("access-control-expose-headers", "auth-token")
-  .status(200)
-    .send("Successfully verified account!");
+        .header("auth-token", token)
+        .header("access-control-expose-headers", "auth-token")
+        .status(200)
+        .send("Successfully verified account!");
 
 });
 
 router.get("/reset-password/:email", async (req, res) => {
 
-    const {error} = validateRequestBody(null,null,{email:req.params.email},null)
+    const { error } = validateRequestBody(null, null, { email: req.params.email }, null)
 
     if (error) return res.status(400).send(error.details[0].message);
 
-    const existingClient = await User.findOne({ email: req.params.email});
+    const existingClient = await User.findOne({ email: req.params.email });
 
     if (!existingClient) return res.status(404).send("Email not registered.");
 
@@ -106,22 +111,23 @@ router.get("/reset-password/:email", async (req, res) => {
     existingClient.resetPasswordTokenExpires = generateResetPasswordToken().expires;
 
     await existingClient.save();
-console.log(existingClient.resetPasswordToken)
+    console.log(existingClient.resetPasswordToken)
     return res.status(200).send("Check your mail to reset password.");
 
 });
 
 router.put("/reset-password/:token", async (req, res) => {
-    
-    const {error:passwordError} = validateRequestBody(null,null,null,req.body)
+
+    const { error: passwordError } = validateRequestBody(null, null, null, req.body)
     if (passwordError) return res.status(400).send(passwordError.details[0].message);
 
     const clientWithEmailAndToken = await User.findOne({
-         resetPasswordToken: req.params.token,
-          resetPasswordTokenExpires: { $gt: Date.now() } });
+        resetPasswordToken: req.params.token,
+        resetPasswordTokenExpires: { $gt: Date.now() }
+    });
 
     if (!clientWithEmailAndToken) return res.status(404)
-    .send("User with token not found or password link has expired.");
+        .send("User with token not found or password link has expired.");
 
     clientWithEmailAndToken.password = await generateHashedPassword(req.body.password);
     clientWithEmailAndToken.resetPasswordToken = null;
@@ -133,36 +139,47 @@ router.put("/reset-password/:token", async (req, res) => {
 
 });
 
-router.get("/new/profile",userAuth,async(req,res)=>{
-if(req.user){
-    return res.status(200).send({user:req.user})
-}
+router.get("/new/profile", userAuth, async (req, res) => {
+    if (req.user) {
+        return res.status(200).send({ user: req.user })
+    }
 })
 
-function authUser(req,res,next){
-    if(req.params.accountType==="client") return clientAuth(req,res,next)
-    else if(req.params.accountType==="participant") return participantAuth(req,res,next)
+function authUser(req, res, next) {
+    if (req.params.accountType === "client") return clientAuth(req, res, next)
+    else if (req.params.accountType === "participant") return participantAuth(req, res, next)
 }
 
 
-router.put("/update-password/:accountType",authUser,async(req,res)=>{
+router.put("/update-password/:accountType", authUser, async (req, res) => {
     const user = await User.findById(req.user.user._id)
-    if(!user) return res.status(404).send('User not found!')
+    if (!user) return res.status(404).send('User not found!')
 
-const {newPassword,oldPassword} = req.body;
+    const { newPassword, oldPassword } = req.body;
 
-const validPassword = await bcrypt.compare(oldPassword, user.password);
-  if (!validPassword) return res.status(409).send("Current password is incorrect!");
+    const validPassword = await bcrypt.compare(oldPassword, user.password);
+    if (!validPassword) return res.status(409).send("Current password is incorrect!");
 
-  user.password = await generateHashedPassword(newPassword)
-  await user.save()
-  return res.status(201).send('Password updated successfully!')
+    user.password = await generateHashedPassword(newPassword)
+    await user.save()
+    return res.status(201).send('Password updated successfully!')
 })
 
-router.post("/upload-message-file/:accountType",[authUser,upload.single("file")],async(req,res)=>{
-const data = await uploadFile(req.file.path)
-await deleteFile(req.file.filename)
-return res.status(200).send({id:data.public_id,url:data.secure_url})
+router.post("/upload-message-file/:accountType", [authUser, upload.single("file")], async (req, res) => {
+    const data = await uploadFile(req.file.path)
+    await deleteFile(req.file.filename)
+    return res.status(200).send({ id: data.public_id, url: data.secure_url })
+})
+
+// @params id valid room ID
+router.get("/room-group-message/:accountType/:id", [authUser, validateObjectId], async (req, res) => {
+    const messages = await GroupMessage.find({ room: req.params.id });
+    if (!messages) return res.status(404).send('No messages!')
+    if (messages.length > 1) {
+        return res.status(200).send(messages)
+    } else {
+        return res.status(200).send([]);
+    }
 })
 
 
