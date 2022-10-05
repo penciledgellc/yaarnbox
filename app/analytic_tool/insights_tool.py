@@ -181,6 +181,10 @@ def generate_descriptive_statistics(data):
     """Function to get a table showing the descriptive statistics(mean, median, mode, etc) of a set of data"""
     data_insight = _get_data_insight(data, "descriptive-statistics")
 
+    # if there are currently no rows in the data passed
+    if data_insight.empty:
+        return {}, []
+
     # converting to integers and formatting to 2 decimal places
     descriptive_stats = _convert_string_values_in_df_to_int(data_insight.describe()).applymap('{:,.2f}'.format)
 
