@@ -752,10 +752,10 @@ if(room){
     // })
 
     users.map(async (user) => {
-        const participant = await Participants.findOne({email: user.email}).populate("user")
+        const participant_user = await User.findOne({email: user.email}).lean()
         const notification = await new Notification({
             content: `${projectOwner.companyName} invited to join ${project.title} research project`,
-            owner: participant.user._id,
+            owner: participant_user,
             type: "research-invite"
         }).save()
         console.log(notification);
@@ -774,10 +774,10 @@ else{
   mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name,newRoom._id)
   
   users.map(async (user) => {
-    const participant = await Participants.findOne({email: user.email}).populate("user")
+    const participant_user = await User.findOne({email: user.email}).lean()
     const notification = await new Notification({
         content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
-        owner: participant.user._id,
+        owner: participant_user,
         type: "research-invite"
     }).save()
     console.log(notification);
@@ -790,11 +790,11 @@ else{
     
     mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
     users.map(async (user) => {
-        const participant = await Participants.findOne({email: user.email}).populate("user")
-        console.log('project-owner', projectOwner);
+        const participant_user = await User.findOne({email: user.email}).lean()
+        console.log('user-->', participant_user);
         const notification = await new Notification({
             content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
-            owner: participant.user._id,
+            owner: participant_user,
             type: "research-invite"
         }).save()
         console.log(notification);
@@ -1020,7 +1020,7 @@ return res.status(200).send(groupMessages)
 router.get("/notifications", clientAuth, async(req, res) => {
     if (req.user) {
         console.log(req.user)
-        const notifications = await Notification.find({owner: req.user.user._id, read: false}).sort({ createdAt: 'desc' })
+        const notifications = await Notification.find({owner: req.user.user, read: false}).sort({ createdAt: 'desc' })
         console.log('notifications', notifications);
         return res.status(200).send(notifications)
     }
