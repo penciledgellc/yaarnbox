@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import { LOGOUT_USER, UserContext } from "../../context/UserContext";
 import logo from "../../assets/yaarnbox-dark.png";
 
-const Header = ({ toggleSidebar, full }) => {
+const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
 
     const notifications = [
         {img: "RW",text:"Did some research work", when: "yesterday"},
@@ -44,7 +44,7 @@ const Header = ({ toggleSidebar, full }) => {
                         </svg> */}
                         <img src={logo} />
                     </div>
-                    <div className="hamburger">
+                    {!nonLoggedInUserView && <div className="hamburger">
                         {/* style="enable-background:new 0 0 512 512;" */}
                         {!full ?
                             <svg width="25" height="17" viewBox="0 0 28 20" fill="none" 
@@ -68,7 +68,7 @@ const Header = ({ toggleSidebar, full }) => {
                                 </g>
                             </svg>
                         }
-                    </div>
+                    </div>}
                     {/* <div className="header_input">
                         <svg width="25" height="25" viewBox="0 0 34 34" 
                         fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -79,7 +79,7 @@ const Header = ({ toggleSidebar, full }) => {
                         <input placeholder="Search" />
                     </div> */}
                 </div>
-                <div className="header_right">
+                {!nonLoggedInUserView && <div className="header_right">
                     <div className="for_notification">
                     <div className="notification"> 
                     {/* onClick={() => setShowNotifications(!showNotifications)}> */}
@@ -146,7 +146,7 @@ const Header = ({ toggleSidebar, full }) => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>}
             </div>
             {/* {showNotifications && 
                 

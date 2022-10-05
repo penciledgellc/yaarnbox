@@ -29,7 +29,9 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
     if (showOnlyTableHtml) return <>
         {
             !data.tableData ? <></> : 
-
+            
+            tableData.length === 0 ? <></> :
+            
             <table style={{ width: "80%", margin: "0 auto" }}>
                 <thead>
                     <tr>
@@ -53,6 +55,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                         rowNameData[index] === "25%" ? "first quartile" : 
                                         rowNameData[index] === "75%" ? "third quartile" : 
                                         rowNameData[index] === "max" ? "mode" : 
+                                        typeof rowNameData[index] === "number" ? "count" :
                                         rowNameData[index]
                                     }
                                 </td>
@@ -74,6 +77,8 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
         {
             !data.tableData ? <></> : 
 
+            tableData.length === 0 ? <></> :
+
             <li className="AMD_li_text">
                 <table style={{ width: "80%", margin: "0 auto" }}>
                     <thead>
@@ -92,12 +97,14 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                 return <tr>
                                     <>
                                     <td>
+                                    
                                         {
                                             rowNameData[index] === "std" ? "standard deviation" : 
                                             rowNameData[index] === "50%" ? "median" : 
                                             rowNameData[index] === "25%" ? "first quartile" : 
                                             rowNameData[index] === "75%" ? "third quartile" : 
                                             rowNameData[index] === "max" ? "mode" : 
+                                            typeof rowNameData[index] === "number" ? "count" :
                                             rowNameData[index]
                                         }
                                     </td>

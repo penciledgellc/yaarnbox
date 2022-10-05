@@ -26,6 +26,7 @@ import Presentation from "./pages/PresentationPage/Presentation";
 import ReportsPreview from "./pages/dashboard/client/create_report/reportPages/ReportPreview";
 
 import {useSelector} from "react-redux";
+import ExternalParticipantScreen from "./pages/external_participant/ExternalParticipantScreen";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
@@ -98,6 +99,7 @@ connectWithSocketIOServer(userTokenDetails?.id)
     <ClientAnalytics />
   </ProjectsContextProvider>
 } />
+<Route path="/external/:projectId/:quanType/:researchItemId" element={<ExternalParticipantScreen />} />
 {/* end */}
       </Routes>
 

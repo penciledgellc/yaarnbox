@@ -157,9 +157,12 @@
     margin: 0 auto;
 }
 .CR2_main_lists li.AMD_li_text table thead tr th, .CR2_main_lists li.AMD_li_text table td {
-    padding: 2%;
+    padding: 2% 1%;
 }
-.CR2_main_lists li.AMD_li_text table tbody td {
+.CR2_main_lists li.AMD_li_text table thead tr th:first-child {
+    min-width: 11%;
+}
+.CR2_main_lists li.AMD_li_text table td {
     white-space: nowrap;
 }
 .CR2_main_lists li.AMD_li_text table tr:nth-child(odd) {

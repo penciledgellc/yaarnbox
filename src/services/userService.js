@@ -124,6 +124,8 @@ export const submitSurvey = async(token, accountType, surveyId, data) => await h
 
 export const uploadMessagefile = async (token,accountType,data) => await http.post(`/users/upload-message-file/${accountType}`,data,headers(token,true))
 export const getClientAnalytics = async(token, accountType, projectId) => await http.get(`/users/${accountType}/projects/${projectId}/get-analytics`, headers(token))
+export const getQuanItemForExternalParticipantUser = async(projectId, quanItemType, itemId) => await http.get(`/users/participants/external/projects/${projectId}/${quanItemType}/${itemId}`)
+export const submitQuanItemForExternalParticipantUser = async(quanItemType, itemId, data) => await http.post(`/users/participants/external/projects/submit/${quanItemType}/${itemId}`, data)
 
 //export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){

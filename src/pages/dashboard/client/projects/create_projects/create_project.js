@@ -484,6 +484,7 @@ const CreateProject = () => {
                     if (createData.projectType === "surveys") {
                         createNewSurvey(data, token, createData.project_id).then(res => {
                             console.log(res.data);
+                            updateCreateData("newQuanItemId", res.data._id);
                             setLoading(false);
                             toast.success("Successfully created survey!");
                             navigate(forwardPath);
@@ -497,6 +498,7 @@ const CreateProject = () => {
                     // questionnaires
                     createNewQuestionnaire(data, token, createData.project_id).then(res => {
                         console.log(res.data);
+                        updateCreateData("newQuanItemId", res.data._id);
                         setLoading(false);
                         toast.success("Successfully created questionnaire!");
                         navigate(forwardPath);
@@ -517,6 +519,7 @@ const CreateProject = () => {
                         }
                         createNewPoll(newPoll, token, createData.project_id).then(res => {
                             console.log(res);
+                            updateCreateData("newQuanItemId", res.data._id);
                             setLoading(false);
                             toast.success("Successfully created poll!");
                             navigate(forwardPath);
@@ -563,6 +566,7 @@ const CreateProject = () => {
 
                     createNewTrivia(newTrivia, token, createData.project_id).then(res => {
                         console.log(res);
+                        updateCreateData("newQuanItemId", res.data._id);
                         setLoading(false);
                         toast.success("Successfully created trivia!");
                         navigate(forwardPath);
