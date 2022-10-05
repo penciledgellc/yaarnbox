@@ -127,6 +127,9 @@ export const getClientAnalytics = async(token, accountType, projectId) => await 
 export const getQuanItemForExternalParticipantUser = async(projectId, quanItemType, itemId) => await http.get(`/users/participants/external/projects/${projectId}/${quanItemType}/${itemId}`)
 export const submitQuanItemForExternalParticipantUser = async(quanItemType, itemId, data) => await http.post(`/users/participants/external/projects/submit/${quanItemType}/${itemId}`, data)
 
+export const getNotifications = async(token, accountType) => await http.get(`users/${accountType}/notifications`, headers(token))
+
+export const readNotification = async(token, accountType, notificationId, data) => http.post(`users/${accountType}/notifications/${notificationId}`, data, headers(token))
 //export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
     export function decodeUserToken(token){
         try{

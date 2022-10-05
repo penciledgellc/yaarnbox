@@ -1,14 +1,15 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./header.css";
 import { Link, useNavigate } from "react-router-dom";
 import image from "../../assets/Ellipse 5.png";
 import { toast } from "react-toastify";
-import { LOGOUT_USER, UserContext } from "../../context/UserContext";
+import { LOGOUT_USER, UserContext, yaarnBoxMaxToken } from "../../context/UserContext";
 import logo from "../../assets/yaarnbox-dark.png";
+import { getNotifications } from "../../services/userService";
 
 const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
 
-    const notifications = [
+    const notifications1 = [
         {img: "RW",text:"Did some research work", when: "yesterday"},
         {img: "SW",text:"Did some survey work", when: "yesterday"},
         {img: "RW",text:"Did some research work", when: "yesterday"},
@@ -18,8 +19,62 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
         {img: "RW",text:"Did some research work", when: "yesterday"}
     ]
 
+    const [notifications, setNotifications] = useState([])
+
     const {userTokenDetailsDispatch,user} = useContext(UserContext);
     const navigate = useNavigate();
+
+    const getAllNotifications = async () => {
+        const currentNotifications = notifications
+        console.log('logging user', user);
+        if (!user.user) return currentNotifications
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return currentNotifications
+        try {
+            const notifications2 = await getNotifications(token, `${user.user.accountType}s`)
+            console.log('notifications2', notifications2);
+            notifications2.data.map(notification => {
+                const type = notification.type.split('-')
+                notification.img = `${type[0][0].toUpperCase()}${type[1][0].toUpperCase()}`
+                notification.text = notification.content
+                notification.when = "Just Now"
+                console.log('notify-prev', notification.img);
+            })
+            return notifications2.data
+        } catch (error) {
+            console.log(error);
+            return currentNotifications
+        }
+        
+    }
+    
+    useEffect(() => {
+        getAllNotifications().then(res => {
+            console.log('response', res);
+            setNotifications(res)
+        }).catch(err => console.log(err))
+        console.log('notification-state', notifications);
+        // console.log('notification', user);
+        // if (!user.user) return
+        // const token = localStorage.getItem(yaarnBoxMaxToken);
+        // if (!token) return
+        // const notifications = await getNotifications(token, user.user.accountType)
+        // console.log(notifications);
+        // notifications.map(notification => {
+        //     const type = notification.type.split('-')
+        //     notification.img = `${type[0].toUpperCase()}${type[1].toUpperCase()}`
+        //     notification.text = notification.content
+        //     notification.when = "Just Now"
+        // })
+        // setNotifications(notifications)
+    }, [])
+
+    const handleNotificationClick = (notification) => {
+        console.log(notification);
+        if (notification.type === 'research-invite') {
+            // navigate('/')
+        } 
+    }
 
     const handleLogout = () => {
         localStorage.clear();
@@ -95,7 +150,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                         <div className="notifications_content">
                             <ul>
                                 {notifications.map((val, idx) => (
-                                    <li key={idx} className="notification_list">
+                                    <li key={idx} className="notification_list" onClick={() => handleNotificationClick(val)}>
                                         <div className="notification_img">{val.img}</div>
                                         <div className="notification_texts">
                                             <span className="med_thick">{val.text}</span>
