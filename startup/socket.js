@@ -9,7 +9,8 @@ const GroupMessage = require("../models/groupMessage");
 const { ParticipantProjects } = require("../models/participantProjects");
 const { writeFile } = require("fs");
 const upload = require("../middlewares/upload")
-const path = require("path")
+const path = require("path");
+const { Project } = require("../models/project");
 
 module.exports = async function (io, rooms, connectedUsers) {
 
@@ -119,6 +120,12 @@ module.exports = async function (io, rooms, connectedUsers) {
         project: room.project._id,
         researchType: "qualitative",
       }).save()
+      const project = await Project.findById(room?.project?._id);
+      if(project){
+        console.log(project)
+        project.participantsCount += 1;
+        await project.save()
+      }
     }
 
     const roomParticipants = await RoomParticipants.find({ room: roomId, connected: true }).populate("user", ["name"])

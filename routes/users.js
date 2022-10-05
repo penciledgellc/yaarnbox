@@ -173,7 +173,7 @@ router.post("/upload-message-file/:accountType", [authUser, upload.single("file"
 
 // @params id valid room ID
 router.get("/room-group-message/:accountType/:id", [authUser, validateObjectId], async (req, res) => {
-    const messages = await GroupMessage({ room: req.params.id });
+    const messages = await GroupMessage.find({ room: req.params.id });
     if (!messages) return res.status(404).send('No messages!')
     if (messages.length > 1) {
         return res.status(200).send(messages)
