@@ -24,7 +24,7 @@
 }
 
 div.notes__Container {
-    height: unset;
+    height: unset !important;
     display: flex;
     flex-direction: column;
 }

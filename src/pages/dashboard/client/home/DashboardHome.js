@@ -1,4 +1,4 @@
-import React,{useContext, useEffect} from "react";
+import React,{useContext, useEffect,useState} from "react";
 import manSearching from "../../../../assets/searching.png";
 import "./DashboardHome.css";
 import "../../dashboard.css";
@@ -7,9 +7,11 @@ import ProjectsComponent from "../../../../components/projects_component/Project
 import BarChart from "../../../../components/BarChart";
 import DoughnutChart from "../../../../components/Doughnuts";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
-import { getAllProjects } from "../../../../services/userService";
+import { getAllProjects, getClientAnalytics } from "../../../../services/userService";
 import { Link } from "react-router-dom";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
+import { toast } from "react-toastify";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 
 const DashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -23,7 +25,9 @@ const DashboardHome = ({ full }) => {
     const greeting = val[getGreeting()];
     const {user} = useContext(UserContext)
     const { projects, setProjects } = useProjectsContext();
-
+    const [ analyticsDataLoading , setAnalyticsDataLoading ] = useState(false);
+    const [ analyticsData, setAnalyticsData ] = useState(null);
+    
     // const Data = [
     //     {
     //         title: "Dano vs Peak",
@@ -61,6 +65,32 @@ const DashboardHome = ({ full }) => {
         })
     }, [])
 
+    useEffect(() => {
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+
+        if (!token || projects.length < 1 || analyticsData) return;
+        
+        const quantitativeProjectData = projects.filter(project => project.researchType === "quantitative").sort((a, b) => new Date(a.created) - new Date(b.created));
+        if (quantitativeProjectData.length === 0) return
+        
+        setAnalyticsDataLoading(true);
+        // console.log(quantitativeProjectData[0])
+        getClientAnalytics(token, "clients", quantitativeProjectData[0]._id).then(res => {
+            // console.log(res.data)
+            setAnalyticsDataLoading(false);
+            if (!res.data.surveyData[res.data.surveyData.length - 1] || !res.data.surveyData[res.data.surveyData.length - 1].chartData) return
+            const lastSurveyAnalyticData = res.data.surveyData[res.data.surveyData.length - 1].chartData.find(dataItem => dataItem.datasets);
+            if (!lastSurveyAnalyticData) return
+            setAnalyticsData(lastSurveyAnalyticData);
+        }).catch(err => {
+            console.log(err);
+            setAnalyticsDataLoading(false);
+            toast.error(err.response.data ? err.response.data : err.message);
+        })
+
+    }, [projects, analyticsData])    
+
+
     return (
         <ClientDashboardLayout>
  <div className={full ? "dash_home" : "dash_home_full"}>
@@ -86,7 +116,7 @@ const DashboardHome = ({ full }) => {
                                     </div>
                                     <div className="WT_scroll">
                                         <ul className="withcontents_main">
-                                            {projects.map((val, idx) => (
+                                            {projects.slice(0, 6).map((val, idx) => (
                                                 <>
                                                 <li key={idx}>
                                                     <ProjectsComponent data={val} link={`/client/dashboard/projects/${val.researchType}-view/?id=${val._id}`} />
@@ -106,16 +136,19 @@ const DashboardHome = ({ full }) => {
                                         <span className="big">Data Insights</span>
                                         <span className="light_thin">See all</span>
                                     </div>
-                                    <div className="dash_home_charts_main">
-                                        <div className="charts_card">
-                                        {/* style={{width: "300px", height: "300px", margin: "0px auto"}}> */}
-                                            <BarChart data={Bardata} />
+                                    {
+                                        analyticsDataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                                            <div className="dash_home_charts_main">
+                                            <div className="charts_card">
+                                            {/* style={{width: "300px", height: "300px", margin: "0px auto"}}> */}
+                                                <>{analyticsData && <BarChart data={analyticsData} />}</>
+                                            </div>
+                                            <div className="charts_card">
+                                            {/* style={{width: "300px", height: "300px", margin: "0px auto"}}> */}
+                                                <>{analyticsData && <DoughnutChart data={analyticsData} />}</>
+                                            </div>
                                         </div>
-                                        <div className="charts_card">
-                                        {/* style={{width: "300px", height: "300px", margin: "0px auto"}}> */}
-                                            <DoughnutChart data={Doughnutdata} />
-                                        </div>
-                                    </div>
+                                    }
                                 </div>
                             }
                         </div>

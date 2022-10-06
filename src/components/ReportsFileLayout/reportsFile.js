@@ -241,6 +241,7 @@ const ReportsPresentation = ({ full }) => {
                                                                 }
                                                             </div>
                                                         </> :
+                                                        chart.datasets && chart.datasets.length === 0 ? <></> :
                                                         chartForm[chart.chartsType](chart)
                                                     }
                                                 </div>

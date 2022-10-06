@@ -8,9 +8,9 @@ const DoughnutChart = ({ data, addListElementWrapper }) => {
         labels: data.labels ? data.labels : "",
         datasets: [
             {
-                label: data.label ? data.label : data.datasets ? data.datasets[0].label : "",
-                data: data.data ? data.data : data.datasets ? data.datasets[0].data : [],
-                backgroundColor: (!data.data && !data.datasets) ? "#fff" : colors.slice(0, data.data ? data.data.length : data.datasets[0].data.length)
+                label: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
+                data: data.data ? data.data : data.datasets && data.datasets[0] ? data.datasets[0].data : [],
+                backgroundColor: (!data.data && !data.datasets) ? "#fff" : colors.slice(0, data.data ? data.data.length : data.datasets && data.datasets[0] ? data.datasets[0].data.length : 1)
             }
         ]
     };

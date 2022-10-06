@@ -100,9 +100,9 @@ const Sidebar = ({ full }) => {
                 </ul>
                 <div className="invite">
                     <Link to="/logout" className={full ? "invite_link_full" : "invite_link"}
-                    style={{textDecoration: "none"}} onClick={() => handleLogout()}>
-                        <svg version="1.1" id="Capa_1" fill="white" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                            viewBox="0 0 384.971 384.971" style={{color: "white"}} xmlSpace="preserve">
+                    style={{textDecoration: "none"}} onClick={(e) => handleLogout(e)}>
+                        <svg version="1.1" id="Capa_1" fill="rgba(255, 255, 255, 0.7)" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                            viewBox="0 0 384.971 384.971" style={{maxWidth: "30px"}} xmlSpace="preserve">
                             <g>
                                 <g id="Sign_Out">
                                     <path d="M180.455,360.91H24.061V24.061h156.394c6.641,0,12.03-5.39,12.03-12.03s-5.39-12.03-12.03-12.03H12.03
