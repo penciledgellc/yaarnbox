@@ -134,7 +134,7 @@ const DashboardHome = ({ full }) => {
                                 <div className="dash_home_charts">
                                     <div className="dash_home_charts_top">
                                         <span className="big">Data Insights</span>
-                                        <span className="light_thin">See all</span>
+                                        <Link className="light_thin" to={"/client/dashboard/analytics"}>See all</Link>
                                     </div>
                                     {
                                         analyticsDataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
