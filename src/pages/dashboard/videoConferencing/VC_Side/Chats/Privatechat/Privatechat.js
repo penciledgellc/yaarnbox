@@ -97,7 +97,7 @@ const user = participants.find(p=>p.user._id===userTokenDetails.id);
 
 
 async function sendMessage(msg){
-    if(activeConversation._id.length>1&&newMessage.length>=1){
+    if(activeConversation?._id?.length>1&&newMessage.length>=1){
     wss.sendDirectMessage({
         senderId: user._id,
         receiverId:activeConversation?._id,

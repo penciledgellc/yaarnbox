@@ -41,7 +41,7 @@ const {state} = useLocation()
       
               webRTCHandler.toggleScreenShare(isScreenSharingActive, stream);
               setIsScreenSharingActive(true);
-
+console.log(stream)
             
               if(!isRoomHost){
                   video.srcObject=stream;
@@ -106,61 +106,73 @@ const {state} = useLocation()
             //  new implementaiton for recording
 let mediaRecorder = null;
 
- async function recordScreen() {
-   return await navigator.mediaDevices.getDisplayMedia({
-       audio: true, 
-       video: { mediaSource: "screen"}
-   });
- }
+//  async function recordScreen() {
+//    return await navigator.mediaDevices.getDisplayMedia({
+//        audio: true, 
+//        video: { mediaSource: "screen"}
+//    });
+//  }
  
- function createRecorder (stream, mimeType) {  
-   // the stream data is stored in this array
-   let recordedChunks = []; 
+//  function createRecorder (stream, mimeType) {  
+//    // the stream data is stored in this array
+//    let recordedChunks = []; 
  
-   const mediaRecorder = new MediaRecorder(stream);
+//    const mediaRecorder = new MediaRecorder(stream);
  
-   mediaRecorder.ondataavailable = function (e) {
-     if (e.data.size > 0) {
-       recordedChunks.push(e.data);
-     }  
-   };
-   mediaRecorder.onstop = function () {
-      saveFile(recordedChunks);
-      recordedChunks = [];
-   };
-   mediaRecorder.start(200); // For every 200ms the stream data will be stored in a separate chunk.
-   return mediaRecorder;
- }
+//    mediaRecorder.ondataavailable = function (e) {
+//      if (e.data.size > 0) {
+//        recordedChunks.push(e.data);
+//      }  
+//    };
+//    mediaRecorder.onstop = function () {
+//       saveFile(recordedChunks);
+//       recordedChunks = [];
+//    };
+//    mediaRecorder.start(200); // For every 200ms the stream data will be stored in a separate chunk.
+//    return mediaRecorder;
+//  }
  
- function saveFile(recordedChunks){
+//  function saveFile(recordedChunks){
  
-   const blob = new Blob(recordedChunks, {
-      type: 'video/webm'
-    });
-   // let filename = window.prompt('Enter file name'),
-     let downloadLink = document.createElement('a');
-    downloadLink.href = URL.createObjectURL(blob);
-    downloadLink.download = `video.webm`;
+//    const blob = new Blob(recordedChunks, {
+//       type: 'video/webm'
+//     });
+//    // let filename = window.prompt('Enter file name'),
+//      let downloadLink = document.createElement('a');
+//     downloadLink.href = URL.createObjectURL(blob);
+//     downloadLink.download = `video.webm`;
  
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    URL.revokeObjectURL(blob); // clear from memory
-    document.body.removeChild(downloadLink);
- }
+//     document.body.appendChild(downloadLink);
+//     downloadLink.click();
+//     URL.revokeObjectURL(blob); // clear from memory
+//     document.body.removeChild(downloadLink);
+//  }
+
+            // async function handleRecording(){
+            //   if(!recordSession){
+            //     setRecordSession(true)
+            //     let stream = await recordScreen()
+            //     let mimeType = 'video/webm';
+            //     mediaRecorder=createRecorder(stream,mimeType)
+            //     console.log("mediaRecorder",mediaRecorder)
+            //     toast.info("Started Recording!")
+            //   }else{
+            //     mediaRecorder?.stop()
+            //     toast.info("Stopped Recording!")
+            //   }
+            //             }
 
             async function handleRecording(){
-              if(!recordSession){
-                setRecordSession(true)
-                let stream = await recordScreen()
-                let mimeType = 'video/webm';
-                mediaRecorder=createRecorder(stream,mimeType)
-                console.log("mediaRecorder",mediaRecorder)
-                toast.info("Started Recording!")
-              }else{
-                mediaRecorder?.stop()
-                toast.info("Stopped Recording!")
-              }
-                        }
+                  if(!recordSession){
+                    setRecordSession(true)
+                    webRTCHandler.recordVideo()
+                    toast.info("Started Recording!")
+                  }else{
+                    webRTCHandler.stopRecording()
+                    setRecordSession(false)
+                    toast.info("Stopped Recording!")
+                  }
+            }
             
     return (
         <div 
@@ -214,10 +226,10 @@ let mediaRecorder = null;
                             <div className="VC_live_icon_blue" style={{background:isMicMuted&&"red"}} onClick={handleMicToggle}>{isMicMuted?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}</div>
                             <div className="VC_live_icon_blue"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>{isCameraMuted?SVGs.svg_1:SVGs.videoWhite}</div>
                             <div className="VC_live_icon_lightblue"  onClick={handleScreenShareToggle}>{SVGs.sendSquare}</div>
-                            <div className="VC_live_record" id="record-call" onClick={handleRecording}>{SVGs.recordCircleRed}</div>
+                          {isRoomHost&&<div className="VC_live_record" id="record-call" onClick={handleRecording}>{SVGs.recordCircleRed}</div>}
                             <div className="VC_live_icon_lightblue"
                             onClick={() => showSideView()}>{SVGs.messageBlue}</div>
-                            <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div>
+                            {/* <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div> */}
                         </div>
                     </div>
                     <div className="end_call" onClick={() => handleRoomDisconnection()}>{isRoomHost?"End Call":"Leave Call"}</div>

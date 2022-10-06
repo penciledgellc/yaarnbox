@@ -131,6 +131,10 @@ export const getNotifications = async(token, accountType) => await http.get(`use
 
 export const readNotification = async(token, accountType, notificationId, data) => http.post(`users/${accountType}/notifications/${notificationId}`, data, headers(token))
 //export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
+
+export const getRoomGroupMessages = async(token,accountType,roomId) => await http.get(`/users/room-group-message/${accountType}/${roomId}`,headers(token,false))
+
+export const getProjectsParticipants = async (token,projectId) => await http.get(`users/clients/project-participants/${projectId}`,headers(token))
     export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}
