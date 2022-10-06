@@ -352,7 +352,7 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     
     const newParticipantActivityObj = {
         typeOfQuantitativeResearch: quantitativeResearchTypes.poll,
-        participant: req.user.user._id,
+        participant: req.user.user._id.toString(),
     }
     
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validatePollActivity: true});
@@ -360,7 +360,8 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToPoll = existingPoll._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     validPollOption.pollChoice.countFor += 1;
     await validPollOption.save();
 
@@ -368,13 +369,15 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     await newParticipantActivity.save()
 
     const project = await Project.findById(existingPoll.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a poll in ${project.title}`,
-        owner:  projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a poll in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted poll!")
 })
@@ -400,7 +403,7 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     const newParticipantActivityObj = {
         typeOfQuantitativeResearch: quantitativeResearchTypes.trivia,
         score: countOfCorrectAnswers,
-        participant: req.user.user._id,
+        participant: req.user.user._id.toString(),
     }
     
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validateTriviaActivity: true});
@@ -408,19 +411,22 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToQuestion = existingTrivia._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingTrivia.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a trivia in ${project.title}`,
-        owner:  projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a trivia in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted trivia!")
 })
@@ -452,7 +458,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         questions: req.body.questions,
         answers: req.body.answers,
         typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire,
-        participant: req.user.user._id,
+        participant: req.user.user._id.toString(),
     }
 
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
@@ -460,19 +466,22 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToQuestion = existingQuestionnaire._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingQuestionnaire.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
-        owner:  projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted questionnaire!")
 })
@@ -505,7 +514,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         questions: req.body.questions,
         answers: req.body.answers,
         typeOfQuantitativeResearch: quantitativeResearchTypes.survey,
-        participant: req.user.user._id,
+        participant: req.user.user._id.toString(),
     }
 
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
@@ -513,19 +522,22 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToQuestion = existingSurvey._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingSurvey.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a survey in ${project.title}`,
-        owner: projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a survey in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted survey!")
 })
@@ -648,6 +660,17 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
         await newParticipantActivity.save();
 
+        const project = await Project.findById(existingSurvey.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a survey in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
+
         return res.status(200).send("Successfully submitted survey!");
     }
     if (req.params.quanType === "questionnaire") {
@@ -683,6 +706,17 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
         await newParticipantActivity.save();
 
+        const project = await Project.findById(existingQuestionnaire.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a questionnaire in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
+        
         return res.status(200).send("Successfully submitted questionnaire!")
     }
     if (req.params.quanType === "trivia") {
@@ -713,6 +747,17 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
         await newParticipantActivity.save();
 
+        const project = await Project.findById(existingTrivia.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a trivia in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
+
         return res.status(200).send("Successfully submitted trivia!")
     }
     if (req.params.quanType === "poll") {
@@ -741,6 +786,17 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
 
         validPollOption.pollChoice.countFor += 1;
         await validPollOption.save();
+
+        const project = await Project.findById(existingPoll.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a poll in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
 
         const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
         await newParticipantActivity.save()

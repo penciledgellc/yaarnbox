@@ -117,7 +117,7 @@ router.get("/all-projects", clientAuth, async (req, res) => {
     const data = await modifyUsersProjects()
 
     console.log("clonedProjects-->", data)
-    return res.status(200).send(data);
+    return res.status(200).send(data.reverse());
 })
 
 router.post("/new-project", clientAuth, async (req, res) => {
