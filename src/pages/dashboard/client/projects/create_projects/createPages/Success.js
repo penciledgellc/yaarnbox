@@ -6,6 +6,7 @@ const CreateSuccess = ({ createData, updateNextRoute }) => {
 
     useEffect(() => {
 
+        console.log(createData)
         if (!createData.researchType || !createData.project_id) return updateNextRoute("/client/dashboard/projects");
         if (createData.researchType === "quantitative")  updateNextRoute(`/client/dashboard/projects/quantitative-view/?id=${createData.project_id}`)
         if (createData.researchType === "qualitative") updateNextRoute(`/client/dashboard/projects/qualitative-view/?id=${createData.project_id}`)

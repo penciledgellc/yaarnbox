@@ -21,17 +21,17 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
 
     const [notifications, setNotifications] = useState([])
 
-    const {userTokenDetailsDispatch,user} = useContext(UserContext);
+    const {userTokenDetailsDispatch,user, userTokenDetails} = useContext(UserContext);
     const navigate = useNavigate();
 
     const getAllNotifications = async () => {
         const currentNotifications = notifications
         console.log('logging user', user);
-        if (!user.user) return currentNotifications
+        if (!userTokenDetails) return currentNotifications
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return currentNotifications
         try {
-            const notifications2 = await getNotifications(token, `${user.user.accountType}s`)
+            const notifications2 = await getNotifications(token, `${userTokenDetails.accountType}s`)
             console.log('notifications2', notifications2);
             notifications2.data.map(notification => {
                 const type = notification.type.split('-')

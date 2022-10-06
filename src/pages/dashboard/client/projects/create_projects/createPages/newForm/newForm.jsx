@@ -100,7 +100,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
             <div className="row" onMouseOver={() => setUpdateForm(!updateForm)}>
                 <div className="col-sm-3" onMouseOver={() => setUpdateForm(!updateForm)}>
                     <nav className="nav-sidebar">
-                        <h1>Toolbar Items</h1>
+                        <h1>Form Items</h1>
                         <hr />
                         <ul className="nav">
                             {

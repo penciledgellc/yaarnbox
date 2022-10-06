@@ -46,7 +46,6 @@ const ExternalParticipantScreen = () => {
                     return navigate(`/user-dashboard/research/`);
                 })
             }
-            return;
         }
 
         setQuanType(passedQuanType);
@@ -64,7 +63,7 @@ const ExternalParticipantScreen = () => {
     }, [params])
 
     const handleSubmitQuanResearch = async (data, dataToPost, externalUserEmail) => {
-        if(userTokenDetails && userTokenDetails.accountType === "client") return
+        if(userTokenDetails && userTokenDetails.accountType === "client") return toast.info(`You can only submit this ${quanType} as a participant.`)
 
         dataToPost.email = externalUserEmail;
         
