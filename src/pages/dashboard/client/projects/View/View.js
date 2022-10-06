@@ -221,6 +221,7 @@ const Views = () => {
 
     }, [params, projects, selectedInsights]);
 
+    console.log(currentData)
     return (
         <div className="projects_view_full">
             <div className="projects_view_wrapper">
@@ -285,17 +286,17 @@ const Views = () => {
                                     </div>
                                     <div className="PV_field_box">
                                         <div className="Participants_pics">
-                                            {images.slice(0, 15).map((val, idx) => (
-                                                <img src={val.img} key={idx} />
+                                            {currentData?.projectParticipants?.slice(0, 15).map((val, idx) => (
+                                                <img src={val?.participant?.image_url?val?.participant?.image_url:image2} key={idx} />
                                             ))}
                                         </div>
-                                        <div className="Participants_div_base">
+                                    <div className="Participants_div_base">
                                             <span>{currentData.participantsCount ? currentData.participantsCount : 0}+ participants</span>
-                                            <Link to="participants" 
+                                           {currentData?.projectParticipants?.length>=1&&<Link to="participants" 
                                             className="PV_links"
                                             style={{textDecoration: "none"}}>
                                                 View all
-                                            </Link>
+                                            </Link>}
                                         </div>
                                     </div>
                                 </div>
@@ -434,7 +435,7 @@ const Views = () => {
                 <Routes>
                     <Route 
                     path="participants" 
-                    element={<ParticipantsLists data={images} />} 
+                    element={<ParticipantsLists data={currentData?.projectParticipants?currentData?.projectParticipants:[]} />} 
                     />
                 </Routes>
             </div>

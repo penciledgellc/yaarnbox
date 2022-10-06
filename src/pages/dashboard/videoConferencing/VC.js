@@ -51,18 +51,10 @@ const VC = () => {
     useEffect(() => {
         window.addEventListener("load", () => {
             console.log("Page got refreshed!")
-            if (state?.redirectUrl) {
                 window.location.href = state.redirectUrl;
-            } else {
-                if (userTokenDetails?.accountType === "client") {
-                    window.location.href = "/client/dashboard/projects"
-                } else  if (userTokenDetails?.accountType === "participant"){
-                    window.location.href = "/user-dashboard/research"
-                }
-            }
-
         })
-    }, [userTokenDetails?.accountType,state?.redirectUrl])
+    }, [])
+
 
     return (
         <div className="VC">

@@ -258,7 +258,7 @@ recorder.onstop = (e) => {
  
   strFile = blobUrl;
   
-  saveAs(blobUrl,"audio.ogg")
+  saveAs(blobUrl,"video.mp4")
  }
 
 recorder.start(200);
@@ -266,7 +266,7 @@ recorder.start(200);
 
 export function stopRecording() {
   // const data = new MediaRecorder()
-  // data.stop()
+  // data.stop()              
 //  recorder.stream.getTracks().forEach(track => track.stop());
 recorder.stop()
  }

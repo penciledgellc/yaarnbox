@@ -108,3 +108,7 @@
     margin-top: 3px;
     font-weight: 600 !important;
 }
+
+img.img-border-radius{
+border-radius: 50%;
+}
