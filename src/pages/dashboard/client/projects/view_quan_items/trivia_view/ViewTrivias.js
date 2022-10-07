@@ -12,7 +12,7 @@ const ViewTrivias = ({ data, dataLoading, projectId }) => {
                 Trivias
                 {
                     <Link 
-                        to={`/client/dashboard/projects/create/scratchTriviaForm?projectId=${projectId}&projectType=trivia`}
+                        to={`/client/dashboard/projects/create/scratchTriviaForm?projectId=${projectId}&projectType=trivia&researchType=quantitative`}
                         className="create__New__Quan__Link"
                     >
                         Create new trivia

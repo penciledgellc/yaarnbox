@@ -12,7 +12,7 @@ const ViewPolls = ({ data, dataLoading, projectId }) => {
                 Polls
                 {
                     <Link 
-                        to={`/client/dashboard/projects/create/scratchPollForm?projectId=${projectId}&projectType=poll`}
+                        to={`/client/dashboard/projects/create/scratchPollForm?projectId=${projectId}&projectType=poll&researchType=quantitative`}
                         className="create__New__Quan__Link"
                     >
                         Create new poll

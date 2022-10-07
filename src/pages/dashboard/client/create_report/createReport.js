@@ -115,6 +115,7 @@ const CreateReport = ({ full }) => {
                         const dataFile = new File([testFileBlob], 'data.txt', { type: testFileBlob.type });
                         
                         newFormData.append("file", dataFile);
+                        if (createData.ignoredWords) createData.ignoredWords.forEach(word => newFormData.append("ignored_words[]", word));
 
                         const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.image;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
@@ -139,6 +140,7 @@ const CreateReport = ({ full }) => {
 
                     try {
 
+                        if (createData.ignoredWords) createData.ignoredWords.forEach(word => createData.uploadedFileData.append("ignored_words[]", word));
                         const wordcloudImg = await (await generateAnalyticalData("wordcloud", createData.uploadedFileData)).data.image;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", createData.uploadedFileData)).data.image;
 

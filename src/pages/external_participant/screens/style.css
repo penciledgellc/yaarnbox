@@ -1,0 +1,179 @@
+.view_Quan__Data_Item {
+    padding: 3% 0;
+    width: 90%;
+    margin: 0 auto;
+}
+.view_Quan__Data_Item span{
+    font-size: 19px;
+    color: #b9b9b9;
+}
+.view_Quan__Data_Item .view__Item__Container input,
+.view_Quan__Data_Item .view__Item__Container textarea {
+    padding: 0;
+    height: unset;
+    border: none;
+    width: unset;
+}
+.view_Quan__Data_Item .page__Title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.view_Quan__Data_Item .page__Title .create__New__Quan__Link {
+    text-decoration: none;
+    font-size: 14px;
+}
+.view_Quan__Data_Item .view__Item__Container {
+    margin-top: 2%;
+    border: 1px solid #e2e4e4;
+    border-radius: 10px;
+    padding: 2%;
+}
+.view_Quan__Data_Item .active__Item {
+    margin-top: 3%;
+}
+.view_Quan__Data_Item .view__Item__Container span.title__Item {
+    font-size: 16px;
+    color: #000;
+    display: block;
+}
+.view_Quan__Data_Item .view__Item__Container.empty__Item img {
+    display: block;
+    margin: 0 auto;
+}
+.view_Quan__Data_Item .view__Item__Container.empty__Item span.title__Item {
+    margin: 0 auto;
+    width: max-content;
+}
+.view_Quan__Data_Item .view__Item__Container span.mini__Title__Item {
+    font-size: 14px;
+    /* color: #1890ff; */
+    display: block;
+    margin-bottom: 1%;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container .form-item {
+    margin: 2.5% 0;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container.child__Question{
+    display: none;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container .form-item label.full__Width {
+    width: 100%;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=text],
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=number],
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container textarea,
+.view_Quan__Data_Item .form__Participant__Email__Container input[type=email] {
+    display: block;
+    outline: none;
+    border: none;
+    border: 1px solid #DDE9F6;
+    border-radius: 10px;
+    padding: 1% 2%;
+    width: 100%;
+    transition: 0.3s ease-in-out;
+    font-family: Light;
+    resize: none;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=number]{
+    width: max-content;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container label{
+    cursor: pointer;
+    width: 50%;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=text]:focus-within,
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=number]:focus-within,
+.view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container textarea:focus-within,
+.view_Quan__Data_Item .form__Participant__Email__Container input[type=email]:focus-within {
+    border-color: #1890ff;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=range].rating{
+    width: 16%;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=range]:hover,
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=range]:focus {
+    border: none;
+}
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=radio],
+.view_Quan__Data_Item .view__Item__Container .active__Item .form-item input[type=checkbox] {
+    margin-right: 6%;
+}
+.view_Quan__Data_Item .view__Item__Container .quan__Submit__Btn{
+    outline: none;
+    border: none;
+    background-color: #0076F7;
+    transition: 0.2s ease-in-out;
+    border-radius: 10px;
+    text-align: center;
+    padding: 1.5% 2%;
+    color: white;
+    margin: 4% 0 2%;
+}
+.view_Quan__Data_Item .view__Item__Container .quan__Submit__Btn:hover, 
+.view_Quan__Data_Item .view__Item__Container .quan__Submit__Btn:focus {
+    background-color: #3992f0;
+}
+
+
+.view_Quan__Data_Item .view__Item__Container .quan__Submit__Btn:disabled:hover, 
+.view_Quan__Data_Item .view__Item__Container .quan__Submit__Btn[disabled]:focus {
+    background-color: #0076F7;
+}
+
+.view_Quan__Data_Item .view__Item__Container img {
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.view_Quan__Data_Item .view__Item__Container .form-item .form_img_container {
+    width: 30rem;
+    margin: 2% 0;
+    display: none;
+}
+
+.view_Quan__Data_Item .form__Participant__Email__Container label.email__label {
+    display: flex;
+    flex-direction: column;
+    margin: 2% 0;
+    width: 40%;
+}
+
+.view_Quan__Data_Item .form__Participant__Email__Container label.email__label span {
+    font-size: 14px;
+    margin-bottom: 2%;
+}
+
+.view_Quan__Data_Item input:disabled, 
+.view_Quan__Data_Item input[disabled],
+.view_Quan__Data_Item .quan__Submit__Btn:disabled, 
+.view_Quan__Data_Item .quan__Submit__Btn[disabled] {
+    cursor: not-allowed !important;
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .view_Quan__Data_Item .view__Item__Container {
+        padding: 4% 3%;
+    }
+}
+
+@media screen and (max-width: 767.98px){
+    .view_Quan__Data_Item .view__Item__Container {
+        padding: 6% 5%;
+        margin-top: 6%;
+    }
+    .view_Quan__Data_Item .active__Item {
+        margin-top: 7%;
+    }
+    .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container .form-item {
+        margin: 5% 0;
+    }
+    .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container input[type=text],
+    .view_Quan__Data_Item .view__Item__Container .active__Item .active__Item__Container textarea {
+        padding: 2.5% 4%;
+    }
+    .view_Quan__Data_Item .view__Item__Container .quan__Submit__Btn{
+        padding: 4%;
+        margin-top: 7%;
+    }
+}

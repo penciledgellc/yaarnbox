@@ -86,9 +86,9 @@ setSettingsData({
     return (
         <div className="General">
             <div className="Profile_pic">
-                {image ? 
+                {image || user?.image ? 
                     <div className="img">
-                    <img src={URL.createObjectURL(image)} alt=""/>
+                    <img src={image?URL.createObjectURL(image):user?.image&&user?.image} alt=""/>
                     </div> :
                     <label htmlFor="input" className="relative_label">
                         <span>Change Logo</span>
@@ -107,6 +107,7 @@ setSettingsData({
                 <input type="file" id="input" onChange={(e) => handleImg(e)}/> 
                 <input type="file" id="input2" onChange={(e) => handleImg(e)}/>  
             </div>
+
             <div className="Settings_form">
                 <div className="Settings_input">
                     <span className="Settings_label">Your Company Name</span>

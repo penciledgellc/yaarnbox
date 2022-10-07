@@ -28,8 +28,8 @@ const ReportBarChart = ({ data, percent }) => {
         labels: data.labels,
         datasets: [
             {
-                label: data.label ? data.label : data.datasets[0].label,
-                data: data.data ? data.data : data.datasets[0].data,
+                label: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
+                data: data.data ? data.data : data.datasets && data.datasets[0] ? data.datasets[0].data: [],
                 backgroundColor: repeatColor(),
                 borderRadius: 10,
             },

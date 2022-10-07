@@ -206,7 +206,7 @@
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-    border: 1px solid #D9D9D9;
+    border: 1px solid rgb(217, 217, 217);
     outline: none;
     border-radius: 10px;
     background-color: #fff;
@@ -539,6 +539,31 @@
 }
 .scratch__Options__Container ul li.unactive {
     border-color: #D9D9D9 !important;
+}
+.report_content .research input {
+    width: 100%;
+}
+.report_content .date .date_picker input {
+    border: none;
+}
+.report_content .link__To__New__Quan__Item__Container {
+    display: flex;
+    align-items: center;
+    margin: 10px 0 20px;
+    width: 100%;
+    justify-content: space-between;
+    background-color: #D9D9D9;
+    border: 1px solid #8E8E8E;
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 1% 2%;
+}
+.report_content .link__To__New__Quan__Item__Container span {
+    margin: 0;
+}
+.report_content .link__To__New__Quan__Item__Container svg {
+    width: 4%;
+    max-width: 100%;
 }
 @media screen and (min-width: 461px) and (max-width: 951px) {
     .create_projects .create_projects_wrapper { 

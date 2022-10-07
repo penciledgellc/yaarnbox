@@ -44,6 +44,36 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId }) => {
             e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
             childQuestionElem.style.display = "block";
         }
+
+        // checkbox question
+        if (e.target.type === "checkbox") {
+            const checkboxes = Array.from(document.querySelectorAll(`input[name=${e.target.name}]`));
+            const activeCheckboxes = checkboxes.filter(checkbox => checkbox.checked);
+            if (activeCheckboxes.length > 0 && childQuestionElem.dataset.showParentOptions === "true") {
+                const childSpanElem = Array.from(Array.from(childQuestionElem.children)[0].children)[0];
+                const currentRadioOptions = Array.from(document.querySelectorAll(`input[name=singleChoice-${e.target.dataset.childId}]`));
+                currentRadioOptions.forEach(elem => { elem.parentElement.remove() });
+                
+                activeCheckboxes.forEach(checkbox => {
+                    let div = document.createElement("div");
+                    let labelElem = document.createElement("label");
+                    let newRadioOption = document.createElement("input");
+                    
+                    newRadioOption.name = `singleChoice-${e.target.dataset.childId}`;
+                    newRadioOption.type = "radio";
+                    newRadioOption.value = checkbox.nextSibling.textContent;
+                    labelElem.innerText = checkbox.nextSibling.textContent;
+                    
+                    div.appendChild(newRadioOption);
+                    div.appendChild(labelElem);
+                    
+                    childSpanElem.parentNode.insertBefore(div, childSpanElem.nextSibling);
+                })
+                       
+                return insertChildAfterElem();
+            }
+            return childQuestionElem.style.display = "none";
+        }
         
         // question not answered
         if (e.target.value === "") {
@@ -76,7 +106,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId }) => {
                 Questionnaires
                 {
                     <Link 
-                        to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=questionnaire`}
+                        to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=questionnaire&researchType=quantitative`}
                         className="create__New__Quan__Link"
                     >
                         Create new questionnaire
@@ -103,7 +133,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId }) => {
                             <div className="active__Item">
                                 {
                                     React.Children.toArray(item.questions && item.questions.map(question => {
-                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`}>
+                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`} data-show-parent-options={question.showParentOptions ? true : false}>
                                             {/* <>child</> */}
                                             {
                                                 question.type === "singleOpen" ? <>
@@ -129,6 +159,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId }) => {
                                                     <div className="form-item">
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
+                                                            question.showParentOptions ? <></> :
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <label>
                                                                     <input name={`singleChoice-${question._id}`} type={'radio'} value={option}  />

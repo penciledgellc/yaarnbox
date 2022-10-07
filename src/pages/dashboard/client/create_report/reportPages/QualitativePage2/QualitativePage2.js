@@ -103,6 +103,12 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
         }
     }
 
+    const handleCommentChange = (value, indexToUpdate) => {
+        const currentSelectedItems = selected.slice();
+        currentSelectedItems[indexToUpdate].title = value;
+        setSelected(currentSelectedItems);
+    }
+
     return <>
         <div className="qualitative__Report__Content">
             <h1 className="CR2_h1">{ title ? title : "My Report Presentation" }</h1>
@@ -156,9 +162,13 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
             <div className="report__Content">
                 <ul>
                     {
-                        React.Children.toArray(selected.map(item => {
+                        React.Children.toArray(selected.map((item, index) => {
                             return <>
                                 <li>
+                                    <div className="notes__Container">
+                                        <span>Notes</span>
+                                        <input type={"text"} placeholder="Notes" onChange={(e) => handleCommentChange(e.target.value, index)} />
+                                    </div>
                                     <div><img src={"data:image/png;base64," + item.imgStr} alt={item.dataType} /></div>
                                 </li>
                             </>

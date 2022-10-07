@@ -1,17 +1,20 @@
-import React from "react";
+import React, { useContext, useEffect } from "react";
 import "./ProjectsComponent.css";
 import { useNavigate } from "react-router-dom";
 import image from "../../assets/Ellipse 4.png";
 import image2 from "../../assets/Ellipse 5.png";
+import { getProjectsParticipants } from "../../services/userService";
+import { UserContext } from "../../context/UserContext";
 
 const ProjectsComponent = ({ data, link, type }) => {
- 
+ console.log(data);
     const navigate = useNavigate();
     const handleNav = () => {
         console.log(link)
         navigate(link);
     }
     const NumberFormatter = Intl.NumberFormat('en', { notation: 'compact' });
+
 
     return (
         <div className="PCs_container">
@@ -22,11 +25,16 @@ const ProjectsComponent = ({ data, link, type }) => {
                     {type=="user"?"Participate":"View"}
                 </div>
                 {type!=="user" ?
-                    <div className="PCs_imgs">
-                        <div className="PCs_relative_img1"><img src={image} /></div>
-                        <div className="PCs_absolute_img"><img src={image2} /></div>
-                        <div className="PCs_relative_img2"><img src={image} /></div>
-                    </div> :
+                <div className="PCs_imgs">
+                {data?.projectParticipants?.slice(0,3).map(p=>(
+                        <div className="PCs_absolute_img">
+                        <img className={p?.participant?.image_url&&"img-border-radius"} src={p?.participant?.image_url?p?.participant?.image_url:image2} />
+                        </div>
+                ))}
+                </div> 
+                   
+                      
+                    :
                     <div className="PCs_points">
                         <span className="PC_points_txt">Points</span>
                         <div className="PC_points_flex">
@@ -37,7 +45,7 @@ const ProjectsComponent = ({ data, link, type }) => {
                         </div>
                     </div>
                 }
-                {type!=="user" && <span className="PCs_small">{ data.participantsCount ? data.participantsCount : 0}+ participants</span>}
+                {type!=="user" && <span className="PCs_small">{ data.participantsCount ? data.participantsCount : 0} participants</span>}
             </div>
         </div>
     )

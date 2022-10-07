@@ -10,7 +10,7 @@ import { setDirectChatHistory, setMessages,setParticipants,setRoomId,setRoomInfo
 let socket = null;
 
 export const connectWithSocketIOServer = (userId) => {
- // socket = io("http://localhost:6777");
+ //socket = io("http://localhost:6777");
    //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
   socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
@@ -118,6 +118,11 @@ export const sendGroupMessage = data => socket.emit("group-message",data)
 
 export const updateSocketId = userId =>  socket.emit("user-id",{userId})
 
+
+export const uploadFileToServer = (data) => {
+  console.log("emitting upload events")
+  socket.emit("upload",data)
+}
  //export const disconnectUser = () => socket.emit("disconnect")
 
 // export const getMessages = data => {

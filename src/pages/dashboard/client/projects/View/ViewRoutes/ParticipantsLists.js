@@ -2,6 +2,7 @@ import React from "react";
 import "./ParticipantsLists.css";
 import { useNavigate } from "react-router-dom";
 import Modal from "react-modal";
+import image2 from "../../../../../../assets/Ellipse 5.png";
 Modal.setAppElement("#root");
 
 const ParticipantsLists = ({ data }) => {
@@ -58,8 +59,9 @@ const ParticipantsLists = ({ data }) => {
                             {data.map((val, idx) => (
                                 <li className="PML_list" key={idx}>
                                     <div className="PML_list_div">
-                                        <img src={val.img} />
-                                        <span className="PML_span">{val.name}</span>
+                                        {/* <img src={val.img} /> */}
+                                        <img className={val?.participant?.image_url&&"img-border-radius"} src={val?.participant?.image_url?val?.participant?.image_url:image2} />
+                                        <span className="PML_span">{val?.user?.name?val?.user?.name:"User name"}</span>
                                     </div>
                                 </li>
                             ))}

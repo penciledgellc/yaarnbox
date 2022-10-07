@@ -62,7 +62,41 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
             childQuestionElem.style.display = "block";
         }
-        
+
+        // checkbox question
+        if (e.target.type === "checkbox") {
+            const checkboxes = Array.from(document.querySelectorAll(`input[name=${e.target.name}]`));
+            const activeCheckboxes = checkboxes.filter(checkbox => checkbox.checked);
+            if (activeCheckboxes.length > 0 && childQuestionElem.dataset.showParentOptions === "true") {
+                const childSpanElem = Array.from(Array.from(childQuestionElem.children)[0].children)[0];
+                const currentRadioOptions = Array.from(document.querySelectorAll(`input[name=singleChoice-${e.target.dataset.childId}]`));
+                currentRadioOptions.forEach(elem => { elem.parentElement.remove() });
+                
+                activeCheckboxes.forEach(checkbox => {
+                    let div = document.createElement("div");
+                    let labelElem = document.createElement("label");
+                    let newRadioOption = document.createElement("input");
+                    
+                    newRadioOption.name = `singleChoice-${e.target.dataset.childId}`;
+                    newRadioOption.type = "radio";
+                    newRadioOption.value = checkbox.nextSibling.textContent;
+                    let currentItemIndex = itemIndexToUpdate;
+                    let currentQuestions = questions.slice();
+                    let currentQuestionIndex = currentQuestions[currentItemIndex].findIndex(question => question === e.target.dataset.childId);
+                    newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentItemIndex, currentQuestionIndex, evt.target.value));
+                    labelElem.innerText = checkbox.nextSibling.textContent;
+                    
+                    div.appendChild(newRadioOption);
+                    div.appendChild(labelElem);
+                    
+                    childSpanElem.parentNode.insertBefore(div, childSpanElem.nextSibling);
+                })
+                       
+                return insertChildAfterElem();
+            }
+            return childQuestionElem.style.display = "none";
+        }
+
         // question not answered
         if (e.target.value === "") {
             if (e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
@@ -150,7 +184,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                             <div className="active__Item">
                                 {
                                     React.Children.toArray(item.questions && item.questions.map((question, questionIndex) => {
-                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`}>
+                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`} data-show-parent-options={question.showParentOptions ? true : false}>
                                             {/* <>child</> */}
                                             {
                                                 question.type === "singleOpen" ? <>
@@ -176,6 +210,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
+                                                            question.showParentOptions ? <></> :
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <label>
                                                                     <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  />
@@ -294,6 +329,16 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                             </div>
                                                         </label> 
                                                     </div>
+
+                                                    </>:
+
+                                                    question.type === "number" ? <>
+                                                    <div className="form-item">
+                                                        <label className="full__Width">
+                                                            <span className="mini__Title__Item">{question.text}</span>
+                                                            <input type={'number'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                        </label> 
+                                                    </div> 
 
                                                     </>:
                                                     

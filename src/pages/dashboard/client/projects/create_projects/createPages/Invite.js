@@ -15,7 +15,8 @@ const CreateInvite = ({ createData }) => {
     const [filteredUsers,setFilteredUsers] =useState([])
     const [selectedUsers,setSelectedUsers]=useState([])
 const {userTokenDetails}  = useContext(UserContext)
-
+    const [ newQuanItemLink, setNewQuanItemLink ] = useState("");
+    const [ newQuanItemLinkClicked, setNewQuanItemLinkClicked ] = useState(false);
     useEffect(()=>{
     if(userTokenDetails?.token){
         getParticipantsUsers(userTokenDetails?.token).then(res=>{
@@ -26,6 +27,18 @@ const {userTokenDetails}  = useContext(UserContext)
         })
     }
     },[])
+
+    useEffect(() => {
+
+        if (!createData.projectType || !createData.newQuanItemId || !createData.project_id) return
+
+        if (createData.projectType === "surveys") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/survey/" + createData.newQuanItemId);
+        if (createData.projectType === "questionnaires") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/questionnaire/" + createData.newQuanItemId);
+        if (createData.projectType === "polls") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/poll/" + createData.newQuanItemId);
+        if (createData.projectType === "trivias") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/trivia/" + createData.newQuanItemId);
+
+    }, [createData])
+
     const participants = [
         {
             email: "ayoola12@gmail.com",
@@ -51,13 +64,15 @@ const {userTokenDetails}  = useContext(UserContext)
     const [inviteMethod,setInviteMethod] = useState({
         email:true,
         categories:false,
-        csv:false
+        csv:false,
+        link: false,
     });
 
     const [category,setCategory] = useState({
         age:false,
         gender:false,
-        industry:false
+        industry:false,
+        link: false,
     })
 
     const inputRef = useRef();
@@ -121,6 +136,10 @@ const {userTokenDetails}  = useContext(UserContext)
     }
 
     function handleInvite(){
+        if (inviteMethod.link) {
+            if (newQuanItemLink === "") return
+            return handleButtonClick();
+        }
         setLoading(true)
 if(selectedUsers.length==0 && inviteMethod.csv){
     setLoading(false)
@@ -182,22 +201,32 @@ if(selectedUsers.length==0 && inviteMethod.csv){
         setFilteredUsers([])
         switch(value){
             case "email": 
-            if(category.age) setCategory({age:false,gender:false,industry:false})
-            if(category.gender) setCategory({age:false,gender:false,industry:false})
-            if(category.industry) setCategory({age:false,gender:false,industry:false})
-       setInviteMethod({email:true,csv:false,categories:false})
+            if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
+            if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
+            if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
+            if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
+        setInviteMethod({email:true,csv:false,categories:false,link:false})
        break;
        case "categories":
-        if(category.age) setCategory({age:false,gender:false,industry:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false})
-        setInviteMethod({email:false,csv:false,categories:true})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
+        setInviteMethod({email:false,csv:false,categories:true,link:false})
         break;
     case "csv":
-        if(category.age) setCategory({age:false,gender:false,industry:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false})
-        setInviteMethod({email:false,csv:true,categories:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
+        setInviteMethod({email:false,csv:true,categories:false,link:false})
+        break;
+    case "link":
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
+        setInviteMethod({email:false,csv:false,categories:false,link:true})
         break;
     default:
         return null;
@@ -209,19 +238,28 @@ if(selectedUsers.length==0 && inviteMethod.csv){
         setFilteredUsers([])
 switch (value) {
     case "age":
-        if(category.gender) setCategory({age:false,gender:false,industry:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false})
-        setCategory({age:true,gender:false,industry:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
+        setCategory({age:true,gender:false,industry:false,link:false})
         break;
     case "gender":
-        if(category.age) setCategory({age:false,gender:false,industry:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false})
-        setCategory({age:false,gender:true,industry:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
+        setCategory({age:false,gender:true,industry:false,link:false})
         break;
     case "industry":
-        if(category.age) setCategory({age:false,gender:false,industry:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false})
-        setCategory({age:false,gender:false,industry:true})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
+        setCategory({age:false,gender:false,industry:true,link:false})
+        break;
+    case "link":
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
+        setCategory({age:false,gender:false,industry:false,link:true})    
         break;
     default:
         return null;
@@ -268,16 +306,26 @@ return toast.info("No user found!")
      return toast.info("No user found!")
         }
     }
+
+    const handleLinkClick = () => {
+        if (newQuanItemLink === "") return toast.info("No link to copy")
+
+        navigator.clipboard.writeText(newQuanItemLink);
+        toast.success("Successfully copied link!");
+        setNewQuanItemLinkClicked(true);
+    }
     
 
     return (
         <div className="report_content">
             <span className="report_big_txt">Invite participants to your project.</span>
             <br/>
-            <select onChange={handleSelectChange_1} className="fliter-participant-invite">
+            <select defaultValue={"default_"} onChange={handleSelectChange_1} className="fliter-participant-invite" style={{ marginTop: "10px" }}>
+                <option value={"default_"} disabled>Choose invitation type</option>
                 <option value="email">By email</option>
                 <option value="categories">By Categories</option>
                 <option value="csv">Upload csv</option>
+                <option value={"link"}>Get link</option>
             </select>
 
             {inviteMethod.email&&
@@ -384,7 +432,28 @@ return toast.info("No user found!")
                 </div>
             </div>
 </>}
-
+{
+    inviteMethod.link && <>
+    <div className="link__To__New__Quan__Item__Container" onClick={() => handleLinkClick()} style={{ backgroundColor: newQuanItemLinkClicked && "#DDE9F6", borderColor: newQuanItemLinkClicked && "#0076F7", color: newQuanItemLinkClicked && "#0076F7" }}>
+        <span>{newQuanItemLink}</span>
+        <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+            viewBox="0 0 488.3 488.3" style={{ fill: newQuanItemLinkClicked && "#0076F7" }} xmlSpace="preserve">
+            <g><g>
+                <path d="M314.25,85.4h-227c-21.3,0-38.6,17.3-38.6,38.6v325.7c0,21.3,17.3,38.6,38.6,38.6h227c21.3,0,38.6-17.3,38.6-38.6V124
+                    C352.75,102.7,335.45,85.4,314.25,85.4z M325.75,449.6c0,6.4-5.2,11.6-11.6,11.6h-227c-6.4,0-11.6-5.2-11.6-11.6V124
+                    c0-6.4,5.2-11.6,11.6-11.6h227c6.4,0,11.6,5.2,11.6,11.6V449.6z"/>
+                <path d="M401.05,0h-227c-21.3,0-38.6,17.3-38.6,38.6c0,7.5,6,13.5,13.5,13.5s13.5-6,13.5-13.5c0-6.4,5.2-11.6,11.6-11.6h227
+                    c6.4,0,11.6,5.2,11.6,11.6v325.7c0,6.4-5.2,11.6-11.6,11.6c-7.5,0-13.5,6-13.5,13.5s6,13.5,13.5,13.5c21.3,0,38.6-17.3,38.6-38.6
+                    V38.6C439.65,17.3,422.35,0,401.05,0z"/>
+            </g></g>
+            <g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g>
+        </svg>
+    </div>
+    <div className="report_invite_button">
+        <Button text={"Next"} handleButtonClick={handleInvite}/>
+    </div>
+    </>
+}
 {(filteredUsers.length > 0) ?
 <>
 <div className="report_invite">

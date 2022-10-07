@@ -7,7 +7,7 @@ import { LOGOUT_USER, UserContext, yaarnBoxMaxToken } from "../../context/UserCo
 import logo from "../../assets/yaarnbox-dark.png";
 import { getNotifications } from "../../services/userService";
 
-const Header = ({ toggleSidebar, full }) => {
+const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
 
     const notifications1 = [
         {img: "RW",text:"Did some research work", when: "yesterday"},
@@ -21,17 +21,17 @@ const Header = ({ toggleSidebar, full }) => {
 
     const [notifications, setNotifications] = useState([])
 
-    const {userTokenDetailsDispatch,user} = useContext(UserContext);
+    const {userTokenDetailsDispatch,user, userTokenDetails} = useContext(UserContext);
     const navigate = useNavigate();
 
     const getAllNotifications = async () => {
         const currentNotifications = notifications
         console.log('logging user', user);
-        if (!user.user) return currentNotifications
+        if (!userTokenDetails) return currentNotifications
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return currentNotifications
         try {
-            const notifications2 = await getNotifications(token, `${user.user.accountType}s`)
+            const notifications2 = await getNotifications(token, `${userTokenDetails.accountType}s`)
             console.log('notifications2', notifications2);
             notifications2.data.map(notification => {
                 const type = notification.type.split('-')
@@ -99,7 +99,7 @@ const Header = ({ toggleSidebar, full }) => {
                         </svg> */}
                         <img src={logo} />
                     </div>
-                    <div className="hamburger">
+                    {!nonLoggedInUserView && <div className="hamburger">
                         {/* style="enable-background:new 0 0 512 512;" */}
                         {!full ?
                             <svg width="25" height="17" viewBox="0 0 28 20" fill="none" 
@@ -123,7 +123,7 @@ const Header = ({ toggleSidebar, full }) => {
                                 </g>
                             </svg>
                         }
-                    </div>
+                    </div>}
                     {/* <div className="header_input">
                         <svg width="25" height="25" viewBox="0 0 34 34" 
                         fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -134,7 +134,7 @@ const Header = ({ toggleSidebar, full }) => {
                         <input placeholder="Search" />
                     </div> */}
                 </div>
-                <div className="header_right">
+                {!nonLoggedInUserView && <div className="header_right">
                     <div className="for_notification">
                     <div className="notification"> 
                     {/* onClick={() => setShowNotifications(!showNotifications)}> */}
@@ -201,7 +201,7 @@ const Header = ({ toggleSidebar, full }) => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>}
             </div>
             {/* {showNotifications && 
                 

@@ -7,7 +7,7 @@ const CreateReport3 = ({ updateCreateData, updateNextRoute }) => {
 
     const [copy, setCopy] = useState(null);
 
-    const link = "http://localhost:3000/research/reports";
+    const link = window.location.host + "/research/reports";
 
     const handleCopy = async () => {
         await navigator.clipboard.writeText(link);
