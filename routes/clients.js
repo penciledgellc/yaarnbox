@@ -1229,14 +1229,24 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
                 total: dataItem.total,
                 labels: dataItem.labels,
             })
-            dataItem.datasets.forEach(async (item) => {
+            if (!dataItem.datasets) {
                 const newReportSubData = new ReportSubData({
                     reportDataId: newReportData._id,
-                    label: item.label,
-                    data: item.data,
+                    label: dataItem.title,
+                    data: dataItem.data,
                 })
                 await newReportSubData.save();
-            })
+            }
+            if (dataItem.datasets) {
+                dataItem.datasets.forEach(async (item) => {
+                    const newReportSubData = new ReportSubData({
+                        reportDataId: newReportData._id,
+                        label: item.label,
+                        data: item.data,
+                    })
+                    await newReportSubData.save();
+                })
+            }
             await newReportData.save();
         }
     })
