@@ -1083,6 +1083,7 @@ router.get("/reports/get-reports", clientAuth, async(req, res) => {
     const reports = await Report.aggregate([{
         $match: { owner: req.user.user._id } },
         { $lookup: { from: "report-datas", localField: "_id", foreignField: "reportId", as: "data",} },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // getting chart data or tabular data
