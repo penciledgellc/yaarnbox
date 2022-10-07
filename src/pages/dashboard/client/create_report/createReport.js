@@ -223,7 +223,7 @@ const CreateReport = ({ full }) => {
                                 }
                             />
                             <Route 
-                                path="/share" 
+                                path="/share/:id" 
                                 element={
                                     <CreateReport3
                                     title={createData.title}

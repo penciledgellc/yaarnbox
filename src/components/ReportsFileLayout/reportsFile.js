@@ -269,7 +269,8 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 const response = await (await saveReport(token, dataToPost)).data;
                 setNewReport(response);
                 setPublishReportLoading(false);
-                navigate("/client/dashboard/reports/create/share");
+                toast.success("Successfully published report!")
+                navigate(`/client/dashboard/reports/create/share/${response._id}`);
             } catch (error) {
                 console.log(error)
                 setPublishReportLoading(false);

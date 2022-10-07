@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { useReportsContext } from "../../../../../../context/ReportsContext";
 import "../../createReport.css";
 import "./Page3.css";
@@ -9,6 +10,7 @@ const CreateReport3 = ({ updateCreateData, updateNextRoute }) => {
     const [copy, setCopy] = useState(null);
     const { newReport } = useReportsContext();
     const [ link, setLink ] = useState("");
+    const { id } = useParams();
 
     const handleCopy = async () => {
         if (link.length < 1) return;
@@ -28,8 +30,16 @@ const CreateReport3 = ({ updateCreateData, updateNextRoute }) => {
     }, [newReport])
 
     useEffect(() => {
+        if (!id) return updateNextRoute(`/client/dashboard/reports`);
+
+        setLink(window.location.host + "/research/reports/" + id);
+        updateNextRoute(`/client/dashboard/reports/${id}`)
+
+    }, [id])
+
+    useEffect(() => {
         
-        if (!newReport) return updateNextRoute(`/client/dashboard/reports`);
+        if (!newReport) return;
 
         updateNextRoute(`/client/dashboard/reports/${newReport._id}`)
 
