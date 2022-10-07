@@ -160,7 +160,7 @@ const Header = ({ toggleSidebar, full }) => {
                                     </li>
                                 ))}
                             </ul>
-                            <Link to="#" className="notification_base">All Notifications</Link>
+                            {/* <Link to="#" className="notification_base">All Notifications</Link> */}
                         </div>
                     </div>
                     </div>
