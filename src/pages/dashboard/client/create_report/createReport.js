@@ -24,7 +24,7 @@ const CreateReport = ({ full }) => {
     //this is one you can send to backend after last route
     //last route being invite page
     const [createData, setCreateData] = useState({});
-    const [nextRoute, setNextRoute] = useState("/client/dashboard/reports/presentation");
+    const [nextRoute, setNextRoute] = useState("/client/dashboard/reports/create/");
     const updateCreateData = (name, value) => {
         setCreateData({
             ...createData,
@@ -43,9 +43,9 @@ const CreateReport = ({ full }) => {
     }
 
     const getBackwardLink = () => {
-        if(path.includes("presentation")) return "/client/dashboard/reports/";
-        else if(path.includes("success")) return "/client/dashboard/reports/share";
-        else if(path.includes("share")) return "/client/dashboard/reports/presentation";
+        if(path.includes("presentation")) return "/client/dashboard/reports/create/";
+        else if(path.includes("success")) return "/client/dashboard/reports/create/share";
+        else if(path.includes("share")) return "/client/dashboard/reports/create/preview-report";
         else return "/client/dashboard/reports/";
     }
     const handleBack = () => {
@@ -63,7 +63,7 @@ const CreateReport = ({ full }) => {
         if (!token) return
 
         switch (forwardPath) {
-            case "/client/dashboard/reports/presentation":
+            case "/client/dashboard/reports/create/presentation":
                 if (!createData.title) return toast.info("Please enter a title for your report");
                 if (!createData.projectSelected) return toast.info("Please select a research project");
                 
@@ -80,7 +80,7 @@ const CreateReport = ({ full }) => {
                 })
 
                 break;
-            case "/client/dashboard/reports/qual-presentation":
+            case "/client/dashboard/reports/create/qual-presentation":
                 if (!createData.title) return toast.info("Please enter a title for your report");
                 if ((!createData.projectSelected) && (!createData.uploadedFileData)) return toast.info("Please select a research project or upload a file");
                 
@@ -160,7 +160,7 @@ const CreateReport = ({ full }) => {
                 }
                 
                 break;
-            case "/client/dashboard/preview-report":
+            case "/client/dashboard/reports/create/preview-report":
                 if (!createData.presentationData) return toast.info("You haven't selected any chart yet")
                 
                 navigate(forwardPath, {
@@ -244,7 +244,7 @@ const CreateReport = ({ full }) => {
                         </Routes>
                     </div>
                     <div className="createReport_base">
-                               {!path.includes("share") && <div className="createReport_base_content">
+                               {<div className="createReport_base_content">
                                     <div className="createReport_back">
                                         <svg width="50" height="50" viewBox="0 0 66 66" fill="none" 
                                         xmlns="http://www.w3.org/2000/svg" 
@@ -259,7 +259,7 @@ const CreateReport = ({ full }) => {
                                     </div>
                                     <div className="createReport_base_button">
                                         <Button 
-                                        text={dataLoading ? <LoadingSpinner /> : path.includes("presentatition")?"Share": "Start Presentation"} 
+                                        text={dataLoading ? <LoadingSpinner /> : path.includes("presentatition")?"Share": path.includes("share") ? "Finish" : "Start Presentation"} 
                                         handleButtonClick={handleButtonClick}
                                         />
                                     </div>

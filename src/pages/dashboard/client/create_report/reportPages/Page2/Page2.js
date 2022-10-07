@@ -137,7 +137,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
     }
 
     useEffect(() => {
-        updateNextRoute("/client/dashboard/preview-report");
+        updateNextRoute("/client/dashboard/reports/create/preview-report");
     }, [])
 
     

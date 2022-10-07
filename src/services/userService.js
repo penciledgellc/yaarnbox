@@ -144,3 +144,7 @@ export const getProjectsParticipants = async (token,projectId) => await http.get
             console.log(ex)
           }
           }
+
+export const saveReport = async(token, data) => await http.post("/users/clients/reports/save-report",data,headers(token));
+export const getAllReports = async (token) => await http.get("/users/clients/reports/get-reports",headers(token));
+export const getReportForExternalUser = async (reportId) => await http.get(`/users/external-user/reports/get-report/${reportId}`);

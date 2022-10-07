@@ -15,13 +15,13 @@ import { useSearchParams } from "react-router-dom";
 const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNextRoute }) => {
 
     useEffect(() => {
-        updateNextRoute("/client/dashboard/reports/");
+        updateNextRoute("/client/dashboard/reports/create/");
     }, []);
     const [listSelect, setListSelect] = useState(null);
     const handleListSelect = (val) => {
         setListSelect(val);
-        if(val===2) return updateNextRoute("/client/dashboard/reports/qual-presentation");
-        else updateNextRoute("/client/dashboard/reports/presentation");
+        if(val===2) return updateNextRoute("/client/dashboard/reports/create/qual-presentation");
+        else updateNextRoute("/client/dashboard/reports/create/presentation");
     }
 
     const { projects, setProjects } = useProjectsContext();

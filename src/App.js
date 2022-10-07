@@ -17,7 +17,7 @@ import DashboardHome from "./pages/dashboard/client/home/DashboardHome";
 import ClientProjects from "./pages/dashboard/client/projects/projects";
 import ClientSettings from "./pages/dashboard/client/settings/Settings";
 import ClientAnalytics from "./pages/dashboard/client/analytics/Analytics";
-import CreateReport from "./pages/dashboard/client/create_report/createReport";
+// import CreateReport from "./pages/dashboard/client/create_report/createReport";
 import { UserContext } from "./context/UserContext";
 import LandingPage from "./pages/landing-page/LandingPage";
 import UserDashboard from "./pages/User/Index";
@@ -27,6 +27,8 @@ import ReportsPreview from "./pages/dashboard/client/create_report/reportPages/R
 
 import {useSelector} from "react-redux";
 import ExternalParticipantScreen from "./pages/external_participant/ExternalParticipantScreen";
+import ClientReports from "./pages/dashboard/client/reports/reports";
+import { ReportsContextProvider } from "./context/ReportsContext";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
@@ -76,11 +78,17 @@ connectWithSocketIOServer(userTokenDetails?.id)
         <Route path="/client/dashboard/settings/*" element={<ClientSettings />} />
         <Route path="/client/dashboard/reports/*" element={
           <ProjectsContextProvider>
-            <CreateReport />
+            <ReportsContextProvider>
+              <ClientReports />
+            </ReportsContextProvider>
           </ProjectsContextProvider>} 
         />
-        <Route path="/research/reports" element={<Presentation />} />
-        <Route path="/client/dashboard/preview-report/*" element={<ReportsPreview />} />
+        <Route path="/research/reports/:id" element={<Presentation />} />
+        <Route path="/client/dashboard/reports/create/preview-report/*" element={
+          <ReportsContextProvider>
+            <ReportsPreview />
+          </ReportsContextProvider>}
+        />
 
          {/* routes for clients */}
 <Route path="/client/dashboard" element={

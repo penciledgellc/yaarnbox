@@ -3,7 +3,7 @@ import { Doughnut } from "react-chartjs-2";
 import colors from "./colors.js";
 ChartJS.register(...registerables);
 
-const DoughnutChart = ({ data, addListElementWrapper }) => {
+const DoughnutChart = ({ data, addListElementWrapper,  listElementWrapperClassName }) => {
     const doughnutData = {
         labels: data.labels ? data.labels : "",
         datasets: [
@@ -18,7 +18,7 @@ const DoughnutChart = ({ data, addListElementWrapper }) => {
         plugins : {
             title: {
                 display: true,
-                text: data.label,
+                text: data.label ? data.label : data.title ? data.title : "",
                 align: "center",
                 padding: {
                     top: 10,
@@ -33,8 +33,8 @@ const DoughnutChart = ({ data, addListElementWrapper }) => {
     return <>
         {
             ((!data.data) && (!data.datasets)) ? <></> :
-            
-            addListElementWrapper ? <li>
+
+            addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ''}>
                 <Doughnut data={doughnutData} options={options} />     
             </li> : 
             

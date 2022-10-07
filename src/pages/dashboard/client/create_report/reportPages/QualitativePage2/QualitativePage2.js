@@ -16,7 +16,7 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
     const [showDropdown, setShowDropdown] = useState(false);
 
     useEffect(() => {
-        updateNextRoute("/client/dashboard/preview-report");
+        updateNextRoute("/client/dashboard/reports/create/preview-report");
     }, [])
 
     useEffect(() => {
