@@ -441,7 +441,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                             </ul>
                             {!path.includes("research/reports") && <div className="rp__Side__Bottom">
                                 <div className="rp__Side__Bottom__Button" 
-                                onClick={loading ? () => {} : () => navigate("/client/dashboard/preview-report/download")}>
+                                onClick={loading ? () => {} : () => navigate("/client/dashboard/reports/create/preview-report/download")}>
                                     <div>
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 14" role="presentation">
                                             <path fill="#fff" d="M5.498 9.6c.24 0 .4-.08.56-.24l4.56-4.56-1.12-1.12-3.2 3.2V0h-1.6v6.88l-3.2-3.2L.378 4.8l4.56 4.56c.16.16.32.24.56.24zM0 12.4h11V14H0v-1.6z"></path>
