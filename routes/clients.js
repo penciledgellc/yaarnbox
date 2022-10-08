@@ -1222,7 +1222,7 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
                 console.log(error)
             }
         }
-        if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar") {
+        if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area") {
             const newReportData = new ReportData({
                 reportId: newReport._id,
                 dataType: dataItem.dataType,
