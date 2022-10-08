@@ -1090,7 +1090,7 @@ router.get("/reports/get-reports", clientAuth, async(req, res) => {
     async function getChartOrTabularData(reportData) {
         let result = await Promise.all(reportData.map(async (report) => {
             let formattedData = await Promise.all(report.data.map(async (dataItem) => {
-                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar")  {
+                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area")  {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     subData.forEach(subDataItem => {
                         dataItem["datasets"] = [];
