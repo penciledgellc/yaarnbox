@@ -148,7 +148,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     {
                         title: dataItem.title ? dataItem.title : dataItem.dataType,
                         displayType: dataItem.dataType,
-                        imgStr: dataItem.imgUrl,
+                        imgStr: dataItem.imgStr,
                     }
                 ]
     
