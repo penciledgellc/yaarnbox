@@ -74,7 +74,7 @@ const ReportsView = () => {
             console.log(err)
         })
 
-    }, [reports])
+    }, [])
 
     return <>
         <ClientDashboardLayout>
