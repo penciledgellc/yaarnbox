@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import AreaChart from "../../../../../components/AreaChart";
 import BarChart from "../../../../../components/BarChart";
 import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
 import ClientDashboardLayout from "../../../../../components/client/ClientDashboardLayout";
 import DoughnutChart from "../../../../../components/Doughnuts";
+import LineChart from "../../../../../components/LineChart";
 import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
 import CustomPolls from "../../../../../components/Polls/Polls";
+import RadarChart from "../../../../../components/RadarChart";
 import { ReportImageContent } from "../../../../../components/ReportsFileLayout/ReportImage";
 import { ReportJsonTableData } from "../../../../../components/ReportsFileLayout/ReportJsonTableData";
 import { ReportTextContent } from "../../../../../components/ReportsFileLayout/ReportText";
+import ScatterChart from "../../../../../components/ScatterChart";
 import { useReportsContext } from "../../../../../context/ReportsContext";
 import { yaarnBoxMaxToken } from "../../../../../context/UserContext";
 import { getAllReports } from "../../../../../services/userService";
@@ -160,7 +164,23 @@ const SingleReportView = () => {
                                                             
                                                             if (dataItem.dataType === "Text Type") return <>
                                                                 <ReportTextContent data={dataItem} />
-                                                            </>                                 
+                                                            </>
+                                                            
+                                                            if (dataItem.dataType === "Line") return <>
+                                                                <LineChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Scatter") return <>
+                                                                <ScatterChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Radar") return <>
+                                                                <RadarChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Area") return <>
+                                                                <AreaChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
                                                             
                                                             return <></>
                                                         }))

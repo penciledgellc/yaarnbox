@@ -15,6 +15,10 @@ import { getReportForExternalUser, saveReport } from "../../services/userService
 import { yaarnBoxMaxToken } from "../../context/UserContext";
 import { toast } from "react-toastify";
 import { useReportsContext } from "../../context/ReportsContext";
+import ReportScatterChart from "./ReportScatterChart";
+import ReportRadarChart from "./ReportRadarChart";
+import ReportLineChart from "./ReportLineChart";
+import ReportAreaChart from "./ReportAreaChart";
 
 
 const ReportsPresentation = ({ full, hidePublishButton }) => {
@@ -87,14 +91,13 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
             ]
             
             return dataItem.data.map(item => {
-                if (item.data) return {...item, chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar"}
-
+                if (item.data) return {...item, chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : dataItem.dataType === "Line Graph" ? "Line" : dataItem.dataType === "Scatter Plot" ? "Scatter" : dataItem.dataType === "Area Chart" ? "Area" : dataItem.dataType === "Radar Chart" ? "Radar" : "Bar"}
                 return {
                     title: item.datasets ? item.datasets[0].label: "",
                     labels: item.labels,
                     datasets: item.datasets ? item.datasets : [],
                     total: item.datasets ? item.datasets[0].data.reduce((a, b) => a + b, 0) : 0,
-                    chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar",
+                    chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : dataItem.dataType === "Line Graph" ? "Line" : dataItem.dataType === "Scatter Plot" ? "Scatter" : dataItem.dataType === "Area Chart" ? "Area" : dataItem.dataType === "Radar Chart" ? "Radar" : "Bar",
                 }
             }).filter(item => item.total > 0)
         })
@@ -114,7 +117,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
 
         getReportForExternalUser(id).then(res => {
             if (!res.data.data) return setDataLoading(false);
-            // console.log(res.data.data)
+            console.log(res.data.data)
             let presentationSlideData = res.data.data.map(dataItem => {
                 if (dataItem.dataType === "Word Cloud") return [
                     {
@@ -164,7 +167,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                         labels: dataItem.labels,
                         datasets: dataItem.datasets ? dataItem.datasets : [],
                         total: dataItem.total,
-                        chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar",
+                        chartsType: dataItem.dataType,
                     }
                 ]
             })
@@ -185,6 +188,10 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
         Bar: (values) => <ReportBarChart data={values} percent={percent} />,
         Doughnut: (values) => <ReportDoughnutChart data={values} percent={percent} />,
         Polls: (values) => <ReportPolls data={values} percent={percent} />,
+        Line: (values) => <ReportLineChart data={values} percent={percent} />,
+        Scatter: (values) => <ReportScatterChart data={values} percent={percent} />,
+        Radar: (values) => <ReportRadarChart data={values} percent={percent} />,
+        Area: (values) => <ReportAreaChart data={values} percent={percent} />,
     }
 
     useEffect(() => {
