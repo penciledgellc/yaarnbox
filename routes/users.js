@@ -112,6 +112,13 @@ router.get("/reset-password/:email", async (req, res) => {
 
     await existingClient.save();
     console.log(existingClient.resetPasswordToken)
+    emailService(existingClient.email,{
+        name:existingClient.name,
+        code:existingClient.resetPasswordToken,
+        subject:"Reset passsword",
+        template:"forgotPassword",
+        user:existingClient._id
+    })
     return res.status(200).send("Check your mail to reset password.");
 
 });

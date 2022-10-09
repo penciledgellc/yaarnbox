@@ -82,12 +82,8 @@ module.exports = async function (io, rooms, connectedUsers) {
 
       socket.join(roomId);
 
-      // socket.emit("room-id", { roomId, title, moderator: client.user?.name });
-      // socket.emit("room-update", { connectedUsers: roomParticipants, });
-
       socket.emit("room-update", { connectedUsers: roomParticipants, roomId, title, moderator: client.user?.name });
     }
-    //getMessages({userId:roomParticipant._id, roomId},socket.id)
   };
 
 
@@ -121,7 +117,7 @@ module.exports = async function (io, rooms, connectedUsers) {
         researchType: "qualitative",
       }).save()
       const project = await Project.findById(room?.project?._id);
-      if(project){
+      if (project) {
         console.log(project)
         project.participantsCount += 1;
         await project.save()
@@ -296,6 +292,18 @@ module.exports = async function (io, rooms, connectedUsers) {
     }
   }
 
+  const endSessionHandler = async (data, socket) => {
+    const { roomId } = data;
+
+    const roomParticipants = await RoomParticipants.find({ room: roomId, connected: true })
+
+    if (roomParticipants?.length > 0 && roomParticipants) {
+      io.to(roomId).emit("end-session-response",data)
+    }
+
+
+  }
+
 
 
 
@@ -353,7 +361,9 @@ module.exports = async function (io, rooms, connectedUsers) {
       console.log("group-message-->", data)
       await groupMessageHandler(data, socket)
     })
-  });
 
+    socket.on("end-session-request", async (data) => await endSessionHandler(data, socket))
+
+  });
 
 }
