@@ -65,11 +65,34 @@ const Billing = ({ handleChange }) => {
             ]
         }
     ]
-
+    const [pricingType, setPricingType] = useState("monthly");
     return (
+        <>
+            {/* <h2>Billing information</h2> */}
         <div className="Billing">
+            <br/>
             <div className="Billing_wrapper">
-                <div className="Billing_head">Billing</div>
+                <div className="Billing_head">Billing Information</div>
+                <div className="LPP_top">
+                    <div className="LPP_top_content">
+                        <span
+                        style={{color:pricingType==="monthly"?"#0076F7":"black"}}
+                        >Billed Monthly</span>
+                        <div className="LPP_toggle"  style={{marginLeft: "15px"}}
+                        onClick={
+                            () => setPricingType(pricingType==="monthly"?"yearly":"monthly")
+                        }>
+                            <div className="LPP_toggle_bar"
+                            style={{
+                                transform: `translateX(${pricingType==="monthly"?"3px":"37px"})`
+                            }}
+                            ></div>
+                        </div>
+                        <span 
+                        style={{marginLeft: "15px",color:pricingType==="yearly"?"#0076F7":"black"}}>
+                            Billed Yearly {"(save 15%)"}</span>
+                    </div>
+                </div>
                 <ul className="Billing_lists">
                     {billing.map((Val, Idx) => (
                         <li className={`Billing_list${billingType===Val.type}`} key={Idx}
@@ -86,7 +109,7 @@ const Billing = ({ handleChange }) => {
                                 </div>
                                 <div className="Billing_list_base">
                                     <div className="Billing_price">
-                                        <div className="price">&#8358;{Val.price}</div>
+                                        <div className="price">&#8358;{Val.price}{pricingType==="monthly"?"/monthly":"/yearly"}</div>
                                         <div className="price_select">Choose</div>
                                     </div>
                                 </div>
@@ -96,6 +119,7 @@ const Billing = ({ handleChange }) => {
                 </ul>
             </div>
         </div>
+        </>
     )
 }
 

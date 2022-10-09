@@ -130,7 +130,13 @@ export const getClientAnalytics = async(token, accountType, projectId) => await 
 export const getRoomGroupMessages = async(token,accountType,roomId) => await http.get(`/users/room-group-message/${accountType}/${roomId}`,headers(token,false))
 
 export const getProjectsParticipants = async (token,projectId) => await http.get(`users/clients/project-participants/${projectId}`,headers(token))
-    export function decodeUserToken(token){
+
+export const resetPassword = async (detail,reqType,token) => {
+    if(reqType==="emailOnly") return await http.get(`users/reset-password/${detail}`)
+    else if(reqType==="password&Token") return http.put(`users/reset-password/${token}`,{password:detail})
+}
+
+export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}
             else return null;
