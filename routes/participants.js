@@ -175,13 +175,15 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
     existingProject.participantsCount += 1;
     await existingProject.save();
 
-    const projectOwner = await Client.findById(existingProject.owner).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} has joined ${existingProject.title} research project`,
-        owner:  projectOwner.user._id,
-        type: "research-join"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: existingProject.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} has joined ${existingProject.title} research project`,
+            owner:  existingProject.owner,
+            type: "research-join"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send(newParticipantProject);
 })
