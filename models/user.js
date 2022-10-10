@@ -46,13 +46,28 @@ default:"new"
     },
     paymentPlan:{
         type:String,
-        enum:["free","basic","premium","enterprise"],
-        default:"free"
+        enum:[
+        "basic",
+        "premium",
+        "enterprise"],
+    },
+    planType:{
+        type:String,
+        enum:["yearly","monthly"]
     },
     paidAt:{
-        type:Date
+        type:String,
+    default:"paidAt"
     },
-    paymentStatus:{
+    nextPaymentAt:{
+        type:String,
+        default:"nextPaymentAt"
+    },
+    paymentAmount:{
+type:Number,
+default:0
+    },
+    isPaid:{
         type:Boolean,
         default:false
     }
