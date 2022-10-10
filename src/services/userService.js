@@ -136,6 +136,10 @@ export const resetPassword = async (detail,reqType,token) => {
     else if(reqType==="password&Token") return http.put(`users/reset-password/${token}`,{password:detail})
 }
 
+export const makeSubscription = async (data,token) => await http.post(`users/clients/subscribe`,data,headers(token))
+
+export const subscribeStatus = async (token) => await http.get("users/clients/subscribe-status",headers(token))
+
 export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}

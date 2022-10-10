@@ -1,15 +1,30 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./Settings_routes.css";
 import logo from "../../assets/yaarnbox-dark.png";
 import image2 from "../../assets/Ellipse 5.png";
+import { useFlutterwave, closePaymentModal } from 'flutterwave-react-v3';
+import { UserContext } from "../../context/UserContext";
+import { useNavigate } from "react-router-dom";
+import { makeSubscription,subscribeStatus } from "../../services/userService";
+import { toast } from "react-toastify";
 
 const OnboardBilling = ({ handleChange }) => {
 
+    const {user:userInfo,userTokenDetails} = useContext(UserContext)
     const [billingType, setBillingType] = useState(null);
     const handleBilling = (val) => {
         setBillingType(val);
         handleChange("billing_type", val);
     }
+const navigate = useNavigate()
+
+    useEffect(()=>{
+if(!userTokenDetails?.token) return navigate('/login')
+subscribeStatus(userTokenDetails?.token).then(res=>{
+    if(res.data.isPaid) return navigate("/client/dashboard")
+}).catch(err=>console.log(err))
+    },[])
+
     const svg = 
     <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="12.5" cy="12.5" r="12.5" fill="#0076F7"/>
@@ -19,7 +34,9 @@ const OnboardBilling = ({ handleChange }) => {
 
     const billing = [
         {
+            id:1,
             type: "Basic",
+            btn:"Subscribe Now",
             price: "1,000",
             packages: [
                 "Create up to 5 Chat room Projects",
@@ -35,8 +52,10 @@ const OnboardBilling = ({ handleChange }) => {
             ]
         },
         {
+            id:2,
             type: "Premium",
             price: "2,000",
+            btn:"Subscribe Now",
             packages: [
                 "Create up to 10 Chat room Projects",
                 "Word Cloud Integration",
@@ -51,8 +70,10 @@ const OnboardBilling = ({ handleChange }) => {
             ]
         },
         {
+            id:3,
             type: "Enterprise",
             price: "3,000",
+            btn:"Contact Sales",
             packages: [
                 "Create up to 15 Chat room Projects",
                 "Word Cloud Integration",
@@ -68,6 +89,59 @@ const OnboardBilling = ({ handleChange }) => {
         }
     ]
     const [pricingType, setPricingType] = useState("monthly");
+
+
+
+    const config = {
+        public_key: 'FLWPUBK_TEST-fd2c6907917d37d79df1b345302e711f-X',
+        tx_ref: Date.now(),
+        amount: 100,
+        currency: 'NGN',
+         payment_options:"card",
+        customer: {
+          email:userInfo?.user?.email,
+          name:userInfo?.user?.name,
+        },
+        customizations: {
+          title: 'Subscription to yaarnbox',
+          logo: 'https://netgro.co/img/yaarnbox-logo.png',
+        },
+      };
+    
+      const handleFlutterPayment = useFlutterwave(config);
+
+      const handlePayment = async (id) => {
+        const {data} = await subscribeStatus(userTokenDetails?.token)
+        if(data.isPaid) return toast.info('A subscription is on!')
+        handleFlutterPayment({
+          callback: (response) => {
+             console.log(response);
+             if(response.status==="successful"){
+                const paymentPlan = () => {
+                    if(id===1) return "basic"
+                    else if (id===2) return "premium"
+                }
+
+                const payment_amount = () =>{
+                    if(id===1) return 1000
+                    else if (id===2) return 200
+                }
+             makeSubscription({planType:pricingType==="monthly"?"monthly":"yearly",
+             amount:payment_amount(),paymentPlan:paymentPlan()},userTokenDetails?.token).then(res=>{
+                toast.success(res.data)
+                console.log(res)
+                navigate("/client/dashboard")
+             }).catch(err=>{
+                toast.error(err.response.data)
+                console.log(err)
+            })
+             }
+              closePaymentModal() // this will close the modal programmatically
+          },
+          onClose: () => {},
+        })
+        }
+
     return (
         <>
        
@@ -104,7 +178,8 @@ const OnboardBilling = ({ handleChange }) => {
                 <ul className="Billing_lists">
                     {billing.map((Val, Idx) => (
                         <li className={`Billing_list${billingType===Val.type}  billing-list-comp`} key={Idx}
-                        onClick={() => handleBilling(Val.type)}>
+                        // onClick={() => handleBilling(Val.type)}
+                        >
                             <div className="Billing_list_contents">
                                 <h1>{Val.type}</h1>
                                 <div className="Billing_contents">
@@ -118,7 +193,7 @@ const OnboardBilling = ({ handleChange }) => {
                                 <div className="Billing_list_base">
                                     <div className="Billing_price">
                                         <div className="price">&#8358;{Val.price}{pricingType==="monthly"?"/monthly":"/yearly"}</div>
-                                        <div className="price_select">Choose</div>
+                                        <div className="price_select" onClick={()=>handlePayment(Val.id,Val.price)}>{Val.btn}</div>
                                     </div>
                                 </div>
                             </div>

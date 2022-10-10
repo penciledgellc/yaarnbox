@@ -1,8 +1,13 @@
-import React, { useState } from "react";
+import React, { useState,useContext } from "react";
 import "./Settings_routes.css";
+import { UserContext } from "../../../../../context/UserContext";
+import { useFlutterwave, closePaymentModal } from 'flutterwave-react-v3';
+import { makeSubscription, subscribeStatus } from "../../../../../services/userService";
+import { toast } from "react-toastify";
 
 const Billing = ({ handleChange }) => {
 
+    const {user:userInfo,userTokenDetails} = useContext(UserContext)
     const [billingType, setBillingType] = useState(null);
     const handleBilling = (val) => {
         setBillingType(val);
@@ -17,6 +22,7 @@ const Billing = ({ handleChange }) => {
 
     const billing = [
         {
+            id:1,
             type: "Basic",
             price: "1,000",
             packages: [
@@ -33,6 +39,7 @@ const Billing = ({ handleChange }) => {
             ]
         },
         {
+            id:2,
             type: "Premium",
             price: "2,000",
             packages: [
@@ -49,6 +56,7 @@ const Billing = ({ handleChange }) => {
             ]
         },
         {
+            id:3,
             type: "Enterprise",
             price: "3,000",
             packages: [
@@ -66,6 +74,55 @@ const Billing = ({ handleChange }) => {
         }
     ]
     const [pricingType, setPricingType] = useState("monthly");
+
+    const config = {
+        public_key: 'FLWPUBK_TEST-fd2c6907917d37d79df1b345302e711f-X',
+        tx_ref: Date.now(),
+        amount: 100,
+        currency: 'NGN',
+         payment_options:"card",
+        customer: {
+          email:userInfo?.user?.email,
+          name:userInfo?.user?.name,
+        },
+        customizations: {
+          title: 'Subscription to yaarnbox',
+          logo: 'https://netgro.co/img/yaarnbox-logo.png',
+        },
+      };
+    
+      const handleFlutterPayment = useFlutterwave(config);
+
+      const handlePayment = async (id,amount) => {
+       const {data} = await subscribeStatus(userTokenDetails?.token)
+       if(data.isPaid) return toast.info('A subscription is on!')
+        handleFlutterPayment({
+          callback: (response) => {
+             console.log(response);
+             if(response.status==="successful"){
+                const paymentPlan = () => {
+                    if(id===1) return "basic"
+                    else if (id===2) return "premium"
+                }
+
+                const payment_amount = () =>{
+                    if(id===1) return 1000
+                    else if (id===2) return 200
+                }
+             makeSubscription({planType:pricingType==="monthly"?"monthly":"yearly",
+             amount:payment_amount(),paymentPlan:paymentPlan()},userTokenDetails?.token).then(res=>{
+                toast.success(res.data)
+                console.log(res)
+             }).catch(err=>{
+                toast.error(err.response.data)
+                console.log(err)
+            })
+             }
+              closePaymentModal() // this will close the modal programmatically
+          },
+          onClose: () => {},
+        })
+        }
     return (
         <>
             {/* <h2>Billing information</h2> */}
@@ -96,7 +153,8 @@ const Billing = ({ handleChange }) => {
                 <ul className="Billing_lists">
                     {billing.map((Val, Idx) => (
                         <li className={`Billing_list${billingType===Val.type}`} key={Idx}
-                        onClick={() => handleBilling(Val.type)}>
+                        // onClick={() => handleBilling(Val.type)}
+                        >
                             <div className="Billing_list_contents">
                                 <h1>{Val.type}</h1>
                                 <div className="Billing_contents">
@@ -110,7 +168,7 @@ const Billing = ({ handleChange }) => {
                                 <div className="Billing_list_base">
                                     <div className="Billing_price">
                                         <div className="price">&#8358;{Val.price}{pricingType==="monthly"?"/monthly":"/yearly"}</div>
-                                        <div className="price_select">Choose</div>
+                                        <div className="price_select" onClick={()=>handlePayment(Val.id)}>Choose</div>
                                     </div>
                                 </div>
                             </div>

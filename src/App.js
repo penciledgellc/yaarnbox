@@ -27,7 +27,7 @@ import ReportsPreview from "./pages/dashboard/client/create_report/reportPages/R
 
 import {useSelector} from "react-redux";
 import ForgotPassword from "./pages/forgot-password";
-import OnboardBilling from "./pages/onboarding/payment";
+import OnboardBilling from "./pages/account_setup/payment";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
