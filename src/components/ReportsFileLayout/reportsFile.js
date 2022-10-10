@@ -19,6 +19,14 @@ import ReportScatterChart from "./ReportScatterChart";
 import ReportRadarChart from "./ReportRadarChart";
 import ReportLineChart from "./ReportLineChart";
 import ReportAreaChart from "./ReportAreaChart";
+import SunburstChart from "../Charts/SunburstChart";
+import BoxPlotChart from "../Charts/BoxPlot";
+import SurfaceChart from "../Charts/SurfaceChart";
+import FunnelChart from "../Charts/FunnelChart";
+import StockChart from "../Charts/StockChart";
+import WaterfallChart from "../Charts/WaterfallChart";
+import TreemapChart from "../Charts/TreemapChart";
+import TablesPlot from "../Charts/TablesPlot";
 
 
 const ReportsPresentation = ({ full, hidePublishButton }) => {
@@ -97,7 +105,24 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     labels: item.labels,
                     datasets: item.datasets ? item.datasets : [],
                     total: item.datasets ? item.datasets[0].data.reduce((a, b) => a + b, 0) : 0,
-                    chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : dataItem.dataType === "Line Graph" ? "Line" : dataItem.dataType === "Scatter Plot" ? "Scatter" : dataItem.dataType === "Area Chart" ? "Area" : dataItem.dataType === "Radar Chart" ? "Radar" : "Bar",
+                    chartsType: 
+                        dataItem.dataType === "Pie Chart" ? "Doughnut" : 
+                        dataItem.dataType === "Horizontal Bars" ? "Polls" : 
+                        dataItem.dataType === "Line Graph" ? "Line" : 
+                        dataItem.dataType === "Scatter Plot" ? "Scatter" : 
+                        dataItem.dataType === "Area Chart" ? "Area" : 
+                        dataItem.dataType === "Radar Chart" ? "Radar" :
+
+                        dataItem.dataType === "Sunburst Chart" ? "Sunburst" :
+                        dataItem.dataType === "Box and Whisker Chart" ? "Box" :
+                        dataItem.dataType === "Surface Chart" ? "Surface" :
+                        dataItem.dataType === "Funnel Chart" ? "Funnel" :
+                        dataItem.dataType === "Stock Chart" ? "Stock" :
+                        dataItem.dataType === "Waterfall Chart" ? "Waterfall" :
+                        dataItem.dataType === "Treemap Chart" ? "Treemap" :
+                        dataItem.dataType === "Tables Plot" ? "Tables" :
+
+                        "Bar",
                 }
             }).filter(item => item.total > 0)
         })
@@ -192,6 +217,14 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
         Scatter: (values) => <ReportScatterChart data={values} percent={percent} />,
         Radar: (values) => <ReportRadarChart data={values} percent={percent} />,
         Area: (values) => <ReportAreaChart data={values} percent={percent} />,
+        Sunburst: (values) => <SunburstChart data={values} />,
+        Box: (values) => <BoxPlotChart data={values} />,
+        Surface: (values) => <SurfaceChart data={values} />,
+        Funnel: (values) => <FunnelChart data={values} />,
+        Stock: (values) => <StockChart data={values} />,
+        Waterfall: (values) => <WaterfallChart data={values} />,
+        Treemap: (values) => <TreemapChart data={values} />,
+        Tables: (values) => <TablesPlot data={values} />,
     }
 
     useEffect(() => {

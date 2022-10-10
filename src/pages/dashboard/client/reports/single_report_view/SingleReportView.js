@@ -4,6 +4,14 @@ import { toast } from "react-toastify";
 import AreaChart from "../../../../../components/AreaChart";
 import BarChart from "../../../../../components/BarChart";
 import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
+import BoxPlotChart from "../../../../../components/Charts/BoxPlot";
+import FunnelChart from "../../../../../components/Charts/FunnelChart";
+import StockChart from "../../../../../components/Charts/StockChart";
+import SunburstChart from "../../../../../components/Charts/SunburstChart";
+import SurfaceChart from "../../../../../components/Charts/SurfaceChart";
+import TablesPlot from "../../../../../components/Charts/TablesPlot";
+import TreemapChart from "../../../../../components/Charts/TreemapChart";
+import WaterfallChart from "../../../../../components/Charts/WaterfallChart";
 import ClientDashboardLayout from "../../../../../components/client/ClientDashboardLayout";
 import DoughnutChart from "../../../../../components/Doughnuts";
 import LineChart from "../../../../../components/LineChart";
@@ -180,6 +188,38 @@ const SingleReportView = () => {
 
                                                             if (dataItem.dataType === "Area") return <>
                                                                 <AreaChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Sunburst") return <>
+                                                                <SunburstChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Box") return <>
+                                                                <BoxPlotChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Surface") return <>
+                                                                <SurfaceChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Funnel") return <>
+                                                                <FunnelChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Stock") return <>
+                                                                <StockChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Waterfall") return <>
+                                                                <WaterfallChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Treemap") return <>
+                                                                <TreemapChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+                                                            
+                                                            if (dataItem.dataType === "Tables") return <>
+                                                                <TablesPlot data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
                                                             </>
                                                             
                                                             return <></>

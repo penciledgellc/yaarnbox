@@ -17,6 +17,14 @@ import LineChart from "../../../../../../components/LineChart";
 import AreaChart from "../../../../../../components/AreaChart";
 import ScatterChart from "../../../../../../components/ScatterChart";
 import RadarChart from "../../../../../../components/RadarChart";
+import SunburstChart from "../../../../../../components/Charts/SunburstChart";
+import BoxPlotChart from "../../../../../../components/Charts/BoxPlot";
+import SurfaceChart from "../../../../../../components/Charts/SurfaceChart";
+import FunnelChart from "../../../../../../components/Charts/FunnelChart";
+import StockChart from "../../../../../../components/Charts/StockChart";
+import WaterfallChart from "../../../../../../components/Charts/WaterfallChart";
+import TreemapChart from "../../../../../../components/Charts/TreemapChart";
+import TablesPlot from "../../../../../../components/Charts/TablesPlot";
 
 const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) => {
 
@@ -340,6 +348,14 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         ClusterChart: (values) => <ReportImageContent data={values} />,
         ConjointChart: (values) => <ReportImageContent data={values} />,
         MaxDifferenceChart: (values) => <ReportImageContent data={values} />,
+        BoxandWhiskerChart: (values) => <BoxPlotChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1"} />,
+        SunburstChart: (values) => <SunburstChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1"} />,
+        SurfaceChart: (values) => <SurfaceChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_2"} />,
+        FunnelChart: (values) => <FunnelChart data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width"} />,
+        StockChart: (values) => <StockChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1"} />,
+        WaterfallChart: (values) => <WaterfallChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width"} />,
+        TreemapChart: (values) => <TreemapChart data={values} addListElementWrapper={true} />,
+        TablesPlot: (values) => <TablesPlot data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
     }
 
     const Data = [
@@ -350,6 +366,14 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         {label: "Scatter Plot", value: "Scatter Plot"},
         {label: "Area Chart", value: "Area Chart"},
         {label: "Radar Chart", value: "Radar Chart"},
+        {label: "Sunburst Chart", value: "Sunburst Chart"},
+        {label: "Box and Whisker Chart", value: "Box and Whisker Chart"},
+        {label: "Surface Chart", value: "Surface Chart"},
+        {label: "Funnel Chart", value: "Funnel Chart"},
+        {label: "Stock Chart", value: "Stock Chart"},
+        {label: "Waterfall Chart", value: "Waterfall Chart"},
+        {label: "Treemap Chart", value: "Treemap Chart"},
+        {label: "Tables Plot", value: "Tables Plot"},
     ]
 
     const DataPlus = [
@@ -360,6 +384,14 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         {label: "Scatter Plot", value: "Scatter Plot"},
         {label: "Area Chart", value: "Area Chart"},
         {label: "Radar Chart", value: "Radar Chart"},
+        {label: "Sunburst Chart", value: "Sunburst Chart"},
+        {label: "Box and Whisker Chart", value: "Box and Whisker Chart"},
+        {label: "Surface Chart", value: "Surface Chart"},
+        {label: "Funnel Chart", value: "Funnel Chart"},
+        {label: "Stock Chart", value: "Stock Chart"},
+        {label: "Waterfall Chart", value: "Waterfall Chart"},
+        {label: "Treemap Chart", value: "Treemap Chart"},
+        {label: "Tables Plot", value: "Tables Plot"},
         {label: "Text Data", value: "Text Type"},
         {label: "Association Chart", value: "Association Chart"},
         {label: "Cross Tabulation Data", value: "Cross Tabulation Data"},
