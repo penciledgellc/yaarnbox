@@ -29,31 +29,52 @@ def transcribe(selection):
         # saving the file before proceeding
         uploaded_file.save(uploaded_file.filename)
 
-        converted_track, new_audio_file, audio_text = None, "new-audio-file.wav", ""
+        converted_audio, new_audio_file, audio_text = False, "new-audio-file.wav", ""
 
         if uploaded_file.filename.split(".")[1].lower() == "m4a":
-            converted_track = convert_audio_file_to_wav(
-                os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "m4a", new_audio_file)
+            convert_audio_file_to_wav(os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "m4a",
+                                      new_audio_file)
+            converted_audio = True
 
         if uploaded_file.filename.split(".")[1].lower() == "mp3":
-            converted_track = convert_audio_file_to_wav(
-                os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "mp3", new_audio_file)
+            convert_audio_file_to_wav(os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "mp3",
+                                      new_audio_file)
+            converted_audio = True
 
         if uploaded_file.filename.split(".")[1].lower() == "ogg":
-            converted_track = convert_audio_file_to_wav(
-                os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "ogg", new_audio_file)
+            convert_audio_file_to_wav(os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "ogg",
+                                      new_audio_file)
+            converted_audio = True
 
-        if converted_track is not None:
-            audio_text = transcribe_audio(new_audio_file)
+        if converted_audio:
+            try:
+                audio_text = transcribe_audio(new_audio_file)
+            except Exception:
+                # deleting the file passed
+                delete_files([uploaded_file.filename])
+
+                return jsonify({"message": "An error occurred while trying to generate your text file."}), 400
+
             delete_files([new_audio_file])
         else:
-            audio_text = transcribe_audio(uploaded_file.filename)
+            try:
+                audio_text = transcribe_audio(uploaded_file.filename)
+            except Exception:
+                # deleting the file passed
+                delete_files([uploaded_file.filename])
+
+                return jsonify({"message": "An error occurred while trying to generate your text file."}), 400
 
         # deleting the file passed
-        delete_files([uploaded_file.filename, new_audio_file])
+        delete_files([uploaded_file.filename])
+
+        try:
+            delete_files([new_audio_file])
+        except FileNotFoundError:
+            pass
 
         if selection == "generate-text":
-            # returning the audio from the text
+            # returning the text from the audio
             return jsonify({"text_data": audio_text}), 200
 
     # return a message for an invalid 'selection'
