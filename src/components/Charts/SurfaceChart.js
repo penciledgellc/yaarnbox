@@ -41,6 +41,10 @@ const SurfaceChart = ({ data, addListElementWrapper, listElementWrapperClassName
         responsize: true,
         title: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
     };
+
+    const config = {
+        displayModeBar: false,
+    }
     
     return <>  
     {
@@ -49,10 +53,10 @@ const SurfaceChart = ({ data, addListElementWrapper, listElementWrapperClassName
         surfaceChartData.length === 0 || surfaceChartData.map(data => data.z).flat().length === 0 ? <></> :
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
-            <Plot data={surfaceChartData} layout={layout} />
+            <Plot data={surfaceChartData} layout={layout} config={config} />
         </li> :
 
-        <Plot data={surfaceChartData} layout={layout} />
+        <Plot data={surfaceChartData} layout={layout} config={config} />
     }  
     </>
 }

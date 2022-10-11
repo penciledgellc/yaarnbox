@@ -18,17 +18,20 @@ const BoxPlotChart = ({ data, addListElementWrapper, listElementWrapperClassName
         responsize: true,
         title: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
     };
+
+    const config = {
+        displayModeBar: false,
+    }
       
     return <>  
     {
         boxPlotData.map(data => data.y).flat().length === 0 ? <></> :
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
-            {console.log("tht", boxPlotData)}
-            <Plot data={boxPlotData} layout={layout} />
+            <Plot data={boxPlotData} layout={layout} config={config} />
         </li> :
 
-        <Plot data={boxPlotData} layout={layout} />
+        <Plot data={boxPlotData} layout={layout} config={config} />
     }  
     </>
 }

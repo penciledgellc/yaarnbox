@@ -52,17 +52,21 @@ const WaterfallChart = ({ data, addListElementWrapper, listElementWrapperClassNa
             text: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
         }
     };
+
+    const config = {
+        displayModeBar: false,
+    }
       
     return <>  
     {
         waterfallPlotData.map(data => data.y).flat().length === 0 ? <></> :
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
-            <Plot data={waterfallPlotData} layout={layout} />
+            <Plot data={waterfallPlotData} layout={layout} config={config} />
         </li> :
 
         <>
-            <Plot data={waterfallPlotData} layout={layout} />
+            <Plot data={waterfallPlotData} layout={layout} config={config} />
         </>
     }  
     </>

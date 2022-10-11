@@ -27,6 +27,10 @@ const TreemapChart = ({ data, addListElementWrapper, listElementWrapperClassName
         autosize: true,
         responsize: true,
     };
+
+    const config = {
+        displayModeBar: false,
+    }
       
     return <>  
     {
@@ -34,12 +38,12 @@ const TreemapChart = ({ data, addListElementWrapper, listElementWrapperClassName
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
             <span style={{ marginBottom: "15px" }}>{data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : ""}</span>
-            <Plot data={treeChartData} layout={layout} />
+            <Plot data={treeChartData} layout={layout} config={config} />
         </li> :
 
         <>
             <span style={{ marginBottom: "15px" }}>{data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : ""}</span>
-            <Plot data={treeChartData} layout={layout} />            
+            <Plot data={treeChartData} layout={layout} config={config} />            
         </>
     }  
     </>

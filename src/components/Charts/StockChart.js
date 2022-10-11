@@ -32,6 +32,10 @@ const StockChart = ({ data, addListElementWrapper, listElementWrapperClassName }
         responsize: true,
         title: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
     };
+
+    const config = {
+        displayModeBar: false,
+    }
       
     return <>  
     {
@@ -39,12 +43,12 @@ const StockChart = ({ data, addListElementWrapper, listElementWrapperClassName }
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
             <span style={{ marginBottom: "15px" }}>{data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : ""}</span>
-            <Plot data={stockPlotData} layout={layout} />
+            <Plot data={stockPlotData} layout={layout} config={config} />
         </li> :
 
         <>
             <span style={{ marginBottom: "15px" }}>{data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : ""}</span>
-            <Plot data={stockPlotData} layout={layout} />
+            <Plot data={stockPlotData} layout={layout} config={config} />
         </>
     }  
     </>

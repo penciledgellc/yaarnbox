@@ -36,6 +36,10 @@ const SunburstChart = ({ data, addListElementWrapper, listElementWrapperClassNam
         ],
         extendsunburstcolorway: true
     };
+
+    const config = {
+        displayModeBar: false,
+    }
       
     return <>  
     {
@@ -43,12 +47,12 @@ const SunburstChart = ({ data, addListElementWrapper, listElementWrapperClassNam
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
             <span style={{ marginBottom: "15px" }}>{data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : ""}</span>
-            <Plot data={sunburstData} layout={layout} />
+            <Plot data={sunburstData} layout={layout} config={config} />
         </li> :
 
         <>
             <span style={{ marginBottom: "15px" }}>{data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : ""}</span>
-            <Plot data={sunburstData} layout={layout} /> 
+            <Plot data={sunburstData} layout={layout} config={config} /> 
         </>
     }  
     </>

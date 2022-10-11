@@ -17,16 +17,20 @@ const FunnelChart = ({ data, addListElementWrapper, listElementWrapperClassName 
         width: 500,
         title: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
     };
+
+    const config = {
+        displayModeBar: false,
+    }
       
     return <>  
     {
         funnelChartData.map(data => data.x).flat().length === 0 ? <></> :
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
-            <Plot data={funnelChartData} layout={layout} />
+            <Plot data={funnelChartData} layout={layout} config={config} />
         </li> :
 
-        <Plot data={funnelChartData} layout={layout} />
+        <Plot data={funnelChartData} layout={layout} config={config} />
     }  
     </>
 }

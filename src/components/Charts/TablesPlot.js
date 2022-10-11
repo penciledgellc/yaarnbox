@@ -47,17 +47,21 @@ const TablesPlot = ({ data, addListElementWrapper, listElementWrapperClassName }
         autosize: true,
         responsize: true,
     };
+
+    const config = {
+        displayModeBar: false,
+    }
       
     return <>  
     {
         !data.labels ? <></> :
 
         addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
-            <Plot data={tablePlotData} layout={layout} />
+            <Plot data={tablePlotData} layout={layout} config={config} />
         </li> :
 
         <>
-            <Plot data={tablePlotData} layout={layout} />            
+            <Plot data={tablePlotData} layout={layout} config={config} />            
         </>
     }  
     </>
