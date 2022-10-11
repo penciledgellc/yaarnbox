@@ -324,6 +324,54 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
 
     }, [quanType, dataForCharts])
 
+    useEffect(() => {
+
+        if (!quanItemSelected) return
+
+        const currentQuestionData = selectedQuanItemQuestionsData.find((data, index) => index === quanItemSelected.value);
+        
+        if (currentQuestionData) {
+            setCurrentData(currentQuestionData.data);
+            setCurrentDataColumns(currentQuestionData.data.map(item => item.question));
+        }
+
+    }, [quanItemSelected, selectedQuanItemQuestionsData])
+
+    useEffect(() => {
+        if (!quanItemSelected) return
+
+        setSelectedData([]);
+        setQuestionSelected(null);
+
+    }, [quanItemSelected])
+
+    
+    useEffect(() => {
+
+        if (!questionSelected) return
+
+        const selectedQuestionIndex = currentDataColumns.findIndex(column => column === questionSelected.value);
+        
+        if (selectedQuestionIndex === -1) return
+
+        let currentDataForCharts = dataForCharts[quanItemSelected.value];
+        let currentQuestionsData = [];
+
+        if (currentDataForCharts.chartData) {
+            currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => index === selectedQuestionIndex);
+        }
+        
+        const currentSelectedArray = selectedData.map(val => (
+            {
+                dataType: val.value,
+                data: currentQuestionsData,
+            }
+        ));
+
+        setSelected(currentSelectedArray);
+
+    }, [currentDataColumns, dataForCharts, questionSelected, quanItemSelected, selectedData])
+
     const [showDropdown, setShowDropdown] = useState(false);
     const [selected, setSelected] = useState([]);
 
@@ -467,6 +515,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         }
         
         if (quanItemSelected) {
+            if (quanType === "surveyData" || quanType === "questionnaireData") return
+
             let currentDataForCharts = dataForCharts[quanItemSelected.value];
             const newArray = values.map(val => (
                 {
@@ -541,6 +591,32 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         }
 
         setCurrentDataColumns(updatedColumnList);
+    }
+
+    const handleSelectQuestion = (val) => {
+        setQuestionSelected(val);
+        
+        if (!val) return
+
+        const selectedQuestionIndex = currentDataColumns.findIndex(column => column === val.value);
+        
+        if (selectedQuestionIndex === -1) return
+
+        let currentDataForCharts = dataForCharts[quanItemSelected.value];
+        let currentQuestionsData = [];
+
+        if (currentDataForCharts.chartData) {
+            currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => index === selectedQuestionIndex);
+        }
+        
+        const currentSelectedArray = selectedData.map(val => (
+            {
+                dataType: val.value,
+                data: currentQuestionsData,
+            }
+        ));
+
+        setSelected(currentSelectedArray);
     }
 
     const getInsights = async () => {
@@ -715,6 +791,24 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                     />
                 </div>
                 {
+                    !insightToGet && ( quanType === "surveyData" || quanType === "questionnaireData") && <>
+                        <br />
+                        <p>Select question</p>
+                        <div className="CR2_multi">
+                            <Select
+                                className="select"
+                                styles={customStyles}
+                                value={questionSelected}
+                                options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                isClearable={true}
+                                isSearchable={true}
+                                isDisabled={disableReportOptions ? true : false}
+                                onChange={(val) => handleSelectQuestion(val)}
+                            />
+                        </div>
+                    </>
+                }
+                {
                     insightToGet && 
                     <div>
                         {
@@ -733,7 +827,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                                     />
                                 </div>
                                 <div>
-                                    <p>Other Question(s)</p>
+                                    <p>Other Question</p>
                                     <Select
                                         className="select"
                                         styles={customStyles}
