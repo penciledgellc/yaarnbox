@@ -17,3 +17,4 @@ scikit-learn~=1.1.2
 statsmodels~=0.13.2
 pydub~=0.25.1
 ffmpeg~=1.4
+SpeechRecognition~=3.8.1
