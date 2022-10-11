@@ -349,13 +349,13 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         ClusterChart: (values) => <ReportImageContent data={values} />,
         ConjointChart: (values) => <ReportImageContent data={values} />,
         MaxDifferenceChart: (values) => <ReportImageContent data={values} />,
-        BoxandWhiskerChart: (values) => <BoxPlotChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1"} />,
-        SunburstChart: (values) => <SunburstChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1"} />,
+        BoxandWhiskerChart: (values) => <BoxPlotChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width"} />,
+        SunburstChart: (values) => <SunburstChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width"} />,
         SurfaceChart: (values) => <SurfaceChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_2"} />,
-        FunnelChart: (values) => <FunnelChart data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width"} />,
-        StockChart: (values) => <StockChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1"} />,
-        WaterfallChart: (values) => <WaterfallChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width"} />,
-        TreemapChart: (values) => <TreemapChart data={values} addListElementWrapper={true} />,
+        FunnelChart: (values) => <FunnelChart data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
+        StockChart: (values) => <StockChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width report__List__Auto__Height"} />,
+        WaterfallChart: (values) => <WaterfallChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width report__List__Auto__Height"} />,
+        TreemapChart: (values) => <TreemapChart data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
         TablesPlot: (values) => <TablesPlot data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
     }
 
@@ -697,19 +697,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                     />
                 </div>
                 <br />
-                {/* <p>Select question</p>
-                <div className="CR2_multi">
-                    <Select
-                        className="select"
-                        styles={customStyles}
-                        value={questionSelected}
-                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
-                        isClearable={true}
-                        isSearchable={true}
-                        // onChange={(val) => handleMultiSelect(val)}
-                    />
-                </div> */}
-                {/* <br /> */}
                 <p>Chart Options</p>
                 <div className="CR2_multi">
                     <Select

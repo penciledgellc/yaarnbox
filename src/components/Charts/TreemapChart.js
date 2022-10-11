@@ -23,7 +23,7 @@ const TreemapChart = ({ data, addListElementWrapper, listElementWrapperClassName
     ]
 
     const layout = {
-        margin: {l: 0, r: 0, b: 0, t: 0},
+        margin: {l: 70, r: 0, b: 0, t: 0},
         autosize: true,
         responsize: true,
     };
