@@ -142,7 +142,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
 
         getReportForExternalUser(id).then(res => {
             if (!res.data.data) return setDataLoading(false);
-            console.log(res.data.data)
+            // console.log(res.data.data)
             let presentationSlideData = res.data.data.map(dataItem => {
                 if (dataItem.dataType === "Word Cloud") return [
                     {

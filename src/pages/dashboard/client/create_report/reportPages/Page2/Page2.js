@@ -239,6 +239,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
     const [ firstColumnSelected, setFirstColumnSelected ] = useState(null);
     const [ otherColumnSelected, setOtherColumnSelected ] = useState(null);
     const [ selectedData, setSelectedData ] = useState([]);
+    const [ questionSelected, setQuestionSelected ] = useState(null);
 
     const handleRouteSelection = (route) => {
         setQuanType(route);
@@ -696,6 +697,19 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                     />
                 </div>
                 <br />
+                {/* <p>Select question</p>
+                <div className="CR2_multi">
+                    <Select
+                        className="select"
+                        styles={customStyles}
+                        value={questionSelected}
+                        options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                        isClearable={true}
+                        isSearchable={true}
+                        // onChange={(val) => handleMultiSelect(val)}
+                    />
+                </div> */}
+                {/* <br /> */}
                 <p>Chart Options</p>
                 <div className="CR2_multi">
                     <Select

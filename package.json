@@ -45,6 +45,7 @@
     "react-select": "^5.4.0",
     "react-slick": "^0.29.0",
     "react-toastify": "^9.0.8",
+    "sav-reader": "^2.0.3",
     "simple-peer": "^9.11.1",
     "slick-carousel": "^1.8.1",
     "socket.io-client": "^4.5.2",
