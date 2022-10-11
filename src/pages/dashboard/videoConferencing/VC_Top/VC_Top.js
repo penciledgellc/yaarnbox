@@ -395,7 +395,6 @@ const notHostParticipants = participants.filter(user=>!user.isRoomHost);
             <input
             ref={inputRef}
             onChange={handleInputChange_1}
-            className="invite-select-users"
             placeholder="Enter user's email address or enter multiple seperated by commas"
              type="email"
                     multiple/>

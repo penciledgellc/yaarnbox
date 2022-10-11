@@ -28,6 +28,7 @@ import ReportsPreview from "./pages/dashboard/client/create_report/reportPages/R
 import {useSelector} from "react-redux";
 import ForgotPassword from "./pages/forgot-password";
 import OnboardBilling from "./pages/account_setup/payment";
+import TrasnscribeAudio from "./pages/dashboard/client/transcribe";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
@@ -100,6 +101,8 @@ connectWithSocketIOServer(userTokenDetails?.id)
     <ClientAnalytics />
   </ProjectsContextProvider>
 } />
+
+<Route path="/client/dashboard/transcribe" element={<TrasnscribeAudio/>}/>
 {/* end */}
 
 

@@ -26,6 +26,9 @@ const Data = [
     {
         text: "Settings", link: "/client/dashboard/settings",
         img: settings
+    },
+    {
+        text:'Transcribe',link:"/client/dashboard/transcribe"
     }
 ]
 

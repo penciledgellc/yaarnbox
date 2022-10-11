@@ -157,7 +157,11 @@ if(selectedUsers.length==0 && inviteMethod.csv){
     }
 
     const filterList = (val) => {
-        const updateLists = listText.filter(x => x.email !== val.email);
+        console.log(val)
+        console.log(selectedUsers)
+        //orignainally filtering through listsText array
+        const updateLists = selectedUsers.filter(x => x.email !== val.email);
+        console.log(updateLists)
         setSelectedUsers(updateLists);
     }
     const handleBlur = (e) => {
