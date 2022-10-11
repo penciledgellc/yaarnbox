@@ -134,6 +134,8 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
                         <div className="signup_button">
                             <input type="submit" title="Log in" value={"Login"} />
                         </div>
+                        <br/>
+                        <Link to="/forgot-password" style={{color:"#0060FF;"}}>Forgotten password?</Link>
                     </form>
                     {/* <div className="signup_bottom">
                         <span className="small_light">By registering you agree with</span>

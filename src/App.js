@@ -29,6 +29,8 @@ import {useSelector} from "react-redux";
 import ExternalParticipantScreen from "./pages/external_participant/ExternalParticipantScreen";
 import ClientReports from "./pages/dashboard/client/reports/reports";
 import { ReportsContextProvider } from "./context/ReportsContext";
+import ForgotPassword from "./pages/forgot-password";
+import OnboardBilling from "./pages/account_setup/payment";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
@@ -45,7 +47,7 @@ connectWithSocketIOServer(userTokenDetails?.id)
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/*" element={<LandingPage />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/user-dashboard/*" element={ 
           <ProjectsContextProvider>
             <UserDashboard />
@@ -109,6 +111,11 @@ connectWithSocketIOServer(userTokenDetails?.id)
 } />
 <Route path="/external/:projectId/:quanType/:researchItemId" element={<ExternalParticipantScreen />} />
 {/* end */}
+
+
+<Route path="/forgot-password" exact element={<ForgotPassword/>}/>
+
+<Route path="/onboarding-payment" exact element={<OnboardBilling/>}/>
       </Routes>
 
 

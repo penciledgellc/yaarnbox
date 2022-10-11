@@ -1,0 +1,296 @@
+.Settings_routes_content .General,
+.Settings_routes_content .Password,
+.Settings_routes_content .Billing {
+    width: 100%;
+    margin-top: 20px;
+}
+.General { 
+    display: flex;
+    justify-content: space-between;
+}
+.Password {
+    display: flex;
+    justify-content: center;
+}
+.Billing {
+    display: flex;
+    justify-content: center;
+}
+.General .Settings_form,
+.Password .Settings_form,
+.Settings_form .Settings_input {
+    width: 70%;
+    display: flex;
+}
+
+.Billing .Billing_wrapper {
+    width: 95%;
+    display: flex;
+}
+.General .Settings_form,
+.Password .Settings_form,
+.Settings_input,
+.Billing_wrapper {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.Settings_input {
+    margin-top: 20px;
+}
+.Settings_input span {
+    font-size: 17px;
+    font-weight: 550;
+    line-height: 1.5rem;
+}
+.Settings_input input {
+    width: 100%;
+    height: auto;
+    margin-top: 10px;
+    box-sizing: border-box;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: none;
+    outline: none;
+}
+.Settings_input input:focus {
+    border: 1px solid blue;
+}
+.Profile_pic, .absolute_label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+/* .General .Profile_pic {
+    width: calc(30% - 20px)
+} */
+.Profile_pic {
+    margin-left: 30px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: #DDE9F6;
+    position: relative;
+}
+.Profile_pic .img {
+    width: 100%;
+    height: 100%;
+}
+.img img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    /* object-fit: contain; */
+}
+.Profile_pic .relative_label {
+    width: auto;
+}
+.absolute_label {
+    width: 40px;
+    position: absolute;
+    z-index: 1;
+    bottom: 0px;
+    right: 10px;
+    height: 40px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    padding: 11px;
+    cursor: pointer;
+    box-shadow: 0px 2px 5px 0px rgba(0,0,0,0.2);
+    background-color: #FFFFFF;
+}
+.absolute_label svg {
+    width: 20px;
+    height: 20px;
+}
+.relative_label span {
+    font-size: 16px;
+    color: #0076F7;
+    cursor: pointer;
+    font-weight: 550;
+}
+.Profile_pic input {
+    display: none;
+}
+.Billing_wrapper {
+    align-items: center;
+    box-sizing: border-box;
+    padding: 30px 0px;
+}
+.Billing_head {
+    width: auto;
+    height: auto;
+    box-sizing: border-box;
+    background-color: #0076F7;
+    color: white;
+    font-size: 18px;
+    font-weight: 550;
+    border-radius: 10px;
+    padding: 20px 40px;
+}
+.Billing_wrapper ul {
+    width: 100%;
+    height: auto;
+    display: flex;
+    margin-top: 20px;
+    justify-content: space-between;
+    list-style: none;
+    box-sizing: border-box;
+    padding: 10px;
+}
+ul .Billing_listfalse, ul .Billing_listtrue {
+    width: 31%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 15px 10px;
+    display: flex;
+    border: 1px solid #e2e8f0;
+    /* border: 1px solid red; */
+    border-radius: 20px;
+    justify-content: center;
+    cursor: pointer;
+}
+.Billing_listfalse:hover, .Billing_listtrue {
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.25);
+}
+.Billing_listfalse .Billing_list_contents,
+.Billing_listtrue .Billing_list_contents {
+    width: 95%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    justify-content: space-between;
+}
+.Billing_list_contents h1 {
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    color: #0076F7;
+}
+.Billing_list_contents .Billing_contents {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    margin-bottom: 15px;
+}
+.Billing_contents .Billing_list_div {
+    margin-top: 15px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+.Billing_list_div svg {
+    width: 15px;
+    height: 15px;
+}
+.Billing_list_div span {
+    margin-left: 20px;
+    width: calc(100% - 40px);
+    font-size: 13px;
+    color: #a0aec0;
+    line-height: 1.5rem;
+    font-weight: 500;
+}
+.Billing_list_contents .Billing_list_base {
+    width: 100%;
+    height: auto;
+    display: flex;
+    box-sizing: border-box;
+    /* margin-top: 10px; */
+    border-top: 1px solid #e2e8f0;
+    align-items: flex-end;
+}
+.Billing_list_base .Billing_price {
+    width: 100%;
+    height: auto;
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    align-items: center;
+    justify-content: center;
+}
+.Billing_price .price {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.5rem;
+}
+.price_select {
+    width: 100px;
+    height: auto;
+    margin-top: 10px;
+    border-radius: 10px;
+    box-sizing: border-box;
+    padding: 15px 20px;
+    color: white;
+    font-size: 17px;
+    background-color: #0076F7;
+}
+.Settings_form .Settings_button {
+    width: 70%;
+    height: auto;
+    margin-top: 30px;
+}
+@media screen and (max-width: 770px) {
+    .General .Settings_form,
+    .Password .Settings_form,
+    .Settings_form .Settings_input,
+    .Billing .Billing_wrapper {
+        width: 90%;
+        display: flex;
+        justify-content: center;
+    }
+    .Billing_wrapper ul {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+        align-items: center;
+    }
+    ul .Billing_listfalse, ul .Billing_listtrue {
+        width: 90%;
+        margin-top: 20px;
+    }
+    .General {
+        
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+        align-items: center;
+    }
+    .General .Settings_form {
+        margin-top: 30px;
+        width: 95%;
+    }
+
+}
+
+h1.billing-header-h1{
+    color:#1A1A1A;
+    font-size: 3rem;
+    font-weight: 500;
+    font-family: inherit;   
+}
+
+.onboarding-payment{
+    background: #DDE9F6;
+}
+
+li.billing-list-comp{
+    background: white;
+    margin-bottom: 20px;
+}
+
+div.onboarding-payment-header{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding:40px;
+    background: #DDE9F6;
+}
+
+img.profile-img-2{
+    width: 50px;
+    height: 50px;
+}

@@ -66,15 +66,11 @@ const dispatch = useDispatch()
     }, [params, projects]);
 
     function handleStartSession() {
-    //     meetDispatch({
-    //     type:meetActions.SET_IS_ROOM_HOST,
-    //     payload:true
-    // }) 
     dispatch(setIsRoomHost(true))
-
 return navigate("/meeting",{state:{ 
     projectId:currentData._id,
     title:currentData.title,
+    duration:currentData.duration,
     redirectUrl:`${pathname}?id=${currentData._id}`
 }})
     }
