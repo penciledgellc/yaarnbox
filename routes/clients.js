@@ -27,7 +27,6 @@ const { User: Participants } = require("../models/participant");
 const validateObjectId = require("../middlewares/validateObjectId");
 const GroupMessages = require("../models/groupMessage");
 const fs = require('fs');
-
 const { ParticipantProjects } = require("../models/participantProjects");
 const { ParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
 const { quantitativeResearchTypes } = require("../utils/quantitativeData");
@@ -35,17 +34,13 @@ const Notification = require("../models/notification");
 const { validateReport, Report } = require("../models/report");
 const { ReportData } = require("../models/reportsData");
 const { ReportSubData } = require("../models/reportsSubData");
+const moment = require('moment')
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
     if (error) return res.status(400).send(error.details[0].message);
 
     const { companyName, companyType, country, state, userRole } = req.body;
-
-    // await User.findByIdAndUpdate(req.user._id,{
-    // accountConfigured:true,
-    // accountType:"client"
-    // },{new:true})
     const user = await User.findById(req.user._id);
     user.accountConfigured = true;
     user.accountType = "client";
@@ -70,10 +65,38 @@ router.post("/signup", userAuth, async (req, res) => {
         .send("Account setup successfully!")
 });
 
+router.post("/subscribe",clientAuth, async(req,res)=>{
+    console.log(req.body)
+const {planType,amount,paymentPlan} = req.body;
+
+const user = await User.findById(req.user.user._id)
+
+if(user.isPaid) return res.status(409).send('A subscription is still on!')
+
+const today = Date.now()
+const format = 'YYYY-MM-DD hh:mm'
+const nextPaymentAt = moment(today).add(planType==="monthly"?30:365,'days').format(format)
+console.log(nextPaymentAt)
+user.nextPaymentAt = nextPaymentAt;
+user.isPaid=true;    
+user.paidAt=moment(today).format(format)
+user.paymentPlan=paymentPlan;
+user.planType=planType;
+user.paymentAmount=amount;
+await user.save();
+
+return res.status(200).send('Payment was successfull!')
+})
+
+router.get("/subscribe-status",clientAuth,async(req,res)=>{
+    const user = await User.findById(req.user.user._id)
+    if(user.isPaid) return res.send({isPaid:user.isPaid})
+    return res.send({isPaid:false})
+})
 
 router.get("/profile", clientAuth, async (req, res) => {
     if (req.user) {
-        const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
+        const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified","isPaid"])
         console.log(req.user)
         return res.status(200).send({
             clientId: req.user._id, user,

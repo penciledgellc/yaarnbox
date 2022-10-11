@@ -35,6 +35,11 @@ function returnContent(){
             subject:content.subject,
             count: content.count,
           }
+        case "forgotPassword":
+          return {
+            name:content.name,
+            redirectUrl:`${process.env.PROD_FRONTEND_URL}/forgot-password?token=${content.code}&&user=${email}_${content.user}`
+          }
     }
 }
 

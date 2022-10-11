@@ -115,6 +115,13 @@ router.get("/reset-password/:email", async (req, res) => {
 
     await existingClient.save();
     console.log(existingClient.resetPasswordToken)
+    emailService(existingClient.email,{
+        name:existingClient.name,
+        code:existingClient.resetPasswordToken,
+        subject:"Reset passsword",
+        template:"forgotPassword",
+        user:existingClient._id
+    })
     return res.status(200).send("Check your mail to reset password.");
 
 });
@@ -238,6 +245,8 @@ router.get("/external-user/reports/get-report/:reportId", async(req, res) => {
     const reportsDataWithChartOrTabularDataIncluded = await getChartOrTabularData(reports);
     return res.status(200).send(reportsDataWithChartOrTabularDataIncluded[0]);
 })
+
+
 
 
 
