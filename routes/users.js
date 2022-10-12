@@ -32,7 +32,7 @@ router.post("/signup", async (req, res) => {
 
     })
 
-    //hashing passwords
+    //hashing passwords 
     user.password = await generateHashedPassword(user.password);
     await user.save();
 

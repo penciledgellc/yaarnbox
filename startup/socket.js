@@ -30,14 +30,33 @@ module.exports = async function (io, rooms, connectedUsers) {
     if (!userAllowed.status) socket.emit("server-message", userAllowed.message)
     // const roomId = 1234567;  
 
-    const client = await Client.findOne({ user: userId }).populate("user", ["name"])
+    const client = await Client.findOne({ user: userId }).populate("user", ["name", "isPaid", "paymentPlan"])
     if (!client) socket.emit("server-message", userAllowed.message)
 
     const checksRoom = await Room.findOne({ project: projectId })
     console.log(checksRoom)
     if (!checksRoom) {
       console.log("false was called")
+
+      async function restrictUser(userId, isPaid, paymentPlan) {
+        const plans = ["basic", "premium", "enterprise"]
+        const rooms = await Room.find({});
+        const userRoom = rooms.filter(room => room.owner === userId)
+        if (!isPaid || !plans.includes(paymentPlan) ||
+          isPaid && paymentPlan === rooms[0] && userRoom.length === 5 ||
+          isPaid && paymentPlan === rooms[1] && userRoom.length === 10 ||
+          isPaid && paymentPlan === rooms[2] && userRoom.length === 15) return false;
+
+        if (isPaid && paymentPlan === rooms[0] && userRoom.length < 5 ||
+          isPaid && paymentPlan === rooms[1] && userRoom.length < 10 ||
+          isPaid && paymentPlan === rooms[2] && userRoom.length < 15) return true
+      }
+
+      const restrict_user = await restrictUser(userId,client.user?.isPaid,client.user?.paymentPlan)
+      if(!restrict_user) socket.emit("server-message",{message:'Upgrade your plan!'})
+
       const room = await new Room({ owner: userId, title, dateCreated: Date.now(), project: projectId }).save()
+
       console.log("room-->", room)
 
       const roomParticipant = await new RoomParticipants({
@@ -298,7 +317,7 @@ module.exports = async function (io, rooms, connectedUsers) {
     const roomParticipants = await RoomParticipants.find({ room: roomId, connected: true })
 
     if (roomParticipants?.length > 0 && roomParticipants) {
-      io.to(roomId).emit("end-session-response",data)
+      io.to(roomId).emit("end-session-response", data)
     }
 
 

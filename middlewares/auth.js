@@ -1,4 +1,4 @@
-const jwt = require("jsonwebtoken");
+    const jwt = require("jsonwebtoken");
 const { User:ParticipantUser } = require("../models/participant");
 const { User:ClientUser } = require("../models/client");
 const User = require("../models/user");
