@@ -3,8 +3,9 @@ from pydub.silence import split_on_silence
 import shutil
 from pydub import AudioSegment
 import os
+import sys
 
-
+sys.path.append(os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/"))
 AudioSegment.converter = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffmpeg.exe")
 AudioSegment.ffmpeg = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffmpeg.exe")
 AudioSegment.ffprobe = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffprobe.exe")
