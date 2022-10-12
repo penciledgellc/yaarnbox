@@ -81,12 +81,17 @@ user.planType=planType;
 user.paymentAmount=amount;
 await user.save();
 
-return res.status(200).send('Payment was successfull!')
+const userDetails = _.pick(user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified","isPaid","paymentPlan"])
+return res.status(200).send({
+    clientId: req.user._id, user:userDetails,
+    companyName: req.user.companyName, companyType: req.user.companyType,
+    country: req.user.country, state: req.user.state, userRole: req.user.userRole, image: req.user.image_url
+})
 })
 
 router.get("/subscribe-status",clientAuth,async(req,res)=>{
     const user = await User.findById(req.user.user._id)
-    if(user.isPaid) return res.send({isPaid:user.isPaid})
+    if(user.isPaid) return res.send({isPaid:user.isPaid,paymentPlan:user.paymentPlan})
     return res.send({isPaid:false})
 })
 
@@ -684,7 +689,15 @@ router.get("/check-room/:projectId", clientAuth, async (req, res) => {
         if (room) {
             const participant = await RoomParticipant.findOne({ room: room._id })
             console.log(participant)
-            if (participant) return res.status(200).send(participant)
+            const participantProjects = await ParticipantProjects.find({project:req.params.projectId}).populate({
+                path:"participant",
+                select:"image_url",
+                populate:[{
+                path:"user",
+                select:"name"
+                }]
+            })
+            if (participant) return res.status(200).send({participant,participants:participantProjects})
             else return;
         }
         else return;

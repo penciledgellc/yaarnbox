@@ -36,7 +36,7 @@ require("./startup/config")();
 require("./startup/db")();
 require("./startup/prod")(app);
 require("./startup/socket")(io)
-//require("./jobs/subscription")()
+require("./jobs/subscription")()
 
 // create route to check if room exists
 // app.get("/api/room-exists/:roomId", (req, res) => {
