@@ -10,10 +10,12 @@ import CreateReport2 from "./reportPages/Page2/Page2";
 import CreateReport3 from "./reportPages/Page3/Page3";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
 import { toast } from "react-toastify";
-import { generateAnalyticalData, getClientAnalytics, getGroupMessages } from "../../../../services/userService";
+import { convertFile, generateAnalyticalData, getClientAnalytics, getGroupMessages } from "../../../../services/userService";
 import { yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import CreateQualitativeReportPage2 from "./reportPages/QualitativePage2/QualitativePage2";
+import * as d3 from "d3";
+import * as XLSX from "xlsx"
 
 
 const CreateReport = ({ full }) => {
@@ -65,9 +67,157 @@ const CreateReport = ({ full }) => {
         switch (forwardPath) {
             case "/client/dashboard/reports/create/presentation":
                 if (!createData.title) return toast.info("Please enter a title for your report");
-                if (!createData.projectSelected) return toast.info("Please select a research project");
+                if ((!createData.projectSelected) && (!createData.uploadedFileData)) return toast.info("Please select a research project or upload a file");
                 
                 setDataLoading(true);
+
+                if (createData.uploadedFileData) {
+                    updateCreateData("fileUploaded", true);
+
+                    const uploadedFileName = createData.uploadedFileData.name.replaceAll(" ", "");
+                    const reader = new FileReader();
+                    const dataFormat = {
+                        surveyData: [],
+                        questionnaireData: [],
+                        pollData: [],
+                        triviaData: [],
+                    }
+
+                    const extractAndFormatData = (dataTitle, columnsData, answersData) => {
+                        const dataObj = {
+                            title: dataTitle,
+                            chartData: []
+                        }
+
+                        columnsData.forEach(column => {
+                            const chartDataObj = {
+                                labels: [],
+                                datasets: [],
+                            }
+
+                            const datasetObj = {
+                                label: "", // column name
+                                data: []
+                            }
+
+                            let allAnswers = answersData.map(dataItem => dataItem[column] );
+                            const uniqueAnswers = [ ...new Set(allAnswers) ];
+
+                            chartDataObj.labels = uniqueAnswers;
+
+                            let totalCountOfAnswers = allAnswers.reduce((answer, label) => {
+                                const currCount = answer[label] ?? 0;
+                                return { ...answer, [label]: currCount + 1, };
+                            }, {});
+
+                            datasetObj.label = column;
+                            datasetObj.data = Object.values(totalCountOfAnswers);
+
+                            chartDataObj.datasets.push(datasetObj);
+                            dataObj.chartData.push(chartDataObj);
+                        });
+                        return dataObj;
+                    }
+                    
+                    // CSV
+                    if (uploadedFileName.split(".")[1].toLocaleLowerCase() === "csv"){
+                        reader.readAsDataURL(createData.uploadedFileData);
+
+                        reader.onload = () => {
+                            d3.csv(reader.result).then(res => {
+                                const dataValues = res.slice(0, -1);
+                                
+                                const extractedDataObj = extractAndFormatData(createData.uploadedFileData.name, res.columns, dataValues);
+                                dataFormat.surveyData.push(extractedDataObj);
+                                
+                                setAnalyticsData(dataFormat);
+                                setDataLoading(false);
+                                return navigate(forwardPath);
+                            }).catch(err => {
+                                console.log(err);
+                                setDataLoading(false);
+                                return toast.error("An error occurred while trying to read your file.");
+                            })
+                        }
+
+                        reader.onerror = () => {
+                            console.log(reader.error);
+                            setDataLoading(false);
+                            return toast.error("An error occurred while trying to read your file.");
+                        }
+                    }
+
+                    // XLSX
+                    if (uploadedFileName.split(".")[1].toLocaleLowerCase() === "xlsx"){
+                        reader.readAsBinaryString(createData.uploadedFileData);
+                        reader.onload = () => {
+                            const excelData = XLSX.read(reader.result, { type: "binary" });
+                            
+                            excelData.SheetNames.forEach(sheetName => {
+                                const sheet = excelData.Sheets[sheetName];
+                                const jsonData = XLSX.utils.sheet_to_json(sheet);
+                                const columns = Object.keys(Object.assign({}, ...jsonData));
+
+                                const extractedDataObj = extractAndFormatData(sheetName, columns, jsonData);
+                                
+                                dataFormat.surveyData.push(extractedDataObj);
+                            });
+
+                            setAnalyticsData(dataFormat);
+                            setDataLoading(false);
+                            return navigate(forwardPath);
+                        }
+                        reader.onerror = () => {
+                            console.log(reader.error);
+                            setDataLoading(false);
+                            return toast.error("An error occurred while trying to read your file.");
+                        }
+                        
+                    }
+
+                    // SPSS
+                    if (uploadedFileName.split(".")[1].toLocaleLowerCase() === "sav"){
+                        let newFormData = new FormData();
+                        newFormData.append("file", createData.uploadedFileData);
+                        
+                        // converting the spss file to a csv 
+                        const response = await convertFile("csv", newFormData);
+                        const responseData = await response.data
+                        const reponseType = await response.headers["content-type"]
+                        
+                        // creating a new blob and file of the converted file gotten back above
+                        const responseBlob = new Blob([responseData], { type: reponseType })
+                        const convertedDataFile = new File([responseBlob], 'data.csv', { type: responseBlob.type });
+                        
+                        reader.readAsDataURL(convertedDataFile);
+                        reader.onload = () => {
+                            d3.csv(reader.result).then(res => {
+                                
+                                const dataValues = res.slice(0, -1);
+                                
+                                const extractedDataObj = extractAndFormatData(createData.uploadedFileData.name, res.columns, dataValues);
+                                dataFormat.surveyData.push(extractedDataObj);
+                                
+                                setAnalyticsData(dataFormat);
+                                setDataLoading(false);
+                                return navigate(forwardPath);
+
+                            }).catch(err => {
+                                console.log(err)
+                                setDataLoading(false);
+                                return toast.error("An error occurred while trying to read your file.");
+                            })
+                        }
+                        reader.onerror = () => {
+                            console.log(reader.error);
+                            setDataLoading(false);
+                            return toast.error("An error occurred while trying to read your file.");
+                        }   
+                    }
+                    return
+                }
+
+                updateCreateData("fileUploaded", null);
 
                 getClientAnalytics(token, "clients", createData.projectSelected._id).then(res => {
                     setAnalyticsData(res.data);
@@ -208,6 +358,7 @@ const CreateReport = ({ full }) => {
                                     chartData={analyticsData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
+                                    fileUploaded={createData.fileUploaded}
                                     />
                                 } 
                             />

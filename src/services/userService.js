@@ -158,3 +158,4 @@ export function decodeUserToken(token){
 export const saveReport = async(token, data) => await http.post("/users/clients/reports/save-report",data,headers(token));
 export const getAllReports = async (token) => await http.get("/users/clients/reports/get-reports",headers(token));
 export const getReportForExternalUser = async (reportId) => await http.get(`/users/external-user/reports/get-report/${reportId}`);
+export const convertFile = async (fileType,file) => await http.post(`https://sea-turtle-app-taaki.ondigitalocean.app/convert/${fileType}`,file,headers(null,true))

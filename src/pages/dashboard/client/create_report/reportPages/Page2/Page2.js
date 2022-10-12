@@ -26,7 +26,7 @@ import WaterfallChart from "../../../../../../components/Charts/WaterfallChart";
 import TreemapChart from "../../../../../../components/Charts/TreemapChart";
 import TablesPlot from "../../../../../../components/Charts/TablesPlot";
 
-const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) => {
+const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fileUploaded }) => {
 
     const [image, setImage] = useState(null);
     const navigate = useNavigate();
@@ -240,6 +240,12 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
     const [ otherColumnSelected, setOtherColumnSelected ] = useState(null);
     const [ selectedData, setSelectedData ] = useState([]);
     const [ questionSelected, setQuestionSelected ] = useState(null);
+    const [ quantitativeRoutes, setQuantitativeRoutes ] = useState([
+        {title: "surveys", dataKey: "surveyData" },
+        {title: "polls", dataKey: "pollData" },
+        {title: "trivias", dataKey: "triviaData" }, 
+        {title: "questionnaires", dataKey: "questionnaireData"}
+    ]);
 
     const handleRouteSelection = (route) => {
         setQuanType(route);
@@ -283,6 +289,12 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
 
         return extractedArr;
     }
+
+    useEffect(() => {
+
+        if (fileUploaded) return setQuantitativeRoutes([{title: "surveys", dataKey: "surveyData" }])
+
+    }, [fileUploaded])
 
     useEffect(() => {
         if (!chartData && !analyticsData) {
@@ -463,13 +475,6 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
     ]
 
     const insightsGenerated = [];
-
-    const quantitativeRoutes = [
-        {title: "surveys", dataKey: "surveyData" },
-        {title: "polls", dataKey: "pollData" },
-        {title: "trivias", dataKey: "triviaData" }, 
-        {title: "questionnaires", dataKey: "questionnaireData"}
-    ];
 
     const CustomOption = ({ value, label }) => (
         <div className="CR2_options">

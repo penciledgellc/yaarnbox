@@ -41,13 +41,23 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
         uploadInputRef.current.click();
     }
 
-    const handleFileUpload = (e) => {
+    const handleFileUpload = (e, saveFileObj) => {
         if (e.target.files.length > 1) return toast.info("You can only upload one file at a time");
 
         let uploadedFile = e.target.files[0];
         setUploadedFileName(uploadedFile.name);
 
         let newFormData = new FormData();
+
+        if (saveFileObj) {
+            setCreateData(prevData => { return {...prevData, "uploadedFileData": uploadedFile }});
+            if (!selectRef.current) return
+
+            setCreateData(prevData => { return {...prevData, "projectSelected": null }});
+            selectRef.current.selectedIndex = 0;
+            return
+        }
+
         newFormData.append("file", uploadedFile);
         
         setCreateData(prevData => { return {...prevData, "uploadedFileName": uploadedFile.name }});
@@ -171,6 +181,18 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
                             }
                         </select>
                     </div>
+                    { 
+                        listSelect === 1 && <div className="optional__Qual__Option__Container">
+                            <br />
+                            <div className="optional__Qual__Option">
+                                <span>or</span>
+                                <label onClick={handleUploadLinkClick} style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
+                                    <input type={'file'} ref={uploadInputRef} accept={'.xlsx, .sav, .csv'} onChange={(e) => handleFileUpload(e, true)} />
+                                    { uploadedFileName ? uploadedFileName : 'Upload data(.xlsx, .sav, .csv)' }
+                                </label>
+                            </div>
+                        </div>
+                    }
                     { 
                         listSelect === 2 && <div className="optional__Qual__Option__Container">
                             <br />
