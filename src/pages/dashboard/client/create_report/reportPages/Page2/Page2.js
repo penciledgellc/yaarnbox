@@ -250,6 +250,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
         setOtherColumnSelected(null);
         setQuanItemSelected(null);
         setSelected([]);
+        setQuestionSelected(null);
     }
 
     const getArrayOfQuestionsAndAnswers = (inputArr) => {
@@ -350,17 +351,19 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
 
         if (!questionSelected) return
 
-        const selectedQuestionIndex = currentDataColumns.findIndex(column => column === questionSelected.value);
-        
-        if (selectedQuestionIndex === -1) return
+        const selectedQuestionIndexes = [];
+        questionSelected.forEach(_ => {
+            const foundIndex = currentDataColumns.findIndex(column => column === _.value);
+            if (foundIndex !== -1) selectedQuestionIndexes.push(foundIndex);
+        })
 
         let currentDataForCharts = dataForCharts[quanItemSelected.value];
         let currentQuestionsData = [];
 
         if (currentDataForCharts.chartData) {
-            currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => index === selectedQuestionIndex);
+            currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
-        
+
         const currentSelectedArray = selectedData.map(val => (
             {
                 dataType: val.value,
@@ -534,8 +537,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                 data: dataForCharts.map(data => data.chartData ? data.chartData : data).flat().filter(item => typeof item === "object"),
             }
         ));
-        console.log(dataForCharts)
-        console.log(newArray)
+        // console.log(dataForCharts)
+        // console.log(newArray)
         setSelected(newArray);
     }
 
@@ -595,18 +598,20 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
 
     const handleSelectQuestion = (val) => {
         setQuestionSelected(val);
-        
+
         if (!val) return
 
-        const selectedQuestionIndex = currentDataColumns.findIndex(column => column === val.value);
-        
-        if (selectedQuestionIndex === -1) return
+        const selectedQuestionIndexes = [];
+        val.forEach(_ => {
+            const foundIndex = currentDataColumns.findIndex(column => column === _.value);
+            if (foundIndex !== -1) selectedQuestionIndexes.push(foundIndex);
+        })
 
         let currentDataForCharts = dataForCharts[quanItemSelected.value];
         let currentQuestionsData = [];
 
         if (currentDataForCharts.chartData) {
-            currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => index === selectedQuestionIndex);
+            currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
         
         const currentSelectedArray = selectedData.map(val => (
@@ -796,6 +801,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title }) 
                         <p>Select question</p>
                         <div className="CR2_multi">
                             <Select
+                                isMulti
                                 className="select"
                                 styles={customStyles}
                                 value={questionSelected}
