@@ -8,7 +8,7 @@ Modal.setAppElement("#root");
 const ParticipantsLists = ({ data }) => {
 
     const navigate = useNavigate();
-    const styles= {
+    const styles = {
         content: {
             width: "50%",
             height: "50%",
@@ -30,18 +30,18 @@ const ParticipantsLists = ({ data }) => {
     return (
         <>
             <Modal
-            isOpen={true}
-            style={styles}
-            onRequestClose={closeModal}>
+                isOpen={true}
+                style={styles}
+                onRequestClose={closeModal}>
                 <div className="participants_modal_list">
                     <div className="PML_content_top">
                         <div className="PML_content_close"
-                        onClick={closeModal}>
-                            <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" 
-                            fill="white" width="20" height="20"
-                            xmlnsXlink="http://www.w3.org/1999/xlink" 
-                            style={{color: "white"}} x="0px" y="0px"
-                            viewBox="0 0 512 512" xmlSpace="preserve">
+                            onClick={closeModal}>
+                            <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
+                                fill="white" width="20" height="20"
+                                xmlnsXlink="http://www.w3.org/1999/xlink"
+                                style={{ color: "white" }} x="0px" y="0px"
+                                viewBox="0 0 512 512" xmlSpace="preserve">
                                 <g>
                                     <g>
                                         <path d="M286.17,256L505.752,36.418c8.331-8.331,8.331-21.839,0-30.17c-8.331-8.331-21.839-8.331-30.17,0L256,225.83L36.418,6.248
@@ -56,12 +56,17 @@ const ParticipantsLists = ({ data }) => {
                     </div>
                     <div className="PML_content">
                         <ul className="PML_lists">
+                            {console.log(data)}
                             {data.map((val, idx) => (
                                 <li className="PML_list" key={idx}>
                                     <div className="PML_list_div">
                                         {/* <img src={val.img} /> */}
-                                        <img className={val?.participant?.image_url&&"img-border-radius"} src={val?.participant?.image_url?val?.participant?.image_url:image2} />
-                                        <span className="PML_span">{val?.user?.name?val?.user?.name:"User name"}</span>
+                                        <img className={val?.participant?.image_url && "img-border-radius"} src={val?.participant?.image_url ? val?.participant?.image_url : image2} />
+                                        <span className="PML_span">{val?.participant?.user?.name
+                                            ?
+                                            val?.participant?.user?.name
+                                            :
+                                            "User name"}</span>
                                     </div>
                                 </li>
                             ))}

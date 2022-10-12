@@ -3,7 +3,7 @@ import "./Settings_routes.css";
 import logo from "../../assets/yaarnbox-dark.png";
 import image2 from "../../assets/Ellipse 5.png";
 import { useFlutterwave, closePaymentModal } from 'flutterwave-react-v3';
-import { UserContext } from "../../context/UserContext";
+import { UserContext, USER_PROFILE } from "../../context/UserContext";
 import { useNavigate } from "react-router-dom";
 import { makeSubscription,subscribeStatus } from "../../services/userService";
 import { toast } from "react-toastify";
@@ -17,6 +17,7 @@ const OnboardBilling = ({ handleChange }) => {
         handleChange("billing_type", val);
     }
 const navigate = useNavigate()
+const {userDispatch} = useContext(UserContext)
 
     useEffect(()=>{
 if(!userTokenDetails?.token) return navigate('/login')
@@ -128,8 +129,12 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
                 }
              makeSubscription({planType:pricingType==="monthly"?"monthly":"yearly",
              amount:payment_amount(),paymentPlan:paymentPlan()},userTokenDetails?.token).then(res=>{
-                toast.success(res.data)
+                toast.success('Payment was successful!')
                 console.log(res)
+                userDispatch({
+                    type:USER_PROFILE,
+                    payload:res.data
+                })
                 navigate("/client/dashboard")
              }).catch(err=>{
                 toast.error(err.response.data)
@@ -193,7 +198,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
                                 <div className="Billing_list_base">
                                     <div className="Billing_price">
                                         <div className="price">&#8358;{Val.price}{pricingType==="monthly"?"/monthly":"/yearly"}</div>
-                                        <div className="price_select" onClick={()=>handlePayment(Val.id,Val.price)}>{Val.btn}</div>
+                                        <div className="price_select_onboarding" onClick={()=>handlePayment(Val.id,Val.price)}>{Val.btn}</div>
                                     </div>
                                 </div>
                             </div>

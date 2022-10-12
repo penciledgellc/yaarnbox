@@ -1,5 +1,6 @@
 import http from "./httpService";
 import jwtDecode from "jwt-decode";
+import {analytics_api} from "./config";
 
 function headers(token,data){
     if(!data) return{headers:{"auth-token":token}}
@@ -111,7 +112,7 @@ export const getRoomDetails = async (token,roomId) => await http.get(`/users/par
 
 export const getGroupMessages = async (token,projectId) => await http.get(`/users/clients/group-messages/${projectId}`,headers(token))
 
-export const generateAnalyticalData = async (dataType,file) => await http.post(`https://sea-turtle-app-taaki.ondigitalocean.app/analytics/generate-${dataType}`,file,headers(null,true))
+export const generateAnalyticalData = async (dataType,file) => await http.post(`${analytics_api}/analytics/generate-${dataType}`,file,headers(null,true))
 
 
 export const submitPoll = async(token, accountType, pollId, data) => await http.post(`/users/${accountType}/projects/submit-poll/${pollId}`, data, headers(token))
@@ -139,6 +140,8 @@ export const resetPassword = async (detail,reqType,token) => {
 export const makeSubscription = async (data,token) => await http.post(`users/clients/subscribe`,data,headers(token))
 
 export const subscribeStatus = async (token) => await http.get("users/clients/subscribe-status",headers(token))
+
+export const trasnscribeAudio = async (formData) => await http.post(`${analytics_api}/audio-transcribe/generate-text`,formData,headers(null,true))
 
 export function decodeUserToken(token){
         try{

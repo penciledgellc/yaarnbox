@@ -217,8 +217,8 @@ ul .Billing_listfalse, ul .Billing_listtrue {
     font-weight: 500;
     line-height: 1.5rem;
 }
-.price_select {
-    width: 100px;
+.price_select_onboarding {
+    width: 200px;
     height: auto;
     margin-top: 10px;
     border-radius: 10px;
@@ -226,6 +226,7 @@ ul .Billing_listfalse, ul .Billing_listtrue {
     padding: 15px 20px;
     color: white;
     font-size: 17px;
+    text-align: center;
     background-color: #0076F7;
 }
 .Settings_form .Settings_button {
