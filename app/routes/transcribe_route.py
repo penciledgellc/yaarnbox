@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, send_from_directory, send_file
 from app.routes.analytics_route import delete_files
 import os
 from app.analytic_tool.transcribe_tool import transcribe_audio, convert_audio_file_to_wav
@@ -73,9 +73,20 @@ def transcribe(selection):
         except FileNotFoundError:
             pass
 
+        new_text_file = "audio-text-file.txt"
+
+        try:
+            # delete previously generated text files to save space
+            delete_files([new_text_file])
+        except FileNotFoundError:
+            pass
+
         if selection == "generate-text":
-            # returning the text from the audio
-            return jsonify({"text_data": audio_text}), 200
+            with open(new_text_file, mode="w") as file:
+                file.write(audio_text)
+
+            # returning the text file of the audio
+            return send_file(os.path.join(os.path.dirname(__file__), f"../../{new_text_file}"))
 
     # return a message for an invalid 'selection'
     return jsonify({"message": f"{selection} not available"}), 404
