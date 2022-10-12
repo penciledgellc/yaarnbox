@@ -4,6 +4,7 @@ import { appendNewMessageToChatHistory } from "./directMessages";
 import api from "../services/config"
 import { meetActions } from "../context/MeetContext";
 import store from "../store";
+import {toast} from "react-toastify"
 import { setDirectChatHistory, setMessages, setParticipants, setRoomId, setRoomInfo, setSocketId } from "../store/meeting";
 
 
@@ -64,6 +65,10 @@ export const connectWithSocketIOServer = (userId) => {
     webRTCHandler.removePeerConnection(data);
     // store.dispatch(setParticipants(data.connectedUsers));
   });
+
+  socket.on("server-message",data=>{
+    toast.info(data.message)
+  })
 
   // socket.on("disconnect",data=>{
   //   console.log(data)

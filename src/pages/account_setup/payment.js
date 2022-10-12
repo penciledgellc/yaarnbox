@@ -7,6 +7,7 @@ import { UserContext, USER_PROFILE } from "../../context/UserContext";
 import { useNavigate } from "react-router-dom";
 import { makeSubscription,subscribeStatus } from "../../services/userService";
 import { toast } from "react-toastify";
+import iconPay from "../../assets/icon-pay.png"
 
 const OnboardBilling = ({ handleChange }) => {
 
@@ -94,7 +95,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
 
 
     const config = {
-        public_key: 'FLWPUBK_TEST-fd2c6907917d37d79df1b345302e711f-X',
+        public_key: 'FLWPUBK_TEST-658cd03a39db64e4c76e6b55793beb80-X',
         tx_ref: Date.now(),
         amount: 100,
         currency: 'NGN',
@@ -105,7 +106,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
         },
         customizations: {
           title: 'Subscription to yaarnbox',
-          logo: 'https://netgro.co/img/yaarnbox-logo.png',
+          logo: iconPay,
         },
       };
     
