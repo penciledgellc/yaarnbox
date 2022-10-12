@@ -5,6 +5,11 @@ from pydub import AudioSegment
 import os
 
 
+AudioSegment.converter = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffmpeg.exe")
+AudioSegment.ffmpeg = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffmpeg.exe")
+AudioSegment.ffprobe = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffprobe.exe")
+
+
 def transcribe_audio(audio_file):
     r = sr.Recognizer()
 
