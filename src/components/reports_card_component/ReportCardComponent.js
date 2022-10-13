@@ -13,7 +13,7 @@ const ReportCardComponent = ({ data, link, handleDeleteReport }) => {
     return (
         <div className="PCs_container">
             <div className="PCs_content">
-                <ThreeDotsIcon actions={["Delete"]} handleActions={[() => handleDeleteReport(data._id)]} />
+                <ThreeDotsIcon actions={["Delete"]} handleActions={[(e) => handleDeleteReport(e, data._id)]} />
                 <span className="PCs_big">{data.title}</span>
                 <span className="PCs_small">{data.desc}</span>
                 <div className="PCs_button" onClick={() => handleNav()}>

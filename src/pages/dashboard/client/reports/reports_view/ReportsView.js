@@ -7,7 +7,7 @@ import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import Toggle from "../../../../../components/Toggle/Toggle";
 import { yaarnBoxMaxToken } from "../../../../../context/UserContext";
-import { getAllReports } from "../../../../../services/userService";
+import { deleteReport, getAllReports } from "../../../../../services/userService";
 import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
 import ReportCardComponent from "../../../../../components/reports_card_component/ReportCardComponent";
 import ClientDashboardLayout from "../../../../../components/client/ClientDashboardLayout";
@@ -44,8 +44,9 @@ const ReportsView = () => {
     const [ showDeleteModal, setShowDeleteModal ] = useState(false);
     const [ reportToDelete, setReportToDelete ] = useState(null);
     const deleteModalRef = useRef(null);
-
-    useClickOutside(deleteModalRef, () => setShowDeleteModal(false));
+    const [ deleteLoading, setDeleteLoading ] = useState(false);
+    
+    useClickOutside(deleteModalRef, deleteLoading ? () => {} : () => handleCloseDeleteModal());
     
     const handleFilter = (value) => {
         setCurrentFilter(value);
@@ -76,7 +77,7 @@ const ReportsView = () => {
     }
     const [dataLoading, setDataLoading] = useState(false);
     const [ currentYPosition, setCurrentYPosition ] = useState(0);
-    // e.pageY - 20
+    
     useEffect(() => {
         
         if (reports.length > 1) return setCurrentData(breakDown(reports));
@@ -99,10 +100,45 @@ const ReportsView = () => {
 
     }, [])
 
-    const handleDeleteReport = (reportIdToDelete) => {
-        console.log(reportIdToDelete)
+    const showDeleteReportModal = (e, reportIdToDelete) => {
+        // console.log(e.target.getBoundingClientRect())
+        if (e.target.getBoundingClientRect().top > 160) setCurrentYPosition(e.target.getBoundingClientRect().top + 600);
+        else setCurrentYPosition(0);
         setReportToDelete(reportIdToDelete);
         setShowDeleteModal(true);
+    }
+
+    const handleCloseDeleteModal = () => {
+        setShowDeleteModal(false);
+        setReportToDelete(null);
+        setCurrentYPosition(0);
+    }
+
+    const handleDeleteReport = async () => {
+        if (!reportToDelete) return
+        
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return
+
+        setDeleteLoading(true);
+
+        try {
+            const response = await (await deleteReport(token, reportToDelete)).data;
+            const currentReports = [...reports];
+            const updatedReports = currentReports.filter(report => report._id !== reportToDelete);
+            
+            setDeleteLoading(false);
+            
+            setReports(updatedReports);
+            setCurrentData(breakDown(updatedReports));
+
+            handleCloseDeleteModal();
+            toast.success(response);
+        } catch (error) {
+            console.log(error);
+            toast.error(error.response ? error.response.data : error.message);
+            setDeleteLoading(false);
+        }
     }
 
     return <>
@@ -162,7 +198,7 @@ const ReportsView = () => {
                                                 {Val.map((val, idx) => (
                                                     <li className="Projects_list" key={idx}>
                                                         <ReportCardComponent data={val} 
-                                                        link={`/client/dashboard/reports/${val._id}`} handleDeleteReport={(passedId) => handleDeleteReport(passedId)} />
+                                                        link={`/client/dashboard/reports/${val._id}`} handleDeleteReport={(e, passedId) => showDeleteReportModal(e, passedId)} />
                                                     </li>
                                                 ))}
                                             </ul>
@@ -179,16 +215,16 @@ const ReportsView = () => {
             </div>            
             {
                 showDeleteModal && <div className="scratch___Options__Overlay">
-                    <div className="scratch__Options__Container" ref={deleteModalRef}>
-                        <AiOutlineClose className="close__Icon" onClick={() => setShowDeleteModal(false)} />
+                    <div className="scratch__Options__Container" ref={deleteModalRef} style={{ top: currentYPosition !== 0 ? `${currentYPosition}px` : '50%'}}>
+                        <AiOutlineClose className="close__Icon" onClick={deleteLoading ? () => {} : () => handleCloseDeleteModal()} />
                         <span className="report_big_txt">Delete Report</span>
                         <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>Are you sure you want to delete this report?</span>
                         <div className="scratch__Confirmation__Container">
-                            <span>Yes</span>
-                            <span>No</span>
+                            <span className="option confirm" onClick={deleteLoading ? () => {} : () => handleDeleteReport()}>{deleteLoading ? <LoadingSpinner /> : "Delete" }</span>
+                            <span className="option cancel" onClick={deleteLoading ? () => {} : () => handleCloseDeleteModal()}>Cancel</span>
                         </div>
                     </div>
-                </div>    
+                </div>
             }
         </div>
         </ClientDashboardLayout>

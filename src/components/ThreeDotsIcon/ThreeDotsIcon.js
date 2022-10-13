@@ -17,7 +17,7 @@ const ThreeDotsIcon = ({ actions, handleActions }) => {
                     !actions ? <></> :
                     !Array.isArray(actions) ? <></> :
                     React.Children.toArray(actions.map((action, index) => {
-                        return <li onClick={() => handleActions[index]()}>{action}</li>
+                        return <li onClick={(e) => handleActions[index](e)}>{action}</li>
                     }))
                 }
             </ul> }
