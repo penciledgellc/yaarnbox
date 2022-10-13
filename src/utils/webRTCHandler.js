@@ -1,6 +1,6 @@
 // import store from "../store/store";
 import * as wss from "./wss";
-import MediaStreamRecorder from 'msr';
+import MultiStreamRecorder from 'msr-labs';
 import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
 import { meetActions,meet } from "../context/MeetContext";
@@ -230,20 +230,31 @@ const showLocalVideoPreview = (stream) => {
 let recorder =null;
 let strFile = null;
 let webcamblob =null;
+let multiStreamRecorder = null;
 
 
 
 export const recordVideo = () => {
 if(!localStream) return;
 // console.log('localstream-->', localStream);
+let streamsToRecord = [...streams, localStream]
 recorder = new MediaRecorder(localStream)
-// recorder = new MediaStreamRecorder(localStream)
-// console.log('recorder-->', recorder);
-console.log('streams-->', streams);
+
+multiStreamRecorder = new MultiStreamRecorder(streamsToRecord)
+console.log('multiStreamRecorder-->', multiStreamRecorder);
+console.log('recorder-->', recorder);
+// console.log('streams-->', streamsToRecord);
 let chunks =[];
 
 recorder.ondataavailable = e => {
   console.log("record-available-->",e)
+  if (e.data.size > 0) {
+    chunks.push(e.data);
+  }
+}
+
+multiStreamRecorder.ondataavailable = e => {
+  console.log("multi-record-available-->",e)
   if (e.data.size > 0) {
     chunks.push(e.data);
   }
@@ -265,15 +276,33 @@ recorder.onstop = (e) => {
   saveAs(blobUrl,"video.mp4")
  }
 
+ multiStreamRecorder.onstop = (e) => {
+  console.log("multi-record-onstop-->",e)
+  // const blob = new Blob(chunks, {
+  //   type: 'video/webm'
+  // })
+
+  const blob = new Blob(chunks, { 'type' : 'audio/ogg; codecs=opus' });
+  chunks = [];
+  webcamblob = blob;
+  const blobUrl = URL.createObjectURL(blob);
+ 
+  strFile = blobUrl;
+  
+  saveAs(blobUrl,"multi-video.mp4")
+ }
+
 recorder.start(200);
+multiStreamRecorder.start(200)
 }
 
 export function stopRecording() {
   // const data = new MediaRecorder()
   // data.stop()              
 //  recorder.stream.getTracks().forEach(track => track.stop());
-console.log(recorder);
+console.log(multiStreamRecorder);
 recorder.stop()
+multiStreamRecorder.stop()
  }
 
 
