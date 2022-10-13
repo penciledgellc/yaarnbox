@@ -1155,7 +1155,7 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
     const validReportDetails = validateReport(req.body);
     if (validReportDetails.error) return res.status(400).send(validReportDetails.error.details[0].message);
 
-    const { title, data } = req.body;
+    const { title, data, researchType } = req.body;
 
     if (data.length === 0) return res.status(400).send("'data' must have at least one item.")
     const allValidData = data.every(dataItem => {
@@ -1168,6 +1168,7 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
     const newReport = new Report({
         title: title,
         owner: req.user.user._id,
+        researchType: researchType,
     });
 
     data.forEach(async (dataItem) => {
