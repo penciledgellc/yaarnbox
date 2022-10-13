@@ -15,6 +15,8 @@ const GroupMessage = require("../models/groupMessage");
 const { Report } = require("../models/report");
 const { ReportSubData } = require("../models/reportsSubData");
 const { default: mongoose } = require("mongoose");
+const Joi = require("joi");
+const Demo = require('../models/demo')
 
 
 router.post("/signup", async (req, res) => {
@@ -115,12 +117,12 @@ router.get("/reset-password/:email", async (req, res) => {
 
     await existingClient.save();
     console.log(existingClient.resetPasswordToken)
-    emailService(existingClient.email,{
-        name:existingClient.name,
-        code:existingClient.resetPasswordToken,
-        subject:"Reset passsword",
-        template:"forgotPassword",
-        user:existingClient._id
+    emailService(existingClient.email, {
+        name: existingClient.name,
+        code: existingClient.resetPasswordToken,
+        subject: "Reset passsword",
+        template: "forgotPassword",
+        user: existingClient._id
     })
     return res.status(200).send("Check your mail to reset password.");
 
@@ -194,27 +196,28 @@ router.get("/room-group-message/:accountType/:id", [authUser, validateObjectId],
 
 
 
-router.get("/external-user/reports/get-report/:reportId", async(req, res) => {
+router.get("/external-user/reports/get-report/:reportId", async (req, res) => {
     if (!isMongooseIdValid(req.params.reportId)) return res.status(400).send("Invalid report id passed");
 
     // getting the report that matches the passed 'reportId'
     const reports = await Report.aggregate([{
-        $match: { _id: mongoose.Types.ObjectId(req.params.reportId) } },
-        { $lookup: { from: "report-datas", localField: "_id", foreignField: "reportId", as: "data",} },
+        $match: { _id: mongoose.Types.ObjectId(req.params.reportId) }
+    },
+    { $lookup: { from: "report-datas", localField: "_id", foreignField: "reportId", as: "data", } },
     ]);
 
     if (reports.length === 0) return res.status(404).send("Report not found");
-    
+
     // getting chart data or tabular data
     async function getChartOrTabularData(reportData) {
         let result = await Promise.all(reportData.map(async (report) => {
             let formattedData = await Promise.all(report.data.map(async (dataItem) => {
-                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar")  {
+                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     subData.forEach(subDataItem => {
                         dataItem["datasets"] = [];
                         let datasetObj = {};
-    
+
                         datasetObj.label = subDataItem.label;
                         datasetObj.data = subDataItem.data;
                         dataItem.datasets.push(datasetObj);
@@ -224,10 +227,10 @@ router.get("/external-user/reports/get-report/:reportId", async(req, res) => {
                 if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     let tableData = [];
-    
+
                     subData.forEach(subDataItem => {
                         let tableObj = {};
-    
+
                         tableObj[subDataItem.tableColumnKey] = subDataItem.tableColumnValue;
                         tableData.push(tableObj);
                     })
@@ -241,9 +244,42 @@ router.get("/external-user/reports/get-report/:reportId", async(req, res) => {
         }))
         return result.flat();
     }
-    
+
     const reportsDataWithChartOrTabularDataIncluded = await getChartOrTabularData(reports);
     return res.status(200).send(reportsDataWithChartOrTabularDataIncluded[0]);
+})
+
+router.post("/book-demo", async (req, res) => {
+
+    function validate(data) {
+        const field = Joi.string().required().min(3);
+        const schema = Joi.object({
+            first_name: field,
+            last_name: field,
+            email: field.email(),
+            company: field,
+            phone: field,
+            message: field
+        })
+        return schema.validate(data)
+    }
+    const { first_name, last_name, email, company, message, phone } = req.body;
+    const { error } = validate(req.body)
+    if (error) return res.status(400).send(error.details[0].message)
+
+    await new Demo(req.body).save()
+
+    emailService("oluwaseyi@pierrine-consulting.com", {
+        first_name,
+        last_name,
+        email,
+        company,
+        message,
+        phone,
+        template: "bookDemo",
+        subject: "Booked a Demo"
+    })
+    return res.status(200).send('Successfully booked a demo!')
 })
 
 
