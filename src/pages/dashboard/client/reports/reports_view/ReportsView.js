@@ -36,6 +36,21 @@ const ReportsView = () => {
         setGridForm(!gridForm);
     }
     const val = ["morning","afternoon","evening","night"]
+    const [ reportsDropdown, setReportsDropdown ] = useState(false);
+    const [ currentFilter, setCurrentFilter ] = useState("All");
+    const reportsDropdowns = ["All", "Qualitative", "Quantitative"];
+    
+    const handleFilter = (value) => {
+        setCurrentFilter(value);
+        if(value === "All") {
+            setCurrentData(breakDown(reports));
+        }
+        else {
+            const filteredReports = reports.filter(report => report.researchType && report.researchType.toLocaleLowerCase() === value.toLocaleLowerCase());
+            setCurrentData(breakDown(filteredReports));
+        }
+    }
+
     const getGreeting = () => {
         const hr = new Date().getHours();
         if(hr < 12) return 0;
@@ -93,10 +108,26 @@ const ReportsView = () => {
                             dataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
                             <div className="projects_views_content">
                                 <div className="PV_top">
-                                    <div className="PV_top_left">
+                                    <div className="PV_top_left" onClick={() => setReportsDropdown(!reportsDropdown)}>
                                         <span>
-                                            {"All Reports"}
+                                            {currentFilter + " Reports"}
+                                            <svg width="20px" height="20px" viewBox="0 0 24 24" 
+                                            style={{transform: !reportsDropdown?"rotate(0deg)":"rotate(180deg)"}}
+                                            xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="0" fill="none" width="24" height="24"/>
+                                                <g><path d="M7 10l5 5 5-5"/></g>
+                                            </svg>
                                         </span>
+                                        {reportsDropdown && 
+                                            <div className="projects_dropdown">
+                                                {reportsDropdowns.map((val, idx) => (
+                                                    <span key={idx} 
+                                                    onClick={() => handleFilter(val)}>
+                                                        {val}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        }
                                     </div>
                                     <div className="PV_top_right">
                                         <svg width="20" height="20" viewBox="0 0 22 22"

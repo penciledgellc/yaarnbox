@@ -198,6 +198,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
 
     useEffect(() => {
         updateNextRoute("/client/dashboard/reports/create/preview-report");
+        updateCreateData("researchType", "quantitative");
     }, [])
 
     

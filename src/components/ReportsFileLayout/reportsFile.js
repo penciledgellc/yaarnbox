@@ -47,12 +47,13 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
     const [ publishReportLoading, setPublishReportLoading ] = useState(false);
     const { id } = useParams();
     const [ dataLoading, setDataLoading ] = useState(false);
+    const [ researchType, setResearchType ] = useState("");
 
     useEffect(() => {
-        if (!location.state || !location.state.data || !location.state.reportTitle) return
+        if (!location.state || !location.state.data || !location.state.reportTitle || !location.state.researchType) return
         
         console.log('passed data ->', location.state.data)
-        // console.log('passed data type ->', location.state.type)
+        console.log('passed research type ->', location.state.researchType)
         console.log('report title ->', location.state.reportTitle)
         
         let presentationSlideData = location.state.data.map(dataItem => {
@@ -129,6 +130,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
         
         setSlideData(presentationSlideData);
         setReportTitle(location.state.reportTitle);
+        setResearchType(location.state.researchType);
         setPresentationData(presentationSlideData.flat());
 
     }, [location])
@@ -299,7 +301,8 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
             })
             const dataToPost = {
                 data: formattedPresentationData,
-                title: reportTitle
+                title: reportTitle,
+                researchType: researchType,
             }
             // console.log(dataToPost)
             try {

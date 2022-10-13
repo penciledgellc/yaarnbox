@@ -17,6 +17,7 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
 
     useEffect(() => {
         updateNextRoute("/client/dashboard/reports/create/preview-report");
+        updateCreateData("researchType", "qualitative");
     }, [])
 
     useEffect(() => {
