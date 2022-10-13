@@ -1,6 +1,6 @@
 // import store from "../store/store";
 import * as wss from "./wss";
-import MultiStreamRecorder from 'msr-labs';
+import MediaStreamRecorder from 'msr-labs';
 import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
 import { meetActions,meet } from "../context/MeetContext";
@@ -238,43 +238,43 @@ export const recordVideo = () => {
 if(!localStream) return;
 // console.log('localstream-->', localStream);
 let streamsToRecord = [...streams, localStream]
-recorder = new MediaRecorder(localStream)
+// recorder = new MediaRecorder(localStream)
 
-multiStreamRecorder = new MultiStreamRecorder(streamsToRecord)
-console.log('multiStreamRecorder-->', multiStreamRecorder);
-console.log('recorder-->', recorder);
+multiStreamRecorder = new MediaStreamRecorder.MultiStreamRecorder(streamsToRecord)
+// console.log('multiStreamRecorder-->', multiStreamRecorder);
+// console.log('recorder-->', recorder);
 // console.log('streams-->', streamsToRecord);
 let chunks =[];
 
-recorder.ondataavailable = e => {
-  console.log("record-available-->",e)
-  if (e.data.size > 0) {
-    chunks.push(e.data);
-  }
-}
+// recorder.ondataavailable = e => {
+//   console.log("record-available-->",e.data)
+//   if (e.data.size > 0) {
+//     chunks.push(e.data);
+//   }
+// }
 
 multiStreamRecorder.ondataavailable = e => {
   console.log("multi-record-available-->",e)
-  if (e.data.size > 0) {
-    chunks.push(e.data);
+  if (e.size > 0) {
+    chunks.push(e);
   }
 }
 
-recorder.onstop = (e) => {
-  console.log("record-onstop-->",e)
-  // const blob = new Blob(chunks, {
-  //   type: 'video/webm'
-  // })
+// recorder.onstop = (e) => {
+//   console.log("record-onstop-->",e)
+//   // const blob = new Blob(chunks, {
+//   //   type: 'video/webm'
+//   // })
 
-  const blob = new Blob(chunks, { 'type' : 'audio/ogg; codecs=opus' });
-  chunks = [];
-  webcamblob = blob;
-  const blobUrl = URL.createObjectURL(blob);
+//   const blob = new Blob(chunks, { 'type' : 'audio/ogg; codecs=opus' });
+//   chunks = [];
+//   webcamblob = blob;
+//   const blobUrl = URL.createObjectURL(blob);
  
-  strFile = blobUrl;
+//   strFile = blobUrl;
   
-  saveAs(blobUrl,"video.mp4")
- }
+//   saveAs(blobUrl,"video.mp4")
+//  }
 
  multiStreamRecorder.onstop = (e) => {
   console.log("multi-record-onstop-->",e)
@@ -292,7 +292,7 @@ recorder.onstop = (e) => {
   saveAs(blobUrl,"multi-video.mp4")
  }
 
-recorder.start(200);
+// recorder.start(200);
 multiStreamRecorder.start(200)
 }
 
@@ -300,8 +300,8 @@ export function stopRecording() {
   // const data = new MediaRecorder()
   // data.stop()              
 //  recorder.stream.getTracks().forEach(track => track.stop());
-console.log(multiStreamRecorder);
-recorder.stop()
+// console.log(multiStreamRecorder);
+// recorder.stop()
 multiStreamRecorder.stop()
  }
 
