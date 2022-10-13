@@ -75,14 +75,14 @@ const VC = () => {
         
     }
 
-    useEffect(()=>{
-        setInterval(()=>{
-console.log("session is over")
-toast.info("session is over");
-if(roomId&&state?.redirectUrl&&userTokenDetails?.accountType){
-endSession(roomId,state?.redirectUrl,userTokenDetails?.accountType)}
-        },roomDuration())
-    },[])
+//     useEffect(()=>{
+//         setInterval(()=>{
+// console.log("session is over")
+// toast.info("session is over");
+// if(roomId&&state?.redirectUrl&&userTokenDetails?.accountType){
+// endSession(roomId,state?.redirectUrl,userTokenDetails?.accountType)}
+//         },roomDuration())
+//     },[])
   
 
 

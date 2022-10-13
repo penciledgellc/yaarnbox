@@ -4,18 +4,31 @@ import Button from '../../../../components/Button/Button';
 import './styles.css'
 import { useState } from 'react';
 import { trasnscribeAudio } from '../../../../services/userService';
+import { toast } from 'react-toastify';
 
 const TrasnscribeAudio = () => {
 
 
 
     const [file, setFile] = useState({})
+    const [loading,setLoading] = useState(false)
 
     function handleButtonClick() {
-        trasnscribeAudio(file).then(res => {
-            
+        setLoading(true)
+        trasnscribeAudio(file).then(res => { 
+            setLoading(false)
+            if(res.data){
+                toast.success('Transcribed audio successfully!')
+             const url = window.URL.createObjectURL(new Blob([res.data]))
+             const link = document.createElement('a');
+             link.href = url;
+             link.setAttribute('download', 'data.txt'); //or any other extension
+             document.body.appendChild(link);
+             link.click();
+            }
             console.log(res)
         }).catch(err => {
+            setLoading(false)
             console.log(err)
         })
     }
@@ -48,7 +61,9 @@ const TrasnscribeAudio = () => {
 
 
                                     </div>
-                                    <input type='file' className='audio-upload' accept="audio/mp3,audio/*;capture=microphone" onChange={e => {
+                                    <input 
+                                    disabled={loading}
+                                    type='file' className='audio-upload' accept="audio/mp3,audio/*;capture=microphone" onChange={e => {
                                         const audio = e.target.files[0];
                                         const formData = new FormData
                                         formData.append("file", audio)
@@ -58,7 +73,8 @@ const TrasnscribeAudio = () => {
                                 <div className="create_report_container">
                                     <div className="create_report_div">
                                         <Button
-                                            text={"Generate"}
+                                        disabled={loading}
+                                            text={loading?"Please wait...":"Generate"}
                                             handleButtonClick={handleButtonClick}
                                         />
                                     </div>

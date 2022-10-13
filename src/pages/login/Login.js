@@ -19,11 +19,13 @@ const {name,email,password} = user;
     // const [focused, setFocused] = useState(null);
 const navigate = useNavigate()
 const {search} = useLocation()
+const meetId = new URLSearchParams(search).get("meetId");
 
 const {userTokenDetails,userTokenDetailsDispatch} = useContext(UserContext)
 
 useEffect(()=>{
 if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/client/dashboard")
+if(meetId&&userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant") return navigate(`/user-dashboard/research/join-meeting?meetId=${meetId}`)
 if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant") return navigate("/user-dashboard")
 },[])
     function handleFormInputChange({target:{name,value}}){
@@ -34,7 +36,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
 
     function handleFormSubmit(e){    
         e.preventDefault()
-        const meetId = new URLSearchParams(search).get("meetId");
+      
         // return toast.info("Still in development")
         login(user).then(res=>{
             console.log(res)
