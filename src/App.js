@@ -31,6 +31,7 @@ import ClientReports from "./pages/dashboard/client/reports/reports";
 import { ReportsContextProvider } from "./context/ReportsContext";
 import ForgotPassword from "./pages/forgot-password";
 import OnboardBilling from "./pages/account_setup/payment";
+import TrasnscribeAudio from "./pages/dashboard/client/transcribe";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
@@ -109,7 +110,10 @@ connectWithSocketIOServer(userTokenDetails?.id)
     <ClientAnalytics />
   </ProjectsContextProvider>
 } />
+<Route path="/client/dashboard/transcribe" element={<TrasnscribeAudio/>}/>
+
 <Route path="/external/:projectId/:quanType/:researchItemId" element={<ExternalParticipantScreen />} />
+
 {/* end */}
 
 

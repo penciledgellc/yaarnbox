@@ -210,7 +210,8 @@
     display: flex;
 }
 .report_invite .report_invite_input {
-    width: calc(100% - 150px);
+    /* width: calc(100% - 150px); */
+    width: 100%;
     height: auto;
     box-sizing: border-box;
     padding: 10px;
@@ -219,6 +220,7 @@
     flex-direction: column;
     align-content: space-around;
 }
+
 .report_content .report_invite_dropdown {
     width: calc(100% - 150px);
     /* height: 250px; */

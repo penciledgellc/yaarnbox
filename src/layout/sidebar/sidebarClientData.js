@@ -3,6 +3,8 @@ import projects from "../../assets/projects.svg";
 import sync from "../../assets/sync.svg";
 import analytics from "../../assets/analytics.svg";
 import settings from "../../assets/setting.svg";
+import svgs from "../../assets/SVGs";
+import transcribe from "../../assets/transcribe.svg";
 // import icons from "./iconsSVG";
 
 
@@ -26,6 +28,10 @@ const Data = [
     {
         text: "Settings", link: "/client/dashboard/settings",
         img: settings
+    },
+    {
+        text:'Transcribe',link:"/client/dashboard/transcribe",
+        img:transcribe
     }
 ]
 

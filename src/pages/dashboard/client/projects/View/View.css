@@ -1,6 +1,6 @@
 .projects_view-contents .PV_field,
 .PV_field .PV_field_box,
-.PV_field_box .Participants_pics,
+ .Participants_pics,
 .PV_field_box .Data_insight_data,
 .PV_field_box .Data_insight {
     width: 100%;
@@ -53,7 +53,7 @@
 }
 .Participants_pics {
     display: flex;
-    justify-content: space-between;
+    /* justify-content: space-between; */
     align-items: center;
     overflow-x: hidden;
 }
@@ -61,7 +61,7 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    /* margin-left: 10px; */
+    margin-left: 4px;
 }
 .Participants_div_base {
     margin-top: 10px;

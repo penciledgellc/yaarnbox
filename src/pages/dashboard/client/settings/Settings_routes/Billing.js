@@ -1,4 +1,4 @@
-import React, { useState,useContext } from "react";
+import React, { useState,useContext,useEffect } from "react";
 import "./Settings_routes.css";
 import { UserContext } from "../../../../../context/UserContext";
 import { useFlutterwave, closePaymentModal } from 'flutterwave-react-v3';
@@ -9,6 +9,22 @@ const Billing = ({ handleChange }) => {
 
     const {user:userInfo,userTokenDetails} = useContext(UserContext)
     const [billingType, setBillingType] = useState(null);
+const [currentPlan,setCurrenPlan] = useState('')
+
+    useEffect(()=>{
+        if(userTokenDetails?.token){
+subscribeStatus(userTokenDetails?.token).then(res=>{
+    console.log(res)
+    if(res.data.isPaid)
+    {
+setCurrenPlan(res.data.paymentPlan)
+    }
+}).catch(err=>{
+    console.log(err)
+})
+}
+    },[])
+
     const handleBilling = (val) => {
         setBillingType(val);
         handleChange("billing_type", val);
@@ -156,7 +172,7 @@ const Billing = ({ handleChange }) => {
                         // onClick={() => handleBilling(Val.type)}
                         >
                             <div className="Billing_list_contents">
-                                <h1>{Val.type}</h1>
+                                <h1>{Val.type}{Val.type.toLowerCase()===currentPlan&&" (Current Package)"}</h1>
                                 <div className="Billing_contents">
                                     {Val.packages.map((val, idx) => (
                                         <div className="Billing_list_div" key={"package"+idx}>
@@ -168,7 +184,7 @@ const Billing = ({ handleChange }) => {
                                 <div className="Billing_list_base">
                                     <div className="Billing_price">
                                         <div className="price">&#8358;{Val.price}{pricingType==="monthly"?"/monthly":"/yearly"}</div>
-                                        <div className="price_select" onClick={()=>handlePayment(Val.id)}>Choose</div>
+                                        <div className="price_select_onboarding"  onClick={()=>handlePayment(Val.id)}>Choose</div>
                                     </div>
                                 </div>
                             </div>

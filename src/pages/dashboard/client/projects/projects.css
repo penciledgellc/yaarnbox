@@ -73,7 +73,8 @@
     box-sizing: border-box;
 }
 .report_content input {
-    width: min(90%, 20rem);
+    /* width: min(90%, 20rem); */
+    width: 100%;
     height: auto;
     box-sizing: border-box;
     padding: 10px;

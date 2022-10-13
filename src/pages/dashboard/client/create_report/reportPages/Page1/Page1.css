@@ -56,6 +56,9 @@
 .optional__Qual__Option__Container label {
     cursor: pointer;
 }
+.optional__Qual__Option__Container label:hover {
+    color: #0076F7;
+}
 .optional__Qual__Option__Container input[type='file']{
     display: none;
 }
