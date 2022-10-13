@@ -26,7 +26,7 @@ import WaterfallChart from "../../../../../../components/Charts/WaterfallChart";
 import TreemapChart from "../../../../../../components/Charts/TreemapChart";
 import TablesPlot from "../../../../../../components/Charts/TablesPlot";
 
-const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fileUploaded }) => {
+const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fileUploaded, setCreateData }) => {
 
     const [image, setImage] = useState(null);
     const navigate = useNavigate();
@@ -198,7 +198,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
 
     useEffect(() => {
         updateNextRoute("/client/dashboard/reports/create/preview-report");
-        updateCreateData("researchType", "quantitative");
+        setCreateData(prevData => { return {...prevData, "researchType": "quantitative" }});
     }, [])
 
     
@@ -393,7 +393,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
 
     useEffect(() => {
         updateCreateData("presentationData", selected);
-        updateCreateData("researchType", "quantitative");
+        setCreateData(prevData => { return {...prevData, "researchType": "quantitative" }});
     }, [selected])
 
     const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
