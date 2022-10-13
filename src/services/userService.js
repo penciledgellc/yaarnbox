@@ -125,7 +125,12 @@ export const submitSurvey = async(token, accountType, surveyId, data) => await h
 
 export const uploadMessagefile = async (token,accountType,data) => await http.post(`/users/upload-message-file/${accountType}`,data,headers(token,true))
 export const getClientAnalytics = async(token, accountType, projectId) => await http.get(`/users/${accountType}/projects/${projectId}/get-analytics`, headers(token))
+export const getQuanItemForExternalParticipantUser = async(projectId, quanItemType, itemId) => await http.get(`/users/participants/external/projects/${projectId}/${quanItemType}/${itemId}`)
+export const submitQuanItemForExternalParticipantUser = async(quanItemType, itemId, data) => await http.post(`/users/participants/external/projects/submit/${quanItemType}/${itemId}`, data)
 
+export const getNotifications = async(token, accountType) => await http.get(`users/${accountType}/notifications`, headers(token))
+
+export const readNotification = async(token, accountType, notificationId, data) => http.post(`users/${accountType}/notifications/${notificationId}`, data, headers(token))
 //export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
 
 export const getRoomGroupMessages = async(token,accountType,roomId) => await http.get(`/users/room-group-message/${accountType}/${roomId}`,headers(token,false))
@@ -152,3 +157,8 @@ export function decodeUserToken(token){
             console.log(ex)
           }
           }
+
+export const saveReport = async(token, data) => await http.post("/users/clients/reports/save-report",data,headers(token));
+export const getAllReports = async (token) => await http.get("/users/clients/reports/get-reports",headers(token));
+export const getReportForExternalUser = async (reportId) => await http.get(`/users/external-user/reports/get-report/${reportId}`);
+export const convertFile = async (fileType,file) => await http.post(`https://sea-turtle-app-taaki.ondigitalocean.app/convert/${fileType}`,file,headers(null,true))

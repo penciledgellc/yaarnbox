@@ -14,16 +14,23 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
 
     useEffect(() => {
 
-        let allAnswers = data.map(item => "")
+        if (dataLoading) return 
+        
+        let allAnswers = data.map(item => item.questions.map(question => ""))
         setDataToPost(allAnswers)
 
-    }, [data])
+    }, [data, dataLoading])
 
-    const handleAnswerSelection = (selection, answerIndexToUpdate) => {
+    const handleAnswerSelection = (selection, itemIndex, answerIndexToUpdate) => {
         let updatedData = dataToPost.slice();
-        updatedData[answerIndexToUpdate] = selection;
+        updatedData[itemIndex][answerIndexToUpdate] = selection;
         
         setDataToPost(updatedData)
+    }
+
+    const handleSubmitTrivia = (currentTrivia, answers) => {
+        if (!answers.every(item => item !== "")) return toast.info("You are not done answering this trivia yet");
+        handleSubmitBtnClick(currentTrivia, answers)
     }
 
     return <>
@@ -52,13 +59,13 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
                     </div> 
                 </> :
 
-                React.Children.toArray(data.map(item => {
+                React.Children.toArray(data.map((item, itemIndex) => {
                     return <>
                         <div className="view__Item__Container">
                             {
                                 item.answered ? <div className="research_tools_div">
                                     <div className="research_tool_img">
-                                        <img src={check} />
+                                        <img src={check} alt=""/>
                                         <span>Trivia completed</span>
                                     </div>
                                 </div> :
@@ -79,7 +86,7 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
                                                         React.Children.toArray(item.questions && item.questions.options.map(option => {
                                                             return <div>
                                                                 <label>
-                                                                    <input name={`trivia-choice-${item._id}`} type={'radio'} value={option} onChange={(e) => handleAnswerSelection(e.target.value, index)}  />
+                                                                    <input name={`trivia-choice-${item._id}`} type={'radio'} value={option} onChange={(e) => handleAnswerSelection(e.target.value, itemIndex, index)}  />
                                                                     {option}
                                                                 </label> 
                                                             </div>
@@ -92,7 +99,7 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
                                     }
                                 </div>
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={dataToPost.every(item => item !== "") ? () => handleSubmitBtnClick(item, dataToPost) : () => toast.info("You are not done answering this trivia yet")}>Submit Trivia</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitTrivia(item, dataToPost[itemIndex])}>Submit Trivia</button> }
                             </>
                             }
                         </div>

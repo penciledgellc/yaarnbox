@@ -3,7 +3,8 @@ import "./sidebar.css";
 import { Link, useNavigate } from "react-router-dom";
 import clientData from "./sidebarClientData";
 import participantData from "./sidebarParticipantData";
-import { UserContext } from "../../context/UserContext";
+import { LOGOUT_USER, UserContext } from "../../context/UserContext";
+import { toast } from "react-toastify";
 
 const Sidebar = ({ full }) => {
 
@@ -11,7 +12,7 @@ const Sidebar = ({ full }) => {
     const [dropdown, setDropdown] = useState(false);
     const path = window.location.pathname;
     const navigate = useNavigate();
-    const {userTokenDetails} = useContext(UserContext);
+    const {userTokenDetails, userTokenDetailsDispatch} = useContext(UserContext);
     // const [isMobile, setIsMobile] = useState(false);
     const clientWorkspace = [
         {
@@ -20,7 +21,7 @@ const Sidebar = ({ full }) => {
         },
         {
             text: "Create Report",
-            link: "/client/dashboard/reports"
+            link: "/client/dashboard/reports/create"
         }
     ];
     // const participantWorkspace = [
@@ -41,6 +42,15 @@ const Sidebar = ({ full }) => {
 
 
     const data = userTokenDetails?.accountType==="client"?clientData:participantData;
+    const handleLogout = (e) => {
+        e.preventDefault();
+        localStorage.clear();
+        userTokenDetailsDispatch({
+            type: LOGOUT_USER,
+        })
+        navigate("/signup");
+        toast.success("Successfully logged out!")
+    }
 
     return (
         <div className={full ? "sidebar_full" : "sidebar"}>
@@ -89,14 +99,22 @@ const Sidebar = ({ full }) => {
                     ))}
                 </ul>
                 <div className="invite">
-                    <Link to="#" className={full ? "invite_link_full" : "invite_link"}
-                    style={{textDecoration: "none"}}>
-                        <svg width="35" height="33" viewBox="0 0 45 33" fill="none" 
-                        xmlns="http://www.w3.org/2000/svg">
-                            <path d="M1.0625 1.1875L22.5 16.5L43.9375 1.1875M1.0625 31.8125H43.9375V1.1875H1.0625V31.8125Z" 
-                            stroke="white" strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <Link to="/logout" className={full ? "invite_link_full" : "invite_link"}
+                    style={{textDecoration: "none"}} onClick={(e) => handleLogout(e)}>
+                        <svg version="1.1" id="Capa_1" fill="rgba(255, 255, 255, 0.7)" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                            viewBox="0 0 384.971 384.971" style={{maxWidth: "30px"}} xmlSpace="preserve">
+                            <g>
+                                <g id="Sign_Out">
+                                    <path d="M180.455,360.91H24.061V24.061h156.394c6.641,0,12.03-5.39,12.03-12.03s-5.39-12.03-12.03-12.03H12.03
+                                        C5.39,0.001,0,5.39,0,12.031V372.94c0,6.641,5.39,12.03,12.03,12.03h168.424c6.641,0,12.03-5.39,12.03-12.03
+                                        C192.485,366.299,187.095,360.91,180.455,360.91z"/>
+                                    <path d="M381.481,184.088l-83.009-84.2c-4.704-4.752-12.319-4.74-17.011,0c-4.704,4.74-4.704,12.439,0,17.179l62.558,63.46H96.279
+                                        c-6.641,0-12.03,5.438-12.03,12.151c0,6.713,5.39,12.151,12.03,12.151h247.74l-62.558,63.46c-4.704,4.752-4.704,12.439,0,17.179
+                                        c4.704,4.752,12.319,4.752,17.011,0l82.997-84.2C386.113,196.588,386.161,188.756,381.481,184.088z"/>
+                                </g>
+                            </g>
                         </svg>
-                        <span className="invite_txt">Invite</span>
+                        <span className="invite_txt">Logout</span>
                     </Link>
                 </div>
             </div>

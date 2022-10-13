@@ -7,7 +7,6 @@ import { getProjectsParticipants } from "../../services/userService";
 import { UserContext } from "../../context/UserContext";
 
 const ProjectsComponent = ({ data, link, type }) => {
- console.log(data);
     const navigate = useNavigate();
     const handleNav = () => {
         console.log(link)

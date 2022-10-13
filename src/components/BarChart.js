@@ -2,7 +2,8 @@ import { Chart as ChartJS, registerables } from "chart.js";
 import { Bar } from "react-chartjs-2";
 ChartJS.register(...registerables);
 
-const BarChart = ({ data, addListElementWrapper }) => {
+const BarChart = ({ data, addListElementWrapper,  listElementWrapperClassName }) => {
+    // console.log(data)
     const repeatColor = () => {
         let colorArr = [];
         if (!data.data) {
@@ -24,8 +25,8 @@ const BarChart = ({ data, addListElementWrapper }) => {
         labels: data.labels ? data.labels : "",
         datasets: [
             {
-                label: data.label ? data.label : data.datasets ? data.datasets[0].label : "",
-                data: data.data ? data.data : data.datasets ? data.datasets[0].data : [],
+                label: data.label ? data.label : data.datasets && data.datasets[0] ? data.datasets[0].label : "",
+                data: data.data ? data.data : data.datasets && data.datasets[0] ? data.datasets[0].data : [],
                 backgroundColor: repeatColor(),
                 borderRadius: 10,
             },
@@ -54,7 +55,7 @@ const BarChart = ({ data, addListElementWrapper }) => {
         {
             ((!data.data) && (!data.datasets)) ? <></> :
             
-            addListElementWrapper ? <li>
+            addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
                 <Bar data={barData} options={options} />   
             </li> : 
             <Bar data={barData} options={options} />

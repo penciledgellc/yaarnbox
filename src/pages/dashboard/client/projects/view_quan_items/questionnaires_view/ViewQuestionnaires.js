@@ -106,7 +106,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId }) => {
                 Questionnaires
                 {
                     <Link 
-                        to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=questionnaire`}
+                        to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=questionnaire&researchType=quantitative`}
                         className="create__New__Quan__Link"
                     >
                         Create new questionnaire

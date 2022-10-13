@@ -105,7 +105,7 @@ const ViewSurvey = ({ data, dataLoading, projectId }) => {
                 Surveys
                 {
                     <Link 
-                        to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=survey`}
+                        to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=survey&researchType=quantitative`}
                         className="create__New__Quan__Link"
                     >
                         Create new survey
