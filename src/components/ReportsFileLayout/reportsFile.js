@@ -233,7 +233,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
     useEffect(() => {
         const handleLoad = async () => {
             let images = [];
-            for(var i=0;i<slideData.length;i++) {
+            for(var i=0;i<slideData.flat().length;i++) {
                 const ele = document.getElementById(`PAGE-${i+1}`);
                 const canvas = await html2canvas(ele, {logging: true, letterRendering: 1, useCORS: true, allowTaint: true});
                 const imgData = canvas.toDataURL('img/png', 1.0);
@@ -376,7 +376,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                 </svg>
                             </div>}
                             <ul className="rp__Pages">
-                                {slideData.map((val, idx) => (
+                                {slideData.flat().map((chart, idx) => (
                                     <li className="rp__PageContainer"
                                     style={{width: getDimension(1185), height: "auto"}}
                                     key={`pg-${idx}`} id={`pg-${idx+1}`}>
@@ -384,10 +384,10 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                         <div className="rp__PageContent" 
                                         id={`PAGE-${idx+1}`}  
                                         style={{width: "100%", height: getDimension(785)}}>
-                                            {val.map((chart, index) => (
+                                            {
                                                 <div className="rp__PageChartCard"
                                                 style={{width: "45%", height: "90%"}}
-                                                key={`chartCard-${index+15}`}>
+                                                >
                                                     {
                                                         chart.displayType ? <>
                                                             <div style={chart.textData && { width: "100%" } }>
@@ -417,7 +417,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                                         !chart.textData && chartForm[chart.chartsType](chart)
                                                     }
                                                 </div>
-                                            ))}
+                                            }
                                         </div>
                                     </li>
                                 ))}
