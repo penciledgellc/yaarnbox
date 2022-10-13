@@ -39,7 +39,7 @@ const Presentation = () => {
             </div>
             <div className="Presentation_main">
                 <div className="Presentation_main_content">
-                    <ReportsPresentation full={false} />
+                    <ReportsPresentation full={false} hidePublishButton={true} />
                     {/* <span className="bold">
                         Your Presentation
                     </span>

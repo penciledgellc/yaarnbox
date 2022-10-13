@@ -1,5 +1,6 @@
 import http from "./httpService";
 import jwtDecode from "jwt-decode";
+import {analytics_api} from "./config";
 
 function headers(token,data){
     if(!data) return{headers:{"auth-token":token}}
@@ -111,7 +112,7 @@ export const getRoomDetails = async (token,roomId) => await http.get(`/users/par
 
 export const getGroupMessages = async (token,projectId) => await http.get(`/users/clients/group-messages/${projectId}`,headers(token))
 
-export const generateAnalyticalData = async (dataType,file) => await http.post(`https://sea-turtle-app-taaki.ondigitalocean.app/analytics/generate-${dataType}`,file,headers(null,true))
+export const generateAnalyticalData = async (dataType,file) => await http.post(`${analytics_api}/analytics/generate-${dataType}`,file,headers(null,true))
 
 
 export const submitPoll = async(token, accountType, pollId, data) => await http.post(`/users/${accountType}/projects/submit-poll/${pollId}`, data, headers(token))
@@ -135,7 +136,19 @@ export const readNotification = async(token, accountType, notificationId, data) 
 export const getRoomGroupMessages = async(token,accountType,roomId) => await http.get(`/users/room-group-message/${accountType}/${roomId}`,headers(token,false))
 
 export const getProjectsParticipants = async (token,projectId) => await http.get(`users/clients/project-participants/${projectId}`,headers(token))
-    export function decodeUserToken(token){
+
+export const resetPassword = async (detail,reqType,token) => {
+    if(reqType==="emailOnly") return await http.get(`users/reset-password/${detail}`)
+    else if(reqType==="password&Token") return http.put(`users/reset-password/${token}`,{password:detail})
+}
+
+export const makeSubscription = async (data,token) => await http.post(`users/clients/subscribe`,data,headers(token))
+
+export const subscribeStatus = async (token) => await http.get("users/clients/subscribe-status",headers(token))
+
+export const trasnscribeAudio = async (formData) => await http.post(`https://yaarnbox-analytics-api.herokuapp.com/audio-transcribe/generate-text`,formData,headers(null,true))
+
+export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}
             else return null;
@@ -144,3 +157,8 @@ export const getProjectsParticipants = async (token,projectId) => await http.get
             console.log(ex)
           }
           }
+
+export const saveReport = async(token, data) => await http.post("/users/clients/reports/save-report",data,headers(token));
+export const getAllReports = async (token) => await http.get("/users/clients/reports/get-reports",headers(token));
+export const getReportForExternalUser = async (reportId) => await http.get(`/users/external-user/reports/get-report/${reportId}`);
+export const convertFile = async (fileType,file) => await http.post(`https://sea-turtle-app-taaki.ondigitalocean.app/convert/${fileType}`,file,headers(null,true))

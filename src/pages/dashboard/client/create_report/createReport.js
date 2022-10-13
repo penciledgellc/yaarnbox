@@ -10,10 +10,12 @@ import CreateReport2 from "./reportPages/Page2/Page2";
 import CreateReport3 from "./reportPages/Page3/Page3";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
 import { toast } from "react-toastify";
-import { generateAnalyticalData, getClientAnalytics, getGroupMessages } from "../../../../services/userService";
+import { convertFile, generateAnalyticalData, getClientAnalytics, getGroupMessages } from "../../../../services/userService";
 import { yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import CreateQualitativeReportPage2 from "./reportPages/QualitativePage2/QualitativePage2";
+import * as d3 from "d3";
+import * as XLSX from "xlsx"
 
 
 const CreateReport = ({ full }) => {
@@ -24,7 +26,7 @@ const CreateReport = ({ full }) => {
     //this is one you can send to backend after last route
     //last route being invite page
     const [createData, setCreateData] = useState({});
-    const [nextRoute, setNextRoute] = useState("/client/dashboard/reports/presentation");
+    const [nextRoute, setNextRoute] = useState("/client/dashboard/reports/create/");
     const updateCreateData = (name, value) => {
         setCreateData({
             ...createData,
@@ -43,9 +45,9 @@ const CreateReport = ({ full }) => {
     }
 
     const getBackwardLink = () => {
-        if(path.includes("presentation")) return "/client/dashboard/reports/";
-        else if(path.includes("success")) return "/client/dashboard/reports/share";
-        else if(path.includes("share")) return "/client/dashboard/reports/presentation";
+        if(path.includes("presentation")) return "/client/dashboard/reports/create/";
+        else if(path.includes("success")) return "/client/dashboard/reports/create/share";
+        else if(path.includes("share")) return "/client/dashboard/reports/create/preview-report";
         else return "/client/dashboard/reports/";
     }
     const handleBack = () => {
@@ -63,11 +65,159 @@ const CreateReport = ({ full }) => {
         if (!token) return
 
         switch (forwardPath) {
-            case "/client/dashboard/reports/presentation":
+            case "/client/dashboard/reports/create/presentation":
                 if (!createData.title) return toast.info("Please enter a title for your report");
-                if (!createData.projectSelected) return toast.info("Please select a research project");
+                if ((!createData.projectSelected) && (!createData.uploadedFileData)) return toast.info("Please select a research project or upload a file");
                 
                 setDataLoading(true);
+
+                if (createData.uploadedFileData) {
+                    updateCreateData("fileUploaded", true);
+
+                    const uploadedFileName = createData.uploadedFileData.name.replaceAll(" ", "");
+                    const reader = new FileReader();
+                    const dataFormat = {
+                        surveyData: [],
+                        questionnaireData: [],
+                        pollData: [],
+                        triviaData: [],
+                    }
+
+                    const extractAndFormatData = (dataTitle, columnsData, answersData) => {
+                        const dataObj = {
+                            title: dataTitle,
+                            chartData: []
+                        }
+
+                        columnsData.forEach(column => {
+                            const chartDataObj = {
+                                labels: [],
+                                datasets: [],
+                            }
+
+                            const datasetObj = {
+                                label: "", // column name
+                                data: []
+                            }
+
+                            let allAnswers = answersData.map(dataItem => dataItem[column] );
+                            const uniqueAnswers = [ ...new Set(allAnswers) ];
+
+                            chartDataObj.labels = uniqueAnswers;
+
+                            let totalCountOfAnswers = allAnswers.reduce((answer, label) => {
+                                const currCount = answer[label] ?? 0;
+                                return { ...answer, [label]: currCount + 1, };
+                            }, {});
+
+                            datasetObj.label = column;
+                            datasetObj.data = Object.values(totalCountOfAnswers);
+
+                            chartDataObj.datasets.push(datasetObj);
+                            dataObj.chartData.push(chartDataObj);
+                        });
+                        return dataObj;
+                    }
+                    
+                    // CSV
+                    if (uploadedFileName.split(".")[1].toLocaleLowerCase() === "csv"){
+                        reader.readAsDataURL(createData.uploadedFileData);
+
+                        reader.onload = () => {
+                            d3.csv(reader.result).then(res => {
+                                const dataValues = res.slice(0, -1);
+                                
+                                const extractedDataObj = extractAndFormatData(createData.uploadedFileData.name, res.columns, dataValues);
+                                dataFormat.surveyData.push(extractedDataObj);
+                                
+                                setAnalyticsData(dataFormat);
+                                setDataLoading(false);
+                                return navigate(forwardPath);
+                            }).catch(err => {
+                                console.log(err);
+                                setDataLoading(false);
+                                return toast.error("An error occurred while trying to read your file.");
+                            })
+                        }
+
+                        reader.onerror = () => {
+                            console.log(reader.error);
+                            setDataLoading(false);
+                            return toast.error("An error occurred while trying to read your file.");
+                        }
+                    }
+
+                    // XLSX
+                    if (uploadedFileName.split(".")[1].toLocaleLowerCase() === "xlsx"){
+                        reader.readAsBinaryString(createData.uploadedFileData);
+                        reader.onload = () => {
+                            const excelData = XLSX.read(reader.result, { type: "binary" });
+                            
+                            excelData.SheetNames.forEach(sheetName => {
+                                const sheet = excelData.Sheets[sheetName];
+                                const jsonData = XLSX.utils.sheet_to_json(sheet);
+                                const columns = Object.keys(Object.assign({}, ...jsonData));
+
+                                const extractedDataObj = extractAndFormatData(sheetName, columns, jsonData);
+                                
+                                dataFormat.surveyData.push(extractedDataObj);
+                            });
+
+                            setAnalyticsData(dataFormat);
+                            setDataLoading(false);
+                            return navigate(forwardPath);
+                        }
+                        reader.onerror = () => {
+                            console.log(reader.error);
+                            setDataLoading(false);
+                            return toast.error("An error occurred while trying to read your file.");
+                        }
+                        
+                    }
+
+                    // SPSS
+                    if (uploadedFileName.split(".")[1].toLocaleLowerCase() === "sav"){
+                        let newFormData = new FormData();
+                        newFormData.append("file", createData.uploadedFileData);
+                        
+                        // converting the spss file to a csv 
+                        const response = await convertFile("csv", newFormData);
+                        const responseData = await response.data
+                        const reponseType = await response.headers["content-type"]
+                        
+                        // creating a new blob and file of the converted file gotten back above
+                        const responseBlob = new Blob([responseData], { type: reponseType })
+                        const convertedDataFile = new File([responseBlob], 'data.csv', { type: responseBlob.type });
+                        
+                        reader.readAsDataURL(convertedDataFile);
+                        reader.onload = () => {
+                            d3.csv(reader.result).then(res => {
+                                
+                                const dataValues = res.slice(0, -1);
+                                
+                                const extractedDataObj = extractAndFormatData(createData.uploadedFileData.name, res.columns, dataValues);
+                                dataFormat.surveyData.push(extractedDataObj);
+                                
+                                setAnalyticsData(dataFormat);
+                                setDataLoading(false);
+                                return navigate(forwardPath);
+
+                            }).catch(err => {
+                                console.log(err)
+                                setDataLoading(false);
+                                return toast.error("An error occurred while trying to read your file.");
+                            })
+                        }
+                        reader.onerror = () => {
+                            console.log(reader.error);
+                            setDataLoading(false);
+                            return toast.error("An error occurred while trying to read your file.");
+                        }   
+                    }
+                    return
+                }
+
+                updateCreateData("fileUploaded", null);
 
                 getClientAnalytics(token, "clients", createData.projectSelected._id).then(res => {
                     setAnalyticsData(res.data);
@@ -80,7 +230,7 @@ const CreateReport = ({ full }) => {
                 })
 
                 break;
-            case "/client/dashboard/reports/qual-presentation":
+            case "/client/dashboard/reports/create/qual-presentation":
                 if (!createData.title) return toast.info("Please enter a title for your report");
                 if ((!createData.projectSelected) && (!createData.uploadedFileData)) return toast.info("Please select a research project or upload a file");
                 
@@ -160,11 +310,11 @@ const CreateReport = ({ full }) => {
                 }
                 
                 break;
-            case "/client/dashboard/preview-report":
+            case "/client/dashboard/reports/create/preview-report":
                 if (!createData.presentationData) return toast.info("You haven't selected any chart yet")
                 
                 navigate(forwardPath, {
-                    state: {data: createData.presentationData, reportTitle: createData.title}
+                    state: {data: createData.presentationData, reportTitle: createData.title, researchType: createData.researchType}
                 });
                 
                 break
@@ -206,8 +356,10 @@ const CreateReport = ({ full }) => {
                                     <CreateReport2
                                     title={createData.title}
                                     chartData={analyticsData}
+                                    setCreateData={setCreateData}
                                     updateCreateData={updateCreateData} 
                                     updateNextRoute={updateNextRoute} 
+                                    fileUploaded={createData.fileUploaded}
                                     />
                                 } 
                             />
@@ -223,7 +375,7 @@ const CreateReport = ({ full }) => {
                                 }
                             />
                             <Route 
-                                path="/share" 
+                                path="/share/:id" 
                                 element={
                                     <CreateReport3
                                     title={createData.title}
@@ -244,7 +396,7 @@ const CreateReport = ({ full }) => {
                         </Routes>
                     </div>
                     <div className="createReport_base">
-                               {!path.includes("share") && <div className="createReport_base_content">
+                               {<div className="createReport_base_content">
                                     <div className="createReport_back">
                                         <svg width="50" height="50" viewBox="0 0 66 66" fill="none" 
                                         xmlns="http://www.w3.org/2000/svg" 
@@ -259,7 +411,7 @@ const CreateReport = ({ full }) => {
                                     </div>
                                     <div className="createReport_base_button">
                                         <Button 
-                                        text={dataLoading ? <LoadingSpinner /> : path.includes("presentatition")?"Share": "Start Presentation"} 
+                                        text={dataLoading ? <LoadingSpinner /> : path.includes("presentatition")?"Share": path.includes("share") ? "Finish" : "Start Presentation"} 
                                         handleButtonClick={handleButtonClick}
                                         />
                                     </div>

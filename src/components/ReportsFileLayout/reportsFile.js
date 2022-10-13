@@ -1,19 +1,35 @@
 import React, { useEffect, useState } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate, useParams } from "react-router-dom";
 import html2canvas from "html2canvas";
 import "./reportsFile.css";
 import ReportBarChart from "./ReportBarChart";
 import ReportDoughnutChart from "./ReportDoughnut";
 import ReportPolls from "./ReportPolls/ReportPolls";
-import pages from "./data";
+// import pages from "./data";
 import { LoadingSpinner } from "../LoadingSpinner/Spinner";
 import ReportModal from "../ReportsModal/reportsModal";
 import PresentationProgressSidebar from "../../layout/progress_sidebar/presentationProgress";
 import { ReportJsonTableData } from "./ReportJsonTableData";
 import { ReportTextContent } from "./ReportText";
+import { getReportForExternalUser, saveReport } from "../../services/userService";
+import { yaarnBoxMaxToken } from "../../context/UserContext";
+import { toast } from "react-toastify";
+import { useReportsContext } from "../../context/ReportsContext";
+import ReportScatterChart from "./ReportScatterChart";
+import ReportRadarChart from "./ReportRadarChart";
+import ReportLineChart from "./ReportLineChart";
+import ReportAreaChart from "./ReportAreaChart";
+import SunburstChart from "../Charts/SunburstChart";
+import BoxPlotChart from "../Charts/BoxPlot";
+import SurfaceChart from "../Charts/SurfaceChart";
+import FunnelChart from "../Charts/FunnelChart";
+import StockChart from "../Charts/StockChart";
+import WaterfallChart from "../Charts/WaterfallChart";
+import TreemapChart from "../Charts/TreemapChart";
+import TablesPlot from "../Charts/TablesPlot";
 
 
-const ReportsPresentation = ({ full }) => {
+const ReportsPresentation = ({ full, hidePublishButton }) => {
 
     const [loading, setLoading] = useState(true);
     const [pagesSnaps, setPagesSnaps] = useState([]);
@@ -21,17 +37,24 @@ const ReportsPresentation = ({ full }) => {
     const [percent, setPercent] = useState(100);
     const [showSlides, setShowSlides] = useState(true);
     const path = window.location.pathname;
-    const [viewProgress, setViewProgress] = useState(!path.includes("research/reports") ? true : false);
+    const [viewProgress, setViewProgress] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
     const [ slideData, setSlideData ] = useState([]);
     const [ reportTitle, setReportTitle ] = useState(null);
+    const [ presentationData, setPresentationData ] = useState([]);
+    const { newReport, setNewReport } = useReportsContext();
+    const [ publishReportLoading, setPublishReportLoading ] = useState(false);
+    const { id } = useParams();
+    const [ dataLoading, setDataLoading ] = useState(false);
+    const [ researchType, setResearchType ] = useState("");
 
     useEffect(() => {
-        if (!location.state || !location.state.data || !location.state.reportTitle) return
+        console.log(location)
+        if (!location.state || !location.state.data || !location.state.reportTitle || !location.state.researchType) return
         
         console.log('passed data ->', location.state.data)
-        // console.log('passed data type ->', location.state.type)
+        console.log('passed research type ->', location.state.researchType)
         console.log('report title ->', location.state.reportTitle)
         
         let presentationSlideData = location.state.data.map(dataItem => {
@@ -56,7 +79,7 @@ const ReportsPresentation = ({ full }) => {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
                     textData: true,
-                    data: dataItem.data,
+                    data: dataItem.data.filter(item => item.textType),
                 }
             ]
 
@@ -73,37 +96,144 @@ const ReportsPresentation = ({ full }) => {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
                     tableData: dataItem.tableData,
+                    rowNameData: dataItem.rowNameData,
                 }
             ]
             
             return dataItem.data.map(item => {
-                if (item.data) return {...item, chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar"}
-
+                if (item.data) return {...item, chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : dataItem.dataType === "Line Graph" ? "Line" : dataItem.dataType === "Scatter Plot" ? "Scatter" : dataItem.dataType === "Area Chart" ? "Area" : dataItem.dataType === "Radar Chart" ? "Radar" : "Bar"}
                 return {
                     title: item.datasets ? item.datasets[0].label: "",
                     labels: item.labels,
                     datasets: item.datasets ? item.datasets : [],
                     total: item.datasets ? item.datasets[0].data.reduce((a, b) => a + b, 0) : 0,
-                    chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : "Bar",
+                    chartsType: 
+                        dataItem.dataType === "Pie Chart" ? "Doughnut" : 
+                        dataItem.dataType === "Horizontal Bars" ? "Polls" : 
+                        dataItem.dataType === "Line Graph" ? "Line" : 
+                        dataItem.dataType === "Scatter Plot" ? "Scatter" : 
+                        dataItem.dataType === "Area Chart" ? "Area" : 
+                        dataItem.dataType === "Radar Chart" ? "Radar" :
+
+                        dataItem.dataType === "Sunburst Chart" ? "Sunburst" :
+                        dataItem.dataType === "Box and Whisker Chart" ? "Box" :
+                        dataItem.dataType === "Surface Chart" ? "Surface" :
+                        dataItem.dataType === "Funnel Chart" ? "Funnel" :
+                        dataItem.dataType === "Stock Chart" ? "Stock" :
+                        dataItem.dataType === "Waterfall Chart" ? "Waterfall" :
+                        dataItem.dataType === "Treemap Chart" ? "Treemap" :
+                        dataItem.dataType === "Tables Plot" ? "Tables" :
+
+                        "Bar",
                 }
-            })
+            }).filter(item => item.total > 0)
         })
         
         setSlideData(presentationSlideData);
         setReportTitle(location.state.reportTitle);
+        setResearchType(location.state.researchType);
+        setPresentationData(presentationSlideData.flat());
 
     }, [location])
+
+    useEffect(() => {
+        
+        if (!id) return
+
+        setDataLoading(true);
+        setLoading(true);
+
+        getReportForExternalUser(id).then(res => {
+            if (!res.data.data) return setDataLoading(false);
+            // console.log(res.data.data)
+            let presentationSlideData = res.data.data.map(dataItem => {
+                if (dataItem.dataType === "Word Cloud") return [
+                    {
+                        title: dataItem.title ? dataItem.title : dataItem.dataType,
+                        imgStr: dataItem.imgStr,
+                        displayType: dataItem.dataType,
+                    }
+                ]
+    
+                if (dataItem.dataType === "Heat Map") return [
+                    {
+                        title: dataItem.title ? dataItem.title : dataItem.dataType,
+                        imgStr: dataItem.imgStr,
+                        displayType: dataItem.dataType,
+                    }
+                ]
+    
+                if (dataItem.dataType === "Text Type") return [
+                    {
+                        title: dataItem.title ? dataItem.title : dataItem.dataType,
+                        displayType: dataItem.dataType,
+                        textData: true,
+                        data: [{question: dataItem.question, answers: dataItem.answers}],
+                    }
+                ]
+    
+                if (dataItem.dataType === "Association Chart" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
+                    {
+                        title: dataItem.title ? dataItem.title : dataItem.dataType,
+                        displayType: dataItem.dataType,
+                        imgStr: dataItem.imgStr,
+                    }
+                ]
+    
+                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") return [
+                    {
+                        title: dataItem.title ? dataItem.title : dataItem.dataType,
+                        displayType: dataItem.dataType,
+                        tableData: JSON.stringify(dataItem.tableData),
+                        rowNameData: dataItem.rowNameData,
+                    }
+                ]
+                
+                return [
+                    {
+                        title: dataItem.datasets ? dataItem.datasets[0].label: "",
+                        labels: dataItem.labels,
+                        datasets: dataItem.datasets ? dataItem.datasets : [],
+                        total: dataItem.total,
+                        chartsType: dataItem.dataType,
+                    }
+                ]
+            })
+            // console.log(presentationSlideData)
+            setSlideData(presentationSlideData);
+            setReportTitle(res.data.title);
+            setDataLoading(false);
+
+        }).catch(err => {
+            console.log(err);
+            setDataLoading(false);
+            toast.error(err.response.data ? err.response.data : err.message)
+        })
+        // console.log(id)
+    }, [id])
 
     const chartForm = {
         Bar: (values) => <ReportBarChart data={values} percent={percent} />,
         Doughnut: (values) => <ReportDoughnutChart data={values} percent={percent} />,
         Polls: (values) => <ReportPolls data={values} percent={percent} />,
+        Line: (values) => <ReportLineChart data={values} percent={percent} />,
+        Scatter: (values) => <ReportScatterChart data={values} percent={percent} />,
+        Radar: (values) => <ReportRadarChart data={values} percent={percent} />,
+        Area: (values) => <ReportAreaChart data={values} percent={percent} />,
+        Sunburst: (values) => <SunburstChart data={values} />,
+        Box: (values) => <BoxPlotChart data={values} />,
+        Surface: (values) => <SurfaceChart data={values} />,
+        Funnel: (values) => <FunnelChart data={values} />,
+        Stock: (values) => <StockChart data={values} />,
+        Waterfall: (values) => <WaterfallChart data={values} />,
+        Treemap: (values) => <TreemapChart data={values} />,
+        Tables: (values) => <TablesPlot data={values} />,
     }
 
     useEffect(() => {
         const handleLoad = async () => {
             let images = [];
-            for(var i=0;i<slideData.length;i++) {
+            for(var i=0;i<slideData.flat().length;i++) {
                 const ele = document.getElementById(`PAGE-${i+1}`);
                 const canvas = await html2canvas(ele, {logging: true, letterRendering: 1, useCORS: true, allowTaint: true});
                 const imgData = canvas.toDataURL('img/png', 1.0);
@@ -158,28 +288,70 @@ const ReportsPresentation = ({ full }) => {
         setPercent(Math.max(70, percent-10));
     }
 
+    const handlePublishButtonClick = async () => {
+        if (loading || publishReportLoading) return
+
+        if (reportTitle && presentationData.length > 0) {
+            if (newReport) return navigate("/client/dashboard/reports/create/share");
+            
+            setPublishReportLoading(true);
+            let formattedPresentationData = presentationData.map(item => {
+                if(item.chartsType) item.dataType = item.chartsType;
+                if(item.displayType) item.dataType = item.displayType;
+                return item
+            })
+            const dataToPost = {
+                data: formattedPresentationData,
+                title: reportTitle,
+                researchType: researchType,
+            }
+            // console.log(dataToPost)
+            try {
+                const token = localStorage.getItem(yaarnBoxMaxToken);
+                if (!token) return
+
+                const response = await (await saveReport(token, dataToPost)).data;
+                setNewReport(response);
+                setPublishReportLoading(false);
+                toast.success("Successfully published report!")
+                navigate(`/client/dashboard/reports/create/share/${response._id}`);
+            } catch (error) {
+                console.log(error)
+                setPublishReportLoading(false);
+                toast.error(error.response ? error.response.data : error.message)
+            }
+        }
+    }
+
+    if (dataLoading) return <LoadingSpinner width={"6rem"} height={"6rem"} />
+
     return (
         <div className={`rp__Container${full?"":"_full"}`}>
             <div className="rp__Wrapper">
                 <div className="rp__Top">
                     <h1>{reportTitle ? reportTitle : 'My Report'}</h1>
                     <div className="rp__Top__Left">
-                        <div className="publish__Button"
-                        onClick={() => navigate("/client/dashboard/reports/share")}>
-                            <svg version="1.1" id="Capa_1" 
-                            xmlns="http://www.w3.org/2000/svg" 
-                            xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                            fill="white"
-                            width="27.361px" height="27.361px" viewBox="0 0 27.361 27.361" 
-                            style={{enableBackground:"new 0 0 27.361 27.361",color:"white"}}
-                            xmlSpace="preserve">
-                                <g>
-                                    <path d="M18.033,21.351v-5.389H8.707C3.898,15.962,0,19.857,0,24.667v-9.12c0-4.809,3.898-8.706,8.707-8.706h9.326V2.695
-                                        l9.328,9.328L18.033,21.351z" fill="white"/>
-                                </g>
-                            </svg>
-                            <span style={{marginLeft: "10px"}}>Publish</span>
-                        </div>
+                        {!hidePublishButton && <div className="publish__Button"
+                        onClick={() => handlePublishButtonClick()}>
+                            {
+                                publishReportLoading ? <LoadingSpinner /> :
+                                <>
+                                    <svg version="1.1" id="Capa_1" 
+                                    xmlns="http://www.w3.org/2000/svg" 
+                                    xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                                    fill="white"
+                                    width="27.361px" height="27.361px" viewBox="0 0 27.361 27.361" 
+                                    style={{enableBackground:"new 0 0 27.361 27.361",color:"white"}}
+                                    xmlSpace="preserve">
+                                        <g>
+                                            <path d="M18.033,21.351v-5.389H8.707C3.898,15.962,0,19.857,0,24.667v-9.12c0-4.809,3.898-8.706,8.707-8.706h9.326V2.695
+                                                l9.328,9.328L18.033,21.351z" fill="white"/>
+                                        </g>
+                                    </svg>
+                                    <span style={{marginLeft: "10px"}}>Publish</span>
+                                </>
+                            }
+                        </div>}
                         {!path.includes("research/reports") && <div className="progress__Button"
                         onClick={() => setViewProgress(!viewProgress)}>
                             <svg width="25" height="20" viewBox="0 0 25 20" fill="none" 
@@ -204,7 +376,7 @@ const ReportsPresentation = ({ full }) => {
                                 </svg>
                             </div>}
                             <ul className="rp__Pages">
-                                {slideData.map((val, idx) => (
+                                {slideData.flat().map((chart, idx) => (
                                     <li className="rp__PageContainer"
                                     style={{width: getDimension(1185), height: "auto"}}
                                     key={`pg-${idx}`} id={`pg-${idx+1}`}>
@@ -212,10 +384,10 @@ const ReportsPresentation = ({ full }) => {
                                         <div className="rp__PageContent" 
                                         id={`PAGE-${idx+1}`}  
                                         style={{width: "100%", height: getDimension(785)}}>
-                                            {val.map((chart, index) => (
+                                            {
                                                 <div className="rp__PageChartCard"
                                                 style={{width: "45%", height: "90%"}}
-                                                key={`chartCard-${index+15}`}>
+                                                >
                                                     {
                                                         chart.displayType ? <>
                                                             <div style={chart.textData && { width: "100%" } }>
@@ -242,10 +414,10 @@ const ReportsPresentation = ({ full }) => {
                                                             </div>
                                                         </> :
                                                         chart.datasets && chart.datasets.length === 0 ? <></> :
-                                                        chartForm[chart.chartsType](chart)
+                                                        !chart.textData && chartForm[chart.chartsType](chart)
                                                     }
                                                 </div>
-                                            ))}
+                                            }
                                         </div>
                                     </li>
                                 ))}
@@ -305,7 +477,7 @@ const ReportsPresentation = ({ full }) => {
                                         <div className="rp__Side__Number">{idx+1}</div>
                                         <div className="rp__Side__Img">
                                         {/* style={{background: val}}> */}
-                                            <img src={val.img} />
+                                            <img src={val.img} alt="" />
                                         </div>
                                         <div className="rp__Side__Number"></div>
                                     </li>
@@ -313,7 +485,7 @@ const ReportsPresentation = ({ full }) => {
                             </ul>
                             {!path.includes("research/reports") && <div className="rp__Side__Bottom">
                                 <div className="rp__Side__Bottom__Button" 
-                                onClick={() => navigate("/client/dashboard/preview-report/download")}>
+                                onClick={loading ? () => {} : () => navigate("/client/dashboard/reports/create/preview-report/download")}>
                                     <div>
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 14" role="presentation">
                                             <path fill="#fff" d="M5.498 9.6c.24 0 .4-.08.56-.24l4.56-4.56-1.12-1.12-3.2 3.2V0h-1.6v6.88l-3.2-3.2L.378 4.8l4.56 4.56c.16.16.32.24.56.24zM0 12.4h11V14H0v-1.6z"></path>

@@ -7,6 +7,10 @@ import ibukun from "../../../../assets/ibukun_new.png";
 // import oluseyi from "../../../../assets/Oluseyi.png";
 // import lady from "../../../../assets/Lady.png";
 // import paul from "../../../../assets/Paul.png";
+import arla from "../../../../assets/arla-logo.png";
+import godrej from "../../../../assets/godrej.png";
+import lafarge from "../../../../assets/lafarge.png";
+import nigerianBreweries from "../../../../assets/nigerian-breweries-plc.svg";
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 
@@ -20,43 +24,38 @@ const Testimonials = () => {
         setNavOne(slider1.current);
         setNavTwo(slider2.current);
     }, []);
-    const images = new Array(7).fill(ibukun);
 
+    const images = [
+        arla,
+        godrej,
+        lafarge,
+        nigerianBreweries,
+    ]
     const list = [
         {
-            text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
-            name: "Ibukun",
-            job: "- Founder XYZ"
+            text: "Pierrine Consulting is truly an effective partner helping us develop our innovation strategy. They are professional, creative, and always go beyond the call of duty.",
+            name: "Client",
+            job: "- ARLA"
         },
         {
-            text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
-            name: "Mr Uyi",
-            job: "- Founder XYZ"
+            text: "A highly qualified, tech-savvy and professional team that consistently displays innovative thinking and creativity in solving our business issues.",
+            name: "Client",
+            job: "- Godrej"
         },
         {
-            text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
-            name: "Oluseyi",
-            job: "- Founder XYZ"
+            text: "Pierrine Consulting is a versatile business development company with a good understanding of the Nigerian business environment. They supported us with their expertise when we started the Road Segment and they have been giving us business development support when we need it.",
+            name: "Client",
+            job: "- Lafarge Africa"
         },
         {
-            text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
-            name: "Grace",
-            job: "- Founder XYZ"
+            text: "Pierrine Consulting is engaging, creative and cutting edge. It has been a pleasure working with them, they always deliver excellent actionable insights.",
+            name: "Client",
+            job: "- Nigerian Breweries"
         },
-        {
-            text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
-            name: "Paul",
-            job: "- Founder XYZ"
-        },
-        {
-            text: "Vivamus sit amet interdum elit. Proin lacinia erat ac velit tempus auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Aliquam nec ex aliquet.",
-            name: "Ibukun",
-            job: "- Founder XYZ"
-        }
     ]
 
     const settings = {
-        slidesToShow: 5,
+        slidesToShow: 4,
         dots: false,
         centerMode: true,
         infinite: true,
@@ -151,11 +150,11 @@ const Testimonials = () => {
                     ref={slider2}
                     {...settings}
                     >
-                        {images.map((val, idx) => (
-                            <div className="Testimonials_img_container" key={idx}>
-                                <img src={val} />
+                        {React.Children.toArray(images.map((val, idx) => {
+                            return <div className="Testimonials_img_container">
+                                <img src={val} alt="" />
                             </div>
-                        ))}
+                        }))}
                     </Slider>
                     <div className="testimonial_slider right"
                     onClick={handleNext}>{">"}</div>

@@ -297,6 +297,7 @@ return toast.info("No user found!")
                 <input
                     disabled={loading}
                     type="email"
+                    className="invite-select-users"
                     multiple
                     ref={inputRef}
                     placeholder={listText.length==0?"Enter email address of participants":"Enter more email addresses"}

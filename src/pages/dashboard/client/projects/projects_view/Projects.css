@@ -11,6 +11,9 @@
 .projects_full .projects_view {
     width: calc(100% - 400px);
 }
+.dashboard .projects_view.reports {
+    width: 100%;
+}
 .projects .projects_view_full,
 .projects_full .projects_view_full {
     width: 100%;

@@ -2,11 +2,13 @@ import React from "react";
 import "./Breadcrumb.css";
 import { useNavigate } from "react-router-dom";
 
-const Breadcrumb = ({ clicked, title }) => {
+const Breadcrumb = ({ clicked, title, newRoute }) => {
 
     const navigate = useNavigate();
     const handleBreadcrumbRoute = (val) => {
         if(val == "home") navigate("/client/dashboard/");
+        else if (val === "Reports") navigate("/client/dashboard/reports/");
+        else if (val === "new-report") navigate("/client/dashboard/reports/create/");
         else if(val == "projects") navigate("/client/dashboard/projects/");
         else navigate("/client/dashboard/projects/create/")
     }
@@ -38,15 +40,15 @@ const Breadcrumb = ({ clicked, title }) => {
                     <svg width="14" height="14" viewBox="0 0 22 22" fill="none" 
                     xmlns="http://www.w3.org/2000/svg">
                         <path d="M1 2.48148C1 2.48148 3.85714 1 11 1C18.1429 1 21 2.48148 21 2.48148L13.1429 12.1111V18.7778L8.85714 21V12.1111L1 2.48148Z" 
-                        stroke={clicked=="projects"?"#2F80ED":"#AAAAAA"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        stroke={clicked==title ? title : "projects"?"#2F80ED":"#AAAAAA"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     <span className="breadcrumb_txt" 
-                    onClick={() => handleBreadcrumbRoute("projects")}
-                    style={{color: clicked=="projects"?"#2F80ED":"#667085"}}>
+                    onClick={() => handleBreadcrumbRoute(title ? title : "projects")}
+                    style={{color: clicked==title ? title : "projects"?"#2F80ED":"#667085"}}>
                         {title ? title : "Projects"}
                     </span>
                     <span className="breadcrumb_txt" 
-                    style={{color: clicked=="projects"?"#2F80ED":"#667085"}}>
+                    style={{color: clicked==title ? title : "projects"?"#2F80ED":"#667085"}}>
                         {">"}
                     </span>
                 </div>
@@ -62,7 +64,7 @@ const Breadcrumb = ({ clicked, title }) => {
                         </svg>
 
                         <span className="breadcrumb_txt" 
-                        onClick={() => handleBreadcrumbRoute("new")}
+                        onClick={() => handleBreadcrumbRoute(newRoute ? newRoute : "new")}
                         style={{color: clicked=="new"?"#2F80ED":"#667085"}}>
                             New
                         </span>

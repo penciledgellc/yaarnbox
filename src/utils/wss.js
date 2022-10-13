@@ -4,14 +4,15 @@ import { appendNewMessageToChatHistory } from "./directMessages";
 import api from "../services/config"
 import { meetActions } from "../context/MeetContext";
 import store from "../store";
-import { setDirectChatHistory, setMessages,setParticipants,setRoomId,setRoomInfo,setSocketId } from "../store/meeting";
+import {toast} from "react-toastify"
+import { setDirectChatHistory, setMessages, setParticipants, setRoomId, setRoomInfo, setSocketId } from "../store/meeting";
 
 
 let socket = null;
 
 export const connectWithSocketIOServer = (userId) => {
- //socket = io("http://localhost:6777");
-   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
+  //socket = io("http://localhost:6777");
+  //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
   socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
 
@@ -20,9 +21,10 @@ export const connectWithSocketIOServer = (userId) => {
     console.log(socket.id);
     store.dispatch(setSocketId(socket.id));
 
-    const roomId =store.getState().meet.roomId
-    if(roomId){
-   socket.emit("user-id",{userId,roomId})}
+    const roomId = store.getState().meet.roomId
+    if (roomId) {
+      socket.emit("user-id", { userId, roomId })
+    }
   });
 
   // socket.on("room-id", (data) => {
@@ -31,18 +33,18 @@ export const connectWithSocketIOServer = (userId) => {
   // });
 
   socket.on("room-update", (data) => {
-     store.dispatch(setRoomInfo(data));
-   
+    store.dispatch(setRoomInfo(data));
+
   });
 
   socket.on("get-messages", (data) => {
-    const {chatHistory} = data
+    const { chatHistory } = data
     store.dispatch(setDirectChatHistory(chatHistory))
   })
 
   socket.on("conn-prepare", (data) => {
     const { connUserSocketId } = data;
-console.log("conn-prepare-->",data)
+    console.log("conn-prepare-->", data)
     webRTCHandler.prepareNewPeerConnection(connUserSocketId, false);
 
     // inform the user which just join the room that we have prepared for incoming connection
@@ -54,7 +56,7 @@ console.log("conn-prepare-->",data)
   });
 
   socket.on("conn-init", (data) => {
-    console.log("conn-init-->",data)
+    console.log("conn-init-->", data)
     const { connUserSocketId } = data;
     webRTCHandler.prepareNewPeerConnection(connUserSocketId, true);
   });
@@ -64,31 +66,47 @@ console.log("conn-prepare-->",data)
     // store.dispatch(setParticipants(data.connectedUsers));
   });
 
+  socket.on("server-message",data=>{
+    toast.info(data.message)
+  })
+
   // socket.on("disconnect",data=>{
   //   console.log(data)
   // })
 
 
   socket.on("direct-message", (data) => {
-    console.log("direct-message-->",data)
-    const {chatHistory} = data
+    console.log("direct-message-->", data)
+    const { chatHistory } = data
     store.dispatch(setDirectChatHistory(chatHistory))
   })
 
-  socket.on("group-message",data=>{
-    const {messageHistory} = data;
-    console.log("group-message-->",messageHistory)
+  socket.on("group-message", data => {
+    const { messageHistory } = data;
+    console.log("group-message-->", messageHistory)
     store.dispatch(setMessages(messageHistory))
   })
 
+  socket.on("end-session-response", data => {
+    const { accountType, redirectUrl } = data;
+    if (redirectUrl) {
+      window.location.href = redirectUrl;
+    } else {
+      if (accountType === "client") {
+        window.location.href = "/client/dashboard/projects";
+      } else if (accountType === "participant") {
+        window.location.href = "/user-dashboard/research";
+      }
+    }
+  })
 
 
 };
 
-export const createNewRoom = (projectId,userId,title) => {
+export const createNewRoom = (projectId, userId, title) => {
   // emit an event to server that we would like to create new room
   const data = {
-    projectId,userId,title
+    projectId, userId, title
   };
 
   socket.emit("create-new-room", data);
@@ -114,16 +132,16 @@ export const sendDirectMessage = (data) => {
   socket?.emit("direct-message", data);
 };
 
-export const sendGroupMessage = data => socket.emit("group-message",data)
+export const sendGroupMessage = data => socket.emit("group-message", data)
 
-export const updateSocketId = userId =>  socket.emit("user-id",{userId})
+export const updateSocketId = userId => socket.emit("user-id", { userId })
 
 
 export const uploadFileToServer = (data) => {
   console.log("emitting upload events")
-  socket.emit("upload",data)
+  socket.emit("upload", data)
 }
- //export const disconnectUser = () => socket.emit("disconnect")
+//export const disconnectUser = () => socket.emit("disconnect")
 
 // export const getMessages = data => {
 //   socket.emit("get-messages",data)
@@ -131,3 +149,5 @@ export const uploadFileToServer = (data) => {
 
 
 export const logMessage = () => console.log("Log message")
+
+export const endSession = (roomId, redirectUrl, accountType) => socket.emit("end-session-request", { roomId, redirectUrl, accountType })

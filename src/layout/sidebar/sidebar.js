@@ -21,7 +21,7 @@ const Sidebar = ({ full }) => {
         },
         {
             text: "Create Report",
-            link: "/client/dashboard/reports"
+            link: "/client/dashboard/reports/create"
         }
     ];
     // const participantWorkspace = [

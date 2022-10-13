@@ -45,16 +45,16 @@ const ProjectsView = ({ viewProgress }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
-    const projectsdropdowns = ["All", "Ongoing", "Completed"];
+    const [ currentFilter, setCurrentFilter ] = useState("All");
+    const projectsdropdowns = ["All", "Qualitative", "Quantitative"];
     const handleFilter = (value) => {
-        if(value == "All") {
+        setCurrentFilter(value);
+        if(value === "All") {
             setCurrentData(breakDown(projects));
         }
         else {
-            const update = projects.filter(val => val.type == value);
-            let updateData = [];
-            for(var i=0;i<update.length;i+=6) updateData.push(update.slice(i, i+6));
-            setCurrentData(breakDown(updateData));
+            const filteredProjects = projects.filter(project => project.researchType.toLocaleLowerCase() === value.toLocaleLowerCase());
+            setCurrentData(breakDown(filteredProjects));
         }
     }
     const settings = {
@@ -105,7 +105,7 @@ const ProjectsView = ({ viewProgress }) => {
                                     <div className="PV_top_left" 
                                     onClick={() => setProjectsdropdown(!projectsdropdown)}>
                                         <span>
-                                            {"All Projects"}
+                                            {currentFilter + " Projects"}
                                             <svg width="20px" height="20px" viewBox="0 0 24 24" 
                                             style={{transform: !projectsdropdown?"rotate(0deg)":"rotate(180deg)"}}
                                             xmlns="http://www.w3.org/2000/svg">

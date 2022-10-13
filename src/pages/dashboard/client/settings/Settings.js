@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import General from "./Settings_routes/General";
 import Password from "./Settings_routes/Password";
-// import Billing from "./Settings_routes/Billing";
+import Billing from "./Settings_routes/Billing";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 import Button from "../../../../components/Button/Button";
 import "./Settings.css";
@@ -50,12 +50,12 @@ const ClientSettings = ({ full }) => {
                                     className={`Settings_route${selected=="password"}`}>
                                         Password
                                     </Link>
-                                    {/* <Link to="billing"
+                                    <Link to="billing"
                                     style={{textDecoration: "none"}}
                                     onClick={() => setSelected("billing")}
                                     className={`Settings_route${selected=="billing"}`}>
                                         Billing
-                                    </Link> */}
+                                    </Link>
                                 </div>
                                 <div className="Settings_routes_content">
                                     <Routes>
@@ -65,9 +65,9 @@ const ClientSettings = ({ full }) => {
                                         <Route path="/password" 
                                         element={<Password />} 
                                         />
-                                        {/* <Route path="/billing" 
+                                        <Route path="/billing" 
                                         element={<Billing />} 
-                                        /> */}
+                                        />
                                     </Routes>
                                     {/* <div className="Settings_button_div">
                                         {!window.location.pathname.includes("billing") &&

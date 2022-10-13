@@ -8,7 +8,8 @@ import * as webRTCHandler from "../../../utils/webRTCHandler";
 import { UserContext } from "../../../context/UserContext";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import { connectWithSocketIOServer } from "../../../utils/wss";
+import { connectWithSocketIOServer, endSession } from "../../../utils/wss";
+import { toast } from "react-toastify";
 
 const VC = () => {
     const { isRoomHost, roomId, participants: meetParticipants } = useSelector(state => state.meet)
@@ -48,12 +49,41 @@ const VC = () => {
 
 
 
-    useEffect(() => {
-        window.addEventListener("load", () => {
-            console.log("Page got refreshed!")
-                window.location.href = state.redirectUrl;
-        })
-    }, [])
+    // useEffect(() => {
+    //     window.addEventListener("load", () => {
+    //         console.log("Page got refreshed!")
+    //             window.location.href = state.redirectUrl;
+    //     })
+    // }, [])
+
+    function roomDuration(){
+        const toMilliseconds = (hrs,min,sec) => (hrs*60*60+min*60+sec)*1000;
+        switch (state?.duration) {
+            case "30 mins":
+                return toMilliseconds(0,30,0)
+        case "45mins":
+        return toMilliseconds(0,45,0)
+        case "1hr":
+            return toMilliseconds(1,0,0)
+        case "3hrs":
+        return toMilliseconds(3,0,0)
+        case "4hrs":
+            return toMilliseconds(4,0,0)
+            default:
+                return 1000;
+        }
+        
+    }
+
+//     useEffect(()=>{
+//         setInterval(()=>{
+// console.log("session is over")
+// toast.info("session is over");
+// if(roomId&&state?.redirectUrl&&userTokenDetails?.accountType){
+// endSession(roomId,state?.redirectUrl,userTokenDetails?.accountType)}
+//         },roomDuration())
+//     },[])
+  
 
 
     return (

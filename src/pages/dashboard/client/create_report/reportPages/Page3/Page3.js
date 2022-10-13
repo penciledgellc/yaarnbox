@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useReportsContext } from "../../../../../../context/ReportsContext";
 import "../../createReport.css";
 import "./Page3.css";
 // import letter from "../../../../../assets/letter.png";
@@ -6,16 +8,42 @@ import "./Page3.css";
 const CreateReport3 = ({ updateCreateData, updateNextRoute }) => {
 
     const [copy, setCopy] = useState(null);
-
-    const link = window.location.host + "/research/reports";
+    const { newReport } = useReportsContext();
+    const [ link, setLink ] = useState("");
+    const { id } = useParams();
 
     const handleCopy = async () => {
+        if (link.length < 1) return;
+
         await navigator.clipboard.writeText(link);
         setCopy("Link Copied");
         setTimeout(() => {
             setCopy(null);
         }, 3000);
     }
+
+    useEffect(() => {
+
+        if (!newReport) return
+        setLink(window.location.host + "/research/reports/" + newReport._id);
+
+    }, [newReport])
+
+    useEffect(() => {
+        if (!id) return updateNextRoute(`/client/dashboard/reports`);
+
+        setLink(window.location.host + "/research/reports/" + id);
+        updateNextRoute(`/client/dashboard/reports/${id}`)
+
+    }, [id])
+
+    useEffect(() => {
+        
+        if (!newReport) return;
+
+        updateNextRoute(`/client/dashboard/reports/${newReport._id}`)
+
+    }, [newReport])
 
     return (
         <div className="report_content">

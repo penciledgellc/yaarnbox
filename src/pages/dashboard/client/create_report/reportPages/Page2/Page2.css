@@ -235,3 +235,16 @@
 .extra__Insights__Info__Container button:hover {
     filter: opacity(0.7);
 }
+.CR2_main .CR2_main_lists .lg__report__List__Size_2 {
+    height: 420px;
+}
+.CR2_main .CR2_main_lists .lg__report__List__Size_1 {
+    height: 500px;
+}
+.CR2_main .CR2_main_lists .report__List__Auto__Width {
+    width: auto;
+    overflow-x: auto;
+}
+.CR2_main .CR2_main_lists .report__List__Auto__Height {
+    height: auto;
+}

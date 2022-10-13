@@ -1,0 +1,42 @@
+.dashboard .dashboard_contents .projects_view.report__Single__View {
+    width: 100%;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views {
+    flex-direction: column;
+    padding: 4%;
+}
+.dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views .align__Left {
+    margin-right: auto;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views img {
+    max-width: 100%;
+    display: block;
+    margin: 0 auto;
+    width: 60%;
+    object-fit: contain;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views ul {
+    list-style: none;
+    width: 70%;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views ul li:first-child {
+    margin-top: 6%;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views ul li {
+    height: auto;
+    max-height: 35rem;
+    position: relative;
+    margin: 2% 0 8%;
+    width: 100%;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views ul li.large__List {
+    height: 35rem;
+    overflow-x: auto;
+    overflow-y: auto;
+}

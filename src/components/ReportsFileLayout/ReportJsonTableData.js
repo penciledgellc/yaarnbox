@@ -72,7 +72,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
             </table>
         }
     </>
-    
+
     return <>
         {
             !data.tableData ? <></> : 
