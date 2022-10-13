@@ -325,7 +325,17 @@ module.exports = async function (io, rooms, connectedUsers) {
 
 
 
+  const socketIdHandler = async (data,socket) =>{
+    const roomParticipant = await RoomParticipants.findOne({user:data.userId})
+if(roomParticipant){
+   roomParticipant.socketId=socket.id;
+   await roomParticipant.save()
+}
 
+    // const notifyUser = (data, socket) => {
+    //   socket.to(userId).emit("notify-user", data)
+    // }
+  }
 
   io.on("connection", (socket) => {
     console.log(`user connected ${socket.id}`);

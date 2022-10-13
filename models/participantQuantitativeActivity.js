@@ -5,7 +5,6 @@ const participantActivitySchema = new Schema({
     participant: {
         type: Schema.Types.ObjectId,
         ref: "participant",
-        required: true,
     },
     typeOfQuantitativeResearch: {
         type: String,
@@ -27,6 +26,12 @@ const participantActivitySchema = new Schema({
     score: {
         type: Number,
     },
+    email: {
+        type: String,
+    },
+    externalParticipant: {
+        type: Boolean,
+    }
 })
 
 const ParticipantQuantitativeActivity = mongoose.model("participant-quantitative-activity", participantActivitySchema);
@@ -38,6 +43,7 @@ function validateParticipantQuantitativeActivity ({ activity = {}, validateTrivi
         schema = Joi.object({
             score: Joi.number().required().min(0),
             typeOfQuantitativeResearch: Joi.string().valid("survey", "questionnaire", "trivia", "poll").required(),
+            participant: Joi.string().required(),
         })
         return schema.validate(activity);
     }
@@ -45,6 +51,7 @@ function validateParticipantQuantitativeActivity ({ activity = {}, validateTrivi
     if (validatePollActivity) {
         schema = Joi.object({
             typeOfQuantitativeResearch: Joi.string().valid("survey", "questionnaire", "trivia", "poll").required(),
+            participant: Joi.string().required(),
         });
         return schema.validate(activity);
     }
@@ -53,6 +60,37 @@ function validateParticipantQuantitativeActivity ({ activity = {}, validateTrivi
         questions: Joi.array().items(Joi.string()).required(),
         answers: Joi.array().items(Joi.string()).required(),
         typeOfQuantitativeResearch: Joi.string().valid("survey", "questionnaire", "trivia", "poll").required(),
+        participant: Joi.string().required(),
+    });
+    
+    return schema.validate(activity);
+}
+
+function validateExternalParticipantQuantitativeActivity ({ activity = {}, validateTriviaActivity = false, validatePollActivity } = {}) {
+    let schema;
+
+    if (validateTriviaActivity) {
+        schema = Joi.object({
+            score: Joi.number().required().min(0),
+            typeOfQuantitativeResearch: Joi.string().valid("survey", "questionnaire", "trivia", "poll").required(),
+            email: Joi.string().required().email(),
+        })
+        return schema.validate(activity);
+    }
+
+    if (validatePollActivity) {
+        schema = Joi.object({
+            typeOfQuantitativeResearch: Joi.string().valid("survey", "questionnaire", "trivia", "poll").required(),
+            email: Joi.string().required().email(),
+        });
+        return schema.validate(activity);
+    }
+    
+    schema = Joi.object({
+        questions: Joi.array().items(Joi.string()).required(),
+        answers: Joi.array().items(Joi.string()).required(),
+        typeOfQuantitativeResearch: Joi.string().valid("survey", "questionnaire", "trivia", "poll").required(),
+        email: Joi.string().required().email(),
     });
     
     return schema.validate(activity);
@@ -61,4 +99,5 @@ function validateParticipantQuantitativeActivity ({ activity = {}, validateTrivi
 module.exports = {
     ParticipantQuantitativeActivity,
     validateParticipantQuantitativeActivity,
+    validateExternalParticipantQuantitativeActivity
 }
