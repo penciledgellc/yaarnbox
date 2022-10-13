@@ -7,7 +7,7 @@ import DataFlow from "./landing-page-componenets/dataFlows/dataFlows";
 import DataResearch from "./landing-page-componenets/DataResearch/DataResearch";
 import Navbar from "./landing-page-componenets/Nav-bar";
 import Pricing from "./landing-page-componenets/Pricing/Pricing";
-// import Testimonials from "./landing-page-componenets/Testimonials/Testimonials";
+import Testimonials from "./landing-page-componenets/Testimonials/Testimonials";
 import "./LandingPage.css";
 import VideoPopup from "./videoPopup/videoPopup";
 
@@ -27,7 +27,7 @@ const LandingPage = () => {
                 <Brands />
                 <DataResearch />
                 <DataFlow />
-                {/* <Testimonials /> */}
+                <Testimonials />
                 <Pricing />
                 <Base />
             </div> 

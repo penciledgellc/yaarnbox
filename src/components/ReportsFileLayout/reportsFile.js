@@ -50,6 +50,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
     const [ researchType, setResearchType ] = useState("");
 
     useEffect(() => {
+        console.log(location)
         if (!location.state || !location.state.data || !location.state.reportTitle || !location.state.researchType) return
         
         console.log('passed data ->', location.state.data)

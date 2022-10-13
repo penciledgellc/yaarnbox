@@ -393,6 +393,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
 
     useEffect(() => {
         updateCreateData("presentationData", selected);
+        updateCreateData("researchType", "quantitative");
     }, [selected])
 
     const selectOptions = ["Pie Chat","Bar Chat","Horizontal Bars"];
