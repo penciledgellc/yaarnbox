@@ -1,5 +1,6 @@
 // import store from "../store/store";
 import * as wss from "./wss";
+import MediaStreamRecorder from 'msr';
 import Peer from "simple-peer";
 import { fetchTURNCredentials, getTurnIceServers } from "./turn";
 import { meetActions,meet } from "../context/MeetContext";
@@ -234,12 +235,15 @@ let webcamblob =null;
 
 export const recordVideo = () => {
 if(!localStream) return;
-
+// console.log('localstream-->', localStream);
 recorder = new MediaRecorder(localStream)
+// recorder = new MediaStreamRecorder(localStream)
+// console.log('recorder-->', recorder);
+console.log('streams-->', streams);
 let chunks =[];
 
 recorder.ondataavailable = e => {
-  console.log("record-available-->",e.data)
+  console.log("record-available-->",e)
   if (e.data.size > 0) {
     chunks.push(e.data);
   }
@@ -268,6 +272,7 @@ export function stopRecording() {
   // const data = new MediaRecorder()
   // data.stop()              
 //  recorder.stream.getTracks().forEach(track => track.stop());
+console.log(recorder);
 recorder.stop()
  }
 
