@@ -13,6 +13,7 @@
 }
 .dashboard .projects_view.reports {
     width: 100%;
+    position: relative;
 }
 .projects .projects_view_full,
 .projects_full .projects_view_full {
@@ -212,6 +213,32 @@
     height: auto;
     /* width: 100%;
     margin-top: 20px; */
+}
+.projects_view .scratch___Options__Overlay .scratch__Options__Container {
+    position: relative;
+    box-shadow: none;
+    padding-top: 2%;
+    padding-bottom: 2%;
+}
+.projects_view .scratch___Options__Overlay .scratch__Options__Container .close__Icon {
+    position: absolute;
+    right: 6.5%;
+    top: 20%;
+    cursor: pointer;
+}
+.projects_view .scratch___Options__Overlay .scratch__Options__Container ul a {
+    text-decoration: none;
+    width: 100%;
+    color: #000;
+}
+.projects_view .scratch___Options__Overlay .scratch__Options__Container ul a li {
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+.projects_view .scratch___Options__Overlay .scratch__Options__Container ul a li span {
+    margin: 0;
+    padding-left: 8%;
 }
 
 @media screen and (max-width: 770px) {

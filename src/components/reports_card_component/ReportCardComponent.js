@@ -1,9 +1,9 @@
-import React, {  } from "react";
+import React from "react";
 import "./style.css";
 import { useNavigate } from "react-router-dom";
 import ThreeDotsIcon from "../ThreeDotsIcon/ThreeDotsIcon";
 
-const ReportCardComponent = ({ data, link }) => {
+const ReportCardComponent = ({ data, link, handleDeleteReport }) => {
     const navigate = useNavigate();
     const handleNav = () => {
         console.log(link)
@@ -13,7 +13,7 @@ const ReportCardComponent = ({ data, link }) => {
     return (
         <div className="PCs_container">
             <div className="PCs_content">
-                {/* <ThreeDotsIcon actions={["Edit", "Delete"]} /> */}
+                <ThreeDotsIcon actions={["Delete"]} handleActions={[() => handleDeleteReport(data._id)]} />
                 <span className="PCs_big">{data.title}</span>
                 <span className="PCs_small">{data.desc}</span>
                 <div className="PCs_button" onClick={() => handleNav()}>

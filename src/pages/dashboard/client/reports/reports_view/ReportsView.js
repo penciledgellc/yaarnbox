@@ -13,6 +13,8 @@ import ReportCardComponent from "../../../../../components/reports_card_componen
 import ClientDashboardLayout from "../../../../../components/client/ClientDashboardLayout";
 import { useReportsContext } from "../../../../../context/ReportsContext";
 import { toast } from "react-toastify";
+import useClickOutside from "../../../../../hooks/useClickOutside";
+import { AiOutlineClose } from "react-icons/ai";
 
 const ReportsView = () => {
 
@@ -39,6 +41,11 @@ const ReportsView = () => {
     const [ reportsDropdown, setReportsDropdown ] = useState(false);
     const [ currentFilter, setCurrentFilter ] = useState("All");
     const reportsDropdowns = ["All", "Qualitative", "Quantitative"];
+    const [ showDeleteModal, setShowDeleteModal ] = useState(false);
+    const [ reportToDelete, setReportToDelete ] = useState(null);
+    const deleteModalRef = useRef(null);
+
+    useClickOutside(deleteModalRef, () => setShowDeleteModal(false));
     
     const handleFilter = (value) => {
         setCurrentFilter(value);
@@ -68,7 +75,8 @@ const ReportsView = () => {
         adaptiveHeight: true
     }
     const [dataLoading, setDataLoading] = useState(false);
-
+    const [ currentYPosition, setCurrentYPosition ] = useState(0);
+    // e.pageY - 20
     useEffect(() => {
         
         if (reports.length > 1) return setCurrentData(breakDown(reports));
@@ -90,6 +98,12 @@ const ReportsView = () => {
         })
 
     }, [])
+
+    const handleDeleteReport = (reportIdToDelete) => {
+        console.log(reportIdToDelete)
+        setReportToDelete(reportIdToDelete);
+        setShowDeleteModal(true);
+    }
 
     return <>
         <ClientDashboardLayout>
@@ -148,7 +162,7 @@ const ReportsView = () => {
                                                 {Val.map((val, idx) => (
                                                     <li className="Projects_list" key={idx}>
                                                         <ReportCardComponent data={val} 
-                                                        link={`/client/dashboard/reports/${val._id}`} />
+                                                        link={`/client/dashboard/reports/${val._id}`} handleDeleteReport={(passedId) => handleDeleteReport(passedId)} />
                                                     </li>
                                                 ))}
                                             </ul>
@@ -162,7 +176,20 @@ const ReportsView = () => {
                         <CustomPagination len={currentData.length} handleScroll={handleScroll} />
                     </div>
                 </div>
-            </div>
+            </div>            
+            {
+                showDeleteModal && <div className="scratch___Options__Overlay">
+                    <div className="scratch__Options__Container" ref={deleteModalRef}>
+                        <AiOutlineClose className="close__Icon" onClick={() => setShowDeleteModal(false)} />
+                        <span className="report_big_txt">Delete Report</span>
+                        <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>Are you sure you want to delete this report?</span>
+                        <div className="scratch__Confirmation__Container">
+                            <span>Yes</span>
+                            <span>No</span>
+                        </div>
+                    </div>
+                </div>    
+            }
         </div>
         </ClientDashboardLayout>
     </>

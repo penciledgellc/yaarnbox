@@ -237,6 +237,12 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
                                             <span>Excel file</span>
                                         </li>
                                     </a>
+                                    <a onClick={() => setShowDownloadPreviewOptions(false)} href={process.env.PUBLIC_URL + "/sample-data.csv"} download>
+                                        <li>
+                                            <SiMicrosoftexcel />
+                                            <span>CSV file</span>
+                                        </li>
+                                    </a>
                                 </ul>
                             </div>
                         </div> 
