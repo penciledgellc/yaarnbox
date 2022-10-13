@@ -148,6 +148,8 @@ export const subscribeStatus = async (token) => await http.get("users/clients/su
 
 export const trasnscribeAudio = async (formData) => await http.post(`https://yaarnbox-analytics-api.herokuapp.com/audio-transcribe/generate-text`,formData,headers(null,true))
 
+export const bookingDemo = async (data) => await http.post("users/book-demo",data);
+
 export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}
