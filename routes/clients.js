@@ -1293,6 +1293,21 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
     return res.status(200).send(newReport);
 })
 
+router.post("/reports/delete-report/:reportId", clientAuth, async(req, res) => {
+    if (!req.params.reportId) return res.status(400).send("Report id is required.");
+    if (!isMongooseIdValid(req.params.reportId)) return res.status(400).send("Invalid report id provided.");
+
+    await Report.findByIdAndDelete(req.params.reportId);
+    
+    const reportsData = await ReportData.find({ reportId: req.params.reportId });
+    reportsData.forEach(async (reportData) => {
+        await ReportSubData.deleteMany({ reportDataId: reportData._id });
+        await ReportData.findByIdAndDelete(reportData._id);
+    })
+    
+    return res.status(200).send("Successfully deleted report!")
+})
+
 module.exports = router;
 
 
