@@ -223,12 +223,27 @@ let mediaRecorder = null;
                 <div className="VC_live_bottom">
                     <div className="VC_live_bottom_div">
                         <div className="VC_live_bottom_icons">
-                            <div className="VC_live_icon_blue" style={{background:isMicMuted&&"red"}} onClick={handleMicToggle}>{isMicMuted?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}</div>
-                            <div className="VC_live_icon_blue"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>{isCameraMuted?SVGs.svg_1:SVGs.videoWhite}</div>
-                            <div className="VC_live_icon_lightblue"  onClick={handleScreenShareToggle}>{SVGs.sendSquare}</div>
-                          {isRoomHost&&<div className="VC_live_record" id="record-call" onClick={handleRecording}>{SVGs.recordCircleRed}</div>}
-                            <div className="VC_live_icon_lightblue"
-                            onClick={() => showSideView()}>{SVGs.messageBlue}</div>
+                            <div className="VC_live_icon_blue tooltip_container" style={{background:isMicMuted&&"red"}} onClick={handleMicToggle}>
+                              {isMicMuted?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}
+                              <div className="tooltiptext">{isMicMuted?"Unmute":"Mute"}</div>
+                            </div>
+                            <div className="VC_live_icon_blue tooltip_container"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>
+                              {isCameraMuted?SVGs.svg_1:SVGs.videoWhite}
+                              <div className="tooltiptext">{isCameraMuted?"Enable Video":"Disable Video"}</div>
+                            </div>
+                            <div className="VC_live_icon_lightblue tooltip_container"  onClick={handleScreenShareToggle}>
+                              {SVGs.sendSquare}
+                              <div className="tooltiptext">{true?"Share Screen":"Stop Presenting"}</div>
+                            </div>
+                            {isRoomHost&&<div className="VC_live_record tooltip_container" id="record-call" onClick={handleRecording}>
+                              {SVGs.recordCircleRed}
+                              <div className="tooltiptext">{true?"Record":"Stop Recording"}</div>
+                            </div>}
+                            <div className="VC_live_icon_lightblue tooltip_container"
+                            onClick={() => showSideView()}>
+                              <div className="tooltiptext">Chat</div>
+                              {SVGs.messageBlue}
+                            </div>
                             {/* <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div> */}
                         </div>
                     </div>
