@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from "react";
 import "./analyticsHome.css";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import BreadCrumb from "../../../../../../components/Breadcrumb/Breadcrumb2";
 import data from "./data";
 import AnalyticsComponent from "../../../../../../components/AnalyticsComponent/AnalyticsComponent";
@@ -11,6 +11,7 @@ import { generateAnalyticalData, getAllProjects, getClientAnalytics, getGroupMes
 import { useProjectsContext } from "../../../../../../context/ProjectsContext";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
 import { toast } from "react-toastify";
+import AnalyticDownloadModal from "../analyticDownloadModal/analyticDownloadModal";
 
 const ClientAnalyticsHome = () => {
 
@@ -136,7 +137,10 @@ const ClientAnalyticsHome = () => {
     const [ analyticsDataLoading, setAnalyticsDataLoading] = useState(true);
     const [ analyticsData, setAnalyticsData ] = useState(null);
     const [ params, setParams ] = useSearchParams();
-    
+    const [ dataForCsv, setDataForCsv ] = useState(null);
+    const [ headersForCsv, setHeadersForCsv ] = useState(null);
+    const [ analyticToDownload, setAnalyticToDownload ] = useState(null);
+
     useEffect(() => {
         if (currentProjectSelected) return
         
@@ -237,6 +241,48 @@ const ClientAnalyticsHome = () => {
     const handleProjectSelection = (selection) => {
         setCurrentProjectSelected(selection);
         setAnalyticsDropdown(false);
+    }
+
+    const handleExportAnalyticItem = (currentAnalyticData) => {
+        setAnalyticToDownload(currentAnalyticData);
+
+        const headers = currentAnalyticData.chartData.map(element => {
+            if (element.textType) return { label: element.question, key: element.question }
+            if (element.labels && element.datasets[0]) return { label: element.datasets[0].label, key: element.datasets[0].label }
+            return {}
+        });
+        setHeadersForCsv(headers);
+
+        const data = currentAnalyticData.chartData.map(element => {
+            if (element.textType) {
+                return element.answers.map((answer, index) => { 
+                    return { [element.question]: answer, answersCount: element.answers.length, row: index } 
+                })
+            }
+            if (element.labels && element.datasets[0]) {
+                return element.datasets[0].data.map((dataItem, index) => { 
+                    return { [element.datasets[0].label]: dataItem, answersCount: element.datasets[0].data.length, row: index } 
+                })
+            }
+            return {}
+        }).flat();
+
+        const totalNumOfAnswers = Math.max(...data.map(o => o.answersCount));
+        const formattedData = [];
+        
+        for (let i = 0; i < totalNumOfAnswers; i++) {
+            const matchingDataRow = data.filter(elem => elem.row === i);
+            const dataRowObject = Object.assign({}, ...matchingDataRow);
+            
+            delete dataRowObject.answersCount;
+            delete dataRowObject.row;
+            
+            formattedData.push(dataRowObject)
+        }
+
+        setDataForCsv(formattedData);
+
+        navigate("/client/dashboard/analytics/download");
     }
 
     return (
@@ -364,11 +410,11 @@ const ClientAnalyticsHome = () => {
                                                 width: getWidth(0, analyticsArray.length),
                                                 transform: `translateX(-${getWidth(1, analyticsArray.length)})`
                                             }}>
-                                                <div className="AMD_li_title">
+                                                {/* <div className="AMD_li_title">
                                                     <span>
                                                         {`${analyticsArray[0] ? analyticsArray[0][0].title : ''}`}
                                                     </span>
-                                                </div>
+                                                </div> */}
                                                 {analyticsArray.map((Val, Idx) => (
                                                     <ul className="AMD_ul" 
                                                     key={`analytics_slides${Idx}`}
@@ -383,11 +429,18 @@ const ClientAnalyticsHome = () => {
                                                                             type={quantitativeRoutes.find(route => route.dataKey === analyticsType).title}
                                                                         />
                                                                     </> :
+                                                                    <>
+                                                                    <div className="AMD_li_title">
+                                                                        <span>
+                                                                            {`${val.title ? val.title : ''}`}
+                                                                        </span>
+                                                                        <span className="export__Analytic__Item" onClick={() => handleExportAnalyticItem(val)}>Export</span>
+                                                                    </div>
+                                                                    {
                                                                     React.Children.toArray(val.chartData.map(chartData => {
                                                                         return <>
                                                                         {
-                                                                            chartData.textType ? 
-                                                                            
+                                                                            chartData.textType ?
                                                                             <li className="AMD_li_text">
                                                                                 <p className="question__Text">{chartData.question}</p>
                                                                                 <p className="answer__Count">{chartData.answers.length} {chartData.answers.length > 1 ? 'responses' : 'response'}</p>
@@ -408,6 +461,8 @@ const ClientAnalyticsHome = () => {
                                                                         }
                                                                         </>
                                                                     }))
+                                                                    }
+                                                                    </>
                                                                 }
                                                             </> :
                                                             <li className="AMD_li">
@@ -452,6 +507,10 @@ const ClientAnalyticsHome = () => {
                     </div>
                 </div>
             </div>
+            
+            <Routes>
+                <Route path="download" element={<AnalyticDownloadModal data={dataForCsv} title={analyticToDownload ? analyticToDownload.title : "Analytics"} headersData={headersForCsv} />} />
+            </Routes>
         </div>
     )
 }

@@ -12,7 +12,7 @@ const ClientAnalytics = ({ full }) => {
         <div className={full ? "analytics" : "analytics_full"}>
             <Routes>
                 <Route 
-                path="/" 
+                path="/*" 
                 element={<ClientAnalyticsHome />} 
                 />
                 {/* <Route 

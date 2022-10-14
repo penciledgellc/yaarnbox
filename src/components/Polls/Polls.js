@@ -30,7 +30,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                                 <div className="polls_bars">
                                                     <div className="polls_details">
                                                         <div className="polls_bar_width"
-                                                        style={{width: grow ? `${((val/total)*100).toFixed(2)}%`:"0%"}}
+                                                        style={{width: grow ? `${isNaN(val/total) ? 0 : ((val/total)*100).toFixed(2)}%`:"0%"}}
                                                         >
                                                             <span className="poll_index">{idx+1}.</span>
                                                             <span className="polls_name">{data.labels[idx]}</span>
@@ -39,7 +39,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                                             <div className="polls_score">
                                                                 <span className="votes">{val} votes</span>
                                                                 <span className="percentage">
-                                                                    {`${((val/total)*100).toFixed(2)}%`}
+                                                                    {`${isNaN(val/total) ? 0 : ((val/total)*100).toFixed(2)}%`}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -48,7 +48,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                                         <div className="polls_score">
                                                             <span className="votes">{val} votes</span>
                                                             <span className="percentage">
-                                                                {`${((val/total)*100).toFixed(2)}%`}
+                                                                {`${isNaN(val/total) ? 0 : ((val/total)*100).toFixed(2)}%`}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -67,7 +67,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                             <div className="polls_bars" key={idx}>
                                 <div className="polls_details">
                                     <div className="polls_bar_width"
-                                    style={{width: grow ? `${((val/data.total)*100).toFixed(2)}%`:"0%"}}
+                                    style={{width: grow ? `${isNaN(val/data.total) ? 0 : ((val/data.total)*100).toFixed(2)}%`:"0%"}}
                                     >
                                         <span className="poll_index">{idx+1}.</span>
                                         <span className="polls_name">{data.labels[idx]}</span>
@@ -76,7 +76,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                         <div className="polls_score">
                                             <span className="votes">{val} votes</span>
                                             <span className="percentage">
-                                                {`${((val/data.total)*100).toFixed(2)}%`}
+                                                {`${isNaN(val/data.total) ? 0 : ((val/data.total)*100).toFixed(2)}%`}
                                             </span>
                                         </div>
                                     </div>
@@ -85,7 +85,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                     <div className="polls_score">
                                         <span className="votes">{val} votes</span>
                                         <span className="percentage">
-                                            {`${((val/data.total)*100).toFixed(2)}%`}
+                                            {`${isNaN(val/data.total) ? 0 : ((val/data.total)*100).toFixed(2)}%`}
                                         </span>
                                     </div>
                                 </div>
@@ -116,7 +116,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                             <div className="polls_bars">
                                                 <div className="polls_details">
                                                     <div className="polls_bar_width"
-                                                    style={{width: grow ? `${((val/total)*100).toFixed(2)}%`:"0%"}}
+                                                    style={{width: grow ? `${isNaN(val/total) ? 0 : ((val/total)*100).toFixed(2)}%`:"0%"}}
                                                     >
                                                         <span className="poll_index">{idx+1}.</span>
                                                         <span className="polls_name">{data.labels[idx]}</span>
@@ -125,7 +125,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                                         <div className="polls_score">
                                                             <span className="votes">{val} votes</span>
                                                             <span className="percentage">
-                                                                {`${((val/total)*100).toFixed(2)}%`}
+                                                                {`${isNaN(val/total) ? 0 : ((val/total)*100).toFixed(2)}%`}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -134,7 +134,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                                     <div className="polls_score">
                                                         <span className="votes">{val} votes</span>
                                                         <span className="percentage">
-                                                            {`${((val/total)*100).toFixed(2)}%`}
+                                                            {`${isNaN(val/data.total) ? 0 : ((val/total)*100).toFixed(2)}%`}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -153,7 +153,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                         <div className="polls_bars" key={idx}>
                             <div className="polls_details">
                                 <div className="polls_bar_width"
-                                style={{width: grow ? `${((val/data.total)*100).toFixed(2)}%`:"0%"}}
+                                style={{width: grow ? `${isNaN(val/data.total) ? 0 : ((val/data.total)*100).toFixed(2)}%`:"0%"}}
                                 >
                                     <span className="poll_index">{idx+1}.</span>
                                     <span className="polls_name">{data.labels[idx]}</span>
@@ -162,7 +162,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                     <div className="polls_score">
                                         <span className="votes">{val} votes</span>
                                         <span className="percentage">
-                                            {`${((val/data.total)*100).toFixed(2)}%`}
+                                            {`${isNaN(val/data.total) ? 0 : ((val/data.total)*100).toFixed(2)}%`}
                                         </span>
                                     </div>
                                 </div>
@@ -171,7 +171,7 @@ const CustomPolls = ({ data, addListElementWrapper }) => {
                                 <div className="polls_score">
                                     <span className="votes">{val} votes</span>
                                     <span className="percentage">
-                                        {`${((val/data.total)*100).toFixed(2)}%`}
+                                        {`${isNaN(val/data.total) ? 0 : ((val/data.total)*100).toFixed(2)}%`}
                                     </span>
                                 </div>
                             </div>
