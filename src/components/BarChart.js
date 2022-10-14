@@ -1,5 +1,6 @@
 import { Chart as ChartJS, registerables } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import ChartDataLabels from "chartjs-plugin-datalabels";
 ChartJS.register(...registerables);
 
 const BarChart = ({ data, addListElementWrapper,  listElementWrapperClassName }) => {
@@ -36,7 +37,29 @@ const BarChart = ({ data, addListElementWrapper,  listElementWrapperClassName })
     const options = {
         responsive: true,
         maintainAspectRatio: false,
-        
+        plugins: {
+            title: {
+                display: true,
+                text: data.label ? data.label : data.title ? data.title : "",
+                align: "center",
+                padding: {
+                    top: 10,
+                    bottom: 10,
+                }
+            },
+            datalabels: {
+                formatter: (value, ctx) => {
+                    let sum = 0;
+                    let dataArr = ctx.chart.data.datasets[0].data;
+                    dataArr.map(data => {
+                        return sum += data;
+                    });
+                    let percentage = (value*100 / sum).toFixed(2)+"%";
+                    return percentage;
+                },
+                color: '#fff',
+            },
+        }
     };
     // scales: {
     //     x: [{
@@ -56,9 +79,9 @@ const BarChart = ({ data, addListElementWrapper,  listElementWrapperClassName })
             ((!data.data) && (!data.datasets)) ? <></> :
             
             addListElementWrapper ? <li className={listElementWrapperClassName ? listElementWrapperClassName : ""}>
-                <Bar data={barData} options={options} />   
+                <Bar data={barData} options={options} plugins={[ChartDataLabels]} />   
             </li> : 
-            <Bar data={barData} options={options} />
+            <Bar data={barData} options={options} plugins={[ChartDataLabels]} />
         }
     </>
 }
