@@ -33,6 +33,7 @@
     position: relative;
     margin: 2% 0 8%;
     width: 100%;
+    overflow: auto;
 }
 
 .dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views ul li.large__List {
