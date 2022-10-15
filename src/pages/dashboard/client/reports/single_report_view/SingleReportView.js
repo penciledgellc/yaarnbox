@@ -58,7 +58,7 @@ const SingleReportView = () => {
             console.log(err)
         })
 
-    }, [reports])
+    }, [])
 
     useEffect(() => {
 
