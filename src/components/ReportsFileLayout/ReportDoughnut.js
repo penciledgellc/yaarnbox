@@ -1,5 +1,6 @@
 import { Chart as ChartJS, registerables } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
+import ChartDataLabels from "chartjs-plugin-datalabels";
 ChartJS.register(...registerables);
 
 const ReportDoughnutChart = ({ data, percent, addListElementWrapper }) => {
@@ -41,7 +42,19 @@ const ReportDoughnutChart = ({ data, percent, addListElementWrapper }) => {
                         size: percent <= 80 ? 16 : 20
                     }
                 }
-            }
+            },
+            datalabels: {
+                formatter: (value, ctx) => {
+                    let sum = 0;
+                    let dataArr = ctx.chart.data.datasets[0].data;
+                    dataArr.map(data => {
+                        return sum += data;
+                    });
+                    let percentage = (value*100 / sum).toFixed(2)+"%";
+                    return percentage;
+                },
+                color: '#fff',
+            },
         },
         responsive: true,
         maintainAspectRatio: false,
@@ -52,10 +65,10 @@ const ReportDoughnutChart = ({ data, percent, addListElementWrapper }) => {
             ((!data.data) && (!data.datasets)) ? <></> :
             
             addListElementWrapper ? <li>
-                <Doughnut data={doughnutData} options={options} />     
+                <Doughnut data={doughnutData} options={options} plugins={[ChartDataLabels]} />     
             </li> : 
             
-            <Doughnut data={doughnutData} options={options} />
+            <Doughnut data={doughnutData} options={options} plugins={[ChartDataLabels]} />
         }
     </>
 }

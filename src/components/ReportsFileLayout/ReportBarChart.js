@@ -1,6 +1,7 @@
 // import { useEffect, useRef } from "react";
 import { Chart as ChartJS, registerables } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import ChartDataLabels from "chartjs-plugin-datalabels";
 ChartJS.register(...registerables);
 
 
@@ -46,7 +47,19 @@ const ReportBarChart = ({ data, percent }) => {
                         size: percent <= 80 ? 20 : 28
                     }
                 }
-            }
+            },
+            datalabels: {
+                formatter: (value, ctx) => {
+                    let sum = 0;
+                    let dataArr = ctx.chart.data.datasets[0].data;
+                    dataArr.map(data => {
+                        return sum += data;
+                    });
+                    let percentage = (value*100 / sum).toFixed(2)+"%";
+                    return percentage;
+                },
+                color: '#fff',
+            },
         },
         scales: {
             y: {
@@ -67,7 +80,7 @@ const ReportBarChart = ({ data, percent }) => {
     };
 
     return (
-        <Bar data={barData} options={options} />
+        <Bar data={barData} options={options} plugins={[ChartDataLabels]}  />
     )
 }
 
