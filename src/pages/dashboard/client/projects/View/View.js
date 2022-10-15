@@ -17,6 +17,7 @@ import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner
 import ViewPolls from "../view_quan_items/polls_view/ViewPolls";
 import ViewSurvey from "../view_quan_items/survey_view/ViewSurvey";
 import ViewTrivias from "../view_quan_items/trivia_view/ViewTrivias";
+import moment from "moment";
 
 const Views = () => {
 
@@ -239,13 +240,13 @@ const Views = () => {
                                 viewQuanItemActive ? <>
                                     {
                                         linkToQuanItem && linkToQuanItem.split("&view=")[1] === "polls" ?
-                                            <ViewPolls data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} /> :
+                                            <ViewPolls data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} endDate={currentData.endDate} /> :
 
                                             linkToQuanItem && linkToQuanItem.split("&view=")[1] === "surveys" ?
-                                                <ViewSurvey data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} /> :
+                                                <ViewSurvey data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} endDate={currentData.endDate} /> :
 
                                                 linkToQuanItem && linkToQuanItem.split("&view=")[1] === "trivias" ?
-                                                    <ViewTrivias data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} /> :
+                                                    <ViewTrivias data={quanItemData} dataLoading={quanDataLoading} projectId={params.get('id')} endDate={currentData.endDate} /> :
 
                                                     <>Item not found</>
                                     }
@@ -259,7 +260,19 @@ const Views = () => {
                                                         <path d="M14.5 0C6.49263 0 0 6.49263 0 14.5C0 22.5074 6.49263 29 14.5 29C22.5074 29 29 22.5074 29 14.5C29 6.49263 22.5074 0 14.5 0ZM14.5 26.5402C7.85201 26.5402 2.45982 21.148 2.45982 14.5C2.45982 7.85201 7.85201 2.45982 14.5 2.45982C21.148 2.45982 26.5402 7.85201 26.5402 14.5C26.5402 21.148 21.148 26.5402 14.5 26.5402Z" fill="#b9b9b9" />
                                                         <path d="M20.1549 18.5976L15.5395 15.2606V7.25002C15.5395 7.10761 15.423 6.99109 15.2806 6.99109H13.7238C13.5814 6.99109 13.4648 7.10761 13.4648 7.25002V16.1636C13.4648 16.2478 13.5037 16.3255 13.5717 16.374L18.925 20.2774C19.0415 20.3615 19.2033 20.3356 19.2875 20.2223L20.2132 18.9601C20.2973 18.8403 20.2714 18.6785 20.1549 18.5976Z" fill="#b9b9b9" />
                                                     </svg>
-                                                    <span>Time left : 2hrs</span>
+                                                    <span>Time left : 
+                                                        {
+                                                            moment(currentData.endDate).diff(moment(new Date()), "days") > 0 ?
+                                                            moment(currentData.endDate).diff(moment(new Date()), "days") + "days" :
+                                                            moment(currentData.endDate).diff(moment(new Date()), "hours") > 0 ?
+                                                            moment(currentData.endDate).diff(moment(new Date()), "hours") + "hours" :
+                                                            moment(currentData.endDate).diff(moment(new Date()), "minutes") > 0 ?
+                                                            moment(currentData.endDate).diff(moment(new Date()), "minutes") + "minutes" :
+                                                            moment(currentData.endDate).diff(moment(new Date()), "seconds") > 0 ?
+                                                            moment(currentData.endDate).diff(moment(new Date()), "seconds") + "seconds" :
+                                                            "Time up"
+                                                        }
+                                                    </span>
                                                 </span>
                                             </span>
                                             <div className="PV_field_box">

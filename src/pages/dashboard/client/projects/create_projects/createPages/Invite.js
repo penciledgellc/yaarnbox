@@ -329,7 +329,7 @@ return toast.info("No user found!")
                 <option value="email">By email</option>
                 <option value="categories">By Categories</option>
                 <option value="csv">Upload csv</option>
-                <option value={"link"}>Get link</option>
+                {createData && createData.researchType !== "qualitative" && <option value={"link"}>Get link</option>}
             </select>
 
             {inviteMethod.email&&

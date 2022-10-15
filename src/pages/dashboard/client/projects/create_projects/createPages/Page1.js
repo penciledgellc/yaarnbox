@@ -143,6 +143,7 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
                 <div className="date_picker">
                     {selected!=="qualitative" ?
                         <RangePicker className="range_picker"
+                        disabledDate={(current) => { return current < moment().startOf('day') }}
                         onChange={(values) => {
                             const value1 = moment(values[0]).format("DD-MM-YYYY")
                             const value2 = moment(values[1]).format("DD-MM-YYYY")
@@ -157,6 +158,7 @@ const CreatePage1 = ({ updateCreateData, updateNextRoute }) => {
                             <div className="date_picker_div">
                                 <div className="big">Date</div>
                                 <DatePicker className="date_plain_picker"
+                                disabledDate={(current) => { return current < moment().startOf('day') }}
                                 onChange={(value) => {
                                     const val = moment(value).format("DD-MM-YYYY");
                                     updateCreateData("date", val);

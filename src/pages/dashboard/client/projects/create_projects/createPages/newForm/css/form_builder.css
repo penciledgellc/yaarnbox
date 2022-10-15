@@ -78,6 +78,8 @@
 
 .form_builder_1 .bal_builder {
     padding: 0 !important;
+    overflow-y: auto;
+    height: 600px;
 }
 
 .form_builder_1 .bal_builder .form__Trivia__Info {
@@ -123,6 +125,7 @@
     min-height:300px;
     position: absolute;
     flex-direction: column;
+    padding-bottom: 35%;
 }
 
 .mt-radio {

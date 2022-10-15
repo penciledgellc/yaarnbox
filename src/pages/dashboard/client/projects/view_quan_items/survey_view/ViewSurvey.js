@@ -1,11 +1,24 @@
 import "../style.css";
 import React from "react";
 import manAndWomanSvg from "../../../../../../assets/man_and_woman_.svg";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
 import { convertFileObjectToImageStr } from "../../../../../../utils/imageHelper";
+import moment from "moment";
+import { toast } from "react-toastify";
 
-const ViewSurvey = ({ data, dataLoading, projectId }) => {
+const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
+
+    const navigate = useNavigate();
+
+    const handleCreateNewSurvey = (e) => {
+        e.preventDefault();
+        if (dataLoading) return
+
+        if (moment(endDate).diff(moment(new Date()), "seconds") < 0 || moment(endDate).diff(moment(new Date()), "seconds") === 0) return toast.info("Sorry, this project has ended");
+        
+        navigate(e.target.pathname + e.target.search);
+    }
 
     const handleChange = (e) => {
         if (e.target.type === "range") e.target.style.setProperty(`--value`, `${e.target.valueAsNumber}`);
@@ -107,6 +120,7 @@ const ViewSurvey = ({ data, dataLoading, projectId }) => {
                     <Link 
                         to={`/client/dashboard/projects/create/form?projectId=${projectId}&projectType=survey&researchType=quantitative`}
                         className="create__New__Quan__Link"
+                        onClick={handleCreateNewSurvey}
                     >
                         Create new survey
                     </Link>

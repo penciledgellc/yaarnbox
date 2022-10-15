@@ -1,11 +1,24 @@
 import "../style.css";
 import React from "react";
 import manAndWomanSvg from "../../../../../../assets/man_and_woman_.svg";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
+import moment from "moment";
+import { toast } from "react-toastify";
 
 
-const ViewTrivias = ({ data, dataLoading, projectId }) => {
+const ViewTrivias = ({ data, dataLoading, projectId, endDate }) => {
+    const navigate = useNavigate();
+
+    const handleCreateNewTrivia = (e) => {
+        e.preventDefault();
+        if (dataLoading) return
+
+        if (moment(endDate).diff(moment(new Date()), "seconds") < 0 || moment(endDate).diff(moment(new Date()), "seconds") === 0) return toast.info("Sorry, this project has ended");
+        
+        navigate(e.target.pathname + e.target.search);
+    }
+
     return <>
         <div className="view_Quan__Data_Item">
             <span className="page__Title">
@@ -14,6 +27,7 @@ const ViewTrivias = ({ data, dataLoading, projectId }) => {
                     <Link 
                         to={`/client/dashboard/projects/create/scratchTriviaForm?projectId=${projectId}&projectType=trivia&researchType=quantitative`}
                         className="create__New__Quan__Link"
+                        onClick={handleCreateNewTrivia}
                     >
                         Create new trivia
                     </Link>

@@ -129,7 +129,7 @@ const CreateProject = () => {
                         return setLoading(false);
                     }
                     
-                    newProject.date = createData.date.split("-").reverse().join("-");;
+                    newProject.startDate = createData.date.split("-").reverse().join("-");;
                     newProject.duration = createData.duration.value;
                     
                     createNewProject(newProject, token).then(res => {
