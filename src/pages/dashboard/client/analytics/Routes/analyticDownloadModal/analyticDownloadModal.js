@@ -4,6 +4,7 @@ import CSV from "../../../../../../assets/CSV.svg";
 import { CSVLink } from "react-csv";
 import Modal from "react-modal";
 import { useRef } from "react";
+import * as XLSX from "xlsx"
 Modal.setAppElement("#root");
 
 const AnalyticDownloadModal = ({ data, headersData ,title }) => {
@@ -50,6 +51,10 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
             img: CSV,
             text: "CSV"
         },
+        {
+            img: CSV,
+            text: "XLSX"
+        }
     ]
 
     const closeModal = () => {
@@ -61,7 +66,11 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
         else if(selectedId===0 && csvLinkRef.current) {
             csvLinkRef.current.link.click()
             closeModal();
-        } else {
+        } else if (selectedId === 1) {
+            const workbook = XLSX.utils.book_new();
+            const newSheet = XLSX.utils.json_to_sheet(data);
+            XLSX.utils.book_append_sheet(workbook, newSheet, "Sheet 1");
+            XLSX.writeFile(workbook, title + ".xlsx");
             closeModal();
         }
     }
