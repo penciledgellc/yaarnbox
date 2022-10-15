@@ -19,6 +19,10 @@ const Room = mongoose.model("room",{
         type:mongoose.Types.ObjectId,
         ref:"project",
         required:true 
+    },
+    inSession:{
+        type:Boolean,
+        default:false
     }
 })
 

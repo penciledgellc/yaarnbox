@@ -189,14 +189,14 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
 })
 
 router.get("/all-projects", participantAuth, async(req, res) => {
-    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user.user._id }).sort({ createdAt: 'desc' });
+    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user._id }).sort({ createdAt: 'desc' });
     return res.status(200).send(projectsForParticipant);
 })
 
 router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
-    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: req.params.projectId });
 
     if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
 
@@ -808,14 +808,16 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
 })
 
 router.get("/notifications", participantAuth, async(req, res) => {
-    if (req.user) {
-        console.log(req.user)
         const notifications = await Notification.find({owner: req.user.user, read: false}).sort({ createdAt: 'desc' })
         console.log(notifications);
         return res.status(200).send(notifications)
-    }
-    else{
-        return res.status(401).send("Not authenticated!");
-    }
+})
+
+// @params id valid room id
+router.get("/check-room-status/:id",participantAuth,async(req,res)=>{
+    const room = await Room.findById(req.params.id)
+    if(!room) return res.status(404).send('Room not found!')
+    if(room.inSession) return res.send({inSession:true})
+    else return res.send({inSession:false})
 })
 module.exports = router;

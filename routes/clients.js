@@ -152,12 +152,29 @@ router.get("/all-projects", clientAuth, async (req, res) => {
 })
 
 router.post("/new-project", clientAuth, async (req, res) => {
+    const types = ["qualitative", "quantitative"]
     const { title, researchType, goal } = req.body;
     const { error } = validateProject({ title, researchType, goal });
     if (error) return res.status(400).send(error.details[0].message);
 
-    // const currentClient = await User.findById(req.user.user._id);
-    // if(!currentClient) return res.status(404).send("No user found");
+    async function restrictUser(userId, isPaid, paymentPlan) {
+        const plans = ["basic", "premium", "enterprise"]
+        const roomProjects = await Project.find({researchType:types[0],owner:req.user._id});
+        const userRoomProjects = roomProjects.filter(room => room.owner === userId)
+        if (!isPaid || !plans.includes(paymentPlan) ||
+          isPaid && paymentPlan === plans[0] && userRoomProjects.length === 5 ||
+          isPaid && paymentPlan === plans[1] && userRoomProjects.length === 10 ||
+          isPaid && paymentPlan === plans[2] && userRoom.length === 15) return true;
+
+        if (isPaid && paymentPlan === plans[0] && userRoomProjects.length < 5 ||
+          isPaid && paymentPlan === plans[1] && userRoomProjects.length < 10 ||
+          isPaid && paymentPlan === plans[2] && userRoomProjects.length < 15) return false
+      }
+
+      const {_id:userId,isPaid,paymentPlan}  = req.user.user;
+      const restrict_user = restrictUser(userId, isPaid, paymentPlan)
+      
+      if(restrict_user&&researchType===[0]) return res.status(400).send('Upgrade your plan!')
 
     const project = new Project({ ...req.body, owner: req.user.user._id });
     await project.save();
