@@ -221,7 +221,6 @@ const Views = () => {
 
     }, [params, projects, selectedInsights]);
 
-    console.log(currentData)
     return (
         <div className="projects_view_full">
             <div className="projects_view_wrapper">
