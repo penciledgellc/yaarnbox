@@ -10,8 +10,8 @@ import { setDirectChatHistory, setMessages, setParticipants, setRoomId, setRoomI
 
 let socket = null;
 
-export const connectWithSocketIOServer = (userId) => {
-  //socket = io("http://localhost:6777");
+export const connectWithSocketIOServer = (userId,redirectUrl) => {
+ // socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
   socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
@@ -88,15 +88,8 @@ export const connectWithSocketIOServer = (userId) => {
   })
 
   socket.on("end-session-response", data => {
-    const { accountType, redirectUrl } = data;
     if (redirectUrl) {
-      window.location.href = redirectUrl;
-    } else {
-      if (accountType === "client") {
-        window.location.href = "/client/dashboard/projects";
-      } else if (accountType === "participant") {
-        window.location.href = "/user-dashboard/research";
-      }
+      window.location.href = window.history.back()
     }
   })
 

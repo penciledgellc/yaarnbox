@@ -291,7 +291,7 @@ const Views = () => {
                                                     ))}
                                                 </div>
                                                 <div className="Participants_div_base">
-                                                    <span>{currentData.participantsCount > 15 ? currentData.participantsCount - 15 : 0}+ participants</span>
+                                                    <span>{currentData.participantsCount > 15 ?  15` +` : currentData.participantsCount} participants</span>
                                                     {currentData?.projectParticipants?.length >= 1 && <Link to="participants"
                                                         className="PV_links"
                                                         style={{ textDecoration: "none" }}>

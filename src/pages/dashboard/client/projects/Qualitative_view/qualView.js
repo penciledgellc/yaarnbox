@@ -225,7 +225,7 @@ const QualView = () => {
                                             ))}
                                         </div>
                                         <div className="Participants_div_base">
-                                            <span>{room.participants.length > 15 ? room.participants.length - 15 : 0}+ participants</span>
+                                            <span>{room.participants.length > 15 ? 15` +`  : room.participants.length} participants</span>
                                             {room.participants.length >= 1 && <Link to="participants"
                                                 className="PV_links"
                                                 style={{ textDecoration: "none" }}>

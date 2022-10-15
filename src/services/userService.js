@@ -150,6 +150,8 @@ export const trasnscribeAudio = async (formData) => await http.post(`https://yaa
 
 export const bookingDemo = async (data) => await http.post("users/book-demo",data);
 
+export const checkRoomStatus = async (roomId,token) => await http.get(`/users/participants/check-room-status/${roomId}`,headers(token))
+
 export function decodeUserToken(token){
         try{
             if(token) return {...jwtDecode(token),token}
