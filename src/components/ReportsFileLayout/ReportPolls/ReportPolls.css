@@ -2,17 +2,24 @@
     width: 100%;
     height: 100%;
 }
-.report_polls, .report_polls_display {
+.report_polls {
+    justify-content: space-between;
+}
+.report_polls .report_polls__Top {
+    width: 100%;
+    height: auto;
+}
+.report_polls, .report_polls__Top, .report_polls_display {
     display: flex;
     flex-direction: column;
     align-content: space-around;
 }
-.report_polls .report_polls_display {
+.report_polls__Top .report_polls_display {
     width: 100%;
     height: auto;
-    max-height: calc(100% - 35px);
+    max-height: calc(100% - 30px);
 }
-.report_polls > span {
+.report_polls__Top > span {
     line-height: 1.5rem;
 }
 .report_polls_display {

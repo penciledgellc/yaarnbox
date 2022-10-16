@@ -27,6 +27,7 @@ import StockChart from "../Charts/StockChart";
 import WaterfallChart from "../Charts/WaterfallChart";
 import TreemapChart from "../Charts/TreemapChart";
 import TablesPlot from "../Charts/TablesPlot";
+import { formatDataForPolls } from "./reportUtil";
 
 
 const ReportsPresentation = ({ full, hidePublishButton }) => {
@@ -43,6 +44,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
     const [ slideData, setSlideData ] = useState([]);
     const [ reportTitle, setReportTitle ] = useState(null);
     const [ presentationData, setPresentationData ] = useState([]);
+    const [frontendData, setFrontendData] = useState([]);
     const { newReport, setNewReport } = useReportsContext();
     const [ publishReportLoading, setPublishReportLoading ] = useState(false);
     const { id } = useParams();
@@ -129,7 +131,9 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
             }).filter(item => item.total > 0)
         })
         
-        setSlideData(presentationSlideData);
+        // setFrontendData(formatDataForPolls(presentationSlideData));
+        // setSlideData(presentationSlideData);
+        setSlideData(formatDataForPolls(presentationSlideData));
         setReportTitle(location.state.reportTitle);
         setResearchType(location.state.researchType);
         setPresentationData(presentationSlideData.flat());
@@ -200,7 +204,8 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 ]
             })
             // console.log(presentationSlideData)
-            setSlideData(presentationSlideData);
+            // setSlideData(presentationSlideData);
+            setSlideData(formatDataForPolls(presentationSlideData));
             setReportTitle(res.data.title);
             setDataLoading(false);
 
@@ -383,10 +388,10 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                         <div className="rp__PageContainer__Top">{idx+1}</div>
                                         <div className="rp__PageContent" 
                                         id={`PAGE-${idx+1}`}  
-                                        style={{width: "100%", height: getDimension(785)}}>
+                                        style={{width: "100%", height: getDimension(850)}}>
                                             {
                                                 <div className="rp__PageChartCard"
-                                                style={{width: "45%", height: "90%"}}
+                                                style={{width: "90%", height: "90%"}}
                                                 >
                                                     {
                                                         chart.displayType ? <>

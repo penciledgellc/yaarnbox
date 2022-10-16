@@ -130,7 +130,7 @@
 }
 .CR2_main_lists li {
     width: 100%;
-    height: 300px;
+    height: auto;
     overflow: hidden;
     border: 1px solid #e2e8f0;
     margin-top: 20px;
@@ -181,7 +181,7 @@
 }
 .CR2_main_lists li canvas {
     width: 95% !important;
-    height: 280px !important;
+    min-height: 280px !important;
 }
 .CR2_main_lists li .custom_polls {
     height: auto;
