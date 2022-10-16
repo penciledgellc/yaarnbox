@@ -1,46 +1,50 @@
-import React, { useState,useContext,useEffect } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import "./Settings_routes.css";
 import { UserContext } from "../../../../../context/UserContext";
 import { useFlutterwave, closePaymentModal } from 'flutterwave-react-v3';
 import { makeSubscription, subscribeStatus } from "../../../../../services/userService";
 import { toast } from "react-toastify";
+import { useDispatch, useSelector } from "react-redux";
+import { setBillAmount } from "../../../../../store/billing";
 
 const Billing = ({ handleChange }) => {
 
-    const {user:userInfo,userTokenDetails} = useContext(UserContext)
+    const { user: userInfo, userTokenDetails } = useContext(UserContext)
     const [billingType, setBillingType] = useState(null);
-const [currentPlan,setCurrenPlan] = useState('')
+    const [currentPlan, setCurrenPlan] = useState({ isPaid: false, chargeType: "", paymentPlan: "" })
+    const [amount, setAmount] = useState(0)
 
-    useEffect(()=>{
-        if(userTokenDetails?.token){
-subscribeStatus(userTokenDetails?.token).then(res=>{
-    console.log(res)
-    if(res.data.isPaid)
-    {
-setCurrenPlan(res.data.paymentPlan)
-    }
-}).catch(err=>{
-    console.log(err)
-})
-}
-    },[])
+    useEffect(() => {
+        if (userTokenDetails?.token) {
+            subscribeStatus(userTokenDetails?.token).then(res => {
+                console.log(res)
+                if (res.data.isPaid) {
+                    setCurrenPlan(res.data)
+                }
+            }).catch(err => {
+                console.log(err)
+            })
+        }
+    }, [])
+
 
     const handleBilling = (val) => {
         setBillingType(val);
         handleChange("billing_type", val);
     }
-    const svg = 
-    <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12.5" cy="12.5" r="12.5" fill="#0076F7"/>
-        <path d="M10.6071 13.7977L10.625 13.8169L10.6429 13.7977L17.6769 6.25228C17.9601 5.94846 18.4186 5.94846 18.7018 6.25228L19.7625 7.39007C20.0466 7.69487 20.0466 8.18973 19.7625 8.49456L11.1375 17.7467C10.8542 18.0506 10.3958 18.0506 10.1125 17.7467L5.23752 12.5172C4.95338 12.2124 4.95338 11.7176 5.23752 11.4127L6.29815 10.275L6.2803 10.2583L6.29816 10.275C6.58138 9.9711 7.03988 9.9711 7.3231 10.275L7.34096 10.2583L7.3231 10.275L10.6071 13.7977Z" 
-        fill="white" stroke="#0076F7" strokeWidth="0.0488281"/>
-    </svg>
+    const svg =
+        <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12.5" cy="12.5" r="12.5" fill="#0076F7" />
+            <path d="M10.6071 13.7977L10.625 13.8169L10.6429 13.7977L17.6769 6.25228C17.9601 5.94846 18.4186 5.94846 18.7018 6.25228L19.7625 7.39007C20.0466 7.69487 20.0466 8.18973 19.7625 8.49456L11.1375 17.7467C10.8542 18.0506 10.3958 18.0506 10.1125 17.7467L5.23752 12.5172C4.95338 12.2124 4.95338 11.7176 5.23752 11.4127L6.29815 10.275L6.2803 10.2583L6.29816 10.275C6.58138 9.9711 7.03988 9.9711 7.3231 10.275L7.34096 10.2583L7.3231 10.275L10.6071 13.7977Z"
+                fill="white" stroke="#0076F7" strokeWidth="0.0488281" />
+        </svg>
 
     const billing = [
         {
-            id:1,
+            id: 1,
             type: "Basic",
             price: "1,000",
+            amount: 1000,
             packages: [
                 "Create up to 5 Chat room Projects",
                 "Word Cloud",
@@ -55,9 +59,10 @@ setCurrenPlan(res.data.paymentPlan)
             ]
         },
         {
-            id:2,
+            id: 2,
             type: "Premium",
             price: "2,000",
+            amount: 2000,
             packages: [
                 "Create up to 10 Chat room Projects",
                 "Word Cloud Integration",
@@ -72,9 +77,10 @@ setCurrenPlan(res.data.paymentPlan)
             ]
         },
         {
-            id:3,
+            id: 3,
             type: "Enterprise",
             price: "3,000",
+            amount: 3000,
             packages: [
                 "Create up to 15 Chat room Projects",
                 "Word Cloud Integration",
@@ -90,109 +96,127 @@ setCurrenPlan(res.data.paymentPlan)
         }
     ]
     const [pricingType, setPricingType] = useState("monthly");
+    // const {billingAmount} = useSelector(state=>state.billing);
+    // const dispatch = useDispatch()
+    
 
     const config = {
         public_key: 'FLWPUBK_TEST-fd2c6907917d37d79df1b345302e711f-X',
         tx_ref: Date.now(),
-        amount: 100,
+        amount,
         currency: 'NGN',
-         payment_options:"card",
+        payment_options: "card",
         customer: {
-          email:userInfo?.user?.email,
-          name:userInfo?.user?.name,
+            email: userInfo?.user?.email,
+            name: userInfo?.user?.name,
         },
         customizations: {
-          title: 'Subscription to yaarnbox',
-          logo: 'https://netgro.co/img/yaarnbox-logo.png',
+            title: 'Subscription to yaarnbox',
+            logo: 'https://netgro.co/img/yaarnbox-logo.png',
         },
-      };
-    
-      const handleFlutterPayment = useFlutterwave(config);
+    };
 
-      const handlePayment = async (id,amount) => {
-       const {data} = await subscribeStatus(userTokenDetails?.token)
-       if(data.isPaid) return toast.info('A subscription is on!')
+    const handleFlutterPayment = useFlutterwave(config);
+
+    const handlePayment =  (paymentPlan, plan_amount) => {
         handleFlutterPayment({
-          callback: (response) => {
-             console.log(response);
-             if(response.status==="successful"){
-                const paymentPlan = () => {
-                    if(id===1) return "basic"
-                    else if (id===2) return "premium"
+            callback: (response) => {
+                console.log(response);
+                if (response.status === "successful") {
+                    makeSubscription({
+                        chargeType: pricingType === "monthly" ? "monthly" : "yearly",
+                        amount:plan_amount, paymentPlan
+                    }, userTokenDetails?.token).then(res => {
+                        toast.success('Payment was successfull!')
+                        setCurrenPlan(res.data)
+                    }).catch(err => {
+                        toast.error(err.response.data)
+                        console.log(err)
+                    })
                 }
-
-                const payment_amount = () =>{
-                    if(id===1) return 1000
-                    else if (id===2) return 200
-                }
-             makeSubscription({planType:pricingType==="monthly"?"monthly":"yearly",
-             amount:payment_amount(),paymentPlan:paymentPlan()},userTokenDetails?.token).then(res=>{
-                toast.success(res.data)
-                console.log(res)
-             }).catch(err=>{
-                toast.error(err.response.data)
-                console.log(err)
-            })
-             }
-              closePaymentModal() // this will close the modal programmatically
-          },
-          onClose: () => {},
+                closePaymentModal() // this will close the modal programmatically
+            },
+            onClose: () => { },
         })
-        }
+    }
+
+    const handleButtonClick = (paymentPlan,plan_amount) => {
+        const ten_percent = plan_amount * 10 / 100;
+        const new_amount = currentPlan.isPaid ? plan_amount - ten_percent : plan_amount
+        setAmount(new_amount)
+        handlePayment(paymentPlan, new_amount)
+        console.log(amount)
+    }
+
+
+
+
+
+
+
+
     return (
         <>
             {/* <h2>Billing information</h2> */}
-        <div className="Billing">
-            <br/>
-            <div className="Billing_wrapper">
-                <div className="Billing_head">Billing Information</div>
-                <div className="LPP_top">
-                    <div className="LPP_top_content">
-                        <span
-                        style={{color:pricingType==="monthly"?"#0076F7":"black"}}
-                        >Billed Monthly</span>
-                        <div className="LPP_toggle"  style={{marginLeft: "15px"}}
-                        onClick={
-                            () => setPricingType(pricingType==="monthly"?"yearly":"monthly")
-                        }>
-                            <div className="LPP_toggle_bar"
-                            style={{
-                                transform: `translateX(${pricingType==="monthly"?"3px":"37px"})`
-                            }}
-                            ></div>
+            <div className="Billing">
+                <br />
+                <div className="Billing_wrapper">
+                    <div className="Billing_head">Billing Information</div>
+                    <div className="LPP_top">
+                        <div className="LPP_top_content">
+                            <span
+                                style={{ color: pricingType === "monthly" ? "#0076F7" : "black" }}
+                            >Billed Monthly</span>
+                            <div className="LPP_toggle" style={{ marginLeft: "15px" }}
+                                onClick={
+                                    () => setPricingType(pricingType === "monthly" ? "yearly" : "monthly")
+                                }>
+                                <div className="LPP_toggle_bar"
+                                    style={{
+                                        transform: `translateX(${pricingType === "monthly" ? "3px" : "37px"})`
+                                    }}
+                                ></div>
+                            </div>
+                            <span
+                                style={{ marginLeft: "15px", color: pricingType === "yearly" ? "#0076F7" : "black" }}>
+                                Billed Yearly {"(save 15%)"}</span>
                         </div>
-                        <span 
-                        style={{marginLeft: "15px",color:pricingType==="yearly"?"#0076F7":"black"}}>
-                            Billed Yearly {"(save 15%)"}</span>
                     </div>
-                </div>
-                <ul className="Billing_lists">
-                    {billing.map((Val, Idx) => (
-                        <li className={`Billing_list${billingType===Val.type}`} key={Idx}
-                        // onClick={() => handleBilling(Val.type)}
-                        >
-                            <div className="Billing_list_contents">
-                                <h1>{Val.type}{Val.type.toLowerCase()===currentPlan&&" (Current Package)"}</h1>
-                                <div className="Billing_contents">
-                                    {Val.packages.map((val, idx) => (
-                                        <div className="Billing_list_div" key={"package"+idx}>
-                                            {svg}
-                                            <span>{val}</span>
+                    <ul className="Billing_lists">
+                        {billing.map((Val, Idx) => (
+                            <li className={`Billing_list${billingType === Val.type}`} key={Idx}
+                            // onClick={() => handleBilling(Val.type)}
+                            >
+                                <div className="Billing_list_contents">
+                                    <h1>{Val.type}</h1>
+                                    <div className="Billing_contents">
+                                        {Val.packages.map((val, idx) => (
+                                            <div className="Billing_list_div" key={"package" + idx}>
+                                                {svg}
+                                                <span>{val}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="Billing_list_base">
+                                        <div className="Billing_price">
+                                            <div className="price">&#8358;{Val.price}{
+                                                Val.type.toLowerCase() !== currentPlan.paymentPlan ?
+                                                    pricingType === "monthly" ? "/monthly" : "/yearly" :
+                                                    `/${currentPlan.chargeType}`
+                                            }</div>
+                                            <div style={{ background: Val.type.toLowerCase() === currentPlan.paymentPlan && "#a0aec0" }} className="price_select_onboarding" 
+                                            onClick={
+                                                Val.type.toLowerCase() !== currentPlan.paymentPlan ?
+                                                    () => handleButtonClick(Val.type,Val.amount) : () => { }
+                                            }>{Val.type.toLowerCase() === currentPlan.paymentPlan ? 'Current Plan' : !currentPlan.isPaid ? 'Choose' : 'Upgrade'}</div>
                                         </div>
-                                    ))}
-                                </div>
-                                <div className="Billing_list_base">
-                                    <div className="Billing_price">
-                                        <div className="price">&#8358;{Val.price}{pricingType==="monthly"?"/monthly":"/yearly"}</div>
-                                        <div className="price_select_onboarding"  onClick={()=>handlePayment(Val.id)}>Choose</div>
                                     </div>
                                 </div>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             </div>
-        </div>
         </>
     )
 }
