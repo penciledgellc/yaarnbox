@@ -28,15 +28,18 @@ const VC = () => {
         setShowSide(false);
     }
 
-    const { userTokenDetails } = useContext(UserContext)
+    const { user, userTokenDetails } = useContext(UserContext)
+
+    const testshit = useContext(UserContext)
 
     const getLocalInitConn = async () => {
+        console.log('usertokendetails-->', testshit);
         if (userTokenDetails?.accountType === "participant") {
-            await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost, roomId, userTokenDetails.id)
+            await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost, roomId, userTokenDetails.id, user.user)
         } else if (userTokenDetails?.accountType === "client") {
             // if(!state.projectId || !state.title) return navigate("/dashboard/projects") 
             //    else{
-            await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost, roomId, userTokenDetails.id, state.projectId, state.title)
+            await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost, roomId, userTokenDetails.id, user.user, state.projectId, state.title)
             //    }
         }
 

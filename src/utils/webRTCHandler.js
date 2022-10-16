@@ -1,4 +1,5 @@
 // import store from "../store/store";
+import ReactDOMServer from "react-dom/server";
 import * as wss from "./wss";
 import MediaStreamRecorder from 'msr-labs';
 import Peer from "simple-peer";
@@ -9,6 +10,7 @@ import { setMessages,setParticipants } from "../store/meeting"
 import { checkUserRoom } from "../services/userService";
 import { toast } from "react-toastify";
 import {saveAs} from "file-saver";
+import SVGs from "../assets/SVGs";
 
 
 const defaultConstraints = {
@@ -32,6 +34,7 @@ export const getLocalPreviewAndInitRoomConnection = async (
   isRoomHost,
   roomId = null,
   userId,
+  userDetails,
   projectId,
   title,
   onlyAudio,
@@ -44,7 +47,7 @@ console.log("control",store)
     .then((stream) => {
       console.log("successfuly received local stream");
       localStream = stream;
-      showLocalVideoPreview(localStream);
+      showLocalVideoPreview(localStream, userDetails);
 
       const mediaRecorder = new MediaRecorder(stream);  
 
@@ -152,6 +155,10 @@ export const removePeerConnection = (data) => {
   const videoContainer = document.getElementById(participant.isRoomHost?"VC_Live_video":`${socketId}-container`);
   const videoEl = document.getElementById(`${socketId}-video`);
 
+  const siblingContainer = document.getElementById(`${socketId}-sibling-container`)
+  const siblingElementMic = document.getElementById(`${socketId}-mic-container`)
+  const siblingElementName = document.getElementById(`${socketId}-name-container`)
+
   console.log("videoContainer-->",videoContainer)
   console.log("videoEl-->",videoEl)
 
@@ -176,13 +183,23 @@ videoContainer.remove()
     console.log("elements not found")
   }
 
+  if (siblingContainer && siblingElementMic && siblingElementName) {
+    siblingContainer.remove()
+    siblingElementMic.remove()
+    siblingElementName.remove()
+  } else {
+    console.log("elements not found")
+  }
+
 
 
   store.dispatch(setParticipants(connectedUsers))
 };
 
 ////////////////////////////////// UI Videos //////////////////////////////////
-const showLocalVideoPreview = (stream) => {
+const showLocalVideoPreview = (stream, user) => {
+
+  console.log('store-meet-->', store.getState().meet);
 
   const videoElement = document.createElement("video");
   videoElement.autoplay = true;
@@ -195,6 +212,22 @@ const showLocalVideoPreview = (stream) => {
     videoElement.play();
   };
  
+  const siblingElementName = document.createElement('div')
+  siblingElementName.className = 'VC_LCB_video_base_name'
+  siblingElementName.id = `${store.getState().meet.socketId}}-name-container`
+  siblingElementName.innerHTML = `${user ? user.name : ''}`
+
+  const siblingElementMic = document.createElement('div')
+  siblingElementMic.className = 'VC_LCB_video_base_icon'
+  siblingElementMic.id = `${store.getState().meet.socketId}}-mic-container`
+  siblingElementMic.innerHTML = `${stream.getAudioTracks()[0].enabled ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`
+
+  const siblingContainer = document.createElement("div")
+  siblingContainer.className = 'VC_LCB_video_base'
+  siblingContainer.id = `${store.getState().meet.socketId}}-sibling-container`
+
+  siblingContainer.appendChild(siblingElementName)
+  siblingContainer.appendChild(siblingElementMic)
 //  const toggleIcon = document.getElementById("full_video_toggler")
   
 
@@ -213,6 +246,7 @@ const showLocalVideoPreview = (stream) => {
   if(store.getState().meet.isRoomHost){
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
+    mainContainer.appendChild(siblingContainer)
 
   }else{
     const galleryContainer = document.getElementById("VC_LCB_overflow");
@@ -223,6 +257,7 @@ const showLocalVideoPreview = (stream) => {
     wrapperElement.appendChild(videoElement)
 
     galleryContainer.appendChild(wrapperElement);
+    wrapperElement.appendChild(siblingContainer)
   }
 
 };
@@ -325,15 +360,33 @@ const addStream = async (stream,connUserSocketId,participant) => {
 
 
 
+  // console.log('stream participant', participant);
 
+  const siblingElementName = document.createElement('div')
+  siblingElementName.className = 'VC_LCB_video_base_name'
+  siblingElementName.id = `${connUserSocketId}-name-container`
+  siblingElementName.innerHTML = `${participant ? participant.user.name : ''}`
 
-//check if user is the host
+  const siblingElementMic = document.createElement('div')
+  siblingElementMic.className = 'VC_LCB_video_base_icon'
+  siblingElementMic.id = `${connUserSocketId}-mic-container`
+  siblingElementMic.innerHTML = `${stream.getAudioTracks()[0].enabled ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`
+
+  const siblingContainer = document.createElement("div")
+  siblingContainer.className = 'VC_LCB_video_base'
+  siblingContainer.id = `${connUserSocketId}-sibling-container`
+
+  siblingContainer.appendChild(siblingElementName)
+  siblingContainer.appendChild(siblingElementMic)
+
+  //check if user is the host
   //then display user's stream in the main div
   console.log("stream-->",stream)
 
   if(participant?.isRoomHost){
     const mainContainer = document.getElementById("VC_Live_video");
     mainContainer.appendChild(videoElement);
+    mainContainer.appendChild(siblingContainer)
   }else{
     const galleryContainer = document.getElementById("VC_LCB_overflow");
 
@@ -344,6 +397,8 @@ const addStream = async (stream,connUserSocketId,participant) => {
     wrapperElement.appendChild(videoElement)
 
     galleryContainer.appendChild(wrapperElement);
+
+    wrapperElement.appendChild(siblingContainer)
   }
 
 };
@@ -362,6 +417,7 @@ const getAudioOnlyLabel = (identity = "") => {
 ////////////////////////////////// Buttons logic //////////////////////////////////
 
 export const toggleMic = (isMuted) => {
+  console.log('mute stream-->', localStream);
   localStream.getAudioTracks()[0].enabled = isMuted ? true : false;
 };
 
