@@ -290,6 +290,18 @@ module.exports = async function (io, rooms, connectedUsers) {
     }
   }
 
+  const toggleMute = (data, socket) => {
+    const { roomId, socketId, isMuted } = data
+    console.log('server-mute', data);
+    io.to(roomId).emit("toggle-mute", {socketId, isMuted})
+  }
+
+  const toggleRecord = (data, socket) => {
+    const { roomId, isRecording } = data
+    console.log('server-record', data);
+    io.to(roomId).emit("toggle-record", {isRecording})
+  }
+
   const socketIdHandler = async (data,socket) =>{
     const roomParticipant = await RoomParticipants.findOne({user:data.userId})
 if(roomParticipant){
@@ -353,6 +365,16 @@ console.log("reconnect-->",data)
     socket.on("group-message", async (data) => {
       console.log("group-message-->", data)
       await groupMessageHandler(data, socket)
+    })
+
+    socket.on("toggle-mute", (data) => {
+      console.log("toggle-mute-->", data)
+      toggleMute(data, socket)
+    })
+
+    socket.on("toggle-record", (data) => {
+      console.log("toggle-record-->", data)
+      toggleRecord(data, socket)
     })
   });
 
