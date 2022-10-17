@@ -114,7 +114,7 @@ router.get("/profile", clientAuth, async (req, res) => {
 
 router.get("/all-projects", clientAuth, async (req, res) => {
     if (!req.user) return res.status(401).send("Not authenticated!");
-    const projects = await Project.find({ owner: req.user.user }).sort({ createdAt: 'desc' }).lean();
+    const projects = await Project.find({ owner: req.user._id }).sort({ createdAt: 'desc' }).lean();
 
     if (!projects || projects.length === 0) return res.status(200).send([]);
 
@@ -171,7 +171,7 @@ router.post("/new-project", clientAuth, async (req, res) => {
       
       if(restrict_user&&researchType===[0]) return res.status(400).send('Upgrade your plan!')
 
-    const project = new Project({ ...req.body, owner: req.user.user._id });
+    const project = new Project({ ...req.body, owner: req.user._id });
     await project.save();
     return res.status(200).send(project);
 })
@@ -199,7 +199,7 @@ router.put("/edit-project/:projectId", clientAuth, async (req, res) => {
 router.get("/projects/:projectId/all-surveys", clientAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
-    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    const existingProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(req.params.projectId) });
     if (!existingProject) return res.status(404).send("No project found");
 
     const surveys = await Survey.aggregate([
@@ -222,7 +222,7 @@ router.get("/projects/:projectId/all-surveys", clientAuth, async (req, res) => {
 router.get("/projects/:projectId/all-questionnaires", clientAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
-    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    const existingProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(req.params.projectId) });
     if (!existingProject) return res.status(404).send("No project found");
 
     const questionnaires = await Questionnaire.aggregate([
@@ -245,7 +245,7 @@ router.get("/projects/:projectId/all-questionnaires", clientAuth, async (req, re
 router.get("/projects/:projectId/all-polls", clientAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
-    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    const existingProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(req.params.projectId) });
     if (!existingProject) return res.status(404).send("No project found");
 
     const polls = await Poll.aggregate([
@@ -268,7 +268,7 @@ router.get("/projects/:projectId/all-polls", clientAuth, async (req, res) => {
 router.get("/projects/:projectId/all-trivias", clientAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
-    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    const existingProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(req.params.projectId) });
     if (!existingProject) return res.status(404).send("No project found");
 
     const trivias = await Trivia.aggregate([
@@ -895,7 +895,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
 
-    const existingProject = await Project.findOne({ owner: req.user.user, _id: mongoose.Types.ObjectId(req.params.projectId) });
+    const existingProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(req.params.projectId) });
     if (!existingProject) return res.status(404).send("Project not found");
 
     // getting all polls
@@ -1129,7 +1129,7 @@ router.get("/project-participants/:id", [clientAuth, validateObjectId], async (r
 router.get("/reports/get-reports", clientAuth, async(req, res) => {
     // getting all reports
     const reports = await Report.aggregate([{
-        $match: { owner: req.user.user._id } },
+        $match: { owner: req.user._id } },
         { $lookup: { from: "report-datas", localField: "_id", foreignField: "reportId", as: "data",} },
         { $sort: { "createdAt": -1 } },
     ]);
@@ -1192,7 +1192,7 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
 
     const newReport = new Report({
         title: title,
-        owner: req.user.user._id,
+        owner: req.user._id,
         researchType: researchType,
     });
 
@@ -1303,6 +1303,21 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
     await newReport.save();
 
     return res.status(200).send(newReport);
+})
+
+router.post("/reports/delete-report/:reportId", clientAuth, async(req, res) => {
+    if (!req.params.reportId) return res.status(400).send("Report id is required.");
+    if (!isMongooseIdValid(req.params.reportId)) return res.status(400).send("Invalid report id provided.");
+
+    await Report.findByIdAndDelete(req.params.reportId);
+    
+    const reportsData = await ReportData.find({ reportId: req.params.reportId });
+    reportsData.forEach(async (reportData) => {
+        await ReportSubData.deleteMany({ reportDataId: reportData._id });
+        await ReportData.findByIdAndDelete(reportData._id);
+    })
+    
+    return res.status(200).send("Successfully deleted report!")
 })
 
 module.exports = router;
