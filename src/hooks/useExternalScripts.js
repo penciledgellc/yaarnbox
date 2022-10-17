@@ -12,7 +12,7 @@ export default function useExternalScript (pathToScript) {
             document.body.removeChild(script);
         };
 
-    }, [pathToScript]);
+    }, []);
     
 };
   
