@@ -3,7 +3,7 @@ import "./joinMeeting.css";
 import { useLocation, useNavigate } from "react-router-dom";
 import BreadCrumb from "../../../components/Breadcrumb/Breadcrumb2";
 import { MeetingContext, meetActions } from "../../../context/MeetContext";
-import { checkRoom, joinRoomMeeting } from "../../../services/userService";
+import { checkRoom, checkRoomStatus, joinRoomMeeting } from "../../../services/userService";
 import { UserContext } from "../../../context/UserContext";
 import { useDispatch } from "react-redux";
 import { setIsRoomHost, setRoomId as setStoreRoomId } from "../../../store/meeting";
@@ -18,7 +18,8 @@ const JoinMeeting = () => {
     const [room, setRoom] = useState({
         _id: "",
         goal: "",
-        title: ""
+        title: "",
+        duration:""
     })
     const [roomId, setRoomId] = useState('')
     const dispatch = useDispatch()
@@ -49,7 +50,8 @@ const JoinMeeting = () => {
                 setRoom({
                     _id: "",
                     goal: res.data.project.goal,
-                    title: res.data.project.title
+                    title: res.data.project.title,
+                    duration:res.data.project.duration
                 })
             }).catch(err => {
                 console.log(err)
@@ -57,13 +59,23 @@ const JoinMeeting = () => {
         }
     }, [])
 
-    function handleStartSession() {
+   async function handleStartSession() {
         if (!meetId) return toast.error("Room not found!")
+        try{
+            if(userTokenDetails?.token){
+            const {data} = await checkRoomStatus(meetId,userTokenDetails?.token)
+            if(!data.inSession) return toast.info('Room is not in session!')
+            else{
             dispatch(setIsRoomHost(false))
             dispatch(setStoreRoomId(meetId))
-             navigate("/user-dashboard/research/meeting",{state:{
-                redirectUrl:`/user-dashboard/research/join-meeting?meetId=${meetId}`
-            }})
+             return navigate("/user-dashboard/research/meeting",{state:{
+                redirectUrl:`/user-dashboard/research/join-meeting?meetId=${meetId}`,
+                duration:room.duration
+            }})}}
+        }catch(ex){
+toast.error('Something went wrong!')
+        }
+       
 
     }
 

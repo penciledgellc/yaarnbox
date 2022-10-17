@@ -317,7 +317,7 @@ multiStreamRecorder.ondataavailable = e => {
   //   type: 'video/webm'
   // })
 
-  const blob = new Blob(chunks, { 'type' : 'audio/ogg; codecs=opus' });
+  const blob = new Blob(chunks, { 'type' : 'video/webm' });
   chunks = [];
   webcamblob = blob;
   const blobUrl = URL.createObjectURL(blob);

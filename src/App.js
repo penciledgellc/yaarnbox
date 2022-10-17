@@ -32,10 +32,12 @@ import { ReportsContextProvider } from "./context/ReportsContext";
 import ForgotPassword from "./pages/forgot-password";
 import OnboardBilling from "./pages/account_setup/payment";
 import TrasnscribeAudio from "./pages/dashboard/client/transcribe";
+import {useLocation} from "react-router-dom"
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
 const {socketId} = useSelector(state=>state.meet)
+
   useEffect(()=>{
 connectWithSocketIOServer(userTokenDetails?.id)
   },[])
