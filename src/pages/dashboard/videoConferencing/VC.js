@@ -60,6 +60,8 @@ const VC = () => {
     function roomDuration(){
         const toMilliseconds = (hrs,min,sec) => (hrs*60*60+min*60+sec)*1000;
         switch (state?.duration) {
+            case "5mins":
+                return toMilliseconds(0,10,0)
             case "30 mins":
                 return toMilliseconds(0,30,0)
         case "45mins":
@@ -78,10 +80,11 @@ const VC = () => {
 
 //     useEffect(()=>{
 //         setInterval(()=>{
+// if(roomId&&userTokenDetails?.token){
+// endSession(roomId)
 // console.log("session is over")
 // toast.info("session is over");
-// if(roomId&&state?.redirectUrl&&userTokenDetails?.accountType){
-// endSession(roomId,state?.redirectUrl,userTokenDetails?.accountType)}
+// }
 //         },roomDuration())
 //     },[])
   
