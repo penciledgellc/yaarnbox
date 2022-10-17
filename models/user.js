@@ -51,7 +51,7 @@ default:"new"
         "premium",
         "enterprise"],
     },
-    planType:{
+    chargeType:{
         type:String,
         enum:["yearly","monthly"]
     },

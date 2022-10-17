@@ -65,10 +65,10 @@ async function clientAuth(req, res, next){
      return res.status(401).send("Access denied. No token provided");
     }else{
         try{
-const decoded = jwt.verify(token,`${process.env.PRIVATE_KEY}_${process.env.CLIENT_KEY}`)
-const user = await ClientUser.findOne({user:decoded.id}).select("-password").populate("user")
-if (!user) return res.status(404).send("User not found !")
-req.user=user;
+    const decoded = jwt.verify(token,`${process.env.PRIVATE_KEY}_${process.env.CLIENT_KEY}`)
+    const user = await ClientUser.findOne({user:decoded.id}).select("-password").populate("user")
+    if (!user) return res.status(404).send("User not found !")
+    req.user=user;
 next()
         }catch(ex){
             console.log(ex)

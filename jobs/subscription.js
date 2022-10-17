@@ -4,7 +4,6 @@ const Users = require("../models/user")
 
 module.exports = function() {
     cron.schedule('* * * * *', async function(){
-        console.log("subscription job running")
         let today_date = moment(new Date()).format('YYYY-MM-DD hh:mm')
         const users = await Users.find({accountConfigured:true,accountType:"client",
         accountVerified:true,isPaid:true})
@@ -16,7 +15,8 @@ module.exports = function() {
 
             if(today_date===userDueDate){
                 user.isPaid = false;
-                user.paidAt=null;
+                user.paidAt="";
+                user.chargeType="";
                 await user.save()
             }
             

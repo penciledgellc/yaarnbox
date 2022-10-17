@@ -68,7 +68,7 @@ router.post("/signup", userAuth, async (req, res) => {
 
 router.post("/subscribe",clientAuth, async(req,res)=>{
     console.log(req.body)
-const {planType,amount,paymentPlan} = req.body;
+const {chargeType,amount,paymentPlan} = req.body;
 
 const user = await User.findById(req.user.user._id)
 
@@ -76,28 +76,23 @@ if(user.isPaid) return res.status(409).send('A subscription is still on!')
 
 const today = Date.now()
 const format = 'YYYY-MM-DD hh:mm'
-const nextPaymentAt = moment(today).add(planType==="monthly"?30:365,'days').format(format)
+const nextPaymentAt = moment(today).add(chargeType==="monthly"?30:365,'days').format(format)
 console.log(nextPaymentAt)
 user.nextPaymentAt = nextPaymentAt;
 user.isPaid=true;    
 user.paidAt=moment(today).format(format)
 user.paymentPlan=paymentPlan;
-user.planType=planType;
+user.chargeType=chargeType;
 user.paymentAmount=amount;
 await user.save();
 
-const userDetails = _.pick(user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified","isPaid","paymentPlan"])
-return res.status(200).send({
-    clientId: req.user._id, user:userDetails,
-    companyName: req.user.companyName, companyType: req.user.companyType,
-    country: req.user.country, state: req.user.state, userRole: req.user.userRole, image: req.user.image_url
-})
+return res.status(200).send({isPaid:user.isPaid,chargeType:user.chargeType,paymentPlan:user.paymentPlan})
 })
 
 router.get("/subscribe-status",clientAuth,async(req,res)=>{
     const user = await User.findById(req.user.user._id)
-    if(user.isPaid) return res.send({isPaid:user.isPaid,paymentPlan:user.paymentPlan})
-    return res.send({isPaid:false})
+    if(user.isPaid) return res.send({isPaid:user.isPaid,paymentPlan:user.paymentPlan,chargeType:user.chargeType})
+    return res.send({isPaid:false,paymentPlan:"paymentPlan"})
 })
 
 router.get("/profile", clientAuth, async (req, res) => {
@@ -153,12 +148,29 @@ router.get("/all-projects", clientAuth, async (req, res) => {
 })
 
 router.post("/new-project", clientAuth, async (req, res) => {
+    const types = ["qualitative", "quantitative"]
     const { title, researchType, goal } = req.body;
     const { error } = validateProject({ title, researchType, goal });
     if (error) return res.status(400).send(error.details[0].message);
 
-    // const currentClient = await User.findById(req.user.user._id);
-    // if(!currentClient) return res.status(404).send("No user found");
+    async function restrictUser(userId, isPaid, paymentPlan) {
+        const plans = ["basic", "premium", "enterprise"]
+        const roomProjects = await Project.find({researchType:types[0],owner:req.user._id});
+        const userRoomProjects = roomProjects.filter(room => room.owner === userId)
+        if (!isPaid || !plans.includes(paymentPlan) ||
+          isPaid && paymentPlan === plans[0] && userRoomProjects.length === 5 ||
+          isPaid && paymentPlan === plans[1] && userRoomProjects.length === 10 ||
+          isPaid && paymentPlan === plans[2] && userRoom.length === 15) return true;
+
+        if (isPaid && paymentPlan === plans[0] && userRoomProjects.length < 5 ||
+          isPaid && paymentPlan === plans[1] && userRoomProjects.length < 10 ||
+          isPaid && paymentPlan === plans[2] && userRoomProjects.length < 15) return false
+      }
+
+      const {_id:userId,isPaid,paymentPlan}  = req.user.user;
+      const restrict_user = restrictUser(userId, isPaid, paymentPlan)
+      
+      if(restrict_user&&researchType===[0]) return res.status(400).send('Upgrade your plan!')
 
     const project = new Project({ ...req.body, owner: req.user._id });
     await project.save();

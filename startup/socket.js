@@ -38,24 +38,7 @@ module.exports = async function (io, rooms, connectedUsers) {
     if (!checksRoom) {
       console.log("false was called")
 
-      async function restrictUser(userId, isPaid, paymentPlan) {
-        const plans = ["basic", "premium", "enterprise"]
-        const rooms = await Room.find({});
-        const userRoom = rooms.filter(room => room.owner === userId)
-        if (!isPaid || !plans.includes(paymentPlan) ||
-          isPaid && paymentPlan === rooms[0] && userRoom.length === 5 ||
-          isPaid && paymentPlan === rooms[1] && userRoom.length === 10 ||
-          isPaid && paymentPlan === rooms[2] && userRoom.length === 15) return false;
-
-        if (isPaid && paymentPlan === rooms[0] && userRoom.length < 5 ||
-          isPaid && paymentPlan === rooms[1] && userRoom.length < 10 ||
-          isPaid && paymentPlan === rooms[2] && userRoom.length < 15) return true
-      }
-
-      const restrict_user = await restrictUser(userId,client.user?.isPaid,client.user?.paymentPlan)
-      if(!restrict_user) socket.emit("server-message",{message:'Upgrade your plan!'})
-
-      const room = await new Room({ owner: userId, title, dateCreated: Date.now(), project: projectId }).save()
+      const room = await new Room({ owner: userId, title, dateCreated: Date.now(), project: projectId, inSession: true }).save()
 
       console.log("room-->", room)
 
@@ -93,6 +76,9 @@ module.exports = async function (io, rooms, connectedUsers) {
         }).save()
       }
 
+      checksRoom.inSession = true;
+      await checksRoom.save()
+
       const roomParticipants = await RoomParticipants.find({ room: checksRoom._id, connected: true }).populate("user", ["name"])
       // join socket.io room
       const roomId = Object(checksRoom._id).toString()
@@ -117,7 +103,8 @@ module.exports = async function (io, rooms, connectedUsers) {
     const roomParticipant = await RoomParticipants.findOne({ user: userId, room: roomId })
     const room = await Room.findById(roomId).populate("owner", ["name"]).populate("project", ["goal"])
 
-
+    // if (room && !room.inSession){
+    //  socket.emit("server-message", { message: "Room is not in session!" })}
     if (roomParticipant) {
       console.log("roomParticipant-->", roomParticipant)
       // await RoomParticipants.findOneAndUpdate({user:userId},{connected:true,socketId:socket.id},{new:true})
@@ -167,13 +154,6 @@ module.exports = async function (io, rooms, connectedUsers) {
 
     io.to(parsedRoomId).emit("room-update", { connectedUsers: roomParticipants, roomId, title: room.title, moderator: room.owner?.name });
 
-
-    console.log("room->", room)
-
-    // io.to(parsedRoomId).emit("room-id", { roomId, title: room.title, moderator: room.owner?.name });
-
-
-    //getMessages({userId:roomParticipant?._id, roomId:parsedRoomId},socket.id)
   };
 
 
@@ -184,6 +164,13 @@ module.exports = async function (io, rooms, connectedUsers) {
     // find if user has been registered - if yes remove him from room and connected users array
     //const user = connectedUsers.find((user) => user.socketId === socket.id);
     const user = roomParticipants.find(user => user.socketId === socket.id)
+
+    if(user?.isRoomHost){
+      const room = await Room.findById(user.room)
+      if(room){
+        room.inSession=false;
+        await room.save()
+      }}
 
     if (user) {
 
@@ -320,17 +307,16 @@ module.exports = async function (io, rooms, connectedUsers) {
       io.to(roomId).emit("end-session-response", data)
     }
 
-
   }
 
 
 
-  const socketIdHandler = async (data,socket) =>{
-    const roomParticipant = await RoomParticipants.findOne({user:data.userId})
-if(roomParticipant){
-   roomParticipant.socketId=socket.id;
-   await roomParticipant.save()
-}
+  const socketIdHandler = async (data, socket) => {
+    const roomParticipant = await RoomParticipants.findOne({ user: data.userId })
+    if (roomParticipant) {
+      roomParticipant.socketId = socket.id;
+      await roomParticipant.save()
+    }
 
     // const notifyUser = (data, socket) => {
     //   socket.to(userId).emit("notify-user", data)
