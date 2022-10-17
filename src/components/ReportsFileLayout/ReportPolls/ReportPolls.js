@@ -12,27 +12,27 @@ const ReportPolls = ({ data,percent }) => {
     const generateDimension = (type) => {
         if(type==="height") {
             if (data.datasets) {
-                if(data.datasets.length < 4) return `${(percent/100) * 100}px`;
-                const len = 525-(data.datasets.length*5);
-                return ((((percent/100)*len)/data.datasets.length).toFixed(2))+"px";
+                return `${(percent/100) * 50}px`;
             }
-            if(data.data.length < 4) return `${(percent/100) * 100}px`;
-            const len = 525-(data.data.length*5);
-            return ((((percent/100)*len)/data.data.length).toFixed(2))+"px";
+            // if(data.data.length < 4) return `${(percent/100) * 100}px`;
+            // const len = 525-(data.data.length*5);
+            // return ((((percent/100)*len)/data.data.length).toFixed(2))+"px";
         } else if(type==="fontSize") {
-            if (data.datasets) {
-                if(data.datasets.length < 5) return ((percent/100)*28).toFixed(2)+"px";
-                else return ((percent/100)*20).toFixed(2)+"px";
-            }
-            if(data.data.length < 5) return ((percent/100)*28).toFixed(2)+"px";
-            else return ((percent/100)*20).toFixed(2)+"px";
+            return ((percent/100)*26).toFixed(2)+"px";
+            // if (data.datasets) {
+            //     if(data.datasets.length < 5) return ((percent/100)*28).toFixed(2)+"px";
+            //     else return ((percent/100)*20).toFixed(2)+"px";
+            // }
+            // if(data.data.length < 5) return ((percent/100)*28).toFixed(2)+"px";
+            // else return ((percent/100)*20).toFixed(2)+"px";
         } else if(type==="fontsize") {
-            if (data.datasets) {
-                if(data.datasets.length < 5) return ((percent/100)*25).toFixed(2)+"px";
-                else return ((percent/100)*17).toFixed(2)+"px";
-            }
-            if(data.data.length < 5) return ((percent/100)*25).toFixed(2)+"px";
-            else return ((percent/100)*17).toFixed(2)+"px";
+            ((percent/100)*23).toFixed(2)+"px";
+            // if (data.datasets) {
+            //     if(data.datasets.length < 5) return ((percent/100)*25).toFixed(2)+"px";
+            //     else return ((percent/100)*17).toFixed(2)+"px";
+            // }
+            // if(data.data.length < 5) return ((percent/100)*25).toFixed(2)+"px";
+            // else return ((percent/100)*17).toFixed(2)+"px";
         } else {
             if (data.datasets) return data.datasets.length > 5 || percent <= 85;
             return data.data.length > 5 || percent <= 85;
@@ -41,6 +41,7 @@ const ReportPolls = ({ data,percent }) => {
 
     return (
         <div className="report_polls">
+          <div className="report_polls__Top">
             <span style={{fontSize: generateDimension("fontSize")}}>
                 {data.title ? data.title : data.datasets ? data.datasets[0].label : ""}
             </span>
@@ -69,7 +70,7 @@ const ReportPolls = ({ data,percent }) => {
                                                     }}>
                                                         <span className="report_polls_index"
                                                         style={{fontSize: generateDimension("fontsize")}}>
-                                                            {idx+1}.
+                                                            {data.indx+(idx+1)}.
                                                         </span>
                                                         <span className="report_polls_name"
                                                         style={{
@@ -114,7 +115,7 @@ const ReportPolls = ({ data,percent }) => {
                             }}>
                                 <span className="report_polls_index"
                                 style={{fontSize: generateDimension("fontsize")}}>
-                                    {idx+1}.
+                                    {data.indx+(idx+1)}.
                                 </span>
                                 <span className="report_polls_name"
                                 style={{
@@ -140,11 +141,12 @@ const ReportPolls = ({ data,percent }) => {
                     </div>
                 ))}
             </div>
+            </div>
             {
                 data.data && <span className="report_polls_total"
                     style={{
                         fontSize: generateDimension("fontSize"),
-                        marginTop: `${data.data.length < 4 ? 30 : 20}px`,
+                        marginTop: `20px`,
                         fontWeight: "bold"
                     }}>
                         {data.total} votes
@@ -154,7 +156,7 @@ const ReportPolls = ({ data,percent }) => {
                 data.datasets && <span className="report_polls_total"
                     style={{
                         fontSize: generateDimension("fontSize"),
-                        marginTop: `${data.datasets.length < 4 ? 30 : 20}px`,
+                        marginTop: `20px`,
                         fontWeight: "bold"
                     }}>
                         {data.datasets.map(dataItem => dataItem.data).flat().reduce((a, b) => a + b, 0)} votes

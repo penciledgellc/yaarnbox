@@ -90,9 +90,9 @@ const Sidebar = ({ full }) => {
                             className={full ? "sidebar_route_full" : "sidebar_route"}
                             style={{textDecoration: "none"}}
                             onClick={() => handleRoute(val.link)}>
-                                <img src={val.img} style={{opacity: checkRoute(idx,val.link)?"1":"0.7"}}/>
+                                <img src={val.img} style={{opacity: checkRoute(idx,val.link)?"1":"0.6"}}/>
                                 <span className="route_txt"
-                                style={{color: (checkRoute(idx,val.link))?"white":"rgba(255, 255, 255, 0.7)"}}>
+                                style={{color: (checkRoute(idx,val.link))?"white":"rgba(255, 255, 255, 0.6)"}}>
                                     {val.text}</span>
                             </Link>
                         </li>
