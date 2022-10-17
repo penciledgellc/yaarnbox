@@ -35,6 +35,20 @@ function returnContent(){
             subject:content.subject,
             count: content.count,
           }
+        case "forgotPassword":
+          return {
+            name:content.name,
+            redirectUrl:`${process.env.PROD_FRONTEND_URL}/forgot-password?token=${content.code}&&user=${email}_${content.user}`
+          }
+        case "bookDemo":
+          return {
+            first_name:content.first_name,
+            last_name:content.last_name,
+            email:content.email,
+            company:content.company,
+            phone:content.phone,
+            message:content.message,
+          }
     }
 }
 

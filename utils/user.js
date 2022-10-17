@@ -8,6 +8,7 @@ const fs = require("fs")
 const  User = require("../models/user")
 const cloudinary = require("cloudinary").v2;
 const {unlink} = require("fs")
+const streamifier = require("streamifier");
 
 const s3 = new AWS.S3({
   accessKeyId:process.env.AWS_SECRET_KEY_ID,
@@ -131,7 +132,7 @@ exports.generateVerificationCode=function(){
     return new Promise((resolve, reject) => { 
       cloudinary.uploader.destroy(
         id,
-        { resource_type: "video" },
+        { resource_type: "image" },
         (error, result) => {
           if (result) {
             resolve(result);
@@ -141,6 +142,22 @@ exports.generateVerificationCode=function(){
         }
       );
     })
+  }
+
+  exports.uploadMessagefile = function(buffer){
+    uploadConfig()
+    return new Promise((resolve, reject) => {
+      let stream = cloudinary.uploader.upload_stream({folder:`yaarnboxmax`,format:"raw",},(error, result) => {
+        if (result) {
+          resolve(result);
+        } else {
+          reject(error);
+        }
+      });
+
+      streamifier.createReadStream(buffer).pipe(stream);
+    });
+
   }
   
   // exports.deleteUploadedFile = function(key){

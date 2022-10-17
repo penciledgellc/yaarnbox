@@ -17,7 +17,7 @@ const { Questionnaire } = require("../models/questionnaire");
 const { Trivia } = require("../models/trivia");
 //const Room = require("../models/room")
 const { Poll } = require("../models/poll");
-const { ParticipantQuantitativeActivity, validateParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
+const { ParticipantQuantitativeActivity, validateParticipantQuantitativeActivity, validateExternalParticipantQuantitativeActivity } = require("../models/participantQuantitativeActivity");
 const { quantitativeResearchTypes } = require("../utils/quantitativeData");
 const { PollChoice } = require("../models/pollQuestions");
 const { SurveyQuestion } = require("../models/surveyQuestions");
@@ -175,26 +175,28 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
     existingProject.participantsCount += 1;
     await existingProject.save();
 
-    const projectOwner = await Client.findById(existingProject.owner).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} has joined ${existingProject.title} research project`,
-        owner:  projectOwner.user._id,
-        type: "research-join"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: existingProject.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} has joined ${existingProject.title} research project`,
+            owner:  existingProject.owner,
+            type: "research-join"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send(newParticipantProject);
 })
 
 router.get("/all-projects", participantAuth, async(req, res) => {
-    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user.user._id }).sort({ createdAt: 'desc' });
+    const projectsForParticipant = await ParticipantProjects.find({ participant: req.user._id }).sort({ createdAt: 'desc' });
     return res.status(200).send(projectsForParticipant);
 })
 
 router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
-    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: req.params.projectId });
 
     if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
 
@@ -352,15 +354,16 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     
     const newParticipantActivityObj = {
         typeOfQuantitativeResearch: quantitativeResearchTypes.poll,
+        participant: req.user.user._id.toString(),
     }
     
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validatePollActivity: true});
 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
-    newParticipantActivityObj.participant = req.user.user._id;
     newParticipantActivityObj.refToPoll = existingPoll._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     validPollOption.pollChoice.countFor += 1;
     await validPollOption.save();
 
@@ -368,13 +371,15 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     await newParticipantActivity.save()
 
     const project = await Project.findById(existingPoll.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a poll in ${project.title}`,
-        owner:  projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a poll in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted poll!")
 })
@@ -400,27 +405,30 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     const newParticipantActivityObj = {
         typeOfQuantitativeResearch: quantitativeResearchTypes.trivia,
         score: countOfCorrectAnswers,
+        participant: req.user.user._id.toString(),
     }
     
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validateTriviaActivity: true});
 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
-    newParticipantActivityObj.participant = req.user.user._id;
     newParticipantActivityObj.refToQuestion = existingTrivia._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingTrivia.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a trivia in ${project.title}`,
-        owner:  projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a trivia in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted trivia!")
 })
@@ -452,27 +460,30 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         questions: req.body.questions,
         answers: req.body.answers,
         typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire,
+        participant: req.user.user._id.toString(),
     }
 
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
-    newParticipantActivityObj.participant = req.user.user._id;
     newParticipantActivityObj.refToQuestion = existingQuestionnaire._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingQuestionnaire.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
-        owner:  projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted questionnaire!")
 })
@@ -505,27 +516,30 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         questions: req.body.questions,
         answers: req.body.answers,
         typeOfQuantitativeResearch: quantitativeResearchTypes.survey,
+        participant: req.user.user._id.toString(),
     }
 
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
-    newParticipantActivityObj.participant = req.user.user._id;
     newParticipantActivityObj.refToQuestion = existingSurvey._id;
-
+    newParticipantActivityObj.participant = req.user.user._id;
+    
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingSurvey.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    const notification = await new Notification({
-        content: `${req.user.user.name} submitted a survey in ${project.title}`,
-        owner: projectOwner.user._id,
-        type: "survey-submit"
-    }).save()
-    console.log(notification);
+    const projectOwner = await Client.findOne({user: project.owner})
+    if (projectOwner) {
+        const notification = await new Notification({
+            content: `${req.user.user.name} submitted a survey in ${project.title}`,
+            owner:  project.owner,
+            type: "survey-submit"
+        }).save()
+        console.log(notification);
+    }
 
     return res.status(200).send("Successfully submitted survey!")
 })
@@ -538,15 +552,272 @@ router.get("/get-room-details/:roomId",participantAuth,async(req,res)=>{
     else return res.status(400).send("Room not found!")
 })
 
+router.get("/external/projects/:projectId/:quanType/:itemId", async (req, res) => {
+    if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
+    if (!isMongooseIdValid(req.params.itemId)) return res.status(400).send("Invalid research item id provided");
+    if(!Object.keys(quantitativeResearchTypes).includes(req.params.quanType)) return res.status(400).send("'quanType' must be one of ('survey', 'trivia', 'questionnaire', 'poll')");
+    
+    if (req.params.quanType === "survey") {
+
+        const existingProject = await Project.findById(req.params.projectId);
+        if (!existingProject) return res.status(404).send("No project found");
+
+        const matchedSurveys = await Survey.aggregate([{ 
+            $match: { 
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+            }},
+            { $lookup: { from: "survey-questions", localField: "_id", foreignField: "surveyId", as: "questions", } },
+        ]);
+
+        if (matchedSurveys.length === 0) return res.status(404).send("Survey not found");
+        return res.status(200).send(matchedSurveys[0]);
+    }
+
+    if (req.params.quanType === "questionnaire") {
+
+        const existingProject = await Project.findById(req.params.projectId);
+        if (!existingProject) return res.status(404).send("No project found");
+
+        const matchedQuestionnaires = await Questionnaire.aggregate([{ 
+            $match: { 
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+            }},
+            { $lookup: { from: "survey-questionnaire-questions", localField: "_id", foreignField: "questionnaireId", as: "questions", } },
+        ]);
+        
+        if (matchedQuestionnaires.length === 0) return res.status(404).send("Questionnaire not found");
+        return res.status(200).send(matchedQuestionnaires[0]);
+    }
+
+    if (req.params.quanType === "trivia") {
+
+        const existingProject = await Project.findById(req.params.projectId);
+        if (!existingProject) return res.status(404).send("No project found");
+
+        const matchedTrivias = await Trivia.aggregate([{ 
+            $match: { 
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+            }},
+            { $unset: "answers", },
+            { $lookup: { from: "survey-trivia-questions", localField: "_id", foreignField: "trivia_id", as: "questions",} },
+        ]);
+        
+        if (matchedTrivias.length === 0) return res.status(404).send("Trivia not found");
+        return res.status(200).send(matchedTrivias[0]);
+    }
+
+    if (req.params.quanType === "poll") {
+
+        const existingProject = await Project.findById(req.params.projectId);
+        if (!existingProject) return res.status(404).send("No project found");
+
+        const matchedPolls = await Poll.aggregate([{ 
+            $match: { 
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+            }},
+            { $lookup: { from: "survey-poll-choices", localField: "_id", foreignField: "poll_id", as: "polls",} },
+        ]);
+        
+        if (matchedPolls.length === 0) return res.status(404).send("Poll not found");
+        return res.status(200).send(matchedPolls[0]);
+    }
+})
+
+router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
+    if (!isMongooseIdValid(req.params.itemId)) return res.status(400).send("Invalid research item id provided");
+    if (!Object.keys(quantitativeResearchTypes).includes(req.params.quanType)) return res.status(400).send("'quanType' must be one of ('survey', 'trivia', 'questionnaire', 'poll')");
+    
+    if (!req.body.email) return res.status(400).send("'email' required.");
+
+    if (req.params.quanType === "survey") {
+        if (!req.body.questions) return res.status(400).send("'questions' required");
+        if (!req.body.answers) return res.status(400).send("'answers' required");
+        if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
+        if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+
+        const existingSurvey = await Survey.findById(req.params.itemId);
+        if (!existingSurvey) return res.status(404).send("Survey not found");
+
+        const participantAlreadyTookSurvey = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
+        if (participantAlreadyTookSurvey) return res.status(409).send("Sorry, you have already taken this survey");
+
+        const surveyQuestions = await SurveyQuestion.find({ surveyId: existingSurvey._id });
+
+        const isEveryQuestionValid = req.body.questions.every(question => surveyQuestions.find(surveyQuestion => surveyQuestion._id.toString() === question));
+        if (!isEveryQuestionValid) return res.status(400).send("Every question in 'questions' must be a valid survey question id");
+
+        const newParticipantActivityObj = {
+            questions: req.body.questions,
+            answers: req.body.answers,
+            typeOfQuantitativeResearch: quantitativeResearchTypes.survey,
+            email: req.body.email,
+        }
+
+        const validParticipantActivity = validateExternalParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
+        if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+        newParticipantActivityObj.refToQuestion = existingSurvey._id;
+        newParticipantActivityObj.externalParticipant = true;
+
+        const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+        await newParticipantActivity.save();
+
+        const project = await Project.findById(existingSurvey.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a survey in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
+
+        return res.status(200).send("Successfully submitted survey!");
+    }
+    if (req.params.quanType === "questionnaire") {
+        if (!req.body.questions) return res.status(400).send("'questions' required");
+        if (!req.body.answers) return res.status(400).send("'answers' required");
+        if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
+        if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+
+        const existingQuestionnaire = await Questionnaire.findById(req.params.itemId);
+        if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
+
+        const participantAlreadyTookQuestionnaire = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
+        if (participantAlreadyTookQuestionnaire) return res.status(409).send("Sorry, you have already taken this questionnaire");
+        
+        const questionnaireQuestions = await QuestionnaireQuestion.find({ questionnaireId: existingQuestionnaire._id })
+        
+        const isEveryQuestionValid = req.body.questions.every(question => questionnaireQuestions.find(questionnaireQuestion => questionnaireQuestion._id.toString() === question));
+        if (!isEveryQuestionValid) return res.status(400).send("Every question in 'questions' must be a valid questionnaire question id");
+
+        const newParticipantActivityObj = {
+            questions: req.body.questions,
+            answers: req.body.answers,
+            typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire,
+            email: req.body.email,
+        }
+
+        const validParticipantActivity = validateExternalParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
+        if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+        newParticipantActivityObj.refToQuestion = existingQuestionnaire._id;
+        newParticipantActivityObj.externalParticipant = true;
+
+        const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+        await newParticipantActivity.save();
+
+        const project = await Project.findById(existingQuestionnaire.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a questionnaire in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
+        
+        return res.status(200).send("Successfully submitted questionnaire!")
+    }
+    if (req.params.quanType === "trivia") {
+        if (!req.body.answers) return res.status(400).send("'answers' required");
+    
+        if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+
+        const existingTrivia = await Trivia.findById(req.params.itemId);
+        if (!existingTrivia) return res.status(404).send("Trivia not found");
+
+        const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
+        if (participantAlreadyTookTrivia) return res.status(409).send("Sorry, you have already taken this trivia");
+        
+        const countOfCorrectAnswers = req.body.answers.map((answer, index) => existingTrivia.answers[index] === answer).filter(answer => answer).length;
+        
+        const newParticipantActivityObj = {
+            typeOfQuantitativeResearch: quantitativeResearchTypes.trivia,
+            score: countOfCorrectAnswers,
+            email: req.body.email,
+        }
+        
+        const validParticipantActivity = validateExternalParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validateTriviaActivity: true});
+        if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+        newParticipantActivityObj.refToQuestion = existingTrivia._id;
+        newParticipantActivityObj.externalParticipant = true;
+
+        const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+        await newParticipantActivity.save();
+
+        const project = await Project.findById(existingTrivia.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a trivia in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
+
+        return res.status(200).send("Successfully submitted trivia!")
+    }
+    if (req.params.quanType === "poll") {
+        if (!req.body.pollId) return res.status(400).send("'pollId' required.");
+        if (!isMongooseIdValid(req.body.pollId)) return res.status(400).send("'pollId' must be a valid poll id");
+        
+        const existingPoll = await Poll.findById(req.body.pollId);
+        if (!existingPoll) return res.status(404).send("Poll not found");
+
+        const participantAlreadyTookPoll = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToPoll: req.body.pollId });
+        if (participantAlreadyTookPoll) return res.status(409).send("Sorry, you have already taken this poll");
+        
+        const validPollOption = await PollChoice.findOne({ poll_id: existingPoll._id, "_id": req.body.pollOptionId });
+        if (!validPollOption) return res.status(404).send("Poll option not found");
+        
+        const newParticipantActivityObj = {
+            typeOfQuantitativeResearch: quantitativeResearchTypes.poll,
+            email: req.body.email,
+        }
+        
+        const validParticipantActivity = validateExternalParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validatePollActivity: true});
+        if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
+
+        newParticipantActivityObj.refToPoll = existingPoll._id;
+        newParticipantActivityObj.externalParticipant = true;
+
+        validPollOption.pollChoice.countFor += 1;
+        await validPollOption.save();
+
+        const project = await Project.findById(existingPoll.project)
+        const projectOwner = await Client.findOne({user: project.owner})
+        if (projectOwner) {
+            const notification = await new Notification({
+                content: `${req.body.email} submitted a poll in ${project.title}`,
+                owner:  project.owner,
+                type: "survey-submit"
+            }).save()
+            console.log(notification);
+        }
+
+        const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
+        await newParticipantActivity.save()
+
+        return res.status(200).send("Successfully submitted poll!")
+    }
+})
+
 router.get("/notifications", participantAuth, async(req, res) => {
-    if (req.user) {
-        console.log(req.user)
         const notifications = await Notification.find({owner: req.user.user, read: false}).sort({ createdAt: 'desc' })
         console.log(notifications);
         return res.status(200).send(notifications)
-    }
-    else{
-        return res.status(401).send("Not authenticated!");
-    }
+})
+
+// @params id valid room id
+router.get("/check-room-status/:id",participantAuth,async(req,res)=>{
+    const room = await Room.findById(req.params.id)
+    if(!room) return res.status(404).send('Room not found!')
+    if(room.inSession) return res.send({inSession:true})
+    else return res.send({inSession:false})
 })
 module.exports = router;

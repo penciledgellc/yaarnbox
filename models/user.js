@@ -44,6 +44,33 @@ default:"new"
     resetPasswordTokenExpires:{
         type:Date,
     },
+    paymentPlan:{
+        type:String,
+        enum:[
+        "basic",
+        "premium",
+        "enterprise"],
+    },
+    chargeType:{
+        type:String,
+        enum:["yearly","monthly"]
+    },
+    paidAt:{
+        type:String,
+    default:"paidAt"
+    },
+    nextPaymentAt:{
+        type:String,
+        default:"nextPaymentAt"
+    },
+    paymentAmount:{
+type:Number,
+default:0
+    },
+    isPaid:{
+        type:Boolean,
+        default:false
+    }
 },{timestamps:true})
 
 //creating user model based on already defined user schema
