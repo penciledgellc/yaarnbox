@@ -21,11 +21,17 @@ const VCLive = ({ showSide, showSideView }) => {
     const [isMicMuted,setIsMicMuted] = useState(false);
     const [isCameraMuted,setIsCameraMuted] = useState(false);
     const {socketId,participants,isRoomHost} = useSelector(state=>state.meet)
-const {state} = useLocation()
 
+    const hostParticipant = participants.filter(participant => participant.isRoomHost)[0]
+    const localParticipant = participants.filter(participant => participant.socketId === socketId)[0]
+
+    console.log('some stuff-->', useSelector(state=>state.meet));
+    const {state} = useLocation()
+
+    console.log('participants-->', participants);
 
     const handleScreenShareToggle = async () => {
-        setIsScreenSharingActive(!isScreenSharingActive)
+        // setIsScreenSharingActive(!isScreenSharingActive)
         const video = document.getElementById(`${socketId}-video`)
           if (!isScreenSharingActive) {
             let stream = null;
@@ -41,7 +47,7 @@ const {state} = useLocation()
       
               webRTCHandler.toggleScreenShare(isScreenSharingActive, stream);
               setIsScreenSharingActive(true);
-console.log(stream)
+              console.log(stream)
             
               if(!isRoomHost){
                   video.srcObject=stream;
@@ -190,33 +196,48 @@ let mediaRecorder = null;
                         {/* <video muted autoPlay controls>
                             <source src={video} type="video/mp4"></source>
                         </video> */}
-                        {/* <div className="full_video_absolute_base">
-                            <div className="full_video_bearer_name">Paul</div>
+                        {/* <div className="VC_LCB_video_base">
+                          <div className="VC_LCB_video_base_name">
+                              {val.user.name}
+                          </div>
+                          <div className="VC_LCB_video_base_icon"
+                          style={{backgroundColor: isMicMuted?"red":"blue"}}>
+                              {isMicMuted ?
+                                  SVGs.microphoneBlue : SVGs.microphoneWhiteSlash
+                              }
+                          </div>
                         </div> */}
-                    </div>
+                        { recordSession ?
+                          <div className="full_video_absolute_base">
+                            <div className="full_video_bearer_name">{SVGs.meetingRecordCircle} Recording</div>
+                        </div> : null}
+                        {/* <div className="full_video_absolute_base">
+                          <div className="full_video_bearer_name">{localParticipant.user.name}</div>
+                        </div> */}
+                  </div>
                    <div className="VC_live_content_base" style={{height:!showGallery?"0px":"150px"}}>
                         <div className="VC_LCB_overflow"
                         id="VC_LCB_overflow"
                         style={{width: `calc(${notHostParticipants.length} * 300px)`}} >
-                            {/* {notHostParticipants.map((val, idx) => ( */}
-                                {/* <div className="VC_LCB_video" id="VC_LCB_video"> */}
-                                    {/* <div className="VC_vid"></div> */}
-                                    {/* <video muted autoPlay controls>
-                                        <source src={video} type="video/mp4"></source>
-                                    </video> */}
-                                    {/* <div className="VC_LCB_video_base">
-                                        <div className="VC_LCB_video_base_name">
-                                            {val.Name}
-                                        </div>
-                                        <div className="VC_LCB_video_base_icon"
-                                        style={{backgroundColor: isMicMuted?"red":"blue"}}>
-                                            {isMicMuted ?
-                                                SVGs.microphoneBlue : SVGs.microphoneWhiteSlash
-                                            }
-                                        </div>
-                                    </div> */}
-                                {/* </div> */}
-                            {/* ))} */}
+                          {/* {notHostParticipants.map((val, idx) => ( */}
+                                 {/* <div className="VC_LCB_video" id="VC_LCB_video"> */}
+                                  {/* <div className="VC_vid"></div> */}
+                                  {/* <video muted autoPlay controls>
+                                      <source src={video} type="video/mp4"></source>
+                                  </video> */}
+                                   {/* <div className="VC_LCB_video_base">
+                                       <div className="VC_LCB_video_base_name">
+                                           {val.user.name}
+                                       </div>
+                                       <div className="VC_LCB_video_base_icon"
+                                       style={{backgroundColor: isMicMuted?"red":"blue"}}>
+                                           {isMicMuted ?
+                                               SVGs.microphoneBlue : SVGs.microphoneWhiteSlash
+                                           }
+                                       </div>
+                                   </div>
+                               </div>
+                           ))} */}
                         </div>
                     </div>
                 </div>
@@ -233,11 +254,11 @@ let mediaRecorder = null;
                             </div>
                             <div className="VC_live_icon_lightblue tooltip_container"  onClick={handleScreenShareToggle}>
                               {SVGs.sendSquare}
-                              <div className="tooltiptext">{true?"Share Screen":"Stop Presenting"}</div>
+                              <div className="tooltiptext">{!isScreenSharingActive?"Share Screen":"Stop Presenting"}</div>
                             </div>
                             {isRoomHost&&<div className="VC_live_record tooltip_container" id="record-call" onClick={handleRecording}>
                               {SVGs.recordCircleRed}
-                              <div className="tooltiptext">{true?"Record":"Stop Recording"}</div>
+                              <div className="tooltiptext">{!recordSession?"Record":"Stop Recording"}</div>
                             </div>}
                             <div className="VC_live_icon_lightblue tooltip_container"
                             onClick={() => showSideView()}>
