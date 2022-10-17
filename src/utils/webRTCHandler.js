@@ -198,9 +198,6 @@ videoContainer.remove()
 
 ////////////////////////////////// UI Videos //////////////////////////////////
 const showLocalVideoPreview = (stream, user) => {
-
-  console.log('store-meet-->', store.getState().meet);
-
   const videoElement = document.createElement("video");
   videoElement.autoplay = true;
   videoElement.muted = true;
@@ -214,17 +211,17 @@ const showLocalVideoPreview = (stream, user) => {
  
   const siblingElementName = document.createElement('div')
   siblingElementName.className = 'VC_LCB_video_base_name'
-  siblingElementName.id = `${store.getState().meet.socketId}}-name-container`
+  siblingElementName.id = `${store.getState().meet.socketId}-name-container`
   siblingElementName.innerHTML = `${user ? user.name : ''}`
 
   const siblingElementMic = document.createElement('div')
   siblingElementMic.className = 'VC_LCB_video_base_icon'
-  siblingElementMic.id = `${store.getState().meet.socketId}}-mic-container`
+  siblingElementMic.id = `${store.getState().meet.socketId}-mic-container`
   siblingElementMic.innerHTML = `${stream.getAudioTracks()[0].enabled ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`
 
   const siblingContainer = document.createElement("div")
   siblingContainer.className = 'VC_LCB_video_base'
-  siblingContainer.id = `${store.getState().meet.socketId}}-sibling-container`
+  siblingContainer.id = `${store.getState().meet.socketId}-sibling-container`
 
   siblingContainer.appendChild(siblingElementName)
   siblingContainer.appendChild(siblingElementMic)
@@ -329,6 +326,7 @@ multiStreamRecorder.ondataavailable = e => {
 
 // recorder.start(200);
 multiStreamRecorder.start(200)
+wss.toggleRecord({isRecording: true})
 }
 
 export function stopRecording() {
@@ -338,6 +336,7 @@ export function stopRecording() {
 // console.log(multiStreamRecorder);
 // recorder.stop()
 multiStreamRecorder.stop()
+wss.toggleRecord({isRecording: false})
  }
 
 
@@ -416,10 +415,11 @@ const getAudioOnlyLabel = (identity = "") => {
 
 ////////////////////////////////// Buttons logic //////////////////////////////////
 
-export const toggleMic = (isMuted) => {
-  console.log('mute stream-->', localStream);
+export const toggleMic = (socketId, isMuted, roomId) => {
   localStream.getAudioTracks()[0].enabled = isMuted ? true : false;
+  wss.toggleMute({socketId, isMuted, roomId})
 };
+
 
 export const toggleCamera = (isDisabled) => {
   localStream.getVideoTracks()[0].enabled = isDisabled ? true : false;

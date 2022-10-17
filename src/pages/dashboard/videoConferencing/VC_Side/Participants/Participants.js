@@ -8,6 +8,9 @@ const Participants = ({ changeToggled, toggleContent }) => {
 
     const [showParticipants, setShowParticipants] = useState(true);
     const {participants} = useSelector(state=>state.meet);
+
+    console.log('participants-->', participants);
+
     const bothToggled = () => {
         return toggleContent["participants"] && toggleContent["chats"];
     }
