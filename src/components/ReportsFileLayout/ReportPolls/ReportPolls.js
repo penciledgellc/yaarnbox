@@ -26,7 +26,7 @@ const ReportPolls = ({ data,percent }) => {
             // if(data.data.length < 5) return ((percent/100)*28).toFixed(2)+"px";
             // else return ((percent/100)*20).toFixed(2)+"px";
         } else if(type==="fontsize") {
-            ((percent/100)*23).toFixed(2)+"px";
+            return ((percent/100)*23).toFixed(2)+"px";
             // if (data.datasets) {
             //     if(data.datasets.length < 5) return ((percent/100)*25).toFixed(2)+"px";
             //     else return ((percent/100)*17).toFixed(2)+"px";
