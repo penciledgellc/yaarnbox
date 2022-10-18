@@ -159,12 +159,12 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
 
     if (!existingProject) return res.status(404).send("No project found");
 
-    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: existingProject._id });
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingProject._id });
 
     if (existingParticipantProject) return res.status(409).send("Already joined project.");
 
     const newParticipantProject = new ParticipantProjects({
-        participant: req.user.user._id,
+        participant: req.user._id,
         project: existingProject._id,
         title: existingProject.title,
         goal: existingProject.goal,
@@ -218,7 +218,7 @@ router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res)
     ]);
 
     // get the surveys that the participant has already participated in
-    const answeredSurveys = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.survey });
+    const answeredSurveys = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.survey });
     
     surveys.forEach(survey => {
         let found = answeredSurveys.find(answeredSurvey => answeredSurvey.refToQuestion.toString() === survey._id.toString())
@@ -231,7 +231,7 @@ router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res)
 router.get("/projects/:projectId/all-questionnaires", participantAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
-    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: req.params.projectId });
 
     if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
 
@@ -253,7 +253,7 @@ router.get("/projects/:projectId/all-questionnaires", participantAuth, async (re
     ]);
 
     // get the questionnaires that the participant has already participated in
-    const answeredQuestionnaires = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire });
+    const answeredQuestionnaires = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire });
     
     questionnaires.forEach(questionnaire => {
         let found = answeredQuestionnaires.find(answeredQuestionnaire => answeredQuestionnaire.refToQuestion.toString() === questionnaire._id.toString())
@@ -265,7 +265,7 @@ router.get("/projects/:projectId/all-questionnaires", participantAuth, async (re
 router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
-    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: req.params.projectId });
 
     if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
 
@@ -287,7 +287,7 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
     ]);
 
     // get the polls that the participant has already participated in
-    const answeredPolls = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.poll });
+    const answeredPolls = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.poll });
     
     polls.forEach(poll => {
         let found = answeredPolls.find(answeredPoll => answeredPoll.refToPoll.toString() === poll._id.toString())
@@ -300,7 +300,7 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
 router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
-    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user.user._id, project: req.params.projectId });
+    const existingParticipantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: req.params.projectId });
 
     if (!existingParticipantProject) return res.status(404).send("Not part of this project.");
 
@@ -325,7 +325,7 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
     ]);
 
     // get the trivias that the participant has already participated in
-    const answeredTrivias = await ParticipantQuantitativeActivity.find({ participant: req.user.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.trivia });
+    const answeredTrivias = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.trivia });
     
     trivias.forEach(trivia => {
         let found = answeredTrivias.find(answeredTrivia => answeredTrivia.refToQuestion.toString() === trivia._id.toString())
@@ -345,7 +345,7 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     
     if (!existingPoll) return res.status(404).send("Poll not found");
 
-    const participantAlreadyTookPoll = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToPoll: req.params.pollId });
+    const participantAlreadyTookPoll = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToPoll: req.params.pollId });
     
     if (participantAlreadyTookPoll) return res.status(409).send("Sorry, you have already taken this poll");
     
@@ -354,7 +354,7 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     
     const newParticipantActivityObj = {
         typeOfQuantitativeResearch: quantitativeResearchTypes.poll,
-        participant: req.user.user._id.toString(),
+        participant: req.user._id.toString(),
     }
     
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validatePollActivity: true});
@@ -362,7 +362,7 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToPoll = existingPoll._id;
-    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.participant = req.user._id;
     
     validPollOption.pollChoice.countFor += 1;
     await validPollOption.save();
@@ -396,7 +396,7 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     
     if (!existingTrivia) return res.status(404).send("Trivia not found");
 
-    const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToQuestion: req.params.triviaId });
+    const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToQuestion: req.params.triviaId });
     
     if (participantAlreadyTookTrivia) return res.status(409).send("Sorry, you have already taken this trivia");
     
@@ -405,7 +405,7 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     const newParticipantActivityObj = {
         typeOfQuantitativeResearch: quantitativeResearchTypes.trivia,
         score: countOfCorrectAnswers,
-        participant: req.user.user._id.toString(),
+        participant: req.user._id.toString(),
     }
     
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj, validateTriviaActivity: true});
@@ -413,7 +413,7 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToQuestion = existingTrivia._id;
-    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.participant = req.user._id;
     
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
@@ -447,7 +447,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     
     if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
 
-    const participantAlreadyTookQuestionnaire = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToQuestion: req.params.questionnaireId });
+    const participantAlreadyTookQuestionnaire = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToQuestion: req.params.questionnaireId });
     
     if (participantAlreadyTookQuestionnaire) return res.status(409).send("Sorry, you have already taken this questionnaire");
     
@@ -460,7 +460,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         questions: req.body.questions,
         answers: req.body.answers,
         typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire,
-        participant: req.user.user._id.toString(),
+        participant: req.user._id.toString(),
     }
 
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
@@ -468,7 +468,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToQuestion = existingQuestionnaire._id;
-    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.participant = req.user._id;
     
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
@@ -502,7 +502,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
     
     if (!existingSurvey) return res.status(404).send("Survey not found");
 
-    const participantAlreadyTookSurvey = await ParticipantQuantitativeActivity.findOne({ participant: req.user.user._id, refToQuestion: req.params.surveyId });
+    const participantAlreadyTookSurvey = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToQuestion: req.params.surveyId });
     
     if (participantAlreadyTookSurvey) return res.status(409).send("Sorry, you have already taken this survey");
 
@@ -516,7 +516,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         questions: req.body.questions,
         answers: req.body.answers,
         typeOfQuantitativeResearch: quantitativeResearchTypes.survey,
-        participant: req.user.user._id.toString(),
+        participant: req.user._id.toString(),
     }
 
     const validParticipantActivity = validateParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
@@ -524,7 +524,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
     newParticipantActivityObj.refToQuestion = existingSurvey._id;
-    newParticipantActivityObj.participant = req.user.user._id;
+    newParticipantActivityObj.participant = req.user._id;
     
     const newParticipantActivity = new ParticipantQuantitativeActivity(newParticipantActivityObj);
 
