@@ -32,13 +32,13 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
         if (!token) return currentNotifications
         try {
             const notifications2 = await getNotifications(token, `${userTokenDetails.accountType}s`)
-            console.log('notifications2', notifications2);
+            // console.log('notifications2', notifications2);
             notifications2.data.map(notification => {
                 const type = notification.type.split('-')
                 notification.img = `${type[0][0].toUpperCase()}${type[1][0].toUpperCase()}`
                 notification.text = notification.content
                 notification.when = "Just Now"
-                console.log('notify-prev', notification.img);
+                // console.log('notify-prev', notification.img);
             })
             return notifications2.data
         } catch (error) {
@@ -53,7 +53,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
             console.log('response', res);
             setNotifications(res)
         }).catch(err => console.log(err))
-        console.log('notification-state', notifications);
+        // console.log('notification-state', notifications);
         // console.log('notification', user);
         // if (!user.user) return
         // const token = localStorage.getItem(yaarnBoxMaxToken);
@@ -70,7 +70,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
     }, [])
 
     const handleNotificationClick = (notification) => {
-        console.log(notification);
+        // console.log(notification);
         if (notification.type === 'research-invite') {
             // navigate('/')
         } 

@@ -20,15 +20,12 @@ const VCLive = ({ showSide, showSideView }) => {
     const [isScreenSharingActive, setIsScreenSharingActive] = useState(false);
     const [isMicMuted,setIsMicMuted] = useState(false);
     const [isCameraMuted,setIsCameraMuted] = useState(false);
-    const {socketId,participants,isRoomHost} = useSelector(state=>state.meet)
+    const {socketId,participants,isRecording,isRoomHost,roomId} = useSelector(state=>state.meet)
 
     const hostParticipant = participants.filter(participant => participant.isRoomHost)[0]
     const localParticipant = participants.filter(participant => participant.socketId === socketId)[0]
 
-    console.log('some stuff-->', useSelector(state=>state.meet));
     const {state} = useLocation()
-
-    console.log('participants-->', participants);
 
     const handleScreenShareToggle = async () => {
         // setIsScreenSharingActive(!isScreenSharingActive)
@@ -75,7 +72,7 @@ const VCLive = ({ showSide, showSideView }) => {
         const notHostParticipants = participants.filter(user=>!user.isRoomHost)
         const handleMicToggle = () => {
             setIsMicMuted(!isMicMuted)
-            webRTCHandler.toggleMic(isMicMuted)
+            webRTCHandler.toggleMic(socketId, isMicMuted, roomId)
             }
             
             const handleCameraToggle = () => {
@@ -207,7 +204,7 @@ let mediaRecorder = null;
                               }
                           </div>
                         </div> */}
-                        { recordSession ?
+                        { isRecording ?
                           <div className="full_video_absolute_base">
                             <div className="full_video_bearer_name">{SVGs.meetingRecordCircle} Recording</div>
                         </div> : null}
