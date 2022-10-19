@@ -91,6 +91,7 @@ export const connectWithSocketIOServer = (userId,redirectUrl) => {
 
   socket.on("toggle-mute", data => {
     const {socketId, isMuted} = data
+    console.log('toggle-mute-data', data);
     const siblingElementMic = document.getElementById(`${socketId}-mic-container`)
     console.log('sibling element mic-->', siblingElementMic);
     siblingElementMic.innerHTML = `${isMuted ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`
@@ -144,7 +145,7 @@ export const sendGroupMessage = data => socket.emit("group-message", data)
 
 export const updateSocketId = userId => socket.emit("user-id", { userId })
 
-export const toggleMute = data => socket.emit("toggle-mute", data)
+export const toggleMute = data => socket.emit("toggle-mic", data)
 
 export const toggleRecord = data => socket.emit("toggle-record", data)
 

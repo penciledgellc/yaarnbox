@@ -417,6 +417,8 @@ const getAudioOnlyLabel = (identity = "") => {
 
 export const toggleMic = (socketId, isMuted, roomId) => {
   localStream.getAudioTracks()[0].enabled = isMuted ? true : false;
+  const siblingElementMic = document.getElementById(`${socketId}-mic-container`)
+  siblingElementMic.innerHTML = `${isMuted ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`
   wss.toggleMute({socketId, isMuted, roomId})
 };
 
