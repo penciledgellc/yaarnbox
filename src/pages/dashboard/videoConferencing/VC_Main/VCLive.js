@@ -204,7 +204,7 @@ let mediaRecorder = null;
                               }
                           </div>
                         </div> */}
-                        { isRecording ?
+                        { recordSession ?
                           <div className="full_video_absolute_base">
                             <div className="full_video_bearer_name">{SVGs.meetingRecordCircle} Recording</div>
                         </div> : null}
