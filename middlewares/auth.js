@@ -69,6 +69,7 @@ async function clientAuth(req, res, next){
     const user = await ClientUser.findOne({user:decoded.id}).select("-password").populate("user")
     if (!user) return res.status(404).send("User not found !")
     req.user=user;
+    req.decoded=decoded;
 next()
         }catch(ex){
             console.log(ex)

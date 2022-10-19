@@ -17,6 +17,7 @@ const { ReportSubData } = require("../models/reportsSubData");
 const { default: mongoose } = require("mongoose");
 const Joi = require("joi");
 const Demo = require('../models/demo')
+const {User:Client} = require("../models/client");
 
 
 router.post("/signup", async (req, res) => {
@@ -65,10 +66,22 @@ router.post("/login", async (req, res) => {
     const validPassword = await bcrypt.compare(req.body.password, user.password);
     if (!validPassword) return res.status(400).send("Invalid email or password");
     else {
-        //returns user's JWT
-        const token = generateAuthToken(user._id, user.accountType,
-            user.accountType === "new" ? process.env.USER_KEY : user.accountType === "client" ?
-                process.env.CLIENT_KEY : process.env.PARTICIPANT_KEY, user.accountConfigured);
+
+        let token;
+
+        if(user.client){
+            console.log("client's user")
+            const client = await Client.findById(user.client).populate('user')
+            if(!client) return res.status(200).send("Something went wrong!")
+token  = generateAuthToken(client.user._id,"client",process.env.CLIENT_KEY,true,user._id);
+        }else{
+            console.log("not client's user")
+ //returns user's JWT
+ token = generateAuthToken(user._id, user.accountType,
+    user.accountType === "new" ? process.env.USER_KEY : user.accountType === "client" ?
+        process.env.CLIENT_KEY : process.env.PARTICIPANT_KEY, user.accountConfigured);
+        }
+       
 
         return res
             .header("auth-token", token)
