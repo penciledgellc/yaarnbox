@@ -2,6 +2,10 @@ const mongoose = require("mongoose");
 const Joi = require("joi");
 
 const userSchema = new mongoose.Schema({
+    client:{
+        type:mongoose.Types.ObjectId,
+        ref:"client"
+    },
     name:{
         type:String,
         required:true,
@@ -32,11 +36,9 @@ default:"new"
     },
     verificationCode:{
         type:String,
-        require:true,
     },
     verificationCodeExpires:{
         type:Date,
-        required:true
     },
    resetPasswordToken:{
         type:String,
@@ -51,18 +53,6 @@ default:"new"
         "premium",
         "enterprise"],
     },
-    chargeType:{
-        type:String,
-        enum:["yearly","monthly"]
-    },
-    paidAt:{
-        type:String,
-    default:"paidAt"
-    },
-    nextPaymentAt:{
-        type:String,
-        default:"nextPaymentAt"
-    },
     paymentAmount:{
 type:Number,
 default:0
@@ -70,7 +60,25 @@ default:0
     isPaid:{
         type:Boolean,
         default:false
-    }
+    },
+    image:{
+        type:String,
+    },
+    image_url:{
+        type:String,
+    },
+    image_id:{
+        type:String,
+    },
+    companyName:{
+        type:String,
+    },
+    companyType:{
+        type:String,
+    },
+    userRole:{
+        type:String,
+    },
 },{timestamps:true})
 
 //creating user model based on already defined user schema

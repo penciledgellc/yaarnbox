@@ -61,10 +61,10 @@ meetId:Joi.string().allow(null, '')
    if(passwordOnly) return passwordSchema.validate(passwordOnly)
 } 
 
-exports.generateAuthToken = function(id,accountType,userKey,accountConfigured){
+exports.generateAuthToken = function(id,accountType,userKey,accountConfigured,user){
     console.log(userKey)
     const token = jwt.sign(
-        {id,accountType,accountConfigured},`${process.env.PRIVATE_KEY}_${userKey}`,
+        {id,accountType,accountConfigured,user},`${process.env.PRIVATE_KEY}_${userKey}`,
     )
 
     return token;

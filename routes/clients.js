@@ -4,7 +4,9 @@ const { clientAuth, userAuth } = require("../middlewares/auth");
 const { validateNewClient, User: Client } = require("../models/client");
 const User = require("../models/user");
 const { generateAuthToken, isMongooseIdValid, uploadFile, deleteUploadedFile,
-    deleteFile } = require("../utils/user")
+    deleteFile,
+    validateRequestBody,
+    generateHashedPassword } = require("../utils/user")
 const _ = require("lodash")
 const { Project, validateProject } = require("../models/project");
 const { Poll, validatePoll } = require("../models/poll");
@@ -66,69 +68,122 @@ router.post("/signup", userAuth, async (req, res) => {
         .send("Account setup successfully!")
 });
 
-router.post("/subscribe",clientAuth, async(req,res)=>{
+router.post("/subscribe", clientAuth, async (req, res) => {
     console.log(req.body)
-const {chargeType,amount,paymentPlan} = req.body;
+    const { amount, paymentPlan } = req.body;
 
-const user = await User.findById(req.user.user._id)
+    const user = await User.findById(req.user.user._id)
 
-if(user.isPaid) return res.status(409).send('A subscription is still on!')
+    const today = Date.now()
+    const format = 'YYYY-MM-DD hh:mm'
+    user.isPaid = true;
+    user.paidAt = moment(today).format(format)
+    user.paymentPlan = paymentPlan;
+    user.paymentAmount = amount;
+    await user.save();
 
-const today = Date.now()
-const format = 'YYYY-MM-DD hh:mm'
-const nextPaymentAt = moment(today).add(chargeType==="monthly"?30:365,'days').format(format)
-console.log(nextPaymentAt)
-user.nextPaymentAt = nextPaymentAt;
-user.isPaid=true;    
-user.paidAt=moment(today).format(format)
-user.paymentPlan=paymentPlan;
-user.chargeType=chargeType;
-user.paymentAmount=amount;
-await user.save();
-
-return res.status(200).send({isPaid:user.isPaid,chargeType:user.chargeType,paymentPlan:user.paymentPlan})
+    return res.status(200).send({ isPaid: user.isPaid, paymentPlan: user.paymentPlan })
 })
 
-router.get("/subscribe-status",clientAuth,async(req,res)=>{
+router.get("/subscribe-status", clientAuth, async (req, res) => {
     const user = await User.findById(req.user.user._id)
-    if(user.isPaid) return res.send({isPaid:user.isPaid,paymentPlan:user.paymentPlan,chargeType:user.chargeType})
-    return res.send({isPaid:false,paymentPlan:"paymentPlan"})
+    if (user.isPaid) return res.send({ isPaid: user.isPaid, paymentPlan: user.paymentPlan })
+    return res.send({ isPaid: false, paymentPlan: "paymentPlan" })
 })
 
 router.get("/profile", clientAuth, async (req, res) => {
     if (req.user) {
-        const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified","isPaid"])
+        const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified", "isPaid"])
         console.log(req.user)
         return res.status(200).send({
             clientId: req.user._id, user,
             companyName: req.user.companyName, companyType: req.user.companyType,
             country: req.user.country, state: req.user.state, userRole: req.user.userRole, image: req.user.image_url
         })
-        // return res.status(200).send({
-        //     _id:req.user._id,
-        //     name:req.user.name,
-        //     email:req.user.email,
-
-        // })
     }
+})
+
+// @params userId valid sub-user account id
+//returns sub-user profile details
+router.get("/profile/:userId", clientAuth, async (req, res) => {
+    const user = await User.findById(req.params.userId).select("-password");
+    if (!user) return res.status(404).send('User not found!')
+    const { companyName, companyType, userRole, email, accountConfigured, accountType, accountVerified, name, image_url } = user;
+    return res.status(200).send({
+        clientId: user.client,
+        user: { email, name, accountConfigured, accountType, accountVerified },
+        companyName, companyType, userRole,
+        image: image_url
+    })
+})
+
+router.post("/create-sub-account", clientAuth, async (req, res) => {
+    if (req.decoded.user) return res.status(401).send('Not authorized!')
+    const { error } = validateRequestBody(req.body, null, null, null);
+    if (error) return res.status(400).send(error.details[0].message);
+
+    //restriction on sub user creation
+    async function restrictUser_SubUser(isPaid, paymentPlan) {
+        const plans = ["basic", "premium", "enterprise"]
+        const users = await User.find({ client: req.user._id, accountType: "client" })
+
+        if (users.length === 0) return false;
+
+        if (!isPaid || !plans.includes(paymentPlan) ||
+            isPaid && paymentPlan === plans[0] && users.length === 1 ||
+            isPaid && paymentPlan === plans[1] && users.length === 3 ||
+            isPaid && paymentPlan === plans[2] && users.length === 6) {
+            return true;
+        }
+
+        if (isPaid && paymentPlan === plans[0] && users.length === 0 ||
+            isPaid && paymentPlan === plans[1] && users.length < 3 ||
+            isPaid && paymentPlan === plans[2] && users.length < 6) return false
+    }
+
+    const { isPaid, paymentPlan } = req.user.user;
+
+    const restrict_user = await restrictUser_SubUser(isPaid, paymentPlan);
+
+    if (restrict_user) return res.status(401).send('Upgrade your plan!')
+
+    let user;
+
+    const { name, email, password } = req.body;
+    user = await User.findOne({ email });
+
+    if (user) return res.status(400).send("Email already registered!")
+
+    user = new User({
+        client: req.user._id,
+        name,
+        email,
+        password,
+        accountConfigured: true,
+        accountType: "client",
+        accountVerified: true
+    })
+    user.password = await generateHashedPassword(password);
+    await user.save()
+    return res.status(200).send({ ..._.pick(user, ["name", "email"]), password })
 })
 
 router.get("/all-projects", clientAuth, async (req, res) => {
     if (!req.user) return res.status(401).send("Not authenticated!");
     const projects = await Project.find({ owner: req.user._id }).sort({ createdAt: 'desc' }).lean();
-
+    console.log(req.user)
     if (!projects || projects.length === 0) return res.status(200).send([]);
 
     async function modifyUsersProjects() {
         let clonedProjects = [];
 
         await Promise.all(projects.map(async project => {
-            const participantProjects = await ParticipantProjects.find({project:project._id}).populate({
-                path:"participant",
-                select:"image_url",
-                populate:[{
-                path:"user",
-                select:"name"
+            const participantProjects = await ParticipantProjects.find({ project: project._id }).populate({
+                path: "participant",
+                select: "image_url",
+                populate: [{
+                    path: "user",
+                    select: "name"
                 }]
             })
             if (participantProjects?.length >= 1) {
@@ -153,24 +208,24 @@ router.post("/new-project", clientAuth, async (req, res) => {
     const { error } = validateProject({ title, researchType, goal });
     if (error) return res.status(400).send(error.details[0].message);
 
-    async function restrictUser(userId, isPaid, paymentPlan) {
+    async function restrictUser_Qual(isPaid, paymentPlan) {
         const plans = ["basic", "premium", "enterprise"]
-        const roomProjects = await Project.find({researchType:types[0],owner:req.user._id});
-        const userRoomProjects = roomProjects.filter(room => room.owner === userId)
+        const roomProjects = await Project.find({ researchType: types[0], owner: req.user._id });
+
         if (!isPaid || !plans.includes(paymentPlan) ||
-          isPaid && paymentPlan === plans[0] && userRoomProjects.length === 5 ||
-          isPaid && paymentPlan === plans[1] && userRoomProjects.length === 10 ||
-          isPaid && paymentPlan === plans[2] && userRoom.length === 15) return true;
+            isPaid && paymentPlan === plans[0] && roomProjects.length === 5 ||
+            isPaid && paymentPlan === plans[1] && roomProjects.length === 10 ||
+            isPaid && paymentPlan === plans[2] && roomProjects.length === 15) return true;
 
-        if (isPaid && paymentPlan === plans[0] && userRoomProjects.length < 5 ||
-          isPaid && paymentPlan === plans[1] && userRoomProjects.length < 10 ||
-          isPaid && paymentPlan === plans[2] && userRoomProjects.length < 15) return false
-      }
+        if (isPaid && paymentPlan === plans[0] && roomProjects.length < 5 ||
+            isPaid && paymentPlan === plans[1] && roomProjects.length < 10 ||
+            isPaid && paymentPlan === plans[2] && roomProjects.length < 15) return false
+    }
 
-      const {_id:userId,isPaid,paymentPlan}  = req.user.user;
-      const restrict_user = restrictUser(userId, isPaid, paymentPlan)
-      
-      if(restrict_user&&researchType===[0]) return res.status(400).send('Upgrade your plan!')
+    const { isPaid, paymentPlan } = req.user.user;
+    const restrict_user = await restrictUser_Qual(isPaid, paymentPlan)
+
+    if (restrict_user && researchType === types[0]) return res.status(400).send('Upgrade your plan!')
 
     const project = new Project({ ...req.body, owner: req.user._id });
     await project.save();
@@ -414,7 +469,7 @@ router.post("/project-survey/:projectId", clientAuth, async (req, res) => {
         await newQuestion.save();
     });
     await survey.save()
-    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const participants = await ParticipantProjects.find({ project: req.params.projectId })
     const projectOwner = await Client.findById(project.owner).populate("user")
     participants.map(async (participant) => {
         const notification = await new Notification({
@@ -463,7 +518,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     })
 
     await poll.save();
-    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const participants = await ParticipantProjects.find({ project: req.params.projectId })
     const projectOwner = await Client.findById(req.user._id).populate("user")
     participants.map(async (participant) => {
         const notification = await new Notification({
@@ -602,7 +657,7 @@ router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) =>
     });
 
     await questionnaire.save()
-    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const participants = await ParticipantProjects.find({ project: req.params.projectId })
     const projectOwner = await Client.findById(req.user._id).populate("user")
     participants.map(async (participant) => {
         const notification = await new Notification({
@@ -664,7 +719,7 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {
     })
 
     await trivia.save();
-    const participants = await ParticipantProjects.find({project: req.params.projectId})
+    const participants = await ParticipantProjects.find({ project: req.params.projectId })
     const projectOwner = await Client.findById(req.user._id).populate("user")
     participants.map(async (participant) => {
         const notification = await new Notification({
@@ -674,17 +729,17 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {
         }).save()
         console.log(notification);
     })
-return res.status(200).send(trivia)
+    return res.status(200).send(trivia)
 })
 
 router.put("/edit-profile", clientAuth, async (req, res) => {
-    const { companyName, companyType, userRole, email } = req.body;
+    const { companyName, companyType, userRole, email, subUser } = req.body;
     const { error } = validateNewClient(null, { companyName, companyType, userRole, email })
     if (error) return res.status(400).send(error.details[0].message)
     if (email) {
-        const user = await User.findById(req.user.user._id)
+        const user = await User.findById(!subUser ? req.user.user._id : req.decoded.user)
         if (user.email !== email) {
-            const message = "Email has already been registered to another user!"
+            const message = "Email registered to another user!"
             const emailRegistered = await User.findOne({ email })
             if (emailRegistered) {
                 if (emailRegistered.accountType === "participant") return res.status(409).send(message)
@@ -695,6 +750,16 @@ router.put("/edit-profile", clientAuth, async (req, res) => {
             }
         }
     }
+
+    if (subUser) {
+        const checkUser = await User.findByIdAndUpdate(subUser, { companyName, companyType, userRole, email }, { new: true })
+        return res.status(201).send({
+            clientId: checkUser.user,
+            user: _.pick(checkUser, ["name", "email", "_id", "accountConfigured", "accountType", "accountVerified"]),
+            companyName, companyType, userRole
+        })
+    }
+
     const client = await Client.findByIdAndUpdate(req.user._id, { companyName, companyType, userRole }, { new: true }).populate("user", ["-password"])
     return res.status(201).send(client);
 })
@@ -704,37 +769,79 @@ router.put("/edit-image", [clientAuth, upload.single('image')], async (req, res)
     const client = await Client.findById(req.user._id);
     if (!req.file) return res.status(400).send('Please upload a file!')
     console.log(req.file);
-    if (client.image) {
-        deleteUploadedFile(client.image_id)
+
+
+    if (req?.decoded?.user) {
+        const user = req?.decoded?.user;
+        const subUser = await User.findById(user);
         const { secure_url, public_id } = await uploadFile(req.file.path)
-        console.log(secure_url + "\n" + public_id)
-        client.image = req.file.filename
-        client.image_id = public_id
-        client.image_url = secure_url
-        await client.save()
-        await deleteFile(req.file.filename)
-        const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
-        return res.status(200).send({
-            clientId: req.user._id, user,
-            companyName: req.user.companyName, companyType: req.user.companyType,
-            country: req.user.country, state: req.user.state, userRole: req.user.userRole, image: secure_url
-        })
-    } else {
-        const { secure_url, public_id } = await uploadFile(req.file.path)
-        console.log(secure_url + "\n" + public_id)
-        client.image = req.file.filename
-        client.image_id = public_id
-        client.image_url = secure_url
-        await client.save()
-        await deleteFile(req.file.filename)
-        console.log(client)
-        const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
-        return res.status(200).send({
-            clientId: req.user._id, user,
-            companyName: req.user.companyName, companyType: req.user.companyType,
-            country: req.user.country, state: req.user.state, userRole: req.user.userRole, image: secure_url
-        })
+
+        async function saveUser() {
+            subUser.image = req.file.filename;
+            subUser.image_id = public_id;
+            subUser.image_url = secure_url;
+            await subUser.save()
+            await deleteFile(req.file.filename)
+        }
+
+        function returnUserDetails(user) {
+            const { companyName, companyType, userRole,image_url:image } = user;
+            return res.status(201).send({
+                clientId: user.user,
+                user: _.pick(user, ["name", "email", "_id", "accountConfigured", "accountType", "accountVerified"]),
+                companyName, companyType, userRole,image
+            })
+        }
+        if (subUser.image) {
+            await deleteUploadedFile(subUser.image_id)
+            await saveUser()
+            console.log(subUser)
+            returnUserDetails(subUser)
+            console.log("first block ran")
+        } else {
+            await saveUser()
+            console.log(subUser)
+            returnUserDetails(subUser)
+            console.log("second block ran")
+        }
+    }else{
+        if (client.image) {
+            deleteUploadedFile(client.image_id)
+            const { secure_url, public_id } = await uploadFile(req.file.path)
+            console.log(secure_url + "\n" + public_id)
+            client.image = req.file.filename
+            client.image_id = public_id
+            client.image_url = secure_url
+            await client.save()
+            await deleteFile(req.file.filename)
+            const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
+            return res.status(200).send({
+                clientId: req.user._id, user,
+                companyName: req.user.companyName, companyType: req.user.companyType,
+                country: req.user.country, state: req.user.state, userRole: req.user.userRole, image: secure_url
+            })
+        } else {
+            const { secure_url, public_id } = await uploadFile(req.file.path)
+            console.log(secure_url + "\n" + public_id)
+            client.image = req.file.filename
+            client.image_id = public_id
+            client.image_url = secure_url
+            await client.save()
+            await deleteFile(req.file.filename)
+            console.log(client)
+            const user = _.pick(req.user.user, ["_id", "name", "email", "accountType", "accountConfigured", "accountVerified"])
+            return res.status(200).send({
+                clientId: req.user._id, user,
+                companyName: req.user.companyName, companyType: req.user.companyType,
+                country: req.user.country, state: req.user.state, userRole: req.user.userRole, image: secure_url
+            })
+        }
     }
+
+
+   
+
+
 })
 
 router.get("/check-room/:projectId", clientAuth, async (req, res) => {
@@ -745,15 +852,15 @@ router.get("/check-room/:projectId", clientAuth, async (req, res) => {
         if (room) {
             const participant = await RoomParticipant.findOne({ room: room._id })
             console.log(participant)
-            const participantProjects = await ParticipantProjects.find({project:req.params.projectId}).populate({
-                path:"participant",
-                select:"image_url",
-                populate:[{
-                path:"user",
-                select:"name"
+            const participantProjects = await ParticipantProjects.find({ project: req.params.projectId }).populate({
+                path: "participant",
+                select: "image_url",
+                populate: [{
+                    path: "user",
+                    select: "name"
                 }]
             })
-            if (participant) return res.status(200).send({participant,participants:participantProjects})
+            if (participant) return res.status(200).send({ participant, participants: participantProjects })
             else return;
         }
         else return;
@@ -827,67 +934,67 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
     const room = await Room.findOne({ _id: roomId }).populate("owner", ['name']);
     console.log("room-->", room)
 
-if(room){
-    const project  = await Project.findById(room.project)
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    console.log("project--->", project)
-    mailUsers(users,project.researchType,project.title,room.owner.name,room._id)
+    if (room) {
+        const project = await Project.findById(room.project)
+        const projectOwner = await Client.findById(req.user._id).populate("user")
+        console.log("project--->", project)
+        mailUsers(users, project.researchType, project.title, room.owner.name, room._id)
 
-    // users.map(async (user) => {
-    //     notifyUser(user, project)
-    // })
+        // users.map(async (user) => {
+        //     notifyUser(user, project)
+        // })
 
-    users.map(async (user) => {
-        const participant_user = await User.findOne({email: user.email}).lean()
-        const notification = await new Notification({
-            content: `${projectOwner.companyName} invited to join ${project.title} research project`,
-            owner: participant_user,
-            type: "research-invite"
-        }).save()
-        console.log(notification);
-    })
+        users.map(async (user) => {
+            const participant_user = await User.findOne({ email: user.email }).lean()
+            const notification = await new Notification({
+                content: `${projectOwner.companyName} invited to join ${project.title} research project`,
+                owner: participant_user,
+                type: "research-invite"
+            }).save()
+            console.log(notification);
+        })
 
-    return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
-}
-else{
+        return res.status(200).send(`Sent invite mail to ${users.length > 1 ? 'users' : "user"}!`)
+    }
+    else {
 
         const checkProject = await Project.findOne({ _id: projectId })
         if (!checkProject) return res.status(404).send("Project not found!")
 
-    if(checkProject.researchType==="qualitative"){
-        const projectOwner = await Client.findById(req.user._id).populate("user")
-  const newRoom = await new Room({owner:req.user.user._id,title:checkProject.title,dateCreated:Date.now(),project:projectId}).save()
-  mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name,newRoom._id)
-  
-  users.map(async (user) => {
-    const participant_user = await User.findOne({email: user.email}).lean()
-    const notification = await new Notification({
-        content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
-        owner: participant_user,
-        type: "research-invite"
-    }).save()
-    console.log(notification);
-  })
+        if (checkProject.researchType === "qualitative") {
+            const projectOwner = await Client.findById(req.user._id).populate("user")
+            const newRoom = await new Room({ owner: req.user.user._id, title: checkProject.title, dateCreated: Date.now(), project: projectId }).save()
+            mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, newRoom._id)
 
-  return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
-  }
-  else{
-    const projectOwner = await Client.findById(req.user._id).populate("user")
-    
-    mailUsers(users,checkProject.researchType,checkProject.title,req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
-    users.map(async (user) => {
-        const participant_user = await User.findOne({email: user.email}).lean()
-        console.log('user-->', participant_user);
-        const notification = await new Notification({
-            content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
-            owner: participant_user,
-            type: "research-invite"
-        }).save()
-        console.log(notification);
-    })
+            users.map(async (user) => {
+                const participant_user = await User.findOne({ email: user.email }).lean()
+                const notification = await new Notification({
+                    content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
+                    owner: participant_user,
+                    type: "research-invite"
+                }).save()
+                console.log(notification);
+            })
 
-    return res.status(200).send(`Sent invite mail to ${users.length>1?'users':"user"}!`)
-}
+            return res.status(200).send(`Sent invite mail to ${users.length > 1 ? 'users' : "user"}!`)
+        }
+        else {
+            const projectOwner = await Client.findById(req.user._id).populate("user")
+
+            mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
+            users.map(async (user) => {
+                const participant_user = await User.findOne({ email: user.email }).lean()
+                console.log('user-->', participant_user);
+                const notification = await new Notification({
+                    content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
+                    owner: participant_user,
+                    type: "research-invite"
+                }).save()
+                console.log(notification);
+            })
+
+            return res.status(200).send(`Sent invite mail to ${users.length > 1 ? 'users' : "user"}!`)
+        }
 
     }
 })
@@ -1107,14 +1214,14 @@ router.get("/group-messages/:id", validateObjectId, async (req, res) => {
     };
 })
 
-router.get("/notifications", clientAuth, async(req, res) => {
+router.get("/notifications", clientAuth, async (req, res) => {
     if (req.user) {
         // console.log(req.user)
-        const notifications = await Notification.find({owner: req.user.user, read: false}).sort({ createdAt: 'desc' })
+        const notifications = await Notification.find({ owner: req.user.user, read: false }).sort({ createdAt: 'desc' })
         // console.log('notifications', notifications);
         return res.status(200).send(notifications)
     }
-    else{
+    else {
         return res.status(401).send("Not authenticated!");
     }
 
@@ -1127,24 +1234,25 @@ router.get("/project-participants/:id", [clientAuth, validateObjectId], async (r
     return res.status(200).send(projectParticipants)
 })
 
-router.get("/reports/get-reports", clientAuth, async(req, res) => {
+router.get("/reports/get-reports", clientAuth, async (req, res) => {
     // getting all reports
     const reports = await Report.aggregate([{
-        $match: { owner: req.user._id } },
-        { $lookup: { from: "report-datas", localField: "_id", foreignField: "reportId", as: "data",} },
-        { $sort: { "createdAt": -1 } },
+        $match: { owner: req.user._id }
+    },
+    { $lookup: { from: "report-datas", localField: "_id", foreignField: "reportId", as: "data", } },
+    { $sort: { "createdAt": -1 } },
     ]);
 
     // getting chart data or tabular data
     async function getChartOrTabularData(reportData) {
         let result = await Promise.all(reportData.map(async (report) => {
             let formattedData = await Promise.all(report.data.map(async (dataItem) => {
-                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area" || dataItem.dataType === "Sunburst" || dataItem.dataType === "Box" || dataItem.dataType === "Surface" || dataItem.dataType === "Funnel" || dataItem.dataType === "Stock" || dataItem.dataType === "Waterfall" || dataItem.dataType === "Treemap" || dataItem.dataType === "Tables")  {
+                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area" || dataItem.dataType === "Sunburst" || dataItem.dataType === "Box" || dataItem.dataType === "Surface" || dataItem.dataType === "Funnel" || dataItem.dataType === "Stock" || dataItem.dataType === "Waterfall" || dataItem.dataType === "Treemap" || dataItem.dataType === "Tables") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     subData.forEach(subDataItem => {
                         dataItem["datasets"] = [];
                         let datasetObj = {};
-    
+
                         datasetObj.label = subDataItem.label;
                         datasetObj.data = subDataItem.data;
                         dataItem.datasets.push(datasetObj);
@@ -1154,10 +1262,10 @@ router.get("/reports/get-reports", clientAuth, async(req, res) => {
                 if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     let tableData = [];
-    
+
                     subData.forEach(subDataItem => {
                         let tableObj = {};
-    
+
                         tableObj[subDataItem.tableColumnKey] = subDataItem.tableColumnValue;
                         tableData.push(tableObj);
                     })
@@ -1171,13 +1279,13 @@ router.get("/reports/get-reports", clientAuth, async(req, res) => {
         }))
         return result.flat();
     }
-    
+
     const reportsDataWithChartOrTabularDataIncluded = await getChartOrTabularData(reports);
 
     return res.status(200).send(reportsDataWithChartOrTabularDataIncluded)
 })
 
-router.post("/reports/save-report", clientAuth, async(req, res) => {
+router.post("/reports/save-report", clientAuth, async (req, res) => {
     const validReportDetails = validateReport(req.body);
     if (validReportDetails.error) return res.status(400).send(validReportDetails.error.details[0].message);
 
@@ -1306,18 +1414,18 @@ router.post("/reports/save-report", clientAuth, async(req, res) => {
     return res.status(200).send(newReport);
 })
 
-router.post("/reports/delete-report/:reportId", clientAuth, async(req, res) => {
+router.post("/reports/delete-report/:reportId", clientAuth, async (req, res) => {
     if (!req.params.reportId) return res.status(400).send("Report id is required.");
     if (!isMongooseIdValid(req.params.reportId)) return res.status(400).send("Invalid report id provided.");
 
     await Report.findByIdAndDelete(req.params.reportId);
-    
+
     const reportsData = await ReportData.find({ reportId: req.params.reportId });
     reportsData.forEach(async (reportData) => {
         await ReportSubData.deleteMany({ reportDataId: reportData._id });
         await ReportData.findByIdAndDelete(reportData._id);
     })
-    
+
     return res.status(200).send("Successfully deleted report!")
 })
 
