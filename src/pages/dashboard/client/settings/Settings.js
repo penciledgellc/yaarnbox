@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import General from "./Settings_routes/General";
 import Password from "./Settings_routes/Password";
@@ -7,11 +7,14 @@ import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 import Button from "../../../../components/Button/Button";
 import "./Settings.css";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
+import SubAccount from "./Settings_routes/SubAccount";
+import { UserContext } from "../../../../context/UserContext";
 
 const ClientSettings = ({ full }) => {
 
     const [settingsData, setSettingsData] = useState({});
     const [selected, setSelected] = useState("general");
+    const {userTokenDetails} = useContext(UserContext)
 
     const handleChange = (name, value) => {
         setSettingsData({
@@ -50,12 +53,20 @@ const ClientSettings = ({ full }) => {
                                     className={`Settings_route${selected=="password"}`}>
                                         Password
                                     </Link>
+                                    {!userTokenDetails?.user&&
+                                        <>
                                     <Link to="billing"
                                     style={{textDecoration: "none"}}
                                     onClick={() => setSelected("billing")}
                                     className={`Settings_route${selected=="billing"}`}>
                                         Billing
                                     </Link>
+                                    <Link to="sub-account"
+                                    style={{textDecoration: "none"}}
+                                    onClick={() => setSelected("sub-account")}
+                                    className={`Settings_route${selected==="sub-account"}`}>
+                                     Create Admin
+                                    </Link></>}
                                 </div>
                                 <div className="Settings_routes_content">
                                     <Routes>
@@ -68,6 +79,10 @@ const ClientSettings = ({ full }) => {
                                         <Route path="/billing" 
                                         element={<Billing />} 
                                         />
+                                         <Route path="/sub-account" 
+                                        element={<SubAccount />} 
+                                        />
+                                        
                                     </Routes>
                                     {/* <div className="Settings_button_div">
                                         {!window.location.pathname.includes("billing") &&

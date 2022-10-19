@@ -3,7 +3,7 @@ import "./sidebar.css";
 import { Link, useNavigate } from "react-router-dom";
 import clientData from "./sidebarClientData";
 import participantData from "./sidebarParticipantData";
-import { LOGOUT_USER, UserContext } from "../../context/UserContext";
+import { LOGOUT_USER, UserContext, USER_PROFILE } from "../../context/UserContext";
 import { toast } from "react-toastify";
 
 const Sidebar = ({ full }) => {
@@ -12,7 +12,7 @@ const Sidebar = ({ full }) => {
     const [dropdown, setDropdown] = useState(false);
     const path = window.location.pathname;
     const navigate = useNavigate();
-    const {userTokenDetails, userTokenDetailsDispatch} = useContext(UserContext);
+    const {userTokenDetails, userTokenDetailsDispatch,userDispatch} = useContext(UserContext);
     // const [isMobile, setIsMobile] = useState(false);
     const clientWorkspace = [
         {
@@ -48,7 +48,11 @@ const Sidebar = ({ full }) => {
         userTokenDetailsDispatch({
             type: LOGOUT_USER,
         })
-        navigate("/signup");
+        userDispatch({
+            type:USER_PROFILE,
+            payload:{}
+        })
+        navigate("/login");
         toast.success("Successfully logged out!")
     }
 

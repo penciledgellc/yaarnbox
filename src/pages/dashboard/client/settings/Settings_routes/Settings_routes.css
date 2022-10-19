@@ -264,3 +264,40 @@ ul .Billing_listfalse, ul .Billing_listtrue {
     }
 
 }
+
+
+/* create sub account page's stlyes */
+.create-subaccount-container{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.create-subaccount-container input {
+    min-width: 60%;
+    height: 50px;
+    border-radius: 10px;
+    margin-top: 10px;
+    border: 1px solid #a0aec0;
+    outline:none;
+    padding-left: 20px;
+}
+
+.create-subaccount-container button{
+    min-width: 40%;
+    height: 50px;
+    border-radius: 10px;
+    background-color: #0076F7;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    font-size: 2.3rem;
+    color: white;
+    transition: all 0.3s ease-in-out;
+}
+
+
