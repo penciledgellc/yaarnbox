@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect,useRef } from "react";
 import "./Settings_routes.css";
 import { UserContext } from "../../../../../context/UserContext";
 import { useFlutterwave, closePaymentModal } from 'flutterwave-react-v3';
@@ -6,13 +6,15 @@ import { makeSubscription, subscribeStatus } from "../../../../../services/userS
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { setBillAmount } from "../../../../../store/billing";
+import { useNavigate } from "react-router-dom";
 
 const Billing = ({ handleChange }) => {
 
     const { user: userInfo, userTokenDetails } = useContext(UserContext)
     const [billingType, setBillingType] = useState(null);
     const [currentPlan, setCurrenPlan] = useState({ isPaid: false, chargeType: "", paymentPlan: "" })
-    const [amount, setAmount] = useState(0)
+   const amount = useRef(0)
+   const navigate = useNavigate()
 
     useEffect(() => {
         if (userTokenDetails?.token) {
@@ -26,6 +28,10 @@ const Billing = ({ handleChange }) => {
             })
         }
     }, [])
+
+    useEffect(()=>{
+        if(userTokenDetails?.user && userTokenDetails?.accountType==="client") return navigate("/client/dashboard/settings")
+    },[])
 
 
     const handleBilling = (val) => {
@@ -99,11 +105,12 @@ const Billing = ({ handleChange }) => {
     // const {billingAmount} = useSelector(state=>state.billing);
     // const dispatch = useDispatch()
     
+   // const amount =  Number(localStorage.getItem("yaarnBoxPrice"))
 
     const config = {
         public_key: 'FLWPUBK_TEST-fd2c6907917d37d79df1b345302e711f-X',
         tx_ref: Date.now(),
-        amount,
+        amount:0,
         currency: 'NGN',
         payment_options: "card",
         customer: {
@@ -117,36 +124,45 @@ const Billing = ({ handleChange }) => {
     };
 
     const handleFlutterPayment = useFlutterwave(config);
+    const [loading,setLoading] = useState(false)
 
     const handlePayment =  (paymentPlan, plan_amount) => {
+        setLoading(true)
+        const ten_percent = plan_amount * 10 / 100;
+        const new_amount = currentPlan.isPaid ? plan_amount - ten_percent : plan_amount
+  amount.current = new_amount
+   config.amount = new_amount;
+     if(amount.current===new_amount){
         handleFlutterPayment({
             callback: (response) => {
                 console.log(response);
                 if (response.status === "successful") {
                     makeSubscription({
-                        chargeType: pricingType === "monthly" ? "monthly" : "yearly",
-                        amount:plan_amount, paymentPlan
+                        amount:new_amount, paymentPlan
                     }, userTokenDetails?.token).then(res => {
                         toast.success('Payment was successfull!')
+                        setLoading(false)
                         setCurrenPlan(res.data)
                     }).catch(err => {
                         toast.error(err.response.data)
                         console.log(err)
+                        setLoading(false)
                     })
+                }else{
+                    setLoading(false)
                 }
                 closePaymentModal() // this will close the modal programmatically
             },
-            onClose: () => { },
-        })
+            onClose: () => { }
+        })}
+        setLoading(false)
     }
 
-    const handleButtonClick = (paymentPlan,plan_amount) => {
-        const ten_percent = plan_amount * 10 / 100;
-        const new_amount = currentPlan.isPaid ? plan_amount - ten_percent : plan_amount
-        setAmount(new_amount)
-        handlePayment(paymentPlan, new_amount)
-        console.log(amount)
-    }
+    // const handleButtonClick = (paymentPlan,plan_amount) => {
+       
+    //     handlePayment(paymentPlan, new_amount)
+    //     console.log(amount)
+    // }
 
 
 
@@ -162,7 +178,7 @@ const Billing = ({ handleChange }) => {
                 <br />
                 <div className="Billing_wrapper">
                     <div className="Billing_head">Billing Information</div>
-                    <div className="LPP_top">
+                    {/* <div className="LPP_top">
                         <div className="LPP_top_content">
                             <span
                                 style={{ color: pricingType === "monthly" ? "#0076F7" : "black" }}
@@ -181,7 +197,7 @@ const Billing = ({ handleChange }) => {
                                 style={{ marginLeft: "15px", color: pricingType === "yearly" ? "#0076F7" : "black" }}>
                                 Billed Yearly {"(save 15%)"}</span>
                         </div>
-                    </div>
+                    </div> */}
                     <ul className="Billing_lists">
                         {billing.map((Val, Idx) => (
                             <li className={`Billing_list${billingType === Val.type}`} key={Idx}
@@ -199,15 +215,11 @@ const Billing = ({ handleChange }) => {
                                     </div>
                                     <div className="Billing_list_base">
                                         <div className="Billing_price">
-                                            <div className="price">&#8358;{Val.price}{
-                                                Val.type.toLowerCase() !== currentPlan.paymentPlan ?
-                                                    pricingType === "monthly" ? "/monthly" : "/yearly" :
-                                                    `/${currentPlan.chargeType}`
-                                            }</div>
+                                            <div className="price">&#8358;{Val.price}</div>
                                             <div style={{ background: Val.type.toLowerCase() === currentPlan.paymentPlan && "#a0aec0" }} className="price_select_onboarding" 
                                             onClick={
                                                 Val.type.toLowerCase() !== currentPlan.paymentPlan ?
-                                                    () => handleButtonClick(Val.type,Val.amount) : () => { }
+                                                    () => handlePayment(Val.type.toLowerCase(),Val.amount) : loading ? () => { } : ()=>{}
                                             }>{Val.type.toLowerCase() === currentPlan.paymentPlan ? 'Current Plan' : !currentPlan.isPaid ? 'Choose' : 'Upgrade'}</div>
                                         </div>
                                     </div>

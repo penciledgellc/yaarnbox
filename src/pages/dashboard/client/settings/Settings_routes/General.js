@@ -47,10 +47,16 @@ setSettingsData({
         return toast.info("Empty fields aren't allowed!")}
         else{
             if(userTokenDetails?.token){
-            editUserProfile(userTokenDetails?.token,userTokenDetails?.accountType,settingsData).then(res=>{
+            editUserProfile(userTokenDetails?.token,userTokenDetails?.accountType,!userTokenDetails?.user
+                ? settingsData
+                : {...settingsData,subUser:userTokenDetails?.user}).then(res=>{
                 console.log(res)
                 setLoading(false)
                 toast.success("Updated details successfully!")
+                userDispatch({
+                    type:USER_PROFILE,
+                    payload:res.data
+                })
             }).catch(err=>{
                 console.log(err)
                 setLoading(false)

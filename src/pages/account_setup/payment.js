@@ -40,6 +40,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
             type: "Basic",
             btn:"Subscribe Now",
             price: "1,000",
+            amount:1000,
             packages: [
                 "Create up to 5 Chat room Projects",
                 "Word Cloud",
@@ -57,6 +58,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
             id:2,
             type: "Premium",
             price: "2,000",
+            amount:2000,
             btn:"Subscribe Now",
             packages: [
                 "Create up to 10 Chat room Projects",
@@ -75,6 +77,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
             id:3,
             type: "Enterprise",
             price: "3,000",
+            amount:3000,
             btn:"Contact Sales",
             packages: [
                 "Create up to 15 Chat room Projects",
@@ -97,7 +100,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
     const config = {
         public_key: 'FLWPUBK_TEST-658cd03a39db64e4c76e6b55793beb80-X',
         tx_ref: Date.now(),
-        amount: 100,
+        amount: 0,
         currency: 'NGN',
          payment_options:"card",
         customer: {
@@ -110,42 +113,40 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
         },
       };
     
+      const [loading,setLoading] = useState(false)
       const handleFlutterPayment = useFlutterwave(config);
 
-      const handlePayment = async (id) => {
-        const {data} = await subscribeStatus(userTokenDetails?.token)
-        if(data.isPaid) return toast.info('A subscription is on!')
+      const handlePayment = async (paymentPlan,amount) => {
+        setLoading(true)
+        config.amount=amount
+        if(config.amount === amount){
         handleFlutterPayment({
           callback: (response) => {
              console.log(response);
              if(response.status==="successful"){
-                const paymentPlan = () => {
-                    if(id===1) return "basic"
-                    else if (id===2) return "premium"
-                }
-
-                const payment_amount = () =>{
-                    if(id===1) return 1000
-                    else if (id===2) return 200
-                }
-             makeSubscription({planType:pricingType==="monthly"?"monthly":"yearly",
-             amount:payment_amount(),paymentPlan:paymentPlan()},userTokenDetails?.token).then(res=>{
+             makeSubscription({
+             amount,paymentPlan},userTokenDetails?.token).then(res=>{
                 toast.success('Payment was successful!')
                 console.log(res)
                 userDispatch({
                     type:USER_PROFILE,
                     payload:res.data
                 })
+                setLoading(false)
                 navigate("/client/dashboard")
              }).catch(err=>{
                 toast.error(err.response.data)
                 console.log(err)
+                setLoading(false)
             })
+             }else{
+                setLoading(false)
              }
               closePaymentModal() // this will close the modal programmatically
           },
           onClose: () => {},
-        })
+        })}
+        setLoading(false)
         }
 
     return (
@@ -161,7 +162,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
             <div className="Billing_wrapper">
                 {/* <div className="Billing_head">Billing Information</div> */}
                 <h1 className="billing-header-h1">Subscribe Now</h1>
-                <div className="LPP_top">
+                {/* <div className="LPP_top">
                     <div className="LPP_top_content">
                         <span
                         style={{color:pricingType==="monthly"?"#0076F7":"black"}}
@@ -180,7 +181,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
                         style={{marginLeft: "15px",color:pricingType==="yearly"?"#0076F7":"black"}}>
                             Billed Yearly {"(save 15%)"}</span>
                     </div>
-                </div>
+                </div> */}
                 <ul className="Billing_lists">
                     {billing.map((Val, Idx) => (
                         <li className={`Billing_list${billingType===Val.type}  billing-list-comp`} key={Idx}
@@ -198,8 +199,8 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
                                 </div>
                                 <div className="Billing_list_base">
                                     <div className="Billing_price">
-                                        <div className="price">&#8358;{Val.price}{pricingType==="monthly"?"/monthly":"/yearly"}</div>
-                                        <div className="price_select_onboarding" onClick={()=>handlePayment(Val.id,Val.price)}>{Val.btn}</div>
+                                        <div className="price">&#8358;{Val.price}</div>
+                                        <div className="price_select_onboarding" onClick={loading?()=>{}:()=>handlePayment(Val.type.toLowerCase(),Val.amount)}>{Val.btn}</div>
                                     </div>
                                 </div>
                             </div>

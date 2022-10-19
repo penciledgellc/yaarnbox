@@ -3,7 +3,7 @@ import "./header.css";
 import { Link, useNavigate } from "react-router-dom";
 import image from "../../assets/Ellipse 5.png";
 import { toast } from "react-toastify";
-import { LOGOUT_USER, UserContext, yaarnBoxMaxToken } from "../../context/UserContext";
+import { LOGOUT_USER, UserContext, USER_PROFILE, yaarnBoxMaxToken } from "../../context/UserContext";
 import logo from "../../assets/yaarnbox-dark.png";
 import { getNotifications } from "../../services/userService";
 
@@ -21,7 +21,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
 
     const [notifications, setNotifications] = useState([])
 
-    const {userTokenDetailsDispatch,user, userTokenDetails} = useContext(UserContext);
+    const {userTokenDetailsDispatch,user, userTokenDetails,userDispatch} = useContext(UserContext);
     const navigate = useNavigate();
 
     const getAllNotifications = async () => {
@@ -81,7 +81,11 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
         userTokenDetailsDispatch({
             type: LOGOUT_USER,
         })
-        navigate("/signup");
+        userDispatch({
+            type:USER_PROFILE,
+            payload:{}
+        })
+        navigate("/login");
         toast.success("Successfully logged out!")
     }
 

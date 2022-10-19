@@ -40,7 +40,9 @@ if(token){
     console.log(token)
     if (!userTokenDetails?.accountType) return;
     // if (userTokenDetails.accountType === "new") return
-    getUserProfile(token,userTokenDetails.accountType).then(res=>{
+    getUserProfile(token,
+        userTokenDetails.accountType,
+        userTokenDetails?.user&&userTokenDetails?.user).then(res=>{
         console.log(res)
         userDispatch({
             type:USER_PROFILE,
