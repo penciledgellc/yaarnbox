@@ -120,6 +120,7 @@ setSettingsData({
                     <input 
                     placeholder="xyz company" 
                     value={settingsData.companyName}
+                    disabled={loading&&loading||userTokenDetails?.user&&true}
                     onChange={(e) => handleChange("companyName", e.target.value)}
                     required
                     />
@@ -129,28 +130,31 @@ setSettingsData({
                     <input 
                    value={settingsData.companyType}
                     placeholder="Marketing" 
+                    disabled={loading&&loading||userTokenDetails?.user&&true}
                     onChange={(e) => handleChange("companyType", e.target.value)}
                     />
                 </div>
-                <div className="Settings_input">
+              {!userTokenDetails?.user&&<div className="Settings_input">
                     <span className="Settings_label">Your Job/Role</span>
                     <input 
                     value={settingsData.userRole}
-                    placeholder="Chief Executive Officer" 
+                    placeholder="Chief Executive Officer"
+                    disabled={loading&&loading||userTokenDetails?.user&&true} 
                     onChange={(e) => handleChange("userRole", e.target.value)}
                     />
-                </div>
+                </div>}
                 <div className="Settings_input">
                     <span className="Settings_label">Email</span>
                     <input 
                  value={settingsData.email}
                     placeholder="abc@xyz.com" 
+                    // disabled={loading&&loading||userTokenDetails?.user&&true}
                     onChange={(e) => handleChange("email", e.target.value)}
                     />
                 </div>
                 <div className="Settings_button">
                     <Button 
-                    disabled={loading}
+                   disabled={loading}
                     text={loading?"Please wait...":"Update"} 
                     handleButtonClick={handleButtonClick} 
                     />
