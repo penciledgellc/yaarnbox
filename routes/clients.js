@@ -107,7 +107,8 @@ router.get("/profile", clientAuth, async (req, res) => {
 router.get("/profile/:userId", clientAuth, async (req, res) => {
     const user = await User.findById(req.params.userId).select("-password");
     if (!user) return res.status(404).send('User not found!')
-    const { companyName, companyType, userRole, email, accountConfigured, accountType, accountVerified, name, image_url } = user;
+    const { companyName, companyType, userRole, accountConfigured, accountType, accountVerified} = req.user;
+    const {name,email,image_url} = user;
     return res.status(200).send({
         clientId: user.client,
         user: { email, name, accountConfigured, accountType, accountVerified },
@@ -735,8 +736,9 @@ router.put("/edit-profile", clientAuth, async (req, res) => {
     const { companyName, companyType, userRole, email, subUser } = req.body;
     const { error } = validateNewClient(null, { companyName, companyType, userRole, email })
     if (error) return res.status(400).send(error.details[0].message)
+    let user;
     if (email) {
-        const user = await User.findById(!subUser ? req.user.user._id : req.decoded.user)
+       user = await User.findById(!subUser ? req.user.user._id : req.decoded.user)
         if (user.email !== email) {
             const message = "Email registered to another user!"
             const emailRegistered = await User.findOne({ email })
@@ -750,17 +752,35 @@ router.put("/edit-profile", clientAuth, async (req, res) => {
         }
     }
 
-    if (subUser) {
-        const checkUser = await User.findByIdAndUpdate(subUser, { companyName, companyType, userRole, email }, { new: true })
-        return res.status(201).send({
-            clientId: checkUser.user,
-            user: _.pick(checkUser, ["name", "email", "_id", "accountConfigured", "accountType", "accountVerified"]),
-            companyName, companyType, userRole
-        })
-    }
+    // if (subUser) {
+    //     const checkUser = await User.findByIdAndUpdate(subUser, { companyName, companyType, userRole, email }, { new: true })
+    //     return res.status(201).send({
+    //         clientId: checkUser.user,
+    //         user: _.pick(checkUser, ["name", "email", "_id", "accountConfigured", "accountType", "accountVerified"]),
+    //         companyName, companyType, userRole
+    //     })
+    // }
+
+    const data = ["name", "email", "_id", "accountConfigured", "accountType", "accountVerified"]
+if(subUser){
+    const {companyName, companyType, userRole} = req.user;
+    const {image_url:image} = user;
+    return res.status(201).send({
+                clientId: req.user._id,
+                user: _.pick(user, data),
+                companyName, companyType, userRole,
+                image
+            })
+}
 
     const client = await Client.findByIdAndUpdate(req.user._id, { companyName, companyType, userRole }, { new: true }).populate("user", ["-password"])
-    return res.status(201).send(client);
+    const {companyName:companyName_new, companyType:companyType_new, userRole:userRole_new} = client.user;
+    return res.status(201).send({
+        clientId:client._id,
+        user: _.pick(user, data),
+        companyName:companyName_new, companyType:companyType_new, userRole:userRole_new,
+        image:client.image_url
+    });
 })
 
 
@@ -784,7 +804,8 @@ router.put("/edit-image", [clientAuth, upload.single('image')], async (req, res)
         }
 
         function returnUserDetails(user) {
-            const { companyName, companyType, userRole,image_url:image } = user;
+            const { image_url:image } = user;
+            const {companyName, companyType, userRole} = req.user;
             return res.status(201).send({
                 clientId: user.user,
                 user: _.pick(user, ["name", "email", "_id", "accountConfigured", "accountType", "accountVerified"]),

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const {User:ParticipantUser,validateNewParticipant} = require("../models/participant");
-const {generateAuthToken,uploadFile,deleteUploadedFile,deleteFile, isMongooseIdValid} = require("../utils/user")
+const {generateAuthToken,uploadFile,deleteUploadedFile,deleteFile, isMongooseIdValid, getAirtime} = require("../utils/user")
 const User = require("../models/user");
 const { participantAuth,userAuth } = require("../middlewares/auth");
 const _ = require("lodash");
@@ -24,6 +24,7 @@ const { SurveyQuestion } = require("../models/surveyQuestions");
 const { QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 const Notification = require("../models/notification");
 const { validateNewClient, User: Client } = require("../models/client");
+const redeemHistory = require("../models/redeemHistory");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -819,5 +820,23 @@ router.get("/check-room-status/:id",participantAuth,async(req,res)=>{
     if(!room) return res.status(404).send('Room not found!')
     if(room.inSession) return res.send({inSession:true})
     else return res.send({inSession:false})
+})
+
+router.post("/redeem-points",participantAuth,async(req,res)=>{
+    const {amount,phone} = req.body;
+    try{
+        const data = await getAirtime(amount,phone)
+        await new redeemHistory({
+            user:req.user._id,
+            amount,
+            phone,
+            date:new Date.now()
+        }).save()
+        console.log(data)
+        return res.status(200).send("You've reedemed your points successfully!")
+    }catch(ex){
+console.log(ex)
+throw new Error('Something went wrong!')
+    }
 })
 module.exports = router;
