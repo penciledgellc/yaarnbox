@@ -208,6 +208,12 @@ const showLocalVideoPreview = (stream, user) => {
   videoElement.onloadedmetadata = () => {
     videoElement.play();
   };
+
+  // console.log('stream participant', user);
+
+  const avatarElement = document.createElement("div")
+  avatarElement.id = `${store.getState().meet.socketId}-avatar`
+  avatarElement.innerHTML = `${user.name}`
  
   const siblingElementName = document.createElement('div')
   siblingElementName.className = 'VC_LCB_video_base_name'
@@ -358,7 +364,9 @@ const addStream = async (stream,connUserSocketId,participant) => {
   };
 
 
-
+  const avatarElement = document.createElement("div")
+  avatarElement.id = `${connUserSocketId}-avatar`
+  avatarElement.innerHTML = `${participant.user.name}`
   // console.log('stream participant', participant);
 
   const siblingElementName = document.createElement('div')

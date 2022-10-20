@@ -20,6 +20,8 @@ const VCLive = ({ showSide, showSideView }) => {
     const [isScreenSharingActive, setIsScreenSharingActive] = useState(false);
     const [isMicMuted,setIsMicMuted] = useState(false);
     const [isCameraMuted,setIsCameraMuted] = useState(false);
+    const [hostLeaving, setHostLeaving] = useState(false)
+    const [hostEnd, setHostEnd] = useState(false)
     const {socketId,participants,isRecording,isRoomHost,roomId} = useSelector(state=>state.meet)
 
     const hostParticipant = participants.filter(participant => participant.isRoomHost)[0]
@@ -80,12 +82,18 @@ const VCLive = ({ showSide, showSideView }) => {
               webRTCHandler.toggleCamera(isCameraMuted)
             }
 
+            const handleHostEnd =() => {
+              setHostEnd(true)
+              handleRoomDisconnection()
+            }
+
             const handleRoomDisconnection = () => {
                 if(state.redirectUrl){
+                  console.log(state);
                 window.location.href = state.redirectUrl;
               //  disconnectUser()
               }else{
-                if(isRoomHost){
+                if(isRoomHost && hostEnd){
                     window.location.href="/client/dashboard/projects"
                   //  disconnectUser()
                 }else{
@@ -238,6 +246,15 @@ let mediaRecorder = null;
                         </div>
                     </div>
                 </div>
+
+                {hostLeaving&&<div className="VC_live_bottom">
+                  <div className="VC_live_bottom_div" style={{padding:"2rem"}}>
+                    <div className="end_call" onClick={handleHostEnd}>End Call</div>
+                    {/* <div className="end_call" style={{margin:"0 2rem"}} onClick={() => handleRoomDisconnection()}>Leave Call</div> */}
+                    <div className="end_call" onClick={() => setHostLeaving(false)}>Cancel</div>
+                  </div>
+                </div>}
+
                 <div className="VC_live_bottom">
                     <div className="VC_live_bottom_div">
                         <div className="VC_live_bottom_icons">
@@ -249,10 +266,10 @@ let mediaRecorder = null;
                               {isCameraMuted?SVGs.svg_1:SVGs.videoWhite}
                               <div className="tooltiptext">{isCameraMuted?"Enable Video":"Disable Video"}</div>
                             </div>
-                            <div className="VC_live_icon_lightblue tooltip_container"  onClick={handleScreenShareToggle}>
+                            {isRoomHost&&<div className="VC_live_icon_lightblue tooltip_container"  onClick={handleScreenShareToggle}>
                               {SVGs.sendSquare}
                               <div className="tooltiptext">{!isScreenSharingActive?"Share Screen":"Stop Presenting"}</div>
-                            </div>
+                            </div>}
                             {isRoomHost&&<div className="VC_live_record tooltip_container" id="record-call" onClick={handleRecording}>
                               {SVGs.recordCircleRed}
                               <div className="tooltiptext">{!recordSession?"Record":"Stop Recording"}</div>
@@ -265,7 +282,7 @@ let mediaRecorder = null;
                             {/* <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div> */}
                         </div>
                     </div>
-                    <div className="end_call" onClick={() => handleRoomDisconnection()}>{isRoomHost?"End Call":"Leave Call"}</div>
+                    <div className="end_call" onClick={isRoomHost ? () => setHostLeaving(true): () => handleRoomDisconnection()}>{isRoomHost?"End Call":"Leave Call"}</div>
                 </div>
             </div>
         </div>
