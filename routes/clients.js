@@ -999,6 +999,26 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
     }
 })
 
+router.post("/send-invite-texts", clientAuth, async (req, res) => {
+    
+    const { numbers, projectId } = req.body;
+
+    if (!numbers) return res.status(400).send("'numbers' required");
+    if (!Array.isArray(numbers)) return res.status(400).send("'numbers' must be am array.");
+    if (!projectId) return res.status(400).send("'projectId' required");
+    
+    if (!isMongooseIdValid(projectId)) return res.status(400).send("Invalid project id provided");
+
+    const existingProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(projectId) });
+    const projectOwner = await Client.findById(req.user._id).populate("user");
+
+    if (!existingProject) return res.status(404).send("Project not found");
+
+    smsService(`${projectOwner.companyName} has invited you to participate in ${existingProject.title}`, numbers);
+    return res.status(200).send(`Successfully send invite texts to ${numbers.length} people.`);
+
+})
+
 router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) => {
 
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");

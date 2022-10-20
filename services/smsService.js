@@ -9,7 +9,7 @@ module.exports = function sendMessages (message, numbers) {
         client.messages.create({
             body: message,
             from: process.env.TWILIO_NUMBER,
-            to: mumber
+            to: number
         })    
     });
 }
