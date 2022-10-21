@@ -376,15 +376,18 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         if (currentDataForCharts.chartData) {
             currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
-
+        
+        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Association Chart" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
         const currentSelectedArray = selectedData.map(val => (
+            (val.value === "Association Chart" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
             {
                 dataType: val.value,
                 data: currentQuestionsData,
             }
-        ));
+        )).filter(item => item);
 
-        setSelected(currentSelectedArray);
+        const uniqueChartElements = [...new Set(currentExtraInsightsSelected.concat(currentSelectedArray))]
+        setSelected(uniqueChartElements);
 
     }, [currentDataColumns, dataForCharts, questionSelected, quanItemSelected, selectedData])
 
@@ -621,14 +624,16 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
         
+        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Association Chart" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
         const currentSelectedArray = selectedData.map(val => (
+            (val.value === "Association Chart" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
             {
                 dataType: val.value,
                 data: currentQuestionsData,
             }
-        ));
-
-        setSelected(currentSelectedArray);
+        )).filter(item => item);
+        const uniqueChartElements = [...new Set(currentExtraInsightsSelected.concat(currentSelectedArray))]
+        setSelected(uniqueChartElements);
     }
 
     const getInsights = async () => {
@@ -649,7 +654,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             try {
                 const data = await (await generateAnalyticalData("association-data", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Association Chart", imageType: true, imgUrl: data.image }]})
-                setInsightToGet(null)
+                // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -670,7 +675,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                 const data = await (await generateAnalyticalData("cross-tabulation-data", newForm)).data;
                 // table data
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cross Tabulation Data", tableType: true, tableData: data.table_data, rowNameData: data.rows_name_data }]})
-                setInsightToGet(null)
+                // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -686,7 +691,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                 const data = await (await generateAnalyticalData("descriptive-data", newForm)).data;
                 // table data
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Descriptive Statistics", tableType: true, tableData: data.table_data, rowNameData: data.rows_name_data }]})
-                setInsightToGet(null)
+                // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -704,7 +709,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             try {
                 const data = await (await generateAnalyticalData("cluster", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Cluster Chart", imageType: true, imgUrl: data.image }]})
-                setInsightToGet(null)
+                // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -723,7 +728,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             try {
                 const data = await (await generateAnalyticalData("conjoint-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Conjoint Chart", imageType: true, imgUrl: data.image }]})
-                setInsightToGet(null)
+                // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);
@@ -741,7 +746,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             try {
                 const data = await (await generateAnalyticalData("max-difference-insight", newForm)).data;
                 setSelected((prevData) => { return [ ...prevData,  { dataType: "Max Difference Chart", imageType: true, imgUrl: data.image }]})
-                setInsightToGet(null)
+                // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
                 console.log(error);

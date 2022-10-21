@@ -362,6 +362,29 @@
     margin-left: 10px;
     font-family: Light;
 }
+.rp__PageChartCard table {
+    width: 140% !important;
+    margin-bottom: 10% !important;
+}
+.rp__PageChartCard table thead tr th, .rp__PageChartCard table td {
+    padding: 2% 1%;
+}
+.rp__PageChartCard table thead tr th:first-child {
+    min-width: 11%;
+}
+.rp__PageChartCard table td {
+    white-space: nowrap;
+}
+.rp__PageChartCard table tr:nth-child(odd) {
+    background-color: rgb(249, 249, 249);
+}
+.rp__PageChartCard table tr:nth-child(even) {
+    background-color: rgb(221, 233, 246);
+}
+.rp__PageChartCard table thead tr{
+    background-color: #0076F7 !important;
+    color: #FFFFFF;
+}
 @media screen and (max-width: 770px) {
     .dashboard_contents .rp__Container {
         display: none;

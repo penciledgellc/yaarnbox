@@ -97,11 +97,13 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
-                    tableData: dataItem.tableData,
+                    tableData: JSON.stringify(dataItem.tableData),
                     rowNameData: dataItem.rowNameData,
                 }
             ]
             
+            if (!dataItem.data) return []
+
             return dataItem.data.map(item => {
                 if (item.data) return {...item, chartsType: dataItem.dataType === "Pie Chart" ? "Doughnut" : dataItem.dataType === "Horizontal Bars" ? "Polls" : dataItem.dataType === "Line Graph" ? "Line" : dataItem.dataType === "Scatter Plot" ? "Scatter" : dataItem.dataType === "Area Chart" ? "Area" : dataItem.dataType === "Radar Chart" ? "Radar" : "Bar"}
                 return {
@@ -132,8 +134,8 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
         })
         
         // setFrontendData(formatDataForPolls(presentationSlideData));
-        // setSlideData(presentationSlideData);
-        setSlideData(formatDataForPolls(presentationSlideData));
+        setSlideData(presentationSlideData);
+        // setSlideData(formatDataForPolls(presentationSlideData));
         setReportTitle(location.state.reportTitle);
         setResearchType(location.state.researchType);
         setPresentationData(presentationSlideData.flat());
@@ -192,6 +194,8 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                         rowNameData: dataItem.rowNameData,
                     }
                 ]
+
+                if (!dataItem.data) return []
                 
                 return [
                     {
@@ -204,8 +208,8 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 ]
             })
             // console.log(presentationSlideData)
-            // setSlideData(presentationSlideData);
-            setSlideData(formatDataForPolls(presentationSlideData));
+            setSlideData(presentationSlideData);
+            // setSlideData(formatDataForPolls(presentationSlideData));
             setReportTitle(res.data.title);
             setDataLoading(false);
 
@@ -403,7 +407,17 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                                                     <img src={"data:image/png;base64," + chart.imgStr} alt={chart.displayType} style={{ maxWidth: "100%" }} /> :
                                                                     
                                                                     chart.tableData ?
-                                                                    <ReportJsonTableData data={chart} /> :
+                                                                    <>
+                                                                        {
+                                                                            Array.isArray(JSON.parse(chart.tableData)) ?
+                                                                            
+                                                                            React.Children.toArray(JSON.parse(chart.tableData).map((dataItem, index) => {
+                                                                                return <ReportJsonTableData data={{ tableData: dataItem, rowNameData: chart.rowNameData[index] }} showOnlyTableHtml={true} />
+                                                                            })) :
+
+                                                                            <ReportJsonTableData data={chart} showOnlyTableHtml={true} />
+                                                                        }
+                                                                    </> :
                                                                     
                                                                     chart.textData ?
                                                                     <>
