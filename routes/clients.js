@@ -36,7 +36,9 @@ const Notification = require("../models/notification");
 const { validateReport, Report } = require("../models/report");
 const { ReportData } = require("../models/reportsData");
 const { ReportSubData } = require("../models/reportsSubData");
-const moment = require('moment')
+const moment = require('moment');
+
+const plans = ["basic", "premium", "enterprise"]
 
 router.post("/signup", userAuth, async (req, res) => {
     const { error } = validateNewClient(req.body);
@@ -124,7 +126,7 @@ router.post("/create-sub-account", clientAuth, async (req, res) => {
 
     //restriction on sub user creation
     async function restrictUser_SubUser(isPaid, paymentPlan) {
-        const plans = ["basic", "premium", "enterprise"]
+     
         const users = await User.find({ client: req.user._id, accountType: "client" })
 
         if (users.length === 0) return false;
@@ -209,7 +211,6 @@ router.post("/new-project", clientAuth, async (req, res) => {
     if (error) return res.status(400).send(error.details[0].message);
 
     async function restrictUser_Qual(isPaid, paymentPlan) {
-        const plans = ["basic", "premium", "enterprise"]
         const roomProjects = await Project.find({ researchType: types[0], owner: req.user._id });
 
         if (!isPaid || !plans.includes(paymentPlan) ||
@@ -346,6 +347,28 @@ router.get("/projects/:projectId/all-trivias", clientAuth, async (req, res) => {
 
 router.post("/project-survey/:projectId", clientAuth, async (req, res) => {
     const { title } = req.body;
+async function restrictUser(isPaid,paymentPlan){
+const surveys = await Survey.find({}).populate("project")
+const user_surveys = surveys.find(survey=>survey.project.owner===req.user._id)
+if(user_surveys.length===0) return false;
+
+if(!isPaid || !plans.includes(paymentPlan) ||
+isPaid && paymentPlan === plans[0] && user_surveys.length=== 5 ||
+isPaid && paymentPlan === plans[1] && user_surveys.length=== 10 || 
+isPaid && paymentPlan === plans[2] && user_surveys.length=== 50
+) return true
+
+if(isPaid || plans.includes(paymentPlan) || 
+isPaid && paymentPlan === plans[0] && user_surveys.length < 5 ||
+isPaid && paymentPlan === plans[1] && user_surveys.length < 10 || 
+isPaid && paymentPlan === plans[2] && user_surveys.length < 50
+) return false
+}
+
+const {isPaid,paymentPlan}=req.user.user;
+const restrict_user = await restrictUser(isPaid,paymentPlan)
+
+if(restrict_user) return res.status(400).send("Upgrade your plan!")
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
 
@@ -484,6 +507,30 @@ router.post("/project-survey/:projectId", clientAuth, async (req, res) => {
 
 router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     const { title } = req.body;
+
+    async function restrictUser(isPaid,paymentPlan){
+        const polls = await Poll.find({}).populate("project")
+        const user_polls = polls.find(poll=>poll.project.owner===req.user._id)
+        if(user_polls.length===0) return false;
+        
+        if(!isPaid || !plans.includes(paymentPlan) ||
+        isPaid && paymentPlan === plans[0] && user_polls.length=== 5 ||
+        isPaid && paymentPlan === plans[1] && user_polls.length=== 30 || 
+        isPaid && paymentPlan === plans[2] && user_polls.length=== 50
+        ) return true
+        
+        if(isPaid || plans.includes(paymentPlan) || 
+        isPaid && paymentPlan === plans[0] && user_polls.length < 5 ||
+        isPaid && paymentPlan === plans[1] && user_polls.length < 30 || 
+        isPaid && paymentPlan === plans[2] && user_polls.length < 50
+        ) return false
+        }
+
+        const {isPaid,paymentPlan} = req.user.user;
+        const restrict_user = await restrictUser(isPaid,paymentPlan)
+
+        if(restrict_user) return res.status(400).send('Upgrade your plan!')
+
     if (!req.body.pollChoices) return res.status(400).send("'pollChoices' required.");
 
     if (req.body.pollChoices.length === 0) return res.status(400).send("No polls included.")
@@ -533,6 +580,29 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
 
 router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) => {
     const { title } = req.body;
+
+    async function restrictUser(isPaid,paymentPlan){
+        const questions = await Questionnaire.find({}).populate("project")
+        const user_questions = questions.find(question=>question.project.owner===req.user._id)
+        if(user_questions.length===0) return false;
+        
+        if(!isPaid || !plans.includes(paymentPlan) ||
+        isPaid && paymentPlan === plans[0] && user_questions.length=== 5 ||
+        isPaid && paymentPlan === plans[1] && user_questions.length=== 10 || 
+        isPaid && paymentPlan === plans[2] && user_surveys.length=== 30
+        ) return true
+        
+        if(isPaid || plans.includes(paymentPlan) || 
+        isPaid && paymentPlan === plans[0] && user_questions.length < 5 ||
+        isPaid && paymentPlan === plans[1] && user_questions.length < 10 || 
+        isPaid && paymentPlan === plans[2] && user_questions.length < 30
+        ) return false
+        }
+
+        const {isPaid,paymentPlan} = req.user.user
+const restrict_user = await restrictUser(isPaid,paymentPlan)
+if(restrict_user) return res.status(400).send('Upgrad your plan!')
+
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
 
@@ -671,8 +741,30 @@ router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) =>
 });
 
 
-router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {
+router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
     const { title, answers } = req.body;
+
+    async function restrictUser(isPaid,paymentPlan){
+        const trivia = await Trivia.find({}).populate("project")
+        const user_trivias = trivia.find(trv=>trv.project.owner===req.user._id)
+        if(user_trivias.length===0) return false;
+        
+        if(!isPaid || !plans.includes(paymentPlan) ||
+        isPaid && paymentPlan === plans[0] && user_trivias.length=== 5 ||
+        isPaid && paymentPlan === plans[1] && user_trivias.length=== 10 || 
+        isPaid && paymentPlan === plans[2] && user_trivias.length=== 30
+        ) return true
+        
+        if(isPaid || plans.includes(paymentPlan) || 
+        isPaid && paymentPlan === plans[0] && user_trivias.length < 5 ||
+        isPaid && paymentPlan === plans[1] && user_trivias.length < 10 || 
+        isPaid && paymentPlan === plans[2] && user_trivias.length < 30
+        ) return false
+        }
+
+        const {isPaid,paymentPlan} = req.user.user;
+        const restrict_user = await restrictUser(isPaid,paymentPlan);
+        if (restrict_user) return res.status(400).send('Upgrade your plan!')
 
     if (!req.body.questions) return res.status(400).send("'questions' required.");
 
@@ -1219,6 +1311,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
 
 })
 
+// @params id valid project id
 router.get("/group-messages/:id", validateObjectId, async (req, res) => {
     const project = await Project.findById(req.params.id);
     if (!project) return res.status(404).send("Project not found!")
