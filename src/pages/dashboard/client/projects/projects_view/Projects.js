@@ -77,6 +77,7 @@ const ProjectsView = ({ viewProgress }) => {
 
         getAllProjects(token, "clients").then(res => {
             setProjects(res.data);
+            console.log('projects-->', res);
             setCurrentData(breakDown(res.data));
             setDataLoading(false);
         }).catch(err => {

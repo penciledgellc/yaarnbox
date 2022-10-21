@@ -12,6 +12,7 @@ export const Actions = Object.freeze({
   SET_SOCKET_ID: 'SET_SOCKET_ID',
   SET_MUTE_MIC:'SET_MUTE_MIC',
   'SET_MUTE_CAMERA':'SET_MUTE_CAMERA',
+  'SET_IS_RECORDING': 'SET_IS_RECORDING',
   'GET_STATE':'GET_STATE',
   'SET_SHOW_GALLERY':'SET_SHOW_GALLERY',
   'SET_ROOM_INFO':'SET_ROOM_INFO',
@@ -21,6 +22,7 @@ export const Actions = Object.freeze({
 const initState = {
   identity: "",
   isRoomHost: false,
+  isRecording: false,
   connectOnlyWithAudio: false,
   roomId: null,
   showOverlay: true,
@@ -51,6 +53,11 @@ export function meetReducer(state=initState,action){
       return {
           ...state,
           socketId:action.payload
+      }
+  case Actions.SET_IS_RECORDING:
+      return {
+          ...state,
+          isRecording:action.payload
       }
   case Actions.SET_ROOM_ID:
       return {
@@ -108,6 +115,13 @@ participants:action.payload.connectedUsers
     return {
       type: Actions.SET_IS_ROOM_HOST,
       payload:isRoomHost,
+    };
+  };
+
+  export const setIsRecording = (isRecording) => {
+    return {
+      type: Actions.SET_IS_RECORDING,
+      payload:isRecording,
     };
   };
   

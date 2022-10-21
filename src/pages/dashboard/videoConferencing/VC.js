@@ -31,10 +31,8 @@ const VC = () => {
 
     const { user, userTokenDetails } = useContext(UserContext)
 
-    const testshit = useContext(UserContext)
 
     const getLocalInitConn = async () => {
-        console.log('usertokendetails-->', testshit);
         if (userTokenDetails?.accountType === "participant") {
             await webRTCHandler.getLocalPreviewAndInitRoomConnection(isRoomHost, roomId, userTokenDetails.id, user.user)
         } else if (userTokenDetails?.accountType === "client") {
