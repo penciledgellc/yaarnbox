@@ -19,6 +19,9 @@ const reportSubDataSchema = new mongoose.Schema({
     tableColumnValue: {
         type: Schema.Types.Mixed,
     },
+    tableNumber: {
+        type: Number,
+    }
 })
 
 const ReportSubData = mongoose.model("report-sub-data", reportSubDataSchema);
