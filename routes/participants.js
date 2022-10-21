@@ -199,6 +199,7 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
 })
 
 router.get("/all-projects", participantAuth, async(req, res) => {
+    console.log("thisss=>", req.user)
     const projectsForParticipant = await ParticipantProjects.find({ participant: req.user._id }).sort({ createdAt: 'desc' });
     return res.status(200).send(projectsForParticipant);
 })
@@ -215,7 +216,7 @@ router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res)
 
     const surveys = await Survey.aggregate([
         { 
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "participant" }, { participantRef: req.user._id }] }
         }, 
         { 
             $lookup: {
@@ -250,7 +251,7 @@ router.get("/projects/:projectId/all-questionnaires", participantAuth, async (re
 
     const questionnaires = await Questionnaire.aggregate([
         { 
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "participant" }, { participantRef: req.user._id }] }
         }, 
         { 
             $lookup: {
@@ -284,7 +285,7 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
 
     const polls = await Poll.aggregate([
         { 
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "participant" }, { participantRef: req.user._id }] }
         }, 
         { 
             $lookup: {
@@ -317,9 +318,9 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
     const existingProject = await Project.findById(existingParticipantProject.project);
     if(!existingProject) return res.status(404).send("No project found");
 
-    const trivias = await Trivia.aggregate([
+    const trivias = await Trivia.aggregate([    
         { 
-            $match: { project: existingProject._id }
+            $match: { $and: [ { project: existingProject._id }, { ownerType: "participant" }, { participantRef: req.user._id } ] }
         },
         {
             $unset: "answers",
@@ -351,7 +352,7 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     if (!req.body.pollOptionId) return res.status(400).send("'pollOptionId' required.");
     if (!isMongooseIdValid(req.body.pollOptionId)) return res.status(400).send("'pollOptionId' must be a valid poll option id");
     
-    const existingPoll = await Poll.findById(req.params.pollId);
+    const existingPoll = await Poll.findOne({ _id: mongoose.Types.ObjectId(req.params.pollId), ownerType: "client"});
     
     if (!existingPoll) return res.status(404).send("Poll not found");
 
@@ -402,7 +403,7 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     
     if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
-    const existingTrivia = await Trivia.findById(req.params.triviaId);
+    const existingTrivia = await Trivia.findOne({_id: mongoose.Types.ObjectId(req.params.triviaId), ownerType: "client"});
     
     if (!existingTrivia) return res.status(404).send("Trivia not found");
 
@@ -453,7 +454,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
     if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
-    const existingQuestionnaire = await Questionnaire.findById(req.params.questionnaireId);
+    const existingQuestionnaire = await Questionnaire.findOne({ _id: mongoose.Types.ObjectId(req.params.questionnaireId), ownerType: "client" });
     
     if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
 
@@ -508,7 +509,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
     if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
     if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
-    const existingSurvey = await Survey.findById(req.params.surveyId);
+    const existingSurvey = await Survey.findOne({ _id: mongoose.Types.ObjectId(req.params.surveyId), ownerType: "client"});
     
     if (!existingSurvey) return res.status(404).send("Survey not found");
 
@@ -574,7 +575,7 @@ router.get("/external/projects/:projectId/:quanType/:itemId", async (req, res) =
 
         const matchedSurveys = await Survey.aggregate([{ 
             $match: { 
-                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)}, { ownerType: "client" } ]
             }},
             { $lookup: { from: "survey-questions", localField: "_id", foreignField: "surveyId", as: "questions", } },
         ]);
@@ -590,7 +591,7 @@ router.get("/external/projects/:projectId/:quanType/:itemId", async (req, res) =
 
         const matchedQuestionnaires = await Questionnaire.aggregate([{ 
             $match: { 
-                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)}, { ownerType: "client" } ]
             }},
             { $lookup: { from: "survey-questionnaire-questions", localField: "_id", foreignField: "questionnaireId", as: "questions", } },
         ]);
@@ -606,7 +607,7 @@ router.get("/external/projects/:projectId/:quanType/:itemId", async (req, res) =
 
         const matchedTrivias = await Trivia.aggregate([{ 
             $match: { 
-                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)}, { ownerType: "client" } ]
             }},
             { $unset: "answers", },
             { $lookup: { from: "survey-trivia-questions", localField: "_id", foreignField: "trivia_id", as: "questions",} },
@@ -623,7 +624,7 @@ router.get("/external/projects/:projectId/:quanType/:itemId", async (req, res) =
 
         const matchedPolls = await Poll.aggregate([{ 
             $match: { 
-                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)} ]
+                $and: [ { project: existingProject._id }, { _id: mongoose.Types.ObjectId(req.params.itemId)}, { ownerType: "client" } ]
             }},
             { $lookup: { from: "survey-poll-choices", localField: "_id", foreignField: "poll_id", as: "polls",} },
         ]);
@@ -645,7 +646,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
         if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
-        const existingSurvey = await Survey.findById(req.params.itemId);
+        const existingSurvey = await Survey.findOne({ _id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client" });
         if (!existingSurvey) return res.status(404).send("Survey not found");
 
         const participantAlreadyTookSurvey = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
@@ -691,7 +692,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
         if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
-        const existingQuestionnaire = await Questionnaire.findById(req.params.itemId);
+        const existingQuestionnaire = await Questionnaire.findOne({ _id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client"});
         if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
 
         const participantAlreadyTookQuestionnaire = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
@@ -736,7 +737,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
     
         if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
-        const existingTrivia = await Trivia.findById(req.params.itemId);
+        const existingTrivia = await Trivia.findOne({_id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client"});
         if (!existingTrivia) return res.status(404).send("Trivia not found");
 
         const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
@@ -776,7 +777,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         if (!req.body.pollId) return res.status(400).send("'pollId' required.");
         if (!isMongooseIdValid(req.body.pollId)) return res.status(400).send("'pollId' must be a valid poll id");
         
-        const existingPoll = await Poll.findById(req.body.pollId);
+        const existingPoll = await Poll.findOne({ _id: mongoose.Types.ObjectId(req.body.pollId), ownerType: "client" });
         if (!existingPoll) return res.status(404).send("Poll not found");
 
         const participantAlreadyTookPoll = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToPoll: req.body.pollId });
