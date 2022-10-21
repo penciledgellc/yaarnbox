@@ -16,28 +16,30 @@ import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import * as  xlsx from "xlsx";
 
+export const customStyles = {
+    content: {
+      top: '50%',
+      left: '50%',
+      right: 'auto',
+      bottom: 'auto',
+      marginRight: '-50%',
+      width:"70%",
+      height:"70%",
+      transform: 'translate(-50%, -50%)',
+      borderRadius: "10px",
+      overflowY:"scroll",
+      padding:"40px"
+    },
+    
+    overlay: {
+      background: "rgba(0, 0, 0, 0.4)",
+      position: "fixed",
+      zIndex: "1000000"
+  },
+  };
+
 const VCTop = () => {
-    const customStyles = {
-        content: {
-          top: '50%',
-          left: '50%',
-          right: 'auto',
-          bottom: 'auto',
-          marginRight: '-50%',
-          width:"70%",
-          height:"70%",
-          transform: 'translate(-50%, -50%)',
-          borderRadius: "10px",
-          overflowY:"scroll",
-          padding:"40px"
-        },
-        
-        overlay: {
-          background: "rgba(0, 0, 0, 0.4)",
-          position: "fixed",
-          zIndex: "1000000"
-      },
-      };
+  
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
     Modal.setAppElement('#root');
 

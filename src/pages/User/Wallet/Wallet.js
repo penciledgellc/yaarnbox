@@ -1,13 +1,24 @@
-import React from "react";
+import React, { useState } from "react";
 import "./Wallet.css";
 import coin from "../../../assets/coin.png";
 import { Link } from "react-router-dom";
+import Modal from 'react-modal';
+import { customStyles } from "../../dashboard/videoConferencing/VC_Side/Chats/Privatechat/Privatechat";
 
 
 const Wallet = ({ full }) => {
+    Modal.setAppElement('#root');
 
+    const [modalOpen, setModalOpen] = React.useState(false);
+
+     const openModal = () => setModalOpen(true)
+
+const closeModal = () => setModalOpen(false)
+
+const [details,setDetails] = useState({amount:0,phone:0})
     
     return (
+        <>
         <div className={full ? "user_wallet" : "user_wallet_full"}>
             <div className="user_wallet_wrapper">
                 <div className="user_wallet_content">
@@ -23,11 +34,11 @@ const Wallet = ({ full }) => {
                                         <span className="wallet_points_txt">598</span>
                                         <span className="points_earned">Points earned</span>
                                         <Link to="#" className="redeem_points_link"
-                                        style={{textDecoration: "none"}}>Redeem Now</Link>
+                                        style={{textDecoration: "none"}} onClick={openModal}>Redeem Now</Link>
                                         
                                     </div>
                                     <div className="base_coin_imgs">
-                                        <img src={coin} className="rotate_img" />
+                                        <img src={coin} className="rotate_img" />8
                                         <img src={coin} />
                                     </div>
                                 </div>
@@ -57,6 +68,22 @@ const Wallet = ({ full }) => {
                 </div>
             </div>
         </div>
+
+        <Modal
+        isOpen={modalOpen}
+        // onAfterOpen={afterOpenModal}
+        onRequestClose={closeModal}
+        style={customStyles}
+        contentLabel="Example Modal"    
+      >
+      <div className="redeem-container">
+<h3 className="redeem-header">Enter your details below</h3>
+<input type="number" required placeholder="Enter amount" value={details.amount} onChange={e=>setDetails({...details,amount:e.target.value})}/>
+<input type="number" required  placeholder="Enter mobile number"  value={details.phone} onChange={e=>setDetails({...details,phone:e.target.value})}/>
+<button>Proceed</button>
+</div>
+      </Modal>
+        </>
     )
 }
 
