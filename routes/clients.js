@@ -1282,7 +1282,23 @@ router.get("/reports/get-reports", clientAuth, async (req, res) => {
                 if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     let tableData = [];
+                    
+                    if (dataItem.multipleTables) {
+                        for (let i = 1; i <= dataItem.numberOfTables; i++) {
+                            const singleTable = subData.filter(data => data.tableNumber === i);
+                            let miniDataTable = [];
 
+                            singleTable.forEach(tableData => {
+                                let tableObj = {};
+        
+                                tableObj[tableData.tableColumnKey] = tableData.tableColumnValue;
+                                miniDataTable.push(tableObj);
+                            });
+                            tableData.push(miniDataTable)
+                        }
+                        dataItem["tableData"] = tableData;
+                        return dataItem
+                    }
                     subData.forEach(subDataItem => {
                         let tableObj = {};
 
@@ -1352,7 +1368,8 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
         if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
             let tableData = dataItem.tableData;
             try {
-                if (Array.isArray(tableData)) {
+                tableData = JSON.parse(tableData);
+                if (typeof tableData === "object") {
                     tableData = tableData.map(item => JSON.parse(item))
                     const newReportData = new ReportData({
                         reportId: newReport._id,
@@ -1363,21 +1380,26 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                         rowNameData: dataItem.rowNameData,
                         title: dataItem.title,
                     })
-                    tableData.forEach((item) => {
+                    tableData.forEach((item, index) => {
                         item.map(async (_) => {
                             for (const [key, value] of Object.entries(_)) {
                                 const newReportSubData = new ReportSubData({
                                     reportDataId: newReportData._id,
                                     tableColumnKey: key,
                                     tableColumnValue: value,
+                                    tableNumber: index + 1,
                                 })
+                                console.log(newReportSubData)
                                 await newReportSubData.save();
                             }
                         })
                     })
+                    await newReportData.save();
+                    
                     return
                 }
                 tableData = JSON.parse(tableData);
+                if (typeof tableData === "string") tableData = JSON.parse(tableData);
                 const newReportData = new ReportData({
                     reportId: newReport._id,
                     dataType: dataItem.dataType,
@@ -1386,6 +1408,20 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                     title: dataItem.title,
                 })
                 tableData.forEach(async (item) => {
+                    if (typeof item === "string") item = JSON.parse(item);
+                    if (Array.isArray(item)){
+                        item.forEach(async(miniItem) => {
+                            for (const [key, value] of Object.entries(miniItem)) {
+                                const newReportSubData = new ReportSubData({
+                                    reportDataId: newReportData._id,
+                                    tableColumnKey: key,
+                                    tableColumnValue: value,
+                                })
+                                await newReportSubData.save();
+                            }
+                        })
+                        return
+                    }
                     for (const [key, value] of Object.entries(item)) {
                         const newReportSubData = new ReportSubData({
                             reportDataId: newReportData._id,
