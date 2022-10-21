@@ -116,6 +116,9 @@ const Views = () => {
     }
 
     useEffect(() => {
+        localStorage.removeItem("projectType");
+        localStorage.removeItem("project_id");
+        
         if (projects.length > 1) return
 
         setDataLoading(true);
