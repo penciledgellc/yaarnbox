@@ -209,7 +209,7 @@ const CreateProject = () => {
                 const newRadioElems = formData.filter(elem => elem.classList[1] === "radio");
                 const fileUploadElems = formData.filter(elem => elem.classList[1] === "file");
                 const numberElems = formData.filter(elem => elem.classList[1] === "number");
-                console.log(numberElems)
+                // console.log(numberElems)
                 
                 function getIndexes(arr, val) {
                     var indexes = [], i;
@@ -486,6 +486,7 @@ const CreateProject = () => {
                     const data = {
                         title: headers[0].innerText,
                         questions: allQuestions,
+                        ownerType: "client"
                     }
 
                     console.log(data)
@@ -525,6 +526,7 @@ const CreateProject = () => {
                         const newPoll = {
                             title: headers[0].innerText,
                             pollChoices: radioOptions.map(option => ({ pollOption: option.value })),
+                            ownerType: "client"
                         }
                         createNewPoll(newPoll, token, createData.project_id).then(res => {
                             console.log(res);
@@ -570,6 +572,7 @@ const CreateProject = () => {
                         title: title,
                         questions: questions,
                         answers: answers,
+                        ownerType: "client"
                     }
                     console.log(newTrivia)
 

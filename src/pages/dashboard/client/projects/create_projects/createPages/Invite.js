@@ -4,7 +4,7 @@ import Button from "../../../../../../components/Button/Button";
 import "../create_project.css";
 import * as  xlsx from "xlsx";
 import { toast } from "react-toastify";
-import { getParticipantsUsers, inviteUserToProject } from "../../../../../../services/userService";
+import { getParticipantsUsers, inviteUsersByText, inviteUserToProject } from "../../../../../../services/userService";
 import { UserContext, yaarnBoxMaxToken } from "../../../../../../context/UserContext";
 
 const CreateInvite = ({ createData }) => {
@@ -17,6 +17,7 @@ const CreateInvite = ({ createData }) => {
 const {userTokenDetails}  = useContext(UserContext)
     const [ newQuanItemLink, setNewQuanItemLink ] = useState("");
     const [ newQuanItemLinkClicked, setNewQuanItemLinkClicked ] = useState(false);
+    const [ usersNumbers, setUsersNumbers ] = useState([]);
     useEffect(()=>{
     if(userTokenDetails?.token){
         getParticipantsUsers(userTokenDetails?.token).then(res=>{
@@ -66,6 +67,7 @@ const {userTokenDetails}  = useContext(UserContext)
         categories:false,
         csv:false,
         link: false,
+        text: false,
     });
 
     const [category,setCategory] = useState({
@@ -73,11 +75,13 @@ const {userTokenDetails}  = useContext(UserContext)
         gender:false,
         industry:false,
         link: false,
+        text: false,
     })
 
     const inputRef = useRef();
     const dropdownRef = useRef();
     const urlProviders = [".com",".net",".ng",".ru",".co.uk",".fr",".br",".in",".org"];
+    const numbersRef = useRef();
     const handleButtonClick = () => {
         const fullData = {
             ...createData,
@@ -115,6 +119,16 @@ const {userTokenDetails}  = useContext(UserContext)
         }
     }
 
+    const handleNumbersInputChange = (e) => {
+        const numberInput = Number(e.target.value);
+        if ( String(numberInput).length !== 10 ) return
+        const newNumber = "+234" + String(numberInput);
+        setUsersNumbers(prevNumbers => { return [...prevNumbers, newNumber] })
+        console.log(newNumber)
+        numbersRef.current.value = "";
+        console.log(numberInput)
+    }
+
    
     const [loading,setLoading] = useState(false)
 
@@ -140,6 +154,31 @@ const {userTokenDetails}  = useContext(UserContext)
             if (newQuanItemLink === "") return
             return handleButtonClick();
         }
+        if (inviteMethod.text) {
+            
+            if (usersNumbers.length === 0) return toast.info("You have not entered any numbers yet.");
+            const token = localStorage.getItem(yaarnBoxMaxToken)
+            if (!token) return
+            if (!createData.project_id) return
+
+            setLoading(true);
+
+            const dataToPost = {
+                numbers: usersNumbers,
+                projectId: createData.project_id,
+            }
+
+            inviteUsersByText(token, dataToPost).then(res => {
+                toast.success(res.data)
+                setLoading(false) 
+                handleButtonClick();
+            }).catch(err => {
+                setLoading(false);
+                toast.error(err.response ? err.response.data : err.message)
+            })
+            
+            return
+        }
         setLoading(true)
 if(selectedUsers.length==0 && inviteMethod.csv){
     setLoading(false)
@@ -162,6 +201,18 @@ if(selectedUsers.length==0 && inviteMethod.csv){
             console.log('selected users', selectedUsers);
             const token = localStorage.getItem(yaarnBoxMaxToken)
             if(token){
+                if (createData.projectType === "surveys" || createData.projectType === "questionnaires" || createData.projectType === "polls" || createData.projectType === "trivias") {
+                    inviteUserToProject(null,selectedUsers,createData.project_id,token,createData.newQuanItemId,createData.projectType).then(res=>{
+                        console.log(res.data)
+                        toast.success(res.data)
+                        handleButtonClick()
+                        setLoading(false) 
+                    }).catch(err=>{
+                        toast.error(err.response.data)
+                        setLoading(false)
+                    })
+                    return
+                }
             inviteUserToProject(null,selectedUsers,createData.project_id,token).then(res=>{
                 console.log(res.data)
                 toast.success(res.data)
@@ -184,6 +235,10 @@ if(selectedUsers.length==0 && inviteMethod.csv){
         console.log(updateLists)
         setSelectedUsers(updateLists);
     }
+    const filterList1 = (val) => {
+        const updatedNumbersList = usersNumbers.filter(number => number !== val);
+        setUsersNumbers(updatedNumbersList);
+    }
     const handleBlur = (e) => {
         // if(dropdownRef.current) {
         //     if(!dropdownRef.current.contains(e.target)) setFocused(false);
@@ -205,33 +260,45 @@ if(selectedUsers.length==0 && inviteMethod.csv){
         setFilteredUsers([])
         switch(value){
             case "email": 
-            if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
-            if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
-            if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
-            if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
-        setInviteMethod({email:true,csv:false,categories:false,link:false})
+            if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+            if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+            if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+            if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+            if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setInviteMethod({email:true,csv:false,categories:false,link:false,text:false})
        break;
        case "categories":
-        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
-        setInviteMethod({email:false,csv:false,categories:true,link:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setInviteMethod({email:false,csv:false,categories:true,link:false,text:false})
         break;
     case "csv":
-        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
-        setInviteMethod({email:false,csv:true,categories:false,link:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setInviteMethod({email:false,csv:true,categories:false,link:false,text:false})
         break;
     case "link":
-        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
-        setInviteMethod({email:false,csv:false,categories:false,link:true})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setInviteMethod({email:false,csv:false,categories:false,link:true,text:false})
         break;
+    case "text":
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setInviteMethod({email:false,csv:false,categories:false,link:false,text:true})
+        break
     default:
         return null;
     }
@@ -242,28 +309,39 @@ if(selectedUsers.length==0 && inviteMethod.csv){
         setFilteredUsers([])
 switch (value) {
     case "age":
-        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
-        setCategory({age:true,gender:false,industry:false,link:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setCategory({age:true,gender:false,industry:false,link:false,text:false})
         break;
     case "gender":
-        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
-        setCategory({age:false,gender:true,industry:false,link:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setCategory({age:false,gender:true,industry:false,link:false,text:false})
         break;
     case "industry":
-        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.link) setCategory({age:false,gender:false,industry:false,link:false})
-        setCategory({age:false,gender:false,industry:true,link:false})
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.link) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setCategory({age:false,gender:false,industry:true,link:false,text:false})
         break;
     case "link":
-        if(category.age) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false})
-        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false})
-        setCategory({age:false,gender:false,industry:false,link:true})    
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setCategory({age:false,gender:false,industry:false,link:true,text:false})    
+        break;
+    case "text":
+        if(category.age) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.gender) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.industry) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        if(category.text) setCategory({age:false,gender:false,industry:false,link:false,text:false})
+        setCategory({age:false,gender:false,industry:false,link:false,text:true})    
         break;
     default:
         return null;
@@ -322,12 +400,21 @@ return toast.info("No user found!")
 
     return (
         <div className="report_content">
-            <span className="report_big_txt">Invite participants to your project.</span>
+            <span className="report_big_txt">Invite participants to your
+                {
+                    createData.projectType === "surveys" ? " survey" : 
+                    createData.projectType === "questionnaires" ? " questionnare" : 
+                    createData.projectType === "polls" ? " poll" : 
+                    createData.projectType === "trivias" ? "trivia" : 
+                    " project"
+                }.
+            </span>
             <br/>
             <select defaultValue={"default_"} onChange={handleSelectChange_1} className="fliter-participant-invite" style={{ marginTop: "10px" }}>
                 <option value={"default_"} disabled>Choose invitation type</option>
                 <option value="email">By email</option>
                 <option value="categories">By Categories</option>
+                <option value={"text"}>By text</option>
                 <option value="csv">Upload csv</option>
                 {createData && createData.researchType !== "qualitative" && <option value={"link"}>Get link</option>}
             </select>
@@ -457,6 +544,40 @@ return toast.info("No user found!")
         <Button text={"Next"} handleButtonClick={handleInvite}/>
     </div>
     </>
+}
+{
+    inviteMethod.text && <div className="report_invite">
+        <div className="report_invite_input" style={{border: `1px solid ${!focused?"#8E8E8E":"blue"}`}}>
+            {
+                React.Children.toArray(usersNumbers.map((val) => {
+                    return <div className="picked">
+                        <div className="picked_div">
+                            <span>{val}</span>
+                            <div className="picked_x" 
+                            onClick={() => filterList1(val)}>
+                                x
+                            </div>
+                        </div>
+                    </div>
+                }))
+            }
+
+            <input
+                disabled={loading}
+                type="number"
+                multiple
+                ref={numbersRef}
+                placeholder={"Enter numbers of people you would like to send a text to"}
+                onChange={handleNumbersInputChange} 
+                onFocus={() => setFocused(true)}
+                onBlur={(e) => handleBlur(e)}
+            />
+            
+        </div>
+        <div className="report_invite_button">
+            <Button text={loading?"Please wait...":"Invite Now"} handleButtonClick={handleInvite} disabled={loading}/>
+        </div>
+    </div>
 }
 {(filteredUsers.length > 0) ?
 <>

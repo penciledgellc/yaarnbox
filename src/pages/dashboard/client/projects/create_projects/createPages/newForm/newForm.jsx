@@ -2,8 +2,8 @@ import "./css/bootstrap.min.css";
 import "./css/tether.min.css";
 import "./css/form_builder.min.css";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-// import useExternalScript from "../../../../../../../hooks/useExternalScripts";
-import { Helmet } from "react-helmet";
+import useExternalScript from "../../../../../../../hooks/useExternalScripts";
+// import { Helmet } from "react-helmet";
 
 
 const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
@@ -54,11 +54,11 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         // { class: "button", text: "Button" },
     ], [])
 
-    // useExternalScript("/js/jquery.min.js");
-    // useExternalScript("/js/jquery-ui.min.js");
-    // useExternalScript("/js/tether.min.js");
-    // useExternalScript("/js/bootstrap.min.js");
-    // useExternalScript("/js/form_builder.min.js");
+    useExternalScript("/js/jquery.min.js");
+    useExternalScript("/js/jquery-ui.min.js");
+    useExternalScript("/js/tether.min.js");
+    useExternalScript("/js/bootstrap.min.js");
+    useExternalScript("/js/form_builder.min.js");
 
     useEffect(() => {
         
@@ -97,13 +97,13 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     }
 
     return <>
-        <Helmet>
+        {/* <Helmet>
             <script src="/js/jquery.min.js" type="text/javascript"></script>
             <script src="/js/jquery-ui.min.js" type="text/javascript"></script>
             <script src="/js/tether.min.js" type="text/javascript"></script>
             <script src="/js/bootstrap.min.js" type="text/javascript"></script>
             <script src="/js/form_builder.min.js" type="text/javascript"></script>
-        </Helmet>
+        </Helmet> */}
         <div className="form_builder_1" style={{ marginTop: "25px" }} onMouseOver={() => setUpdateForm(!updateForm)}>
             <div className="row" onMouseOver={() => setUpdateForm(!updateForm)}>
                 <div className="col-sm-3" onMouseOver={() => setUpdateForm(!updateForm)}>
