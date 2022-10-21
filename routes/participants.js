@@ -171,6 +171,15 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
         researchType: existingProject.researchType,
     })
 
+    if (existingProject.researchType === "qualitative") {
+        newParticipantProject.startDate = existingProject.startDate
+    }
+
+    if (existingProject.researchType === "quantitative") {
+        newParticipantProject.startDate = existingProject.startDate;
+        newParticipantProject.endDate = existingProject.startDate;
+    }
+
     await newParticipantProject.save();
     existingProject.participantsCount += 1;
     await existingProject.save();
