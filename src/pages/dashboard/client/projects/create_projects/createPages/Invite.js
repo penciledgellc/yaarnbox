@@ -176,7 +176,7 @@ const {userTokenDetails}  = useContext(UserContext)
                 setLoading(false);
                 toast.error(err.response ? err.response.data : err.message)
             })
-            
+
             return
         }
         setLoading(true)
@@ -414,7 +414,7 @@ return toast.info("No user found!")
                 <option value={"default_"} disabled>Choose invitation type</option>
                 <option value="email">By email</option>
                 <option value="categories">By Categories</option>
-                <option value={"text"}>By text</option>
+                <option value={"text"}>By SMS</option>
                 <option value="csv">Upload csv</option>
                 {createData && createData.researchType !== "qualitative" && <option value={"link"}>Get link</option>}
             </select>
