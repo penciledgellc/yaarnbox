@@ -38,17 +38,18 @@ require("./startup/prod")(app);
 require("./startup/socket")(io)
 //require("./jobs/subscription")()
 
-app.get("/api/airtime",async (req,res)=>{
-  const customer = "+2348171263283"
+// app.get("/api/airtime",async (req,res)=>{
+//   const customer = "07052152823"
+//   // const customer = "+2348171263283"
 
-    const data = await getAirtime(50,customer)
-    if(!data.data) {
-      console.log(data)
-      return res.status(500).send('Something went wrong!')}
- else{
-  console.log(data)
-   return res.status(200).send('Successfully redeem points!')}
-})
+//     const data = await getAirtime(50,customer)
+//     if(!data.data) {
+//       console.log(data)
+//       return res.status(500).send('Something went wrong!')}
+//  else{
+//   console.log(data)
+//    return res.status(200).send('Successfully redeem points!')}
+// })
 
 // create route to check if room exists
 // app.get("/api/room-exists/:roomId", (req, res) => {

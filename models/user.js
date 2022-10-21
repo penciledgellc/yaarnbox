@@ -79,6 +79,10 @@ default:0
     userRole:{
         type:String,
     },
+    points:{
+        type:Number,
+    default:0
+    }
 },{timestamps:true})
 
 //creating user model based on already defined user schema
