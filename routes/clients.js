@@ -351,7 +351,7 @@ router.post("/project-survey/:projectId", clientAuth, async (req, res) => {
 async function restrictUser(isPaid,paymentPlan){
 const surveys = await Survey.find({}).populate("project")
 const user_surveys = surveys.find(survey=>survey.project.owner===req.user._id)
-if(user_surveys.length===0) return false;
+if(!user_surveys || user_surveys.length===0) return false;
 
 if(!isPaid || !plans.includes(paymentPlan) ||
 isPaid && paymentPlan === plans[0] && user_surveys.length=== 5 ||
@@ -512,7 +512,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     async function restrictUser(isPaid,paymentPlan){
         const polls = await Poll.find({}).populate("project")
         const user_polls = polls.find(poll=>poll.project.owner===req.user._id)
-        if(user_polls.length===0) return false;
+        if(!user_polls || user_polls.length===0) return false;
         
         if(!isPaid || !plans.includes(paymentPlan) ||
         isPaid && paymentPlan === plans[0] && user_polls.length=== 5 ||
@@ -585,7 +585,7 @@ router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) =>
     async function restrictUser(isPaid,paymentPlan){
         const questions = await Questionnaire.find({}).populate("project")
         const user_questions = questions.find(question=>question.project.owner===req.user._id)
-        if(user_questions.length===0) return false;
+        if(!user_questions || user_questions.length===0) return false;
         
         if(!isPaid || !plans.includes(paymentPlan) ||
         isPaid && paymentPlan === plans[0] && user_questions.length=== 5 ||
@@ -748,7 +748,7 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
     async function restrictUser(isPaid,paymentPlan){
         const trivia = await Trivia.find({}).populate("project")
         const user_trivias = trivia.find(trv=>trv.project.owner===req.user._id)
-        if(user_trivias.length===0) return false;
+        if(!user_trivias || user_trivias.length===0) return false;
         
         if(!isPaid || !plans.includes(paymentPlan) ||
         isPaid && paymentPlan === plans[0] && user_trivias.length=== 5 ||
