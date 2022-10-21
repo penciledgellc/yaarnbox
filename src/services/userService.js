@@ -144,7 +144,7 @@ export const getNotifications = async (token, accountType) => await http.get(`us
 export const readNotification = async (token, accountType, notificationId, data) => http.post(`users/${accountType}/notifications/${notificationId}`, data, headers(token))
 //export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
 
-export const getRoomGroupMessages = async (token, accountType, roomId) => await http.get(`/users/room-group-message/${accountType}/${roomId}`, headers(token, false))
+export const getRoomGroupMessages = async (token, accountType, roomId) => await http.get(`/users/room-group-message/${accountType}s/${roomId}`, headers(token, false))
 
 export const getProjectsParticipants = async (token, projectId) => await http.get(`users/clients/project-participants/${projectId}`, headers(token))
 
@@ -163,6 +163,18 @@ export const bookingDemo = async (data) => await http.post("users/book-demo", da
 
 export const checkRoomStatus = async (roomId, token) => await http.get(`/users/participants/check-room-status/${roomId}`, headers(token))
 
+export const saveReport = async (token, data) => await http.post("/users/clients/reports/save-report", data, headers(token));
+export const getAllReports = async (token) => await http.get("/users/clients/reports/get-reports", headers(token));
+export const getReportForExternalUser = async (reportId) => await http.get(`/users/external-user/reports/get-report/${reportId}`);
+export const deleteReport = async (token, reportId) => await http.post(`/users/clients/reports/delete-report/${reportId}`, {}, headers(token));
+export const convertFile = async (fileType, file) => await http.post(`${analytics_api}/convert/${fileType}`, file, headers(null, true))
+
+export const createSubAccount = async (user,token) => await http.post("/users/clients/create-sub-account",user,headers(token))
+
+export const redeemPoints = async (token,data) => http.post("/users/participants/redeem-points",data,headers(token))
+
+export const redeemHistory = async (token) => http.get("/users/participants/redeem-history",headers(token))
+
 export function decodeUserToken(token) {
     try {
         if (token) return { ...jwtDecode(token), token }
@@ -172,11 +184,3 @@ export function decodeUserToken(token) {
         console.log(ex)
     }
 }
-
-export const saveReport = async (token, data) => await http.post("/users/clients/reports/save-report", data, headers(token));
-export const getAllReports = async (token) => await http.get("/users/clients/reports/get-reports", headers(token));
-export const getReportForExternalUser = async (reportId) => await http.get(`/users/external-user/reports/get-report/${reportId}`);
-export const deleteReport = async (token, reportId) => await http.post(`/users/clients/reports/delete-report/${reportId}`, {}, headers(token));
-export const convertFile = async (fileType, file) => await http.post(`${analytics_api}/convert/${fileType}`, file, headers(null, true))
-
-export const createSubAccount = async (user,token) => await http.post("/users/clients/create-sub-account",user,headers(token))

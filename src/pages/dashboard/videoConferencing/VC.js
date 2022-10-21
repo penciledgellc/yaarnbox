@@ -10,9 +10,10 @@ import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { connectWithSocketIOServer, endSession } from "../../../utils/wss";
 import { toast } from "react-toastify";
+import { getRoomGroupMessages } from "../../../services/userService";
 
 const VC = () => {
-    const { isRoomHost, roomId, participants: meetParticipants } = useSelector(state => state.meet)
+    const { isRoomHost, roomId, participants: meetParticipants,messages} = useSelector(state => state.meet)
     const { state } = useLocation()
     // const [participants, setParticipants] = useState(Data.participants);
     // const [gcMessages, setGcMessages] = useState(Data.GC);
@@ -48,6 +49,14 @@ const VC = () => {
     useEffect(() => {
         getLocalInitConn()
     }, [])
+
+    useEffect(()=>{
+        if(userTokenDetails?.token&&roomId&&messages.length===0){
+getRoomGroupMessages(userTokenDetails?.token,userTokenDetails?.accountType,roomId).then(res=>{
+    console.log(res)
+}).catch(err=>console.log(err))
+}
+    },[])
 
 
 
