@@ -16,6 +16,8 @@ module.exports = model('redeem-history',{
     },
     phone:{
         type:String,
-        required:true,
+    },
+    network:{
+        type:String,
     }
 })
