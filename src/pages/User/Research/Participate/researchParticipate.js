@@ -113,7 +113,7 @@ const ParticipateResearch = () => {
                     if (data._id === currentQuanData._id) return { ...data, answered: true }
                     return data
                 })
-                submitSurvey(token, "participants", currentQuanData._id, dataToPost).then(res => {
+                submitSurvey(token, "participants", currentQuanData.refToClientSurveyQuestions, dataToPost).then(res => {
                     setProjectData((prevData) => { return { ...prevData, surveys : updatedSurveyData } })
                     toast.success(res.data);
                 }).catch(err => {
@@ -139,7 +139,7 @@ const ParticipateResearch = () => {
                     if (data._id === currentQuanData._id) return { ...data, answered: true }
                     return data
                 })
-                submitTrivia(token, "participants", currentQuanData._id, { answers: dataToPost }).then(res => {
+                submitTrivia(token, "participants", currentQuanData.refToClientTriviaQuestions, { answers: dataToPost }).then(res => {
                     setProjectData((prevData) => { return { ...prevData, trivias : updatedTriviaData } })
                     toast.success(res.data);
                 }).catch(err => {
@@ -152,7 +152,7 @@ const ParticipateResearch = () => {
                     if (data._id === currentQuanData._id) return { ...data, answered: true }
                     return data
                 })
-                submitQuestionnaire(token, "participants", currentQuanData._id, dataToPost).then(res => {
+                submitQuestionnaire(token, "participants", currentQuanData.refToClientQuestionnaireQuestions, dataToPost).then(res => {
                     setProjectData((prevData) => { return { ...prevData, questionnnaires : updatedQuestionnaireData } })
                     toast.success(res.data);
                 }).catch(err => {
