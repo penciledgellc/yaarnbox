@@ -67,7 +67,7 @@ return res
 //accessible only to exsiting user
 router.get("/profile", participantAuth, async(req, res) => {
     if(req.user){
- const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified"])
+ const user = _.pick(req.user.user,["_id","name","email","accountType","accountConfigured","accountVerified","points"])
  console.log(req.user)
  const participant = _.pick(req.user,["industry","image_url"])
         return res.status(200).send({participantId:req.user._id,user,...participant,image:participant.image_url})
@@ -832,20 +832,41 @@ router.get("/check-room-status/:id",participantAuth,async(req,res)=>{
 })
 
 router.post("/redeem-points",participantAuth,async(req,res)=>{
-    const {amount,phone} = req.body;
-    try{
-        const data = await getAirtime(amount,phone)
-        await new redeemHistory({
-            user:req.user._id,
-            amount,
-            phone,
-            date:new Date.now()
-        }).save()
-        console.log(data)
-        return res.status(200).send("You've reedemed your points successfully!")
-    }catch(ex){
-console.log(ex)
-throw new Error('Something went wrong!')
-    }
+    const {phone,amount} = req.body;
+
+    // #1 point  = 5 naira
+    const user = await User.findById(req.user.user).select("-password")
+    if(!user) return res.status(404).send('User not found')
+
+const amount_to_points  = Number(amount) / 5;
+if(amount_to_points > user.points) return res.status(400).send("Insufficient points!")
+
+    const data = await getAirtime(Number(amount),phone)
+    if(!data.data) {
+      console.log(data)
+      return res.status(500).send('Something went wrong!')}
+ else{
+  console.log(data)
+  user.points -= amount_to_points;
+  await user.save()
+  await new redeemHistory({
+    user:req.user._id,
+    amount,
+    date:Date.now(),
+    phone:data.data.phone_number,
+    network:data.data.network
+  }).save()
+
+  const participant = _.pick(req.user,["industry"])
+         return res.status(200).send({participantId:req.user._id,
+            user: _.pick(user,["_id","name","email","accountType","accountConfigured","accountVerified","points"]),
+            ...participant,image:participant.image_url})
+        }
+})
+
+router.get("/redeem-history",participantAuth,async(req,res)=>{
+    const redeemHistories = await redeemHistory.find({user:req.user._id}).sort({_id:-1})
+    if(redeemHistories) return res.status(200).send(redeemHistories)
+    else return res.status(200).send([])
 })
 module.exports = router;
