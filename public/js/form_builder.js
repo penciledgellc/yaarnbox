@@ -835,7 +835,7 @@ $(document).ready(function () {
                 $(this).find('.mt-radio').each(function () {
                     var option = $(this).find('p').html();
                     var value = $(this).find('input[type=radio]').val();
-                    option_html += '<div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="' + name + '" value="' + value + '">' + value + '</label></div>';
+                    option_html += '<div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="' + field + '" value="' + value + '">' + value + '</label></div>';
                 });
 
                 if (checkboxes.length === 0) {
