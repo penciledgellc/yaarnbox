@@ -231,8 +231,13 @@ router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res)
     const answeredSurveys = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.survey });
     
     surveys.forEach(survey => {
-        let found = answeredSurveys.find(answeredSurvey => answeredSurvey.refToQuestion.toString() === survey._id.toString())
-        if (found) return survey.answered = true
+        // previous models do not have 'refToClientSurveyQuestions'
+        try {
+            let found = answeredSurveys.find(answeredSurvey => answeredSurvey.refToQuestion.toString() === survey.refToClientSurveyQuestions.toString())
+            if (found) return survey.answered = true
+        } catch (error) {
+            console.log("ERR: No 'refToClientSurveyQuestions' in current model.")
+        }
     })
 
     return res.status(200).send(surveys);
@@ -266,8 +271,13 @@ router.get("/projects/:projectId/all-questionnaires", participantAuth, async (re
     const answeredQuestionnaires = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire });
     
     questionnaires.forEach(questionnaire => {
-        let found = answeredQuestionnaires.find(answeredQuestionnaire => answeredQuestionnaire.refToQuestion.toString() === questionnaire._id.toString())
-        if (found) return questionnaire.answered = true
+        // previous models do not have 'refToClientQuestionnaireQuestions'
+        try {
+            let found = answeredQuestionnaires.find(answeredQuestionnaire => answeredQuestionnaire.refToQuestion.toString() === questionnaire.refToClientQuestionnaireQuestions.toString())
+            if (found) return questionnaire.answered = true
+        } catch (error) {
+            console.log("ERR: No 'refToClientQuestionnaireQuestions' in current model.")
+        }
     })
 
     return res.status(200).send(questionnaires);
@@ -300,8 +310,13 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
     const answeredPolls = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.poll });
     
     polls.forEach(poll => {
-        let found = answeredPolls.find(answeredPoll => answeredPoll.refToPoll.toString() === poll._id.toString())
-        if (found) return poll.answered = true
+        // previous models do not have 'refToClientPollQuestions'
+        try {
+            let found = answeredPolls.find(answeredPoll => answeredPoll.refToPoll.toString() === poll.refToClientPollQuestions.toString())
+            if (found) return poll.answered = true
+        } catch (error) {
+            console.log("ERR: No 'refToClientPollQuestions' in current model.")
+        }
     })
 
     return res.status(200).send(polls);
@@ -338,8 +353,13 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
     const answeredTrivias = await ParticipantQuantitativeActivity.find({ participant: req.user._id, typeOfQuantitativeResearch: quantitativeResearchTypes.trivia });
     
     trivias.forEach(trivia => {
-        let found = answeredTrivias.find(answeredTrivia => answeredTrivia.refToQuestion.toString() === trivia._id.toString())
-        if (found) return trivia.answered = true
+        // previous models do not have 'refToClientTriviaQuestions'
+        try {
+            let found = answeredTrivias.find(answeredTrivia => answeredTrivia.refToQuestion.toString() === trivia.refToClientTriviaQuestions.toString())
+            if (found) return trivia.answered = true
+        } catch(err) {
+            console.log("ERR: No 'refToClientTriviaQuestions' in current model.")
+        }
     })
 
     return res.status(200).send(trivias);
@@ -409,8 +429,15 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToQuestion: req.params.triviaId });
     
     if (participantAlreadyTookTrivia) return res.status(409).send("Sorry, you have already taken this trivia");
-    
-    const countOfCorrectAnswers = req.body.answers.map((answer, index) => existingTrivia.answers[index] === answer).filter(answer => answer).length;
+    let copyOfTriviaAnswers = existingTrivia.answers;
+    const countOfCorrectAnswers = req.body.answers.map((answer, index) => {
+        const foundAnswerIndex = copyOfTriviaAnswers.findIndex(foundAnswer => foundAnswer === answer);
+        
+        if (foundAnswerIndex === -1) return false
+        copyOfTriviaAnswers.splice(foundAnswerIndex, 1);
+        
+        return true
+    }).filter(answer => answer).length;
     
     const newParticipantActivityObj = {
         typeOfQuantitativeResearch: quantitativeResearchTypes.trivia,
