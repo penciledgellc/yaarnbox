@@ -18,6 +18,9 @@ const triviaSchema = new mongoose.Schema({
         enum: ["client", "participant"],
         required: true,
     },
+    refToClientTriviaQuestions: {
+        type: Schema.Types.Mixed
+    },
     participantRef: {
         type: Schema.Types.Mixed
     },

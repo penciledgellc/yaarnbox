@@ -220,7 +220,7 @@ router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res)
         { 
             $lookup: {
                 from: "survey-questions",
-                localField: "_id",
+                localField: "refToClientSurveyQuestions",
                 foreignField: "surveyId",
                 as: "questions",
             }
@@ -255,7 +255,7 @@ router.get("/projects/:projectId/all-questionnaires", participantAuth, async (re
         { 
             $lookup: {
                 from: "survey-questionnaire-questions",
-                localField: "_id",
+                localField: "refToClientQuestionnaireQuestions",
                 foreignField: "questionnaireId",
                 as: "questions",
             }
@@ -289,7 +289,7 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
         { 
             $lookup: {
                 from: "survey-poll-choices",
-                localField: "_id",
+                localField: "refToClientPollQuestions",
                 foreignField: "poll_id",
                 as: "polls",
             }
@@ -327,7 +327,7 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
         { 
             $lookup: {
                 from: "survey-trivia-questions",
-                localField: "_id",
+                localField: "refToClientTriviaQuestions",
                 foreignField: "trivia_id",
                 as: "questions",
             }

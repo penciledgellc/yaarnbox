@@ -17,6 +17,9 @@ const surveySchema = new mongoose.Schema({
         enum: ["client", "participant"],
         required: true,
     },
+    refToClientSurveyQuestions: {
+        type: Schema.Types.Mixed
+    },
     participantRef: {
         type: Schema.Types.Mixed
     }

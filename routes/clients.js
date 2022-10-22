@@ -1119,6 +1119,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                             title: matchingSurvey.title,
                             ownerType: "participant",
                             participantRef: participant_user._id,
+                            refToClientSurveyQuestions: matchingSurvey._id,
                         })
 
                         await newParticipantSurvey.save();
@@ -1132,6 +1133,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                             title: matchingPoll.title,
                             ownerType: "participant",
                             participantRef: participant_user._id,
+                            refToClientPollQuestions: matchingPoll._id,
                         })
                         await newParticipantPoll.save();
                     }
@@ -1145,6 +1147,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                             ownerType: "participant",
                             answers: matchingTrivia.answers,
                             participantRef: participant_user._id,
+                            refToClientTriviaQuestions: matchingTrivia._id,
                         })
                         await newParticipantTrivia.save();
                     }
@@ -1157,6 +1160,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                             title: matchedQuestionnaire.title,
                             ownerType: "participant",
                             participantRef: participant_user._id,
+                            refToClientQuestionnaireQuestions: matchedQuestionnaire._id,
                         })
                         await newParticipantQuestionnaire.save();
                     }
@@ -1194,6 +1198,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                         title: matchingSurvey.title,
                         ownerType: "participant",
                         participantRef: participant_user._id,
+                        refToClientSurveyQuestions: matchingSurvey._id,
                     })
                     await newParticipantSurvey.save();
                 
@@ -1207,6 +1212,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                         title: matchingPoll.title,
                         ownerType: "participant",
                         participantRef: participant_user._id,
+                        refToClientPollQuestions: matchingPoll._id,
                     })
                     await newParticipantPoll.save();
                 }
@@ -1220,6 +1226,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                         ownerType: "participant",
                         answers: matchingTrivia.answers,
                         participantRef: participant_user._id,
+                        refToClientTriviaQuestions: matchingTrivia._id,
                     })
                     await newParticipantTrivia.save();
                 }
@@ -1232,6 +1239,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                         title: matchedQuestionnaire.title,
                         ownerType: "participant",
                         participantRef: participant_user._id,
+                        refToClientQuestionnaireQuestions: matchedQuestionnaire._id,
                     })
                     await newParticipantQuestionnaire.save();
                 }
