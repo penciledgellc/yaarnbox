@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 //import { disconnectUser } from "../../../../utils/wss";
 import Video from "./Video";
 import { toast } from "react-toastify";
+import { startRecord, stopRecord } from "../../../../utils/wss";
 // import { disconnectUser } from "../../../../utils/wss";
 
 const VCLive = ({ showSide, showSideView }) => {
@@ -177,10 +178,12 @@ let mediaRecorder = null;
                   if(!recordSession){
                     setRecordSession(true)
                     webRTCHandler.recordVideo()
+                    startRecord(roomId)
                     toast.info("Started Recording!")
                   }else{
                     webRTCHandler.stopRecording()
                     setRecordSession(false)
+                    stopRecord(roomId)
                     toast.info("Stopped Recording!")
                   }
             }

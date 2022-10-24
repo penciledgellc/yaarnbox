@@ -13,9 +13,9 @@ import SVGs from "../assets/SVGs";
 let socket = null;
 
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
- //socket = io("http://localhost:6777");
+ socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-  socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+ // socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
 
   socket.on("connect", () => {
@@ -163,3 +163,7 @@ export const uploadFileToServer = (data) => {
 export const logMessage = () => console.log("Log message")
 
 export const endSession = (roomId, redirectUrl, accountType) => socket.emit("end-session-request", { roomId, redirectUrl, accountType })
+
+
+export const startRecord = (room) => socket.emit("start-record",{room,message:"Moderator has started recording!"})
+export const stopRecord = (room) => socket.emit("stop-record",{room,message:"Moderator has stopped recording!"})
