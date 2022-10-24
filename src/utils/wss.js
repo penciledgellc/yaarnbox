@@ -144,3 +144,4 @@ export const uploadFileToServer = (data) => {
 export const logMessage = () => console.log("Log message")
 
 export const endSession = (roomId, redirectUrl, accountType) => socket.emit("end-session-request", { roomId, redirectUrl, accountType })
+
