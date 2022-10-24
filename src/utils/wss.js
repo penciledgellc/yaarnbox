@@ -1,11 +1,13 @@
 import io from "socket.io-client";
+import ReactDOMServer from "react-dom/server";
 import * as webRTCHandler from "./webRTCHandler";
 import { appendNewMessageToChatHistory } from "./directMessages";
 import api from "../services/config"
 import { meetActions } from "../context/MeetContext";
 import store from "../store";
 import {toast} from "react-toastify"
-import { setDirectChatHistory, setMessages, setParticipants, setRoomId, setRoomInfo, setSocketId } from "../store/meeting";
+import { setDirectChatHistory, setMessages, setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId } from "../store/meeting";
+import SVGs from "../assets/SVGs";
 
 
 let socket = null;
@@ -87,6 +89,20 @@ export const connectWithSocketIOServer = (userId,redirectUrl) => {
     store.dispatch(setMessages(messageHistory))
   })
 
+  socket.on("toggle-mute", data => {
+    const {socketId, isMuted} = data
+    console.log('toggle-mute-data', data);
+    const siblingElementMic = document.getElementById(`${socketId}-mic-container`)
+    console.log('sibling element mic-->', siblingElementMic);
+    siblingElementMic.innerHTML = `${isMuted ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`
+  })
+
+  socket.on("toggle-record", data => {
+    const { isRecording } = data
+    console.log("recording-->", isRecording)
+    store.dispatch(setIsRecording(isRecording))
+  })
+
   socket.on("end-session-response", data => {
     if (redirectUrl) {
       window.location.href = window.history.back()
@@ -129,6 +145,9 @@ export const sendGroupMessage = data => socket.emit("group-message", data)
 
 export const updateSocketId = userId => socket.emit("user-id", { userId })
 
+export const toggleMute = data => socket.emit("toggle-mic", data)
+
+export const toggleRecord = data => socket.emit("toggle-record", data)
 
 export const uploadFileToServer = (data) => {
   console.log("emitting upload events")
@@ -145,3 +164,6 @@ export const logMessage = () => console.log("Log message")
 
 export const endSession = (roomId, redirectUrl, accountType) => socket.emit("end-session-request", { roomId, redirectUrl, accountType })
 
+
+export const startRecord = (room) => socket.emit("start-record",{room,message:"Moderator has started recording!"})
+export const stopRecord = (room) => socket.emit("stop-record",{room,message:"Moderator has stopped recording!"})
