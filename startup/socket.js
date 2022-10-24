@@ -323,6 +323,21 @@ module.exports = async function (io, rooms, connectedUsers) {
     // }
   }
 
+  const handleRecording = async (data,socket) => {
+    const {room,message} = data;
+    const participants = await RoomParticipants.find({room})
+
+    if(participants && participants.length > 1){
+      participants.forEach(user=>{
+        if(user.socketId !== socket.id){
+          io.to(user.socketId).emit("server-message",{message})
+        }
+      })
+    }
+  }
+
+
+
   io.on("connection", (socket) => {
     console.log(`user connected ${socket.id}`);
 
@@ -332,6 +347,7 @@ module.exports = async function (io, rooms, connectedUsers) {
       const roomParticipant = await RoomParticipants.findOne({ user: userId, room: roomId })
       if (roomParticipant && roomParticipant.socketId !== socket.id) {
         roomParticipant.socketId = socket.id;
+        roomParticipant.connected = true;
         await roomParticipant.save()
         const room = Object(roomId).toString()
         socket.join(room);
@@ -378,7 +394,9 @@ module.exports = async function (io, rooms, connectedUsers) {
     })
 
     socket.on("end-session-request", async (data) => await endSessionHandler(data, socket))
-
+    
+    socket.on("start-record", async(data)=> await handleRecording(data,socket))
+    socket.on("stop-record", async(data)=> await handleRecording(data,socket))
   });
 
 }
