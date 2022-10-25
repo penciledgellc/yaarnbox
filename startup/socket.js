@@ -392,7 +392,7 @@ module.exports = async function (io, rooms, connectedUsers) {
     socket.on("end-session-request", async (data) => await endSessionHandler(data, socket))
 
 
-    socket.on("toggle-mute", (data) => {
+    socket.on("toggle-mic", (data) => {
       console.log("toggle-mute-->", data)
       toggleMute(data, socket)
     })
