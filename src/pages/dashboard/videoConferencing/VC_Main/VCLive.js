@@ -79,7 +79,7 @@ const VCLive = ({ showSide, showSideView }) => {
             
             const handleCameraToggle = () => {
               setIsCameraMuted(!isCameraMuted)
-              webRTCHandler.toggleCamera(isCameraMuted)
+              webRTCHandler.toggleCamera(socketId, isCameraMuted, roomId)
             }
 
             const handleHostEnd =() => {
@@ -102,8 +102,8 @@ const VCLive = ({ showSide, showSideView }) => {
                 }
               }
             }
-
-            const [recordSession,setRecordSession] =useState(false)
+            console.log("isRecording-->", isRecording);
+            const [recordSession,setRecordSession] =useState(isRecording)
 
             // function handleRecording(){
             //   if(!recordSession){
@@ -179,10 +179,11 @@ let mediaRecorder = null;
                     webRTCHandler.recordVideo()
                     toast.info("Started Recording!")
                   }else{
-                    webRTCHandler.stopRecording()
                     setRecordSession(false)
+                    webRTCHandler.stopRecording()
                     toast.info("Stopped Recording!")
                   }
+                  console.log(isRecording);
             }
             
     return (
@@ -212,7 +213,7 @@ let mediaRecorder = null;
                               }
                           </div>
                         </div> */}
-                        { recordSession ?
+                        { isRecording ?
                           <div className="full_video_absolute_base">
                             <div className="full_video_bearer_name">{SVGs.meetingRecordCircle} Recording</div>
                         </div> : null}
