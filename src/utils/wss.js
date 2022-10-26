@@ -163,3 +163,7 @@ export const uploadFileToServer = (data) => {
 export const logMessage = () => console.log("Log message")
 
 export const endSession = (roomId, redirectUrl, accountType) => socket.emit("end-session-request", { roomId, redirectUrl, accountType })
+
+
+export const startRecord = (room) => socket.emit("start-record",{room,message:"Moderator has started recording!"})
+export const stopRecord = (room) => socket.emit("stop-record",{room,message:"Moderator has stopped recording!"})
