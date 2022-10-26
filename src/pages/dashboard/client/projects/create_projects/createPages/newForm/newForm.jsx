@@ -58,7 +58,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     useExternalScript("/js/jquery-ui.min.js");
     useExternalScript("/js/tether.min.js");
     useExternalScript("/js/bootstrap.min.js");
-    useExternalScript("/js/form_builder.min.js");
+    useExternalScript("/js/form_builder.js");
 
     useEffect(() => {
         
