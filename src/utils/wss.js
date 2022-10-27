@@ -103,10 +103,10 @@ export const connectWithSocketIOServer = (userId,redirectUrl) => {
     store.dispatch(setIsRecording(isRecording))
   })
 
-  socket.on("end-session-response", data => {
-    if (redirectUrl) {
-      window.location.href = window.history.back()
-    }
+  socket.on("end-session", data => {
+    const {roomId} = data;
+    toast.info('Session is over!')
+      window.location.href = `/user-dashboard/research/join-meeting?meetId=${roomId}`
   })
 
 
@@ -162,7 +162,7 @@ export const uploadFileToServer = (data) => {
 
 export const logMessage = () => console.log("Log message")
 
-export const endSession = (roomId, redirectUrl, accountType) => socket.emit("end-session-request", { roomId, redirectUrl, accountType })
+export const endSession = (roomId,duration) => socket.emit("system-end-session", { roomId,duration})
 
 
 export const startRecord = (room) => socket.emit("start-record",{room,message:"Moderator has started recording!"})

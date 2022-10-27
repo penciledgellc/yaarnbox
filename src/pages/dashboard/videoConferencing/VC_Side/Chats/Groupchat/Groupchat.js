@@ -23,16 +23,16 @@ const Groupchat = () => {
     const { userTokenDetails } = useContext(UserContext)
 
 
-useEffect(()=>{
-    console.log("gropu compoennt just mounted!")
-    if(userTokenDetails?.token && messages?.length===0){
-        const accountType = userTokenDetails?.accountType === "client"?"clients":"participants";
- getRoomGroupMessages(userTokenDetails?.token,accountType,roomId).then(res=>{
-    console.log(res)
-   // dispatch(setMessages())
- }).catch(err=>console.log(err))
-}
-},[])
+// useEffect(()=>{
+//     console.log("gropu compoennt just mounted!")
+//     if(userTokenDetails?.token && messages?.length===0){
+//         const accountType = userTokenDetails?.accountType === "client"?"clients":"participants";
+//  getRoomGroupMessages(userTokenDetails?.token,accountType,roomId).then(res=>{
+//     console.log(res)
+//    // dispatch(setMessages())
+//  }).catch(err=>console.log(err))
+// }
+// },[])
 
   
   

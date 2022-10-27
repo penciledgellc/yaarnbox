@@ -161,7 +161,7 @@ export const trasnscribeAudio = async (formData) => await http.post(`https://yaa
 
 export const bookingDemo = async (data) => await http.post("users/book-demo", data);
 
-export const checkRoomStatus = async (roomId, token) => await http.get(`/users/participants/check-room-status/${roomId}`, headers(token))
+export const checkRoomStatus = async (roomId, token, accountType, projectId) => await http.post(`/users/check-room-status/${accountType}`, { projectId,roomId }, headers(token))
 
 export const saveReport = async (token, data) => await http.post("/users/clients/reports/save-report", data, headers(token));
 export const getAllReports = async (token) => await http.get("/users/clients/reports/get-reports", headers(token));
@@ -169,11 +169,11 @@ export const getReportForExternalUser = async (reportId) => await http.get(`/use
 export const deleteReport = async (token, reportId) => await http.post(`/users/clients/reports/delete-report/${reportId}`, {}, headers(token));
 export const convertFile = async (fileType, file) => await http.post(`${analytics_api}/convert/${fileType}`, file, headers(null, true))
 
-export const createSubAccount = async (user,token) => await http.post("/users/clients/create-sub-account",user,headers(token))
+export const createSubAccount = async (user, token) => await http.post("/users/clients/create-sub-account", user, headers(token))
 
-export const redeemPoints = async (token,data) => http.post("/users/participants/redeem-points",data,headers(token))
+export const redeemPoints = async (token, data) => http.post("/users/participants/redeem-points", data, headers(token))
 
-export const redeemHistory = async (token) => http.get("/users/participants/redeem-history",headers(token))
+export const redeemHistory = async (token) => http.get("/users/participants/redeem-history", headers(token))
 
 export function decodeUserToken(token) {
     try {
