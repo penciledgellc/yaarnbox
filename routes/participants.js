@@ -814,13 +814,7 @@ router.get("/notifications", participantAuth, async(req, res) => {
         return res.status(200).send(notifications)
 })
 
-// @params id valid room id
-router.get("/check-room-status/:id",participantAuth,async(req,res)=>{
-    const room = await Room.findById(req.params.id)
-    if(!room) return res.status(404).send('Room not found!')
-    if(room.inSession) return res.send({inSession:true})
-    else return res.send({inSession:false})
-})
+
 
 router.post("/redeem-points",participantAuth,async(req,res)=>{
     const {phone,amount} = req.body;

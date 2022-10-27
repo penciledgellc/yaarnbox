@@ -18,6 +18,8 @@ const { default: mongoose } = require("mongoose");
 const Joi = require("joi");
 const Demo = require('../models/demo')
 const {User:Client} = require("../models/client");
+const Room = require("../models/room")
+const {Types:{ObjectId}} = require("mongoose")
 
 
 router.post("/signup", async (req, res) => {
@@ -296,7 +298,27 @@ router.post("/book-demo", async (req, res) => {
 })
 
 
+// @params id valid room id
+router.post("/check-room-status/:accountType",authUser,async(req,res)=>{
+    const rooms = await Room.find({});
+    if(req.body.projectId){
+        console.log("first status ran")
+        const conf_room = await Room.findOne({project:req.body.projectId})
+      //  rooms.find(x=>x.project===ObjectId(req.body.projectId));
+        if(!conf_room) return res.status(404).send('Room not found!')
+        if(conf_room.inSession) return res.send({inSession:true, done:conf_room.done})
+        else return res.send({inSession:false,done:conf_room.done})
+    }
 
+    console.log("second status ran")
+    const room = await Room.findById(req.body.roomId)
+    //rooms.find(x=>x._id===ObjectId(req.body.roomId))
+    if(!room) return res.status(404).send('Room not found!')
+    if(room.inSession) return res.send({inSession:true, done:room.done})
+    else return res.send({inSession:false,done:room.done})
+
+   
+})
 
 
 
