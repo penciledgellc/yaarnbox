@@ -183,7 +183,9 @@ module.exports = async function (io, rooms, connectedUsers) {
       }}
 
     if (user) {
+      if(!user.isRoomHost){
 user.leavedDates.push(currentDateTime)
+}
       user.connected = false;
       await user.save()
 
