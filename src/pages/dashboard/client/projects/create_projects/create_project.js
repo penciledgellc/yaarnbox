@@ -251,70 +251,86 @@ const CreateProject = () => {
                     let questionFormat = {};
 
                     const checkForChildElem = (parentField, whenToShowChildValue) => {
-                        const childQuestionFormat = {};
+                        let childQuestionFormat = {};
 
                         const isChildQuestionTextArea = textAreaElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.nodeName === "TEXTAREA" && elem.dataset.parentField === parentField && elem);
                         const isChildQuestionText = textElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "text" && elem.dataset.parentField === parentField && elem);
                         const isChildQuestionRating = ratingElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "range" && elem.dataset.parentField === parentField && elem);
                         const isChildQuestionRadio = newRadioElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
                         const isChildQuestionCheckbox = checkboxElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
-                        
+                        const childQuestionFormats = [];
+
                         if (isChildQuestionText.length !== 0) {
-                            const question = Array.from(isChildQuestionText[0].parentElement.childNodes)[0].innerText;
-                            childQuestionFormat.text = question;
-                            childQuestionFormat.type = "singleOpen";
-                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
-                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                            
-                            return childQuestionFormat;
+                            isChildQuestionText.forEach((childQuestion, index) => {
+                                const question = Array.from(isChildQuestionText[index].parentElement.childNodes)[0].innerText;
+                                childQuestionFormat.text = question;
+                                childQuestionFormat.type = "singleOpen";
+                                if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                                if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+
+                                childQuestionFormats.push(childQuestionFormat);
+                                childQuestionFormat = {};
+                            })
                         }
                         if (isChildQuestionTextArea.length !== 0) {
-                            const question = Array.from(isChildQuestionTextArea[0].parentElement.childNodes)[0].innerText;
-                            childQuestionFormat.text = question;
-                            childQuestionFormat.type = "multipleOpen";
-                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
-                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                            
-                            return childQuestionFormat;
+                            isChildQuestionTextArea.forEach((childQuestion, index) => {
+                                const question = Array.from(isChildQuestionTextArea[0].parentElement.childNodes)[0].innerText;
+                                childQuestionFormat.text = question;
+                                childQuestionFormat.type = "multipleOpen";
+                                if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                                if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                
+                                childQuestionFormats.push(childQuestionFormat);
+                                childQuestionFormat = {};
+                            })
                         }
                         if (isChildQuestionRating.length !== 0) {
-                            const question = Array.from(isChildQuestionRating[0].parentElement.childNodes)[0].innerText;
-                            childQuestionFormat.text = question;
-                            childQuestionFormat.type = "rating";
-                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
-                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                            
-                            return childQuestionFormat;
+                            isChildQuestionRating.forEach((childQuestion, index) => {
+                                const question = Array.from(isChildQuestionRating[index].parentElement.childNodes)[0].innerText;
+                                childQuestionFormat.text = question;
+                                childQuestionFormat.type = "rating";
+                                if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                                if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+
+                                childQuestionFormats.push(childQuestionFormat);
+                                childQuestionFormat = {};
+                            })
                         }
                         if (isChildQuestionRadio.length !== 0) {
-                            const radioItems = Array.from(isChildQuestionRadio[0].parentElement.childNodes);
-                            const question = radioItems[1].innerText;
-                            const options = Array.from(radioItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
-                            
-                            if (radioItems[0].dataset.showParentOptions === "true") childQuestionFormat.showParentOptions = true;
-                            if (radioItems[0].dataset.showParentOptions === "false") childQuestionFormat.showParentOptions = false;
+                            isChildQuestionRadio.forEach((childQuestion, index) => {
+                                const radioItems = Array.from(isChildQuestionRadio[index].parentElement.childNodes);
+                                const question = radioItems[1].innerText;
+                                const options = Array.from(radioItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
+                                
+                                if (radioItems[0].dataset.showParentOptions === "true") childQuestionFormat.showParentOptions = true;
+                                if (radioItems[0].dataset.showParentOptions === "false") childQuestionFormat.showParentOptions = false;
 
-                            childQuestionFormat.text = question;
-                            childQuestionFormat.type = "singleChoice";
-                            childQuestionFormat.options = options;
-                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
-                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                            
-                            return childQuestionFormat;
+                                childQuestionFormat.text = question;
+                                childQuestionFormat.type = "singleChoice";
+                                childQuestionFormat.options = options;
+                                if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                                if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                
+                                childQuestionFormats.push(childQuestionFormat);
+                                childQuestionFormat = {};
+                            })
                         }
                         if (isChildQuestionCheckbox.length !== 0) {
-                            const checkboxItems = Array.from(isChildQuestionCheckbox[0].parentElement.childNodes);
-                            const question = checkboxItems[1].innerText;
-                            const options = Array.from(checkboxItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "checkbox").map(item => item.value);
-                            childQuestionFormat.text = question;
-                            childQuestionFormat.type = "multipleChoice";
-                            childQuestionFormat.options = options;
-                            if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
-                            if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                            
-                            return childQuestionFormat;
+                            isChildQuestionCheckbox.forEach((childQuestion, index) => {
+                                const checkboxItems = Array.from(isChildQuestionCheckbox[index].parentElement.childNodes);
+                                const question = checkboxItems[1].innerText;
+                                const options = Array.from(checkboxItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "checkbox").map(item => item.value);
+                                childQuestionFormat.text = question;
+                                childQuestionFormat.type = "multipleChoice";
+                                childQuestionFormat.options = options;
+                                if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                                if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                
+                                childQuestionFormats.push(childQuestionFormat);
+                                childQuestionFormat = {};
+                            })
                         }
-                        return childQuestionFormat;
+                        return childQuestionFormats;
                     }
 
                     textAreaElems.forEach(elem => {
@@ -333,8 +349,8 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestion;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestions = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -357,8 +373,8 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestion;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestions = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -381,8 +397,8 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestion;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestion = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -407,8 +423,8 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestion;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestion = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -433,8 +449,8 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestion;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestion = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -475,8 +491,8 @@ const CreateProject = () => {
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
-                            const foundChildQuestion = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestion;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestions = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);

@@ -3,6 +3,7 @@ import "./css/tether.min.css";
 import "./css/form_builder.min.css";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import useExternalScript from "../../../../../../../hooks/useExternalScripts";
+import { AiOutlineClose } from "react-icons/ai";
 // import { Helmet } from "react-helmet";
 
 
@@ -58,7 +59,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
     useExternalScript("/js/jquery-ui.min.js");
     useExternalScript("/js/tether.min.js");
     useExternalScript("/js/bootstrap.min.js");
-    useExternalScript("/js/form_builder.js");
+    useExternalScript("/js/form_builder.min.js");
 
     useEffect(() => {
         
@@ -82,7 +83,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
 
         if (!questionsRef.current.children[2]) return
 
-        const removeChildrenBorderColors = () => Array.from(questionsRef.current.children[2].childNodes).forEach(child => child.style.borderColor = "#D9D9D9");
+        const removeChildrenBorderColors = () => Array.from(questionsRef.current.children[3].childNodes).forEach(child => child.style.borderColor = "#D9D9D9");
 
         removeChildrenBorderColors();
 
@@ -136,6 +137,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
             </div>
             <div className="scratch___Options__Overlay">
                 <div className="scratch__Options__Container" ref={questionsRef}>
+                    <AiOutlineClose className="form__Close__Icon" />
                     <span className="report_big_txt">Select Question Type</span>
                     <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>What type of question will you be adding?</span>
                 

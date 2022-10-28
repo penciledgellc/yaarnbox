@@ -213,3 +213,12 @@ input[type="range"].rating {
 .form_builder_1 .scratch___Options__Overlay {
     display: none;
 }
+.form_builder_1 .scratch___Options__Overlay li.chosen {
+    opacity: 0.4;
+}
+.form_builder_1 .scratch___Options__Overlay .form__Close__Icon {
+    margin-left: auto;
+    display: block;
+    margin-bottom: 10px;
+    cursor: pointer;
+}

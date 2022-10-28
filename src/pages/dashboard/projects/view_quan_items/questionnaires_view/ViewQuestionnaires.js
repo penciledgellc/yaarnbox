@@ -45,80 +45,82 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
 
         if (e.target.dataset.isParent !== "true") return
         if (e.target.dataset.showChildIfAnswered !== "true") return
-        if (e.target.dataset.childId === "null") return
+        if (e.target.dataset.childIds === "null") return
 
-        const childQuestionElem = Array.from(document.getElementsByClassName(`child__Question ${e.target.dataset.childId}`))[0];
-        if (childQuestionElem === undefined) return
-        
-        console.log("parent ->", e.target)
-        console.log("child ->", childQuestionElem)
+        e.target.dataset.childIds.split(",").forEach((childId, currentChildIndex) => {
+            const childQuestionElem = Array.from(document.getElementsByClassName(`child__Question ${childId}`))[0];
+            if (childQuestionElem === undefined) return
+            
+            console.log("parent ->", e.target)
+            console.log(`child number: ${currentChildIndex + 1} ->`, childQuestionElem)
 
-        const insertChildAfterElem = () => {
-            if (e.target.type === "radio" || e.target.type === "checkbox") {
-                e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
+            const insertChildAfterElem = () => {
+                if (e.target.type === "radio" || e.target.type === "checkbox") {
+                    e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
+                    childQuestionElem.style.display = "block";
+                    return
+                }
+                e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
                 childQuestionElem.style.display = "block";
-                return
             }
-            e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
-            childQuestionElem.style.display = "block";
-        }
 
-        // checkbox question
-        if (e.target.type === "checkbox") {
-            const checkboxes = Array.from(document.querySelectorAll(`input[name=${e.target.name}]`));
-            const activeCheckboxes = checkboxes.filter(checkbox => checkbox.checked);
-            if (activeCheckboxes.length > 0 && childQuestionElem.dataset.showParentOptions === "true") {
-                const childSpanElem = Array.from(Array.from(childQuestionElem.children)[0].children)[0];
-                const currentRadioOptions = Array.from(document.querySelectorAll(`input[name=singleChoice-${e.target.dataset.childId}]`));
-                currentRadioOptions.forEach(elem => { elem.parentElement.remove() });
-                
-                activeCheckboxes.forEach(checkbox => {
-                    let div = document.createElement("div");
-                    let labelElem = document.createElement("label");
-                    let newRadioOption = document.createElement("input");
+            // checkbox question
+            if (e.target.type === "checkbox") {
+                const checkboxes = Array.from(document.querySelectorAll(`input[name=${e.target.name}]`));
+                const activeCheckboxes = checkboxes.filter(checkbox => checkbox.checked);
+                if (activeCheckboxes.length > 0 && childQuestionElem.dataset.showParentOptions === "true") {
+                    const childSpanElem = Array.from(Array.from(childQuestionElem.children)[0].children)[0];
+                    const currentRadioOptions = Array.from(document.querySelectorAll(`input[name=singleChoice-${e.target.dataset.childIds[currentChildIndex]}]`));
+                    currentRadioOptions.forEach(elem => { elem.parentElement.remove() });
                     
-                    newRadioOption.name = `singleChoice-${e.target.dataset.childId}`;
-                    newRadioOption.type = "radio";
-                    newRadioOption.value = checkbox.nextSibling.textContent;
-                    let currentItemIndex = itemIndexToUpdate;
-                    let currentQuestions = questions.slice();
-                    let currentQuestionIndex = currentQuestions[currentItemIndex].findIndex(question => question === e.target.dataset.childId);
-                    newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentItemIndex, currentQuestionIndex, evt.target.value));
-                    labelElem.innerText = checkbox.nextSibling.textContent;
-                    
-                    div.appendChild(newRadioOption);
-                    div.appendChild(labelElem);
-                    
-                    childSpanElem.parentNode.insertBefore(div, childSpanElem.nextSibling);
-                })
-                       
-                return insertChildAfterElem();
+                    activeCheckboxes.forEach(checkbox => {
+                        let div = document.createElement("div");
+                        let labelElem = document.createElement("label");
+                        let newRadioOption = document.createElement("input");
+                        
+                        newRadioOption.name = `singleChoice-${e.target.dataset.childIds[currentChildIndex]}`;
+                        newRadioOption.type = "radio";
+                        newRadioOption.value = checkbox.nextSibling.textContent;
+                        let currentItemIndex = itemIndexToUpdate;
+                        let currentQuestions = questions.slice();
+                        let currentQuestionIndex = currentQuestions[currentItemIndex].findIndex(question => question === e.target.dataset.childIds[currentChildIndex]);
+                        newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentItemIndex, currentQuestionIndex, evt.target.value));
+                        labelElem.innerText = checkbox.nextSibling.textContent;
+                        
+                        div.appendChild(newRadioOption);
+                        div.appendChild(labelElem);
+                        
+                        childSpanElem.parentNode.insertBefore(div, childSpanElem.nextSibling);
+                    })
+                        
+                    return insertChildAfterElem();
+                }
+                return childQuestionElem.style.display = "none";
             }
-            return childQuestionElem.style.display = "none";
-        }
 
-        // question not answered
-        if (e.target.value === "") {
-            if (e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
-        if (!isNaN(e.target.value) && Number(e.target.value) === 0) {
-            console.log("number")
-            if(e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
+            // question not answered
+            if (e.target.value === "") {
+                if (e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
+            if (!isNaN(e.target.value) && Number(e.target.value) === 0) {
+                console.log("number")
+                if(e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
 
 
-        // question answered
-        if (e.target.value !== "") {
-            if (e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
-        if (!isNaN(e.target.value) && Number(e.target.value) > 0) {
-            console.log("number")
-            if(e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
+            // question answered
+            if (e.target.value !== "") {
+                if (e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
+            if (!isNaN(e.target.value) && Number(e.target.value) > 0) {
+                console.log("number")
+                if(e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
+        })
     }
 
     useEffect(() => {
@@ -258,7 +260,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                             </label>
                                                         </div>
                                                     </> :
@@ -267,7 +269,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} ></textarea>
+                                                                <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} ></textarea>
                                                             </label>
                                                         </div>
                                                         
@@ -280,7 +282,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                             {option}
                                                                         </label>
                                                                     </div> 
@@ -297,7 +299,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                             {option}
                                                                         </label>
                                                                     </div>
@@ -311,7 +313,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                <input className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                             </label> 
                                                         </div>
                                                         
@@ -321,7 +323,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                            <input type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
 
                                                             <div className="form_img_container">
                                                                 <span className="mini__Title__Item">Your uploaded image:</span>
@@ -336,7 +338,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'number'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                            <input type={'number'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                         </label> 
                                                     </div> 
 
