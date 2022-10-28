@@ -167,8 +167,9 @@ module.exports = async function (io, rooms, connectedUsers) {
 
 
 
-  const disconnectHandler = async (socket) => { 
+  const disconnectHandler = async (data, socket) => {
     console.log("disconnected", socket.id)
+    const { endCall } = data
     const roomParticipants = await RoomParticipants.find({})
     // find if user has been registered - if yes remove him from room and connected users array
     //const user = connectedUsers.find((user) => user.socketId === socket.id);
@@ -176,16 +177,22 @@ module.exports = async function (io, rooms, connectedUsers) {
     const format = 'YYYY-MM-DD hh:mm'
     const currentDateTime = moment(Date.now()).format(format)
     if(user?.isRoomHost){
+    console.log('this user is leaving?', endCall);
+
+    if(user?.isRoomHost && endCall){
+      console.log("closing room. Bye bye");
       const room = await Room.findById(user.room)
       if(room){
         room.inSession=false;
         await room.save()
-      }}
+      }
+    }
 
     if (user) {
       if(!user.isRoomHost){
 user.leavedDates.push(currentDateTime)
 }
+      console.log("leaving room. catch you later");
       user.connected = false;
       await user.save()
 
@@ -384,6 +391,18 @@ await candidate.save()
 
 
 
+  const toggleMute = (data, socket) => {
+    const { roomId, socketId, isMuted } = data
+    console.log('server-mute', data);
+    io.to(roomId).emit("toggle-mute", {socketId, isMuted})
+  }
+
+  const toggleRecord = (data, socket) => {
+    const { roomId, isRecording } = data
+    console.log('server-record', data);
+    io.to(roomId).emit("toggle-record", {isRecording})
+  }
+
   const socketIdHandler = async (data, socket) => {
     const roomParticipant = await RoomParticipants.findOne({ user: data.userId })
     if (roomParticipant) {
@@ -435,8 +454,8 @@ await candidate.save()
       await joinRoomHandler(data, socket);
     });
 
-    socket.on("disconnect", async () => {
-      await disconnectHandler(socket);
+    socket.on("leave-meeting", (data) => {
+      disconnectHandler(data, socket);
     });
 
     socket.on("reconnect", (data) => {
@@ -470,6 +489,20 @@ await candidate.save()
     
     socket.on("start-record", async(data)=> await handleRecording(data,socket))
     socket.on("stop-record", async(data)=> await handleRecording(data,socket))
+    socket.on("end-session-request", async (data) => await endSessionHandler(data, socket))
+
+
+    socket.on("toggle-mic", (data) => {
+      console.log("toggle-mute-->", data)
+      toggleMute(data, socket)
+    })
+
+    socket.on("toggle-record", (data) => {
+      console.log("toggle-record-->", data)
+      toggleRecord(data, socket)
+    })
+
   });
 
+}
 }
