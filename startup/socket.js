@@ -158,22 +158,26 @@ module.exports = async function (io, rooms, connectedUsers) {
 
 
 
-  const disconnectHandler = async (socket) => {
+  const disconnectHandler = async (data, socket) => {
     console.log("disconnected", socket.id)
+    const { endCall } = data
     const roomParticipants = await RoomParticipants.find({})
     // find if user has been registered - if yes remove him from room and connected users array
     //const user = connectedUsers.find((user) => user.socketId === socket.id);
     const user = roomParticipants.find(user => user.socketId === socket.id)
+    console.log('this user is leaving?', endCall);
 
-    if(user?.isRoomHost){
+    if(user?.isRoomHost && endCall){
+      console.log("closing room. Bye bye");
       const room = await Room.findById(user.room)
       if(room){
         room.inSession=false;
         await room.save()
-      }}
+      }
+    }
 
     if (user) {
-
+      console.log("leaving room. catch you later");
       user.connected = false;
       await user.save()
 
@@ -358,8 +362,8 @@ module.exports = async function (io, rooms, connectedUsers) {
       await joinRoomHandler(data, socket);
     });
 
-    socket.on("disconnect", () => {
-      disconnectHandler(socket);
+    socket.on("leave-meeting", (data) => {
+      disconnectHandler(data, socket);
     });
 
     socket.on("reconnect", (data) => {
@@ -401,6 +405,7 @@ module.exports = async function (io, rooms, connectedUsers) {
       console.log("toggle-record-->", data)
       toggleRecord(data, socket)
     })
+
   });
 
 }
