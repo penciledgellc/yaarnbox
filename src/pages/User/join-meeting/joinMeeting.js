@@ -63,8 +63,9 @@ const JoinMeeting = () => {
         if (!meetId) return toast.error("Room not found!")
         try{
             if(userTokenDetails?.token){
-            const {data} = await checkRoomStatus(meetId,userTokenDetails?.token)
+            const {data} = await checkRoomStatus(meetId,userTokenDetails.token,userTokenDetails.accountType)
             if(!data.inSession) return toast.info('Room is not in session!')
+            if(data.done) return toast.info('The Session is over!')
             else{
             dispatch(setIsRoomHost(false))
             dispatch(setStoreRoomId(meetId))

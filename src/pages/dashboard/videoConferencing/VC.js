@@ -48,13 +48,13 @@ const VC = () => {
         getLocalInitConn()
     }, [])
 
-    useEffect(()=>{
-        if(userTokenDetails?.token&&roomId&&messages.length===0){
-getRoomGroupMessages(userTokenDetails?.token,userTokenDetails?.accountType,roomId).then(res=>{
-    console.log(res)
-}).catch(err=>console.log(err))
-}
-    },[])
+//     useEffect(()=>{
+//         if(userTokenDetails?.token&&roomId&&messages.length===0){
+// getRoomGroupMessages(userTokenDetails?.token,userTokenDetails?.accountType,roomId).then(res=>{
+//     console.log(res)
+// }).catch(err=>console.log(err))
+// }
+//     },[])
 
 
 
@@ -70,7 +70,7 @@ getRoomGroupMessages(userTokenDetails?.token,userTokenDetails?.accountType,roomI
         const toMilliseconds = (hrs,min,sec) => (hrs*60*60+min*60+sec)*1000;
         switch (state?.duration) {
             case "5mins":
-                return toMilliseconds(0,10,0)
+                return toMilliseconds(0,5,0)
             case "30 mins":
                 return toMilliseconds(0,30,0)
         case "45mins":
@@ -87,15 +87,17 @@ getRoomGroupMessages(userTokenDetails?.token,userTokenDetails?.accountType,roomI
         
     }
 
-//     useEffect(()=>{
-//         setInterval(()=>{
-// if(roomId&&userTokenDetails?.token){
-// endSession(roomId)
-// console.log("session is over")
-// toast.info("session is over");
-// }
-//         },roomDuration())
-//     },[])
+    useEffect(()=>{
+        console.log("VC.js rendered!!")
+        setInterval(()=>{
+if(roomId&&isRoomHost&&state?.duration){
+endSession(roomId,state?.duration)
+window.location.href = state.redirectUrl
+console.log("session is over")
+toast.info("Session is over!");
+}
+        },roomDuration())
+    },[roomId,isRoomHost,state?.duration])
   
 
 

@@ -12,6 +12,7 @@ import { toast } from "react-toastify";
 import image2 from "../../../../../assets/Ellipse 5.png";
 import ParticipantsLists from "../View/ViewRoutes/ParticipantsLists"
 import moment from "moment";
+import { checkRoomStatus } from "../../../../../services/userService";
 
 const QualView = () => {
     const [params, setParams] = useSearchParams();
@@ -68,17 +69,29 @@ const QualView = () => {
         }
     }, [params, projects]);
 
-    function handleStartSession() {
-        // if (moment(currentData.startDate).diff(moment(new Date()), "seconds") < 0 || moment(currentData.startDate).diff(moment(new Date()), "seconds") === 0) return toast.info("Sorry, this project has ended");
-        dispatch(setIsRoomHost(true))
-        return navigate("/meeting", {
-            state: {
-                projectId: currentData._id,
-                title: currentData.title,
-                duration: currentData.duration,
-                redirectUrl: `${pathname}?id=${currentData._id}`
-            }
-        })
+    const meetId = "12345"
+   async function handleStartSession() {
+        try {
+            if(!userTokenDetails?.token) return;
+            const {data} = await checkRoomStatus(meetId,
+                userTokenDetails.token,
+                userTokenDetails.accountType,currentData._id)
+                if(data.done) return toast.info('The Session is over!')
+                // if (moment(currentData.startDate).diff(moment(new Date()), "seconds") < 0 || moment(currentData.startDate).diff(moment(new Date()), "seconds") === 0) return toast.info("Sorry, this project has ended");
+            dispatch(setIsRoomHost(true))
+            return navigate("/meeting", {
+                state: {
+                    projectId: currentData._id,
+                    title: currentData.title,
+                    duration: currentData.duration,
+                    redirectUrl: `${pathname}?id=${currentData._id}`
+                }
+            })
+        } catch (err) {
+            console.log(err)
+            toast.error('Something went wrong!')
+        }
+    
     }
 
     // function joinRoomHandler(){

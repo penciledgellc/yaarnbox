@@ -33,14 +33,23 @@ import ForgotPassword from "./pages/forgot-password";
 import OnboardBilling from "./pages/account_setup/payment";
 import TrasnscribeAudio from "./pages/dashboard/client/transcribe";
 import {useLocation} from "react-router-dom"
+import {getRoomGroupMessages} from "./services/userService";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
-const {socketId} = useSelector(state=>state.meet)
+const {socketId,roomId,messages} = useSelector(state=>state.meet)
 
   useEffect(()=>{
 connectWithSocketIOServer(userTokenDetails?.id)
   },[])
+
+  useEffect(()=>{
+if(userTokenDetails?.token&&roomId&&messages?.length===0){
+  getRoomGroupMessages(userTokenDetails.token,userTokenDetails.accountType,roomId).then(res=>{
+    console.log(res)
+  }).catch(err=>console.log(err))
+}
+  },[userTokenDetails?.token,roomId])
 
   return (
     <BrowserRouter>
