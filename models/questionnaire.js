@@ -1,4 +1,4 @@
-const { default: mongoose } = require("mongoose");
+const { default: mongoose, Schema } = require("mongoose");
 const Joi = require("joi");
 
 const questionnaireSchema = new mongoose.Schema({
@@ -12,6 +12,17 @@ const questionnaireSchema = new mongoose.Schema({
         ref: "project",
         required:true
     },
+    ownerType: {
+        type: String,
+        enum: ["client", "participant"],
+        required: true,
+    },
+    refToClientQuestionnaireQuestions: {
+        type: Schema.Types.Mixed
+    },
+    participantRef: {
+        type: Schema.Types.Mixed
+    }
 }, {timestamps: true});
 
 const Questionnaire = new mongoose.model("survey-questionnaire", questionnaireSchema);
@@ -21,6 +32,7 @@ function validateQuestionnaire(questionnaire) {
 
     schema = Joi.object({
         title: Joi.string().min(3).required(),
+        ownerType: Joi.string().valid("client", "participant").required(),
     });
 
     return schema.validate(questionnaire);

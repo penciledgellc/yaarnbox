@@ -37,6 +37,7 @@ const { validateReport, Report } = require("../models/report");
 const { ReportData } = require("../models/reportsData");
 const { ReportSubData } = require("../models/reportsSubData");
 const moment = require('moment');
+const smsService = require("../services/smsService");
 
 const plans = ["basic", "premium", "enterprise"]
 
@@ -261,7 +262,7 @@ router.get("/projects/:projectId/all-surveys", clientAuth, async (req, res) => {
 
     const surveys = await Survey.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -284,7 +285,7 @@ router.get("/projects/:projectId/all-questionnaires", clientAuth, async (req, re
 
     const questionnaires = await Questionnaire.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -307,7 +308,7 @@ router.get("/projects/:projectId/all-polls", clientAuth, async (req, res) => {
 
     const polls = await Poll.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -330,7 +331,7 @@ router.get("/projects/:projectId/all-trivias", clientAuth, async (req, res) => {
 
     const trivias = await Trivia.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -346,11 +347,11 @@ router.get("/projects/:projectId/all-trivias", clientAuth, async (req, res) => {
 });
 
 router.post("/project-survey/:projectId", clientAuth, async (req, res) => {
-    const { title } = req.body;
+    const { title, ownerType } = req.body;
 async function restrictUser(isPaid,paymentPlan){
 const surveys = await Survey.find({}).populate("project")
 const user_surveys = surveys.find(survey=>survey.project.owner===req.user._id)
-if(user_surveys.length===0) return false;
+if(!user_surveys || user_surveys.length===0) return false;
 
 if(!isPaid || !plans.includes(paymentPlan) ||
 isPaid && paymentPlan === plans[0] && user_surveys.length=== 5 ||
@@ -381,7 +382,7 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
     //     return res.status(400).send("All items in 'questions' must be of type 'object'");
     // }
 
-    const { error } = validateSurvey({ title });
+    const { error } = validateSurvey({ title, ownerType });
     if (error) return res.status(400).send(error.details[0].message);
 
     const allValidQuestions = req.body.questions.every(question => {
@@ -456,7 +457,7 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
     })
     if (!allMultiChoiceQuestionsHaveOptions) return res.status(400).send("Each 'multipleChoice' question should have at least one option.");
 
-    const survey = new Survey({ title: title, project: req.params.projectId });
+    const survey = new Survey({ title: title, project: req.params.projectId, ownerType: ownerType });
     req.body.questions.forEach(async (question) => {
         const newQuestion = new SurveyQuestion({
             surveyId: survey._id,
@@ -506,12 +507,12 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
 })
 
 router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
-    const { title } = req.body;
+    const { title, ownerType } = req.body;
 
     async function restrictUser(isPaid,paymentPlan){
         const polls = await Poll.find({}).populate("project")
         const user_polls = polls.find(poll=>poll.project.owner===req.user._id)
-        if(user_polls.length===0) return false;
+        if(!user_polls || user_polls.length===0) return false;
         
         if(!isPaid || !plans.includes(paymentPlan) ||
         isPaid && paymentPlan === plans[0] && user_polls.length=== 5 ||
@@ -542,7 +543,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     //     return res.status(400).send("All items in 'pollChoices' must be of type 'object'");
     // }
 
-    const { error } = validatePoll({ title });
+    const { error } = validatePoll({ title, ownerType });
     if (error) return res.status(400).send(error.details[0].message);
 
     const validPollChoices = validatePollChoice({ pollChoices: req.body.pollChoices })
@@ -553,7 +554,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     const project = await Project.findById(req.params.projectId);
     if (!project) return res.status(404).send("Project not found!")
 
-    const poll = new Poll({ title: title, project: req.params.projectId });
+    const poll = new Poll({ title: title, project: req.params.projectId, ownerType: ownerType});
 
     req.body.pollChoices.forEach(async (choice) => {
         const pollChoice = new PollChoice({
@@ -579,12 +580,12 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
 })
 
 router.post("/project-questionnaire/:projectId", clientAuth, async (req, res) => {
-    const { title } = req.body;
+    const { title, ownerType } = req.body;
 
     async function restrictUser(isPaid,paymentPlan){
         const questions = await Questionnaire.find({}).populate("project")
         const user_questions = questions.find(question=>question.project.owner===req.user._id)
-        if(user_questions.length===0) return false;
+        if(!user_questions || user_questions.length===0) return false;
         
         if(!isPaid || !plans.includes(paymentPlan) ||
         isPaid && paymentPlan === plans[0] && user_questions.length=== 5 ||
@@ -615,7 +616,7 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
     //     return res.status(400).send("All items in 'questions' must be of type 'object'");
     // }
 
-    const { error } = validateQuestionnaire({ title });
+    const { error } = validateQuestionnaire({ title, ownerType });
     if (error) return res.status(400).send(error.details[0].message);
 
     const allValidQuestions = req.body.questions.every(question => {
@@ -690,7 +691,7 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
     })
     if (!allMultiChoiceQuestionsHaveOptions) return res.status(400).send("Each 'multipleChoice' question should have at least one option.");
 
-    const questionnaire = new Questionnaire({ title: title, project: req.params.projectId });
+    const questionnaire = new Questionnaire({ title: title, project: req.params.projectId, ownerType: ownerType });
     req.body.questions.forEach(async (question) => {
         const newQuestion = new QuestionnaireQuestion({
             questionnaireId: questionnaire._id,
@@ -742,12 +743,12 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
 
 
 router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
-    const { title, answers } = req.body;
+    const { title, answers, ownerType } = req.body;
 
     async function restrictUser(isPaid,paymentPlan){
         const trivia = await Trivia.find({}).populate("project")
         const user_trivias = trivia.find(trv=>trv.project.owner===req.user._id)
-        if(user_trivias.length===0) return false;
+        if(!user_trivias || user_trivias.length===0) return false;
         
         if(!isPaid || !plans.includes(paymentPlan) ||
         isPaid && paymentPlan === plans[0] && user_trivias.length=== 5 ||
@@ -778,7 +779,7 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
     //     return res.status(400).send("All items in 'questions' must be of type 'object'");
     // }
 
-    const { error } = validateTrivia({ title, answers });
+    const { error } = validateTrivia({ title, answers, ownerType });
     if (error) return res.status(400).send(error.details[0].message);
 
     const { questionsError } = validateTriviaQuestions({ questions: req.body.questions });
@@ -798,7 +799,8 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
     const trivia = new Trivia({
         title: title,
         answers: answers,
-        project: req.params.projectId
+        project: req.params.projectId, 
+        ownerType: ownerType
     });
 
     req.body.questions.forEach(async (question) => {
@@ -1002,7 +1004,7 @@ router.get("/participant-users", clientAuth, async (req, res) => {
 })
 
 router.post("/invite-to-project", clientAuth, async (req, res) => {
-    const { roomId, users, projectId, method } = req.body;
+    const { roomId, users, projectId, method, quantItemId, quanType } = req.body;
     function mailUsers(users = [],
         researchType,
         projectTitle, moderator, roomId,
@@ -1095,20 +1097,178 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
 
             mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
             users.map(async (user) => {
-                const participant_user = await User.findOne({ email: user.email }).lean()
-                console.log('user-->', participant_user);
+                const user_account = await User.findOne({ email: user.email }).lean()
+                if (user_account.accountType !== "participant") return
+                const participant_user = await Participants.findOne({ "user": mongoose.Types.ObjectId(user_account._id) }).lean()
+                if (!participant_user) return
+                
                 const notification = await new Notification({
                     content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
-                    owner: participant_user,
+                    owner: participant_user._id,
                     type: "research-invite"
                 }).save()
                 console.log(notification);
+                const participantAlreadyInProject = await ParticipantProjects.findOne({ participant: participant_user._id, project: checkProject._id });
+                if (participantAlreadyInProject) {
+                    if (quanType === "surveys") {
+                        const matchingSurvey = await Survey.findById(quantItemId);
+                        if (!matchingSurvey) return;
+
+                        const newParticipantSurvey = new Survey({
+                            project: matchingSurvey.project,
+                            title: matchingSurvey.title,
+                            ownerType: "participant",
+                            participantRef: participant_user._id,
+                            refToClientSurveyQuestions: matchingSurvey._id,
+                        })
+
+                        await newParticipantSurvey.save();
+                    }
+                    if (quanType === "polls") {
+                        const matchingPoll = await Poll.findById(quantItemId);
+                        if (!matchingPoll) return;
+
+                        const newParticipantPoll = new Poll({
+                            project: matchingPoll.project,
+                            title: matchingPoll.title,
+                            ownerType: "participant",
+                            participantRef: participant_user._id,
+                            refToClientPollQuestions: matchingPoll._id,
+                        })
+                        await newParticipantPoll.save();
+                    }
+                    if (quanType === "trivias") {
+                        const matchingTrivia = await Trivia.findById(quantItemId);
+                        if (!matchingTrivia) return;
+
+                        const newParticipantTrivia = new Trivia({
+                            project: matchingTrivia.project,
+                            title: matchingTrivia.title,
+                            ownerType: "participant",
+                            answers: matchingTrivia.answers,
+                            participantRef: participant_user._id,
+                            refToClientTriviaQuestions: matchingTrivia._id,
+                        })
+                        await newParticipantTrivia.save();
+                    }
+                    if (quanType === "questionnaires") {
+                        const matchedQuestionnaire = await Questionnaire.findById(quantItemId);
+                        if (!matchedQuestionnaire) return;
+
+                        const newParticipantQuestionnaire = new Questionnaire({
+                            project: matchedQuestionnaire.project,
+                            title: matchedQuestionnaire.title,
+                            ownerType: "participant",
+                            participantRef: participant_user._id,
+                            refToClientQuestionnaireQuestions: matchedQuestionnaire._id,
+                        })
+                        await newParticipantQuestionnaire.save();
+                    }
+                    
+                    return
+                }
+
+                const newParticipantProject = new ParticipantProjects({
+                    participant: participant_user._id,
+                    project: checkProject._id,
+                    title: checkProject.title,
+                    goal: checkProject.goal,
+                    researchType: checkProject.researchType,
+                    startDate: checkProject.startDate,
+                    endDate: checkProject.startDate,
+                })
+                // console.log("new->", newParticipantProject)
+
+                await newParticipantProject.save();
+                checkProject.participantsCount += 1;
+                await checkProject.save();
+
+                await new Notification({
+                    content: `${participant_user.name} has joined ${checkProject.title} research project`,
+                    owner:  checkProject.owner,
+                    type: "research-join",
+                }).save()
+
+                if (quanType === "surveys") {
+                    const matchingSurvey = await Survey.findById(quantItemId);
+                    if (!matchingSurvey) return;
+
+                    const newParticipantSurvey = new Survey({
+                        project: matchingSurvey.project,
+                        title: matchingSurvey.title,
+                        ownerType: "participant",
+                        participantRef: participant_user._id,
+                        refToClientSurveyQuestions: matchingSurvey._id,
+                    })
+                    await newParticipantSurvey.save();
+                
+                }
+                if (quanType === "polls") {
+                    const matchingPoll = await Poll.findById(quantItemId);
+                    if (!matchingPoll) return;
+
+                    const newParticipantPoll = new Poll({
+                        project: matchingPoll.project,
+                        title: matchingPoll.title,
+                        ownerType: "participant",
+                        participantRef: participant_user._id,
+                        refToClientPollQuestions: matchingPoll._id,
+                    })
+                    await newParticipantPoll.save();
+                }
+                if (quanType === "trivias") {
+                    const matchingTrivia = await Trivia.findById(quantItemId);
+                    if (!matchingTrivia) return;
+
+                    const newParticipantTrivia = new Trivia({
+                        project: matchingTrivia.project,
+                        title: matchingTrivia.title,
+                        ownerType: "participant",
+                        answers: matchingTrivia.answers,
+                        participantRef: participant_user._id,
+                        refToClientTriviaQuestions: matchingTrivia._id,
+                    })
+                    await newParticipantTrivia.save();
+                }
+                if (quanType === "questionnaires") {
+                    const matchedQuestionnaire = await Questionnaire.findById(quantItemId);
+                    if (!matchedQuestionnaire) return;
+
+                    const newParticipantQuestionnaire = new Questionnaire({
+                        project: matchedQuestionnaire.project,
+                        title: matchedQuestionnaire.title,
+                        ownerType: "participant",
+                        participantRef: participant_user._id,
+                        refToClientQuestionnaireQuestions: matchedQuestionnaire._id,
+                    })
+                    await newParticipantQuestionnaire.save();
+                }
             })
 
             return res.status(200).send(`Sent invite mail to ${users.length > 1 ? 'users' : "user"}!`)
         }
 
     }
+})
+
+router.post("/send-invite-texts", clientAuth, async (req, res) => {
+    
+    const { numbers, projectId } = req.body;
+
+    if (!numbers) return res.status(400).send("'numbers' required");
+    if (!Array.isArray(numbers)) return res.status(400).send("'numbers' must be am array.");
+    if (!projectId) return res.status(400).send("'projectId' required");
+    
+    if (!isMongooseIdValid(projectId)) return res.status(400).send("Invalid project id provided");
+
+    const existingProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(projectId) });
+    const projectOwner = await Client.findById(req.user._id).populate("user");
+
+    if (!existingProject) return res.status(404).send("Project not found");
+
+    smsService(`${projectOwner.companyName} has invited you to participate in ${existingProject.title}`, numbers);
+    return res.status(200).send(`Successfully send invite texts to ${numbers.length} people.`);
+
 })
 
 router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) => {
@@ -1121,7 +1281,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
     // getting all polls
     const polls = await Poll.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -1136,7 +1296,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
     // getting all trivia
     const trivias = await Trivia.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -1151,7 +1311,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
     // getting all surveys
     const surveys = await Survey.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -1166,7 +1326,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
     // getting all questionnaires
     const questionnaires = await Questionnaire.aggregate([
         {
-            $match: { project: existingProject._id }
+            $match: { $and: [{ project: existingProject._id }, { ownerType: "client" }] }
         },
         {
             $lookup: {
@@ -1375,7 +1535,23 @@ router.get("/reports/get-reports", clientAuth, async (req, res) => {
                 if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     let tableData = [];
+                    
+                    if (dataItem.multipleTables) {
+                        for (let i = 1; i <= dataItem.numberOfTables; i++) {
+                            const singleTable = subData.filter(data => data.tableNumber === i);
+                            let miniDataTable = [];
 
+                            singleTable.forEach(tableData => {
+                                let tableObj = {};
+        
+                                tableObj[tableData.tableColumnKey] = tableData.tableColumnValue;
+                                miniDataTable.push(tableObj);
+                            });
+                            tableData.push(miniDataTable)
+                        }
+                        dataItem["tableData"] = tableData;
+                        return dataItem
+                    }
                     subData.forEach(subDataItem => {
                         let tableObj = {};
 
@@ -1445,7 +1621,8 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
         if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
             let tableData = dataItem.tableData;
             try {
-                if (Array.isArray(tableData)) {
+                tableData = JSON.parse(tableData);
+                if (typeof tableData === "object") {
                     tableData = tableData.map(item => JSON.parse(item))
                     const newReportData = new ReportData({
                         reportId: newReport._id,
@@ -1456,21 +1633,26 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                         rowNameData: dataItem.rowNameData,
                         title: dataItem.title,
                     })
-                    tableData.forEach((item) => {
+                    tableData.forEach((item, index) => {
                         item.map(async (_) => {
                             for (const [key, value] of Object.entries(_)) {
                                 const newReportSubData = new ReportSubData({
                                     reportDataId: newReportData._id,
                                     tableColumnKey: key,
                                     tableColumnValue: value,
+                                    tableNumber: index + 1,
                                 })
+                                console.log(newReportSubData)
                                 await newReportSubData.save();
                             }
                         })
                     })
+                    await newReportData.save();
+                    
                     return
                 }
                 tableData = JSON.parse(tableData);
+                if (typeof tableData === "string") tableData = JSON.parse(tableData);
                 const newReportData = new ReportData({
                     reportId: newReport._id,
                     dataType: dataItem.dataType,
@@ -1479,6 +1661,20 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                     title: dataItem.title,
                 })
                 tableData.forEach(async (item) => {
+                    if (typeof item === "string") item = JSON.parse(item);
+                    if (Array.isArray(item)){
+                        item.forEach(async(miniItem) => {
+                            for (const [key, value] of Object.entries(miniItem)) {
+                                const newReportSubData = new ReportSubData({
+                                    reportDataId: newReportData._id,
+                                    tableColumnKey: key,
+                                    tableColumnValue: value,
+                                })
+                                await newReportSubData.save();
+                            }
+                        })
+                        return
+                    }
                     for (const [key, value] of Object.entries(item)) {
                         const newReportSubData = new ReportSubData({
                             reportDataId: newReportData._id,
