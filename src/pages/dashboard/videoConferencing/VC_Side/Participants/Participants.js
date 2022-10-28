@@ -30,6 +30,10 @@ const Participants = ({ changeToggled, toggleContent }) => {
             <div className="participants">
                 <div className="participants_content">
                     <span>Participants</span>
+                    {/* {isRoomHost&& <div className="add_participants" onClick={openModal}>
+                        <span>Mute All</span>
+                        {isMicMuted?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}
+                    </div>} */}
                     <div className="participants_dropdown_toggler"
                     onClick={() => handleToggler()}
                     style={{transform: `rotate(${showParticipants?"0deg":"180deg"})`}}>

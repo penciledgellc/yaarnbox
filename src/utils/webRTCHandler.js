@@ -420,6 +420,10 @@ const getAudioOnlyLabel = (identity = "") => {
   return labelContainer;
 };
 
+export const disconnectUser = (endCall) => {
+  wss.disconnectUser(endCall)
+}
+
 ////////////////////////////////// Buttons logic //////////////////////////////////
 
 export const toggleMic = (socketId, isMuted, roomId) => {

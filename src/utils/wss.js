@@ -13,9 +13,9 @@ import SVGs from "../assets/SVGs";
 let socket = null;
 
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
-//  socket = io("http://localhost:6777");
+ socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-  socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+  // socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
 
   socket.on("connect", () => {
@@ -161,7 +161,7 @@ export const uploadFileToServer = (data) => {
   console.log("emitting upload events")
   socket.emit("upload", data)
 }
-//export const disconnectUser = () => socket.emit("disconnect")
+export const disconnectUser = endCall => socket.emit("leave-meeting", { endCall })
 
 // export const getMessages = data => {
 //   socket.emit("get-messages",data)
