@@ -28,9 +28,8 @@ const surveyQuestionSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     },
-    childQuestionId: {
-        type: mongoose.Types.ObjectId,
-        ref: "survey-question",
+    childQuestionIds: {
+        type: SchemaTypes.Mixed,
     },
     isChildQuestion: {
         type: Boolean,

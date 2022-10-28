@@ -390,9 +390,11 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
         if (validQuestion.error) return false;
 
         if (question.hasChildQuestion) {
-            if (!question.childQuestion) return false;
-            const validChildQuestion = validateSurveyQuestion({ type: question.childQuestion.type, text: question.childQuestion.text });
-            if (validChildQuestion.error) return false;
+            if (!question.childQuestions) return false;
+            question.childQuestions.forEach(childQuestion => {
+                const validChildQuestion = validateSurveyQuestion({ type: childQuestion.type, text: childQuestion.text });
+                if (validChildQuestion.error) return false;
+            })
         }
 
         return true;
@@ -411,10 +413,11 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
 
             if (!Array.isArray(question.options)) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
-            if (!question.childQuestion.options) return false
-
-            if (!Array.isArray(question.childQuestion.options)) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.options) return false
+                if (!Array.isArray(childQuestion.options)) return false
+            })
         }
         return true
     })
@@ -424,8 +427,10 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
         if (question.type === 'singleChoice') {
             if (question.options.length < 1) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
-            if (question.childQuestion.options.length < 1) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.options.length < 1) return false
+            })
         }
         return true
     })
@@ -437,10 +442,11 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
 
             if (!Array.isArray(question.options)) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
-            if (!question.childQuestion.options) return false
-
-            if (!Array.isArray(question.childQuestion.options)) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multipleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.options) return false
+                if (!Array.isArray(childQuestion.options)) return false
+            })
         }
         return true
     })
@@ -450,8 +456,10 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
         if (question.type === 'multipleChoice') {
             if (question.options.length < 1) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
-            if (question.childQuestion.options.length < 1) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multipleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.options.length < 1) return false
+            })
         }
         return true
     })
@@ -471,24 +479,30 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
         if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
 
         if (question.hasChildQuestion) {
-            const newChildQuestion = new SurveyQuestion({
-                surveyId: survey._id,
-                text: question.childQuestion.text,
-                type: question.childQuestion.type,
-                options: null,
-                isChildQuestion: true,
-            });
+            const childQuestionIds = [];
+            const whenToShowChildren = [];
 
-            if (question.childQuestion.type === 'singleChoice' || question.childQuestion.type === 'multipleChoice') {
-                newChildQuestion.options = question.childQuestion.options;
-                if (question.childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = question.childQuestion.showParentOptions;
-            }
-
+            question.childQuestions.forEach(async (childQuestion) => {
+                const newChildQuestion = new SurveyQuestion({
+                    surveyId: survey._id,
+                    text: childQuestion.text,
+                    type: childQuestion.type,
+                    options: null,
+                    isChildQuestion: true,
+                });
+    
+                if (childQuestion.type === 'singleChoice' || childQuestion.type === 'multipleChoice') {
+                    newChildQuestion.options = childQuestion.options;
+                    if (childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = childQuestion.showParentOptions;
+                }
+                childQuestionIds.push(newChildQuestion._id);
+                whenToShowChildren.push(childQuestion.whenToShow);
+                
+                await newChildQuestion.save();
+            })
             newQuestion.hasChildQuestion = true;
-            newQuestion.childQuestionId = newChildQuestion._id;
-            newQuestion.showChildIfAnswered = question.childQuestion.whenToShow;
-
-            await newChildQuestion.save();
+            newQuestion.childQuestionIds = childQuestionIds;
+            newQuestion.showChildIfAnswered = whenToShowChildren.every(item => item);
         }
         await newQuestion.save();
     });
@@ -624,9 +638,11 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
         if (validQuestion.error) return false;
 
         if (question.hasChildQuestion) {
-            if (!question.childQuestion) return false;
-            const validChildQuestion = validateQuestionnaireQuestion({ type: question.childQuestion.type, text: question.childQuestion.text });
-            if (validChildQuestion.error) return false;
+            if (!question.childQuestions) return false;
+            question.childQuestions.forEach(childQuestion => {
+                const validChildQuestion = validateQuestionnaireQuestion({ type: childQuestion.type, text: childQuestion.text });
+                if (validChildQuestion.error) return false;
+            })
         }
 
         return true;
@@ -645,10 +661,11 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
 
             if (!Array.isArray(question.options)) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
-            if (!question.childQuestion.options) return false
-
-            if (!Array.isArray(question.childQuestion.options)) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.options) return false
+                if (!Array.isArray(childQuestion.options)) return false
+            })
         }
         return true
     })
@@ -658,8 +675,10 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
         if (question.type === 'singleChoice') {
             if (question.options.length < 1) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'singleChoice')) {
-            if (question.childQuestion.options.length < 1) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.options.length < 1) return false
+            })
         }
         return true
     })
@@ -671,10 +690,11 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
 
             if (!Array.isArray(question.options)) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
-            if (!question.childQuestion.options) return false
-
-            if (!Array.isArray(question.childQuestion.options)) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multipleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.options) return false
+                if (!Array.isArray(childQuestion.options)) return false
+            })
         }
         return true
     })
@@ -684,8 +704,10 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
         if (question.type === 'multipleChoice') {
             if (question.options.length < 1) return false
         }
-        if ((question.hasChildQuestion) && (question.childQuestion.type === 'multipleChoice')) {
-            if (question.childQuestion.options.length < 1) return false
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multipleChoice'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.options.length < 1) return false
+            })
         }
         return true
     })
@@ -708,21 +730,31 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
         if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
 
         if (question.hasChildQuestion) {
-            const newChildQuestion = new QuestionnaireQuestion({
-                questionnaireId: questionnaire._id,
-                text: question.childQuestion.text,
-                type: question.childQuestion.type,
-                options: null,
-                isChildQuestion: true,
+            const childQuestionIds = [];
+            const whenToShowChildren = [];
+
+            question.childQuestions.forEach(async (childQuestion) => {
+                const newChildQuestion = new QuestionnaireQuestion({
+                    questionnaireId: questionnaire._id,
+                    text: childQuestion.text,
+                    type: childQuestion.type,
+                    options: null,
+                    isChildQuestion: true,
+                });
+
+                if (childQuestion.type === 'singleChoice' || childQuestion.type === 'multipleChoice') {
+                    newChildQuestion.options = childQuestion.options;
+                    if (childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = childQuestion.showParentOptions;
+                }
+                childQuestionIds.push(newChildQuestion._id);
+                whenToShowChildren.push(childQuestion.whenToShow);
+                
+                await newChildQuestion.save();
             });
 
-            if (question.childQuestion.type === 'singleChoice' || question.childQuestion.type === 'multipleChoice') newChildQuestion.options = question.childQuestion.options;
-
             newQuestion.hasChildQuestion = true;
-            newQuestion.childQuestionId = newChildQuestion._id;
-            newQuestion.showChildIfAnswered = question.childQuestion.whenToShow;
-
-            await newChildQuestion.save();
+            newQuestion.childQuestionIds = childQuestionIds;
+            newQuestion.showChildIfAnswered = whenToShowChildren.every(item => item);
         }
         await newQuestion.save();
     });
