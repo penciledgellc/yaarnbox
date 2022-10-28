@@ -400,7 +400,7 @@ await candidate.save()
     const {room,message} = data;
     const participants = await RoomParticipants.find({room})
 
-    if(participants && participants.length > 1){
+    if(participants && participants.length >= 1){
       participants.forEach(user=>{
         if(user.socketId !== socket.id){
           io.to(user.socketId).emit("server-message",{message})
@@ -409,6 +409,17 @@ await candidate.save()
     }
   }
 
+
+  const hostMuteAll = async(data,socket) =>{
+    const {roomId:room,muteAll} = data;
+    console.log("muteAll",muteAll)
+    const participants = await RoomParticipants.find({room,isRoomHost:false})
+    if(participants && participants.length >= 1){
+      participants.forEach(user=>{
+        io.to(user.socketId).emit("host-mute-all",{muteAll})
+      })
+    }
+  }
 
 
   io.on("connection", (socket) => {
@@ -470,6 +481,8 @@ await candidate.save()
     
     socket.on("start-record", async(data)=> await handleRecording(data,socket))
     socket.on("stop-record", async(data)=> await handleRecording(data,socket))
+
+    socket.on("mute-all-users",async(data)=>await hostMuteAll(data,socket))
   });
 
 }
