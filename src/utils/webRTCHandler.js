@@ -423,6 +423,9 @@ const getAudioOnlyLabel = (identity = "") => {
 ////////////////////////////////// Buttons logic //////////////////////////////////
 
 export const toggleMic = (socketId, isMuted, roomId) => {
+  // const muteAll = store.getState().meet.muteAll
+  // if(muteAll) return;
+  console.log("toggle mic called")
   localStream.getAudioTracks()[0].enabled = isMuted ? true : false;
   const siblingElementMic = document.getElementById(`${socketId}-mic-container`)
   siblingElementMic.innerHTML = `${isMuted ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`

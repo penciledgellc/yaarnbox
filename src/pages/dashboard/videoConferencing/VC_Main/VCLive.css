@@ -249,6 +249,10 @@
     display: inline-block;
     /* border-bottom: 1px dotted black; */
 }
+
+
+
+
 .tooltip_container .tooltiptext {
     visibility: hidden;
     width: 100px;
@@ -256,7 +260,7 @@
     color: #fff;
     text-align: center;
     border-radius: 6px;
-    padding: 5px 0;
+    padding: 7px 0;
   
     /* Position the tooltip */
     position: absolute;
@@ -264,6 +268,30 @@
     bottom: 100%;
     /* left: 50%; */
 }
+
+.tooltip_container_full{
+    position: relative;
+    display: inline-block;
+}
+
+.tooltiptext_full{
+    visibility: hidden;
+    width: 100px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    /* border-radius: 6px; */
+    min-height: 200px;
+    padding: 20px 0;
+    position: absolute;
+    z-index: 1;
+    bottom: 100%;
+}
+
+.tooltip_container_full:hover .tooltiptext_full{
+    visibility: visible;
+}
+
 .tooltip_container:hover .tooltiptext {
     visibility: visible;
 }
@@ -335,3 +363,66 @@
     align-items: center;
     justify-content: center;
   }
+
+  .VC_live_icon_lightblue:hover .logout_dropdown {
+    display: block;
+}
+.videoConf_dropdown {
+    position: absolute;
+    z-index: 1000;
+    top: 50px;
+    display: none;
+    right: -10px;
+    width: auto;
+    height: auto;
+}
+.videoConf_dropdown_content {
+    position: relative;
+    width: max-content;
+    height: auto;
+    margin-top: 25px;
+    box-sizing: border-box;
+    padding: 5px 5px;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    /* background-color: #DDE9F6; */
+}
+.videoConf_dropdown_content::before {
+    border: 7px solid transparent;
+    border-bottom-color: #FFFFFF;
+    position: absolute;
+    bottom: 100%;
+    left: calc(100% - 25px);
+    content: " ";
+}
+
+.videoConf_dropdown_content > div {
+    width: auto;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px 30px 10px 15px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 5px;
+}
+/* .logout_dropdown_content > :first-child {
+    border-radius: 10px 10px 0px 0px;
+} */
+.videoConf_dropdown_content > div:hover {
+    background-color: rgb(234,232,232);
+}
+.videoConf_dropdown_content svg {
+    width: 15px;
+    height: 15px;
+    /* fill: white;
+    color: white; */
+}
+.videoConf_dropdown_content span {
+    margin-left: 10px;
+    font-size: 14px;
+}
