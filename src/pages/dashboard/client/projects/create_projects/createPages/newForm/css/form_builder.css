@@ -74,6 +74,7 @@
     padding: 10px;
     background: #eee;
     width: 100% !important;
+    overflow: hidden;
 }
 
 .form_builder_1 .bal_builder {

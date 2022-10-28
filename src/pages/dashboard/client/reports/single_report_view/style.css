@@ -20,7 +20,7 @@
 
 .dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views ul {
     list-style: none;
-    width: 70%;
+    width: 90%;
 }
 
 .dashboard .dashboard_contents .projects_view.report__Single__View .projects_view_wrapper .projects_view_content .projects_views ul li:first-child {
@@ -40,4 +40,33 @@
     height: 35rem;
     overflow-x: auto;
     overflow-y: auto;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text {
+    max-height: 40rem !important;
+    width: 90% !important;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text table thead tr th, .dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text table td {
+    padding: 2% 1%;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text table thead tr th:first-child {
+    min-width: 11%;
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text table td {
+    white-space: nowrap;
+}
+.dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text table tr:nth-child(odd) {
+    background-color: rgb(249, 249, 249);
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text table tr:nth-child(even) {
+    background-color: rgb(221, 233, 246);
+}
+
+.dashboard .dashboard_contents .projects_view.report__Single__View li.AMD_li_text table thead tr{
+    background-color: #0076F7 !important;
+    color: #FFFFFF;
 }

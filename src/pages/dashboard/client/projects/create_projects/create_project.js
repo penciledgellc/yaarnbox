@@ -151,6 +151,7 @@ const CreateProject = () => {
                 
                 createNewProject(newProject, token).then(res => {
                     updateCreateData("project_id", res.data._id);
+                    localStorage.setItem("project_id", res.data._id)
                     toast.success("Project successfully created!");
                     setLoading(false);
                     setProjects(prevProjects => { return [ res.data, ...prevProjects ]});
@@ -177,15 +178,23 @@ const CreateProject = () => {
             
             case "/client/dashboard/projects/create/invite":
                 if (!createData.projectType) {
-                    setLoading(false);
-                    toast.error("No research selected.");
-                    return navigate(-1);
+                    const savedProjectType = localStorage.getItem("projectType");
+                    if (!savedProjectType){
+                        setLoading(false);
+                        toast.error("No research selected.");
+                        return navigate(-1);
+                    }
+                    updateCreateData("projectType", savedProjectType);
                 }
 
                 if (!createData.project_id) {
-                    setLoading(false);
-                    toast.info("No project selected.");
-                    return navigate("/client/dashboard/projects/create");
+                    const savedProjectId = localStorage.getItem("project_id");
+                    if (!savedProjectId){
+                        setLoading(false);
+                        toast.info("No project selected.");
+                        return navigate("/client/dashboard/projects/create");
+                    }
+                    updateCreateData("project_id", savedProjectId);
                 }
 
                 const formData = createData.formData;
@@ -200,7 +209,7 @@ const CreateProject = () => {
                 const newRadioElems = formData.filter(elem => elem.classList[1] === "radio");
                 const fileUploadElems = formData.filter(elem => elem.classList[1] === "file");
                 const numberElems = formData.filter(elem => elem.classList[1] === "number");
-                console.log(numberElems)
+                // console.log(numberElems)
                 
                 function getIndexes(arr, val) {
                     var indexes = [], i;
@@ -477,6 +486,7 @@ const CreateProject = () => {
                     const data = {
                         title: headers[0].innerText,
                         questions: allQuestions,
+                        ownerType: "client"
                     }
 
                     console.log(data)
@@ -516,6 +526,7 @@ const CreateProject = () => {
                         const newPoll = {
                             title: headers[0].innerText,
                             pollChoices: radioOptions.map(option => ({ pollOption: option.value })),
+                            ownerType: "client"
                         }
                         createNewPoll(newPoll, token, createData.project_id).then(res => {
                             console.log(res);
@@ -561,6 +572,7 @@ const CreateProject = () => {
                         title: title,
                         questions: questions,
                         answers: answers,
+                        ownerType: "client"
                     }
                     console.log(newTrivia)
 

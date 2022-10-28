@@ -125,7 +125,7 @@ const ClientAnalyticsHome = () => {
     }
     const handleButtonClick = () => {
         // navigate()
-        return navigate(`/client/dashboard/reports/?selectedProject=${currentProjectSelected._id}&projectType=${currentProjectSelected.researchType}`);
+        return navigate(`/client/dashboard/reports/create/?selectedProject=${currentProjectSelected._id}&projectType=${currentProjectSelected.researchType}`);
     }
 
     const handleQualitativeRouteClick = (route) => {

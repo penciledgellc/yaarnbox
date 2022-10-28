@@ -56,7 +56,7 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                                                 
                                                 return <div className="form-item">
                                                     <label>
-                                                        <input name={`poll-choice`} type={'radio'} value={item._id} onChange={(e) => setDataToPost(e.target.value)}  />
+                                                        <input name={`poll-choice`} type={'radio'} value={item.refToClientPollQuestions} onChange={(e) => setDataToPost(e.target.value)}  />
                                                         {item.pollChoice.pollOption}
                                                     </label> 
                                                 </div>

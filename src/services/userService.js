@@ -104,7 +104,7 @@ export async function getSurveys(token, accountType, projectId) {
 export const getParticipantsEmail = async (email, token) => await http.get(`/users/clients/get-participants/${email}`, headers(token))
 
 
-export const inviteUserToProject = async (roomId, users, projectId = null, token) => await http.post(`/users/clients/invite-to-project`, { roomId, users, projectId }, headers(token))
+export const inviteUserToProject = async (roomId, users, projectId = null, token, quantItemId = null, quanType = null) => await http.post(`/users/clients/invite-to-project`, { roomId, users, projectId, quantItemId, quanType }, headers(token))
 
 export const checkRoom = async (projectId, token) => await http.get(`/users/clients/check-room/${projectId}`, headers(token))
 
@@ -184,3 +184,5 @@ export function decodeUserToken(token) {
         console.log(ex)
     }
 }
+
+export const inviteUsersByText = async (token, data) => await http.post("/users/clients/send-invite-texts", data, headers(token))

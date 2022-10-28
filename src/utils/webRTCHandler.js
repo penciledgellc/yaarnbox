@@ -272,7 +272,7 @@ let multiStreamRecorder = null;
 
 
 
-export const recordVideo = () => {
+export const recordVideo = (roomId) => {
 if(!localStream) return;
 // console.log('localstream-->', localStream);
 let streamsToRecord = [...streams, localStream]
@@ -315,11 +315,11 @@ multiStreamRecorder.ondataavailable = e => {
 //  }
 
  multiStreamRecorder.onstop = (e) => {
-  console.log("multi-record-onstop-->",e)
+  // console.log("multi-record-onstop-->",e)
   // const blob = new Blob(chunks, {
   //   type: 'video/webm'
   // })
-
+  wss.toggleRecord({roomId, isRecording: false})
   const blob = new Blob(chunks, { 'type' : 'video/webm' });
   chunks = [];
   webcamblob = blob;
@@ -332,7 +332,7 @@ multiStreamRecorder.ondataavailable = e => {
 
 // recorder.start(200);
 multiStreamRecorder.start(200)
-wss.toggleRecord({isRecording: true})
+wss.toggleRecord({roomId, isRecording: true})
 }
 
 export function stopRecording() {
@@ -342,7 +342,6 @@ export function stopRecording() {
 // console.log(multiStreamRecorder);
 // recorder.stop()
 multiStreamRecorder.stop()
-wss.toggleRecord({isRecording: false})
  }
 
 
@@ -431,8 +430,9 @@ export const toggleMic = (socketId, isMuted, roomId) => {
 };
 
 
-export const toggleCamera = (isDisabled) => {
+export const toggleCamera = (socketId,isDisabled, roomId) => {
   localStream.getVideoTracks()[0].enabled = isDisabled ? true : false;
+  wss.toggleVideo({socketId, isDisabled, roomId})
 };
 
 export const toggleScreenShare = (

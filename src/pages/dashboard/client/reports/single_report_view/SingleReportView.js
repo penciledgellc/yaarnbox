@@ -64,7 +64,7 @@ const SingleReportView = () => {
 
         const foundReport = reports.find(report => report._id === id);
         if (!foundReport) return
-        
+
         setCurrentReport(foundReport);
         setLink(window.location.host + "/research/reports/" + foundReport._id);
 
@@ -139,11 +139,27 @@ const SingleReportView = () => {
                                                             </>
                                     
                                                             if (dataItem.dataType === "Cross Tabulation Data") return <>
-                                                                <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData)}} />
+                                                                {
+                                                                    dataItem.multipleTables ? React.Children.toArray(dataItem.tableData.map((item, index) => {
+                                                                        return <>
+                                                                            <ReportJsonTableData data={{rowNameData: dataItem.rowNameData[index], tableData: JSON.stringify(item)}} />
+                                                                        </>
+                                                                    })) :
+
+                                                                    <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData)}} />
+                                                                }
                                                             </>
                                                             
                                                             if (dataItem.dataType === "Descriptive Statistics") return <>
-                                                                <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData)}} />
+                                                                {
+                                                                    dataItem.multipleTables ? React.Children.toArray(dataItem.tableData.map((item, index) => {
+                                                                        return <>
+                                                                            <ReportJsonTableData data={{rowNameData: dataItem.rowNameData[index], tableData: JSON.stringify(item)}} />
+                                                                        </>
+                                                                    })) :
+
+                                                                    <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData)}} />
+                                                                }
                                                             </>
                                     
                                                             if (dataItem.dataType === "Word Cloud") return <>

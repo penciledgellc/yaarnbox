@@ -5,6 +5,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
     let tableData;
     try {
         tableData = JSON.parse(data.tableData);
+        if (typeof tableData === "string") tableData = JSON.parse(tableData)
     } catch (error) {
         tableData = [];
     }
@@ -19,7 +20,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
         })
     })
     const chunkArr = [];
-    const flatRowArray = rows.flat();
+    const flatRowArray = rows.flat().filter(item => item);
 
     const chunks = columns.length;
     for(var i=0;i< flatRowArray.length; i+=chunks) {

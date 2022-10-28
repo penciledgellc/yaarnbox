@@ -13,7 +13,7 @@ import SVGs from "../assets/SVGs";
 let socket = null;
 
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
- //socket = io("http://localhost:6777");
+//  socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
   socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
@@ -97,6 +97,12 @@ export const connectWithSocketIOServer = (userId,redirectUrl) => {
     siblingElementMic.innerHTML = `${isMuted ? ReactDOMServer.renderToStaticMarkup(SVGs.microphoneBlue) : ReactDOMServer.renderToStaticMarkup(SVGs.microphoneWhiteSlash)}`
   })
 
+  socket.on("toggle-camera", data => {
+    const { isDisabled } = data
+    console.log("video status-->", isDisabled)
+    // store.dispatch(setIsRecording(isDisabled))
+  })
+
   socket.on("toggle-record", data => {
     const { isRecording } = data
     console.log("recording-->", isRecording)
@@ -146,6 +152,8 @@ export const sendGroupMessage = data => socket.emit("group-message", data)
 export const updateSocketId = userId => socket.emit("user-id", { userId })
 
 export const toggleMute = data => socket.emit("toggle-mic", data)
+
+export const toggleVideo = data => socket.emit("toggle-video", data)
 
 export const toggleRecord = data => socket.emit("toggle-record", data)
 

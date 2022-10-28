@@ -38,6 +38,7 @@ const CreatePage2 = ({ updateCreateData, updateNextRoute }) => {
         let maxCount = 5;
         setScratchListSelect(val);
         updateCreateData("projectType", item);
+        localStorage.setItem("projectType", item)
 
         const listOptions = Array.from(scratchOptionsRef.current.children).filter(elem => elem.tagName === "UL").map(node => Array.from(node.children)).flat();
         
