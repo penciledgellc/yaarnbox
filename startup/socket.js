@@ -11,6 +11,8 @@ const { writeFile } = require("fs");
 const upload = require("../middlewares/upload")
 const path = require("path");
 const { Project } = require("../models/project");
+const moment = require('moment');
+const Users = require("../models/user")
 
 module.exports = async function (io, rooms, connectedUsers) {
 
@@ -103,6 +105,10 @@ module.exports = async function (io, rooms, connectedUsers) {
     const roomParticipant = await RoomParticipants.findOne({ user: userId, room: roomId })
     const room = await Room.findById(roomId).populate("owner", ["name"]).populate("project", ["goal"])
 
+
+    const format = 'YYYY-MM-DD hh:mm'
+    const today = moment(Date.now()).format(format)
+
     // if (room && !room.inSession){
     //  socket.emit("server-message", { message: "Room is not in session!" })}
     if (roomParticipant) {
@@ -111,9 +117,12 @@ module.exports = async function (io, rooms, connectedUsers) {
       roomParticipant.connected = true;
       roomParticipant.socketId = socket.id;
       roomParticipant.image = participant?.image_url;
+      roomParticipant.joinedDates.push(today)
       await roomParticipant.save()
     } else {
-      await new RoomParticipants({ room: roomId, user: userId, socketId: socket.id, connected: true, image: participant?.image_url }).save()
+      await new RoomParticipants({ room: roomId,
+         user: userId, socketId: socket.id,
+          connected: true, image: participant?.image_url , joinedDates:[today]}).save()
       await new ParticipantProjects({
         room: roomId,
         participant: participant._id,
@@ -158,13 +167,14 @@ module.exports = async function (io, rooms, connectedUsers) {
 
 
 
-  const disconnectHandler = async (socket) => {
+  const disconnectHandler = async (socket) => { 
     console.log("disconnected", socket.id)
     const roomParticipants = await RoomParticipants.find({})
     // find if user has been registered - if yes remove him from room and connected users array
     //const user = connectedUsers.find((user) => user.socketId === socket.id);
     const user = roomParticipants.find(user => user.socketId === socket.id)
-
+    const format = 'YYYY-MM-DD hh:mm'
+    const currentDateTime = moment(Date.now()).format(format)
     if(user?.isRoomHost){
       const room = await Room.findById(user.room)
       if(room){
@@ -173,7 +183,9 @@ module.exports = async function (io, rooms, connectedUsers) {
       }}
 
     if (user) {
-
+      if(!user.isRoomHost){
+user.leavedDates.push(currentDateTime)
+}
       user.connected = false;
       await user.save()
 
@@ -298,13 +310,74 @@ module.exports = async function (io, rooms, connectedUsers) {
     }
   }
 
-  const endSessionHandler = async (data, socket) => {
-    const { roomId } = data;
+  const systemEndSessionHandler = async (data, socket) => {
+    const { roomId,duration } = data;
 
-    const roomParticipants = await RoomParticipants.find({ room: roomId, connected: true })
+    //converts duration in hours to min
+    function returnHrsOrMin(){
+      const minutes = "minutes";
+      const hours = "hours"
+      const toMilliseconds = (hrs,min,sec) => (hrs*60*60+min*60+sec)*1000;
+      switch (duration) {
+        case "5mins":
+          return {type:minutes,duration:5};
+      case "30 mins":
+          return {type:minutes,duration:30};
+  case "45mins":
+  return {type:minutes,duration:45};
+  case "1hr":
+      return {type:"hour",duration:120}
+  case "3hrs":
+  return {type:hours,duration:180}
+  case "4hrs":
+      return {type:hours,duration:240};
+      default:
+          return {type:hours,duration:300}
+      }
+    }
+    const room = await Room.findById(roomId)
+room.done = true;
+await room.save()
 
-    if (roomParticipants?.length > 0 && roomParticipants) {
-      io.to(roomId).emit("end-session-response", data)
+    const participants = await RoomParticipants.find({ room: roomId,isRoomHost:false })
+let timeSpent = 0;
+    if(participants && participants.length >= 1){
+      participants.forEach(async (user)=>{
+        io.to(user.socketId).emit("end-session",{roomId})
+
+        for (let index = 0; index < user.joinedDates.length; index++) {
+          timeSpent += moment(user.leavedDates[index]).diff(moment(user.joinedDates[index]),"minutes")
+          console.log("timeSpent",timeSpent);
+
+          const candidate = await Users.findById(user.user);
+          const half_duration = returnHrsOrMin().duration / 2 ;
+          const full_duration = returnHrsOrMin().duration;
+//1 points equals 5 naira
+if(full_duration === timeSpent && candidate){
+  console.log("first reward ran");
+  candidate.points += 2000 / 5;
+  await candidate.save()
+}
+
+if(half_duration < timeSpent && candidate){
+  console.log("second reward ran");
+  const points_amount = 1200;
+candidate.points += points_amount /5;
+await candidate.save()
+}
+          if(half_duration > timeSpent && candidate){
+            console.log("third reward ran");
+            const points_amount = 500;
+          candidate.points += points_amount / 5;
+          await candidate.save()
+          }
+
+        
+        }
+
+
+      })
+    
     }
 
   }
@@ -347,7 +420,7 @@ module.exports = async function (io, rooms, connectedUsers) {
       const roomParticipant = await RoomParticipants.findOne({ user: userId, room: roomId })
       if (roomParticipant && roomParticipant.socketId !== socket.id) {
         roomParticipant.socketId = socket.id;
-        roomParticipant.connected = true;
+      //  roomParticipant.connected = true;
         await roomParticipant.save()
         const room = Object(roomId).toString()
         socket.join(room);
@@ -362,8 +435,8 @@ module.exports = async function (io, rooms, connectedUsers) {
       await joinRoomHandler(data, socket);
     });
 
-    socket.on("disconnect", () => {
-      disconnectHandler(socket);
+    socket.on("disconnect", async () => {
+      await disconnectHandler(socket);
     });
 
     socket.on("reconnect", (data) => {
@@ -393,7 +466,7 @@ module.exports = async function (io, rooms, connectedUsers) {
       await groupMessageHandler(data, socket)
     })
 
-    socket.on("end-session-request", async (data) => await endSessionHandler(data, socket))
+    socket.on("system-end-session", async (data) => await systemEndSessionHandler(data, socket))
     
     socket.on("start-record", async(data)=> await handleRecording(data,socket))
     socket.on("stop-record", async(data)=> await handleRecording(data,socket))

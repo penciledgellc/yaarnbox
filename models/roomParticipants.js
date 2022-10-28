@@ -25,6 +25,14 @@ const RoomParticipant = new mongoose.model('room-participant',{
     },
     image:{
         type:String,
+    },
+    joinedDates:{
+        type:Array,
+        default:[]
+    },
+    leavedDates:{
+        type:Array,
+        default:[]
     }
 })
 

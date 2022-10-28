@@ -1,3 +1,4 @@
+const { boolean } = require('joi');
 const mongoose = require('mongoose');
 
 const Room = mongoose.model("room",{
@@ -21,6 +22,10 @@ const Room = mongoose.model("room",{
         required:true 
     },
     inSession:{
+        type:Boolean,
+        default:false
+    },
+    done:{
         type:Boolean,
         default:false
     }
