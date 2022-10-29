@@ -6,7 +6,8 @@ import api from "../services/config"
 import { meetActions } from "../context/MeetContext";
 import store from "../store";
 import {toast} from "react-toastify"
-import { setDirectChatHistory, setMessages, setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId, setHostMuteAll } from "../store/meeting";
+import { setDirectChatHistory, setMessages,
+   setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId, setHostMuteAll } from "../store/meeting";
 import SVGs from "../assets/SVGs";
 
 
@@ -15,7 +16,7 @@ let socket = null;
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
  //socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-  socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
 
   socket.on("connect", () => {
