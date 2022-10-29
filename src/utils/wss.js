@@ -6,14 +6,14 @@ import api from "../services/config"
 import { meetActions } from "../context/MeetContext";
 import store from "../store";
 import {toast} from "react-toastify"
-import { setDirectChatHistory, setMessages, setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId } from "../store/meeting";
+import { setDirectChatHistory, setMessages, setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId, setHostMuteAll } from "../store/meeting";
 import SVGs from "../assets/SVGs";
 
 
 let socket = null;
 
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
-//  socket = io("http://localhost:6777");
+ //socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
   socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
@@ -115,6 +115,13 @@ export const connectWithSocketIOServer = (userId,redirectUrl) => {
       window.location.href = `/user-dashboard/research/join-meeting?meetId=${roomId}`
   })
 
+  socket.on("host-mute-all", data => {
+const {muteAll} = data;
+toast.info(`Host ${muteAll?"muted":"unmuted"} everyone!`)
+store.dispatch(setHostMuteAll(muteAll))
+const {roomId,socketId} = store.getState().meet
+webRTCHandler.toggleMic(socketId, muteAll, roomId)
+  })
 
 };
 
@@ -175,3 +182,4 @@ export const endSession = (roomId,duration) => socket.emit("system-end-session",
 
 export const startRecord = (room) => socket.emit("start-record",{room,message:"Moderator has started recording!"})
 export const stopRecord = (room) => socket.emit("stop-record",{room,message:"Moderator has stopped recording!"})
+export const hostMuteAll = (muteAll,roomId) => socket.emit("mute-all-users",{muteAll,roomId})

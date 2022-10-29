@@ -16,7 +16,8 @@ export const Actions = Object.freeze({
   'GET_STATE':'GET_STATE',
   'SET_SHOW_GALLERY':'SET_SHOW_GALLERY',
   'SET_ROOM_INFO':'SET_ROOM_INFO',
-  'SET_ICE_SERVERS':'SET_ICE_SERVERS'
+  'SET_ICE_SERVERS':'SET_ICE_SERVERS',
+  'HOST_MUTE_ALL': 'HOST_MUTE_ALL'
 })
 
 const initState = {
@@ -34,7 +35,8 @@ const initState = {
   showGallery:true,
   projectTitle:"",
   moderator:"",
-  iceServers:[]
+  iceServers:[],
+  muteAll:false
 };
 
 export function meetReducer(state=initState,action){
@@ -105,6 +107,12 @@ participants:action.payload.connectedUsers
       ...state,
       iceServers:action.payload
     }
+
+    case Actions.HOST_MUTE_ALL:
+      return {
+        ...state,
+        muteAll:action.payload
+      }
   default:
       return state;
   }
@@ -193,3 +201,5 @@ participants:action.payload.connectedUsers
   export const setRoomInfo = (data) => ({type:Actions.SET_ROOM_INFO,payload:data})
 
 export const setIceServers = data => ({type:Actions.SET_ICE_SERVERS,payload:data})
+
+export const setHostMuteAll = (data) => ({type:Actions.HOST_MUTE_ALL,payload:data})
