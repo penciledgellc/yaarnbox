@@ -44,12 +44,14 @@ connectWithSocketIOServer(userTokenDetails?.id)
   },[])
 
   useEffect(()=>{
+  console.log("App.js mounted")
 if(userTokenDetails?.token&&roomId&&messages?.length===0){
+  console.log("get room messages fetcher ran")
   getRoomGroupMessages(userTokenDetails.token,userTokenDetails.accountType,roomId).then(res=>{
     console.log(res)
   }).catch(err=>console.log(err))
 }
-  },[userTokenDetails?.token,roomId])
+  },[])
 
   return (
     <BrowserRouter>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import SVGs from "../../../../assets/SVGs";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./VCLive.css";
@@ -33,6 +33,12 @@ const VCLive = ({ showSide, showSideView }) => {
 
     const {state} = useLocation()
     const dispatch = useDispatch()
+
+    useEffect(()=>{
+      if(muteAll && !isRoomHost){
+        setIsMicMuted(true)
+      }
+                  },[muteAll,!isRoomHost])
 
     const handleScreenShareToggle = async () => {
         // setIsScreenSharingActive(!isScreenSharingActive)
@@ -125,6 +131,8 @@ const VCLive = ({ showSide, showSideView }) => {
                   }
                   console.log(isRecording);
             }
+
+   
             
     return (
         <div 
