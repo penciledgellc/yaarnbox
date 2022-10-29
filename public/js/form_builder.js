@@ -285,7 +285,8 @@ $(document).ready(function () {
         var parentField = parentElement.querySelector('.ref-to-prev-elem').id;
         var field = $(this).attr('data-field');
         const parentAddQuestionInputs = document.querySelectorAll(`input[name="selection-textfield ${parentField}"][data-field="${parentField}"]`);
-        parentAddQuestionInputs.forEach(elem => elem.checked = false);
+        const currentChildrenQuestions = $.map(Array.from(document.querySelectorAll(`.pp_${parentField}`)).map(elem => $(elem.parentElement.parentElement.parentElement.parentElement).find(".form_output"))[0], (val, index) => { return [val] }).filter(res => res.dataset.field !== field).map(res_ => res_.dataset.type )
+        if (currentChildrenQuestions.length <= 1) parentAddQuestionInputs.forEach(elem => elem.checked = false);
 
         $(this).closest('.li_' + field).hide('400', function () {
             $(this).remove();
@@ -350,19 +351,30 @@ $(document).ready(function () {
         var html;
         let field = e.target.getAttribute('data-field');
         const parentElement = $(e.target.parentElement.parentElement.parentElement);
+        const prevSelectedItems = $.map(Array.from(document.querySelectorAll(`.pp_${field}`)).map(elem => $(elem.parentElement.parentElement.parentElement.parentElement).find(".form_output"))[0], (val, index) => { return [val] }).filter(res => res.dataset.field !== field).map(res_ => { 
+            if (res_.dataset.type === "text") return "textfield"; 
+            return res_.dataset.type 
+        })
+        const currentChildrenFormOptions = Array.from($('.scratch___Options__Overlay').find("ul")[0].children);
+        currentChildrenFormOptions.forEach(option => {
+            if (prevSelectedItems.includes(option.classList[0].split("mini_")[1])) {
+                option.classList.add("chosen")
+                const formSelectionIcon = Array.from(Array.from(option.children)[0].children)[0];
+                formSelectionIcon.classList.replace("fa-plus-circle", "fa-check-circle");
+            }
+        })
+        // // removing previous hidden inputs
+        // Array.from(parentElement.find('input')).forEach(input => { if(input.type === "hidden") input.remove() });
 
-        // removing previous hidden inputs
-        Array.from(parentElement.find('input')).forEach(input => { if(input.type === "hidden") input.remove() });
-
-        // removing previous child references
-        document.querySelectorAll(`.pp_${field}`).forEach(elem => {
-            const paragParentElement = elem.parentElement.parentElement.parentElement;
+        // // removing previous child references
+        // document.querySelectorAll(`.pp_${field}`).forEach(elem => {
+        //     const paragParentElement = elem.parentElement.parentElement.parentElement;
             
-            if ((paragParentElement.parentElement) && (paragParentElement.parentElement.classList.contains('form_builder_field'))) return paragParentElement.parentElement.remove();
+        //     if ((paragParentElement.parentElement) && (paragParentElement.parentElement.classList.contains('form_builder_field'))) return paragParentElement.parentElement.remove();
             
-            paragParentElement.remove();
+        //     paragParentElement.remove();
 
-        });
+        // });
         
         if (e.target.value === "answered") {
             html = '<input type="hidden" value="on" data-field=' + field +'>'
@@ -484,7 +496,10 @@ $(document).ready(function () {
         getPreview();
         parentFieldRef = null;
     });
-
+    $(document).on('click', '.scratch__Options__Container .form__Close__Icon', function () {
+        parentFieldRef = null;
+        return $('.scratch___Options__Overlay').hide();
+    })
     $(document).on('change', '.select_file_type', function (e) {
         let field = e.target.dataset.field;
 
@@ -825,7 +840,7 @@ $(document).ready(function () {
                 let hasChild = false;
                 let showChildValue = null;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
-                let showParentOptionsVal;
+                let showParentOptionsVal = false;
 
                 if (hasChildQuestion) {
                     hasChild = true;
@@ -845,7 +860,7 @@ $(document).ready(function () {
                     if (Array.from(showParentOptions)[0]) showParentOptionsVal = Array.from(showParentOptions)[0].checked;
 
                     if (showParentOptionsVal) return html += '<div class="form-group radio"><input type="hidden" data-show-parent-options=' + true + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
-                    return html += '<div class="form-group radio"><input type="hidden"  data-show-parent-options=' + true + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                    return html += '<div class="form-group radio"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
                 }
 
                 html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue +'"/><label class="control-label">' + label + '</label>' + option_html + '</div>';

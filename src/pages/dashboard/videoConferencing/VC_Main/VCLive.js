@@ -88,23 +88,22 @@ const VCLive = ({ showSide, showSideView }) => {
               webRTCHandler.toggleCamera(socketId, isCameraMuted, roomId)
             }
 
-            const handleHostEnd =() => {
-              setHostEnd(true)
-              handleRoomDisconnection()
+            const handleHostEnd = () => {
+              handleRoomDisconnection(true)
             }
 
-            const handleRoomDisconnection = () => {
+            const handleRoomDisconnection = (hostEnd=false) => {
                 if(state.redirectUrl){
-                  console.log(state);
-                window.location.href = state.redirectUrl;
-              //  disconnectUser()
+                  console.log("hostEnd-->", hostEnd);
+                  webRTCHandler.disconnectUser(hostEnd)
+                  window.location.href = state.redirectUrl;
               }else{
-                if(isRoomHost && hostEnd){
+                if(isRoomHost){
+                  webRTCHandler.disconnectUser(hostEnd)
                     window.location.href="/client/dashboard/projects"
-                  //  disconnectUser()
                 }else{
+                  webRTCHandler.disconnectUser(hostEnd)
                     window.location.href="/user-dashboard/research"
-                    //disconnectUser()
                 }
               }
             }
@@ -191,8 +190,8 @@ const VCLive = ({ showSide, showSideView }) => {
 
                 {hostLeaving&&<div className="VC_live_bottom">
                   <div className="VC_live_bottom_div" style={{padding:"2rem"}}>
-                    <div className="end_call" onClick={handleHostEnd}>End Call</div>
-                    {/* <div className="end_call" style={{margin:"0 2rem"}} onClick={() => handleRoomDisconnection()}>Leave Call</div> */}
+                    <div className="end_call" onClick={() => handleHostEnd()}>End Call</div>
+                    <div className="end_call" style={{margin:"0 2rem"}} onClick={() => handleRoomDisconnection()}>Leave Call</div>
                     <div className="end_call" onClick={() => setHostLeaving(false)}>Cancel</div>
                   </div>
                 </div>}
@@ -234,7 +233,7 @@ const VCLive = ({ showSide, showSideView }) => {
                     
                         </div>
                     </div>
-                    <div className="end_call" onClick={isRoomHost ? () => setHostLeaving(true): () => handleRoomDisconnection()}>{isRoomHost?"End Call":"Leave Call"}</div>
+                    <div className="end_call" onClick={isRoomHost ? () => setHostLeaving(true) : () => handleRoomDisconnection()}>{isRoomHost?"End Call":"Leave Call"}</div>
                 </div>
             </div>
         </div>
