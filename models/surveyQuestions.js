@@ -14,7 +14,7 @@ const surveyQuestionSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ["singleChoice", "multipleChoice", "singleOpen", "multipleOpen", "rating", "upload", "number"],
+        enum: ["singleChoice", "multipleChoice", "singleOpen", "multipleOpen", "rating", "upload", "number", "singleGrid", "multiGrid"],
         default: "singleChoice",
         required: true,
     },
@@ -41,6 +41,12 @@ const surveyQuestionSchema = new mongoose.Schema({
     uploadType: {
         type: String,
     },
+    columns: {
+        type: SchemaTypes.Mixed,
+    },
+    rows: {
+        type: SchemaTypes.Mixed,
+    },
 }, {timestamps: true})
 
 const SurveyQuestion = mongoose.model("survey-question", surveyQuestionSchema);
@@ -49,7 +55,7 @@ function validateSurveyQuestion(question) {
     let schema;
 
     schema = Joi.object({
-        type: Joi.string().valid("singleChoice", "multipleChoice","singleOpen", "multipleOpen","rating", "upload", "number").required(),
+        type: Joi.string().valid("singleChoice", "multipleChoice","singleOpen", "multipleOpen","rating", "upload", "number", "singleGrid", "multiGrid").required(),
         text: Joi.string().min(3).required(),
     });
 
