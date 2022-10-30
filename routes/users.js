@@ -300,15 +300,16 @@ router.post("/book-demo", async (req, res) => {
 
 // @params id valid room id
 router.post("/check-room-status/:accountType",authUser,async(req,res)=>{
-    const rooms = await Room.find({});
+    const rooms = await Room.find({owner:req.user.user._id});
     if(req.body.projectId){
         console.log("first status ran")
+        console.log(rooms)
         const conf_room = await Room.findOne({project:req.body.projectId})
       //  rooms.find(x=>x.project===ObjectId(req.body.projectId));
-        if(!conf_room) return res.status(404).send('Room not found!')
+        if(!conf_room) return res.send({inSession:true, done:false}) 
         if(conf_room.inSession) return res.send({inSession:true, done:conf_room.done})
         else return res.send({inSession:false,done:conf_room.done})
-    }
+    }    
 
     console.log("second status ran")
     const room = await Room.findById(req.body.roomId)
