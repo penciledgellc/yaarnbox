@@ -19,6 +19,15 @@ const ViewTrivias = ({ data, dataLoading, projectId, endDate }) => {
         navigate(e.target.pathname + e.target.search);
     }
 
+    const handleInviteToTrivia = (e) => {
+        e.preventDefault();
+        if (dataLoading) return
+
+        if (moment(endDate).diff(moment(new Date()), "seconds") < 0 || moment(endDate).diff(moment(new Date()), "seconds") === 0) return toast.info("Sorry, this project has ended");
+        
+        navigate(e.target.pathname + e.target.search);
+    }
+
     return <>
         <div className="view_Quan__Data_Item">
             <span className="page__Title">
@@ -48,6 +57,16 @@ const ViewTrivias = ({ data, dataLoading, projectId, endDate }) => {
                 React.Children.toArray(data.map(item => {
                     return <>
                         <div className="view__Item__Container">
+                            <div className="title__Container">
+                                <span className="title__Item">Title: {item.title}</span>
+                                <Link 
+                                    to={`/client/dashboard/projects/create/invite?projectId=${projectId}&researchType=quantitative&projectType=trivias&quanItemId=${item._id}`}
+                                    className="create__New__Quan__Link"
+                                    onClick={handleInviteToTrivia}
+                                >
+                                    Invite to trivia
+                                </Link>
+                            </div>
                             <span className="title__Item">Title: {item.title}</span>
                             <div className="active__Item">
                                 <div className="active__Item__Container">
