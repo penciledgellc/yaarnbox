@@ -7,7 +7,10 @@ import { useSelector } from "react-redux";
 //import { disconnectUser } from "../../../../utils/wss";
 import Video from "./Video";
 import { toast } from "react-toastify";
-import { startRecord, stopRecord } from "../../../../utils/wss";
+import { hostMuteAll, startRecord, stopRecord } from "../../../../utils/wss";
+import { useDispatch } from "react-redux";
+import { setHostMuteAll } from "../../../../store/meeting";
+import { compose } from "@reduxjs/toolkit";
 // import { disconnectUser } from "../../../../utils/wss";
 
 const VCLive = ({ showSide, showSideView }) => {
@@ -22,12 +25,14 @@ const VCLive = ({ showSide, showSideView }) => {
     const [isMicMuted,setIsMicMuted] = useState(false);
     const [isCameraMuted,setIsCameraMuted] = useState(false);
     const [hostLeaving, setHostLeaving] = useState(false)
-    const {socketId,participants,isRecording,isRoomHost,roomId} = useSelector(state=>state.meet)
+    const [hostEnd, setHostEnd] = useState(false)
+    const {socketId,participants,isRecording,isRoomHost,roomId,muteAll} = useSelector(state=>state.meet)
 
     const hostParticipant = participants.filter(participant => participant.isRoomHost)[0]
     const localParticipant = participants.filter(participant => participant.socketId === socketId)[0]
 
     const {state} = useLocation()
+    const dispatch = useDispatch()
 
     const handleScreenShareToggle = async () => {
         // setIsScreenSharingActive(!isScreenSharingActive)
@@ -73,6 +78,7 @@ const VCLive = ({ showSide, showSideView }) => {
         };
         const notHostParticipants = participants.filter(user=>!user.isRoomHost)
         const handleMicToggle = () => {
+          if(muteAll && !isRoomHost) return;
             setIsMicMuted(!isMicMuted)
             webRTCHandler.toggleMic(socketId, isMicMuted, roomId)
             }
@@ -104,73 +110,7 @@ const VCLive = ({ showSide, showSideView }) => {
             console.log("isRecording-->", isRecording);
             const [recordSession,setRecordSession] =useState(isRecording)
 
-            // function handleRecording(){
-            //   if(!recordSession){
-            //     setRecordSession(true)
-            //     webRTCHandler.recordVideo()
-            //   }else{
-            //     webRTCHandler.stopRecording()
-            //   }
-            // }
-
-            //  new implementaiton for recording
-let mediaRecorder = null;
-
-//  async function recordScreen() {
-//    return await navigator.mediaDevices.getDisplayMedia({
-//        audio: true, 
-//        video: { mediaSource: "screen"}
-//    });
-//  }
- 
-//  function createRecorder (stream, mimeType) {  
-//    // the stream data is stored in this array
-//    let recordedChunks = []; 
- 
-//    const mediaRecorder = new MediaRecorder(stream);
- 
-//    mediaRecorder.ondataavailable = function (e) {
-//      if (e.data.size > 0) {
-//        recordedChunks.push(e.data);
-//      }  
-//    };
-//    mediaRecorder.onstop = function () {
-//       saveFile(recordedChunks);
-//       recordedChunks = [];
-//    };
-//    mediaRecorder.start(200); // For every 200ms the stream data will be stored in a separate chunk.
-//    return mediaRecorder;
-//  }
- 
-//  function saveFile(recordedChunks){
- 
-//    const blob = new Blob(recordedChunks, {
-//       type: 'video/webm'
-//     });
-//    // let filename = window.prompt('Enter file name'),
-//      let downloadLink = document.createElement('a');
-//     downloadLink.href = URL.createObjectURL(blob);
-//     downloadLink.download = `video.webm`;
- 
-//     document.body.appendChild(downloadLink);
-//     downloadLink.click();
-//     URL.revokeObjectURL(blob); // clear from memory
-//     document.body.removeChild(downloadLink);
-//  }
-
-            // async function handleRecording(){
-            //   if(!recordSession){
-            //     setRecordSession(true)
-            //     let stream = await recordScreen()
-            //     let mimeType = 'video/webm';
-            //     mediaRecorder=createRecorder(stream,mimeType)
-            //     console.log("mediaRecorder",mediaRecorder)
-            //     toast.info("Started Recording!")
-            //   }else{
-            //     mediaRecorder?.stop()
-            //     toast.info("Stopped Recording!")
-            //   }
-            //             }
+        
 
             async function handleRecording(){
                   if(!recordSession){
@@ -259,8 +199,8 @@ let mediaRecorder = null;
                 <div className="VC_live_bottom">
                     <div className="VC_live_bottom_div">
                         <div className="VC_live_bottom_icons">
-                            <div className="VC_live_icon_blue tooltip_container" style={{background:isMicMuted&&"red"}} onClick={handleMicToggle}>
-                              {isMicMuted?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}
+                            <div className="VC_live_icon_blue tooltip_container" style={{background:isMicMuted||muteAll&&!isRoomHost?"red":""}} onClick={handleMicToggle}>
+                              {isMicMuted||muteAll&&!isRoomHost?SVGs.microphoneWhiteSlash:SVGs.microphoneWhite}
                               <div className="tooltiptext">{isMicMuted?"Unmute":"Mute"}</div>
                             </div>
                             <div className="VC_live_icon_blue tooltip_container"  style={{background:isCameraMuted&&"red"}} onClick={handleCameraToggle}>
@@ -280,7 +220,17 @@ let mediaRecorder = null;
                               <div className="tooltiptext">Chat</div>
                               {SVGs.messageBlue}
                             </div>
-                            {/* <div className="VC_live_icon_lightblue">{SVGs.ellipses}</div> */}
+                          {isRoomHost&&<div className="VC_live_icon_lightblue tooltip_container">
+                            {SVGs.ellipses}
+                            <div className="tooltiptext">
+                            <span onClick={()=>{
+                              dispatch(setHostMuteAll(!muteAll))
+                              hostMuteAll(!muteAll?true:false,roomId)
+                              console.log("muteAll",muteAll)
+                              }}> {!muteAll?"Mute All":"UnMute All"}</span>
+                            </div>
+                            </div>}
+                    
                         </div>
                     </div>
                     <div className="end_call" onClick={isRoomHost ? () => setHostLeaving(true) : () => handleRoomDisconnection()}>{isRoomHost?"End Call":"Leave Call"}</div>
