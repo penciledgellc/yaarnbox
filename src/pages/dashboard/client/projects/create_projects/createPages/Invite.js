@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useContext } from "react";
-import { useNavigate,useLocation } from "react-router-dom";
+import { useNavigate,useLocation, useSearchParams } from "react-router-dom";
 import Button from "../../../../../../components/Button/Button";
 import "../create_project.css";
 import * as  xlsx from "xlsx";
@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 import { getParticipantsUsers, inviteUsersByText, inviteUserToProject } from "../../../../../../services/userService";
 import { UserContext, yaarnBoxMaxToken } from "../../../../../../context/UserContext";
 
-const CreateInvite = ({ createData }) => {
+const CreateInvite = ({ createData, setCreateData }) => {
 
     const navigate = useNavigate();
     const {state} = useLocation()
@@ -18,6 +18,8 @@ const {userTokenDetails}  = useContext(UserContext)
     const [ newQuanItemLink, setNewQuanItemLink ] = useState("");
     const [ newQuanItemLinkClicked, setNewQuanItemLinkClicked ] = useState(false);
     const [ usersNumbers, setUsersNumbers ] = useState([]);
+    const [ params, setParams ] = useSearchParams();
+    
     useEffect(()=>{
     if(userTokenDetails?.token){
         getParticipantsUsers(userTokenDetails?.token).then(res=>{
@@ -39,6 +41,18 @@ const {userTokenDetails}  = useContext(UserContext)
         if (createData.projectType === "trivias") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/trivia/" + createData.newQuanItemId);
 
     }, [createData])
+
+    useEffect(() => {
+        const projectId = params.get("projectId");
+        const projectType = params.get("projectType");
+        const researchType = params.get("researchType");
+        const quanItemId = params.get("quanItemId");
+
+        if (!projectId || !projectType || !researchType || !quanItemId) return
+
+        setCreateData(prevData => { return {...prevData, project_id: projectId, projectType: projectType, newQuanItemId: quanItemId, researchType: researchType }});
+
+    }, [params])
 
     const participants = [
         {

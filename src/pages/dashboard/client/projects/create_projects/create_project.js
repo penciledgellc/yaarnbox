@@ -843,6 +843,7 @@ const CreateProject = () => {
                                 element={
                                     <CreateInvite 
                                     createData={createData} 
+                                    setCreateData={setCreateData}
                                     />
                                 } 
                             />
