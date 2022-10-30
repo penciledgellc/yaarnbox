@@ -36,6 +36,8 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         { class: "radio", text: "Single Choice" },
         { class: "checkbox", text: "Multiple Choice" },
         { class: "range", text: "Rating" },
+        { class: "singlegrid", text: "Single Grid" },
+        { class: "multigrid", text: "Multiple Grid"},
     ], []);
 
     const allItems = useMemo(() => [
@@ -50,6 +52,8 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
         { class: "file", text: "File Upload"},
         // { class: "email", text: "Email"},
         { class: "number", text: "Number" },
+        { class: "singlegrid", text: "Single Grid" },
+        { class: "multigrid", text: "Multiple Grid"}
         // { class: "password", text: "Password" },
         // { class: "date", text: "Date" },
         // { class: "button", text: "Button" },
@@ -124,7 +128,7 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                 </div>
                 <div className="col-md-5 bal_builder" onMouseOver={() => setUpdateForm(!updateForm)}>
                     { formType === "trivia" && <p className="form__Trivia__Info">To select the answer for a question, simply click on the correct option</p> }
-                    <div className="form_builder_area"  onMouseOver={() => setUpdateForm(!updateForm)}></div>    
+                    <div className="form_builder_area" onMouseOver={() => setUpdateForm(!updateForm)}></div>
                 </div>
                 <div className="col-md-4" onMouseOver={() => setUpdateForm(!updateForm)}>
                     <div className="col-md-12">
