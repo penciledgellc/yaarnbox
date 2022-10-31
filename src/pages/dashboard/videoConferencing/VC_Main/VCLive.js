@@ -126,6 +126,7 @@ const VCLive = ({ showSide, showSideView }) => {
                     toast.info("Started Recording!")
                   }else{
                     setRecordSession(false)
+                    webRTCHandler.stopRecording()
                     stopRecord(roomId)
                     toast.info("Stopped Recording!")
                   }

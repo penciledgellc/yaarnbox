@@ -14,9 +14,9 @@ import SVGs from "../assets/SVGs";
 let socket = null;
 
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
- //socket = io("http://localhost:6777");
+ socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+// socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
 
   socket.on("connect", () => {
@@ -108,6 +108,13 @@ socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
     const { isRecording } = data
     console.log("recording-->", isRecording)
     store.dispatch(setIsRecording(isRecording))
+  })
+
+  socket.on("end-call", data => {
+    const {roomId} = data;
+    toast.info('The host has ended the meeting')
+    webRTCHandler.disconnectUser(false)
+    window.location.href = `/user-dashboard/research/join-meeting?meetId=${roomId}`
   })
 
   socket.on("end-session", data => {
