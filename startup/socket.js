@@ -174,11 +174,10 @@ module.exports = async function (io) {
     const user = roomParticipants.find(user => user.socketId === socket.id)
     const format = 'YYYY-MM-DD hh:mm'
     const currentDateTime = moment(Date.now()).format(format)
+    
     if(user?.isRoomHost){
-    console.log('this user is leaving?', endCall);
 
     if(user?.isRoomHost && endCall){
-      console.log("closing room. Bye bye");
       const room = await Room.findById(user.room)
       if(room){
         room.inSession=false;
@@ -201,6 +200,9 @@ user.leavedDates.push(currentDateTime)
 
       socket.leave(roomId);
 
+      if (endCall) {
+        io.to(roomId).emit("end-call", { roomId })
+      }
       // close the room if amount of the users which will stay in room will be 0
       if (roomParticipants?.length > 0) {
 
