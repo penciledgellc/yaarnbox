@@ -172,7 +172,7 @@ saveAs(data,`shared file${fileExtension}`)
             <div className="PC_message_lists">
                 <ul>
                     {messages.map((message, idx) => (
-                        <li className="PC_message_list" key={idx}
+                        <li className="PC_message_list" key={idx}   
                         style={{
                             display: "flex",
                             justifyContent: message.isAuthor?"flex-end":"flex-start"

@@ -123,6 +123,9 @@ store.dispatch(setHostMuteAll(muteAll))
 const {roomId,socketId} = store.getState().meet
 if(muteAll){
 webRTCHandler.toggleMic(socketId, muteAll, roomId)}
+else{
+  webRTCHandler.toggleMic(socketId, true, roomId)
+}
   })
 
 };
