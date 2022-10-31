@@ -77,13 +77,14 @@ function openModal() {
     function closeModal() {
         setModalOpen(false);
       }
-useEffect(()=>{
-    setMessages(getDirectChatHistory(
-    directChatHistory,
-    activeConversation?activeConversation.socketId:null
-    ))
-    console.log("messages-->",messages)
-    },[activeConversation?.socketId,directChatHistory?.length])
+      
+// useEffect(()=>{
+//     setMessages(getDirectChatHistory(
+//     directChatHistory,
+//     activeConversation?activeConversation.socketId:null
+//     ))
+//     console.log("messages-->",messages)
+//     },[activeConversation?.socketId,directChatHistory?.length])
 
 // useEffect(()=>{
 // setMessages(getDirectChatHistory(

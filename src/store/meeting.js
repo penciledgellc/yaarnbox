@@ -169,6 +169,7 @@ participants:action.payload.connectedUsers
   };
   
   export const setMessages = (messages) => {
+    console.log("group-messages",messages)
     return {
       type: Actions.SET_MESSAGES,
       payload:messages,
