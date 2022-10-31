@@ -20,8 +20,18 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
         const currentSurveyAnswers = answers.slice();
         if (e.target.type === "checkbox") {
             const selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling.data);
+            if (e.target.name.includes("singleGrid") || e.target.name.includes("multiGrid")) {
+                const currentAnswer = currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate];
+                if (currentAnswer.length < 1) return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ");
+                return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = currentAnswer.concat(`, ${selectedAnswers.join(", ")}`);
+            }
             currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ");
         } else{
+            if (e.target.name.includes("singleGrid") || e.target.name.includes("multiGrid")) {
+                const currentAnswer = currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate];
+                if (currentAnswer.length < 1) return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
+                return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = currentAnswer.concat(`, ${value}`);   
+            }
             currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
         }
 
@@ -248,6 +258,94 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                     </div>
                                                     
                                                 </>:
+
+                                                question.type === "singleGrid" ? <>
+                                                <div className="form-item">
+                                                    <label className="full__Width">
+                                                        <span className="mini__Title__Item">{question.text}</span>
+                                                        <div className="form-group table-responsive">
+                                                            <table className="table table-bordered table-hover">
+                                                                <thead className="thead-primary">
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        {
+                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                return <th scope="col"><p>{column}</p></th>
+                                                                            }))
+                                                                        }
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {
+                                                                        React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                            return <tr>
+                                                                                <th className="thead-primary" scope="row">
+                                                                                    <p>{row}</p>
+                                                                                </th>
+                                                                                <>
+                                                                                    {
+                                                                                        React.Children.toArray(question.columns.map(column => {
+                                                                                            return <td className="align_Vert_Middle">
+                                                                                                <div className="table_Cell">
+                                                                                                    <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        }))
+                                                                                    }
+                                                                                </>
+                                                                            </tr>
+                                                                        }))
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                                </> :
+
+                                                question.type === "multiGrid" ? <>
+                                                <div className="form-item">
+                                                    <label className="full__Width">
+                                                        <span className="mini__Title__Item">{question.text}</span>
+                                                        <div className="form-group table-responsive">
+                                                            <table className="table table-bordered table-hover">
+                                                                <thead className="thead-primary">
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        {
+                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                return <th scope="col"><p>{column}</p></th>
+                                                                            }))
+                                                                        }
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {
+                                                                        React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                            return <tr>
+                                                                                <th className="thead-primary" scope="row">
+                                                                                    <p>{row}</p>
+                                                                                </th>
+                                                                                <>
+                                                                                    {
+                                                                                        React.Children.toArray(question.columns.map(column => {
+                                                                                            return <td className="align_Vert_Middle">
+                                                                                                <div className="table_Cell">
+                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        }))
+                                                                                    }
+                                                                                </>
+                                                                            </tr>
+                                                                        }))
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                                </> :
                                                 
                                                 <></>
                                             }
@@ -343,6 +441,94 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                     </div> 
                                                     
                                                     </>:
+
+                                                    question.type === "singleGrid" ? <>
+                                                    <div className="form-item">
+                                                        <label className="full__Width">
+                                                            <span className="mini__Title__Item">{question.text}</span>
+                                                            <div className="form-group table-responsive">
+                                                                <table className="table table-bordered table-hover">
+                                                                    <thead className="thead-primary">
+                                                                        <tr>
+                                                                            <th></th>
+                                                                            {
+                                                                                React.Children.toArray(question.columns.map(column => {
+                                                                                    return <th scope="col"><p>{column}</p></th>
+                                                                                }))
+                                                                            }
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        {
+                                                                            React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                                return <tr>
+                                                                                    <th className="thead-primary" scope="row">
+                                                                                        <p>{row}</p>
+                                                                                    </th>
+                                                                                    <>
+                                                                                        {
+                                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                                return <td className="align_Vert_Middle">
+                                                                                                    <div className="table_Cell">
+                                                                                                        <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                    </div>
+                                                                                                </td>
+                                                                                            }))
+                                                                                        }
+                                                                                    </>
+                                                                                </tr>
+                                                                            }))
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                    </> :    
+
+                                                    question.type === "multiGrid" ? <>
+                                                    <div className="form-item">
+                                                        <label className="full__Width">
+                                                            <span className="mini__Title__Item">{question.text}</span>
+                                                            <div className="form-group table-responsive">
+                                                                <table className="table table-bordered table-hover">
+                                                                    <thead className="thead-primary">
+                                                                        <tr>
+                                                                            <th></th>
+                                                                            {
+                                                                                React.Children.toArray(question.columns.map(column => {
+                                                                                    return <th scope="col"><p>{column}</p></th>
+                                                                                }))
+                                                                            }
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        {
+                                                                            React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                                return <tr>
+                                                                                    <th className="thead-primary" scope="row">
+                                                                                        <p>{row}</p>
+                                                                                    </th>
+                                                                                    <>
+                                                                                        {
+                                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                                return <td className="align_Vert_Middle">
+                                                                                                    <div className="table_Cell">
+                                                                                                        <input type={"checkbox"} value={column} name={`multiGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                    </div>
+                                                                                                </td>
+                                                                                            }))
+                                                                                        }
+                                                                                    </>
+                                                                                </tr>
+                                                                            }))
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                    </> :    
                                                     
                                                     <></>
                                                 }
