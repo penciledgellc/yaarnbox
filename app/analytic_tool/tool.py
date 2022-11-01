@@ -61,8 +61,12 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
             counter = Counter(dict_of_word_count)
             most_common_words = dict(counter.most_common(30))
 
-            cloud.generate_from_frequencies(most_common_words)
-            return cloud.to_array()
+            try:
+                cloud.generate_from_frequencies(most_common_words)
+            except ValueError:
+                return np.zeros((2, 2))
+            else:
+                return cloud.to_array()
 
         else:
             return cloud.to_array()
