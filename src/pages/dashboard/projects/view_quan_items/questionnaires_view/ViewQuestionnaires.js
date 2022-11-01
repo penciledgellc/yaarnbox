@@ -337,7 +337,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                         React.Children.toArray(question.columns.map(column => {
                                                                                             return <td className="align_Vert_Middle">
                                                                                                 <div className="table_Cell">
-                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
                                                                                                 </div>
                                                                                             </td>
                                                                                         }))
@@ -520,7 +520,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                             React.Children.toArray(question.columns.map(column => {
                                                                                                 return <td className="align_Vert_Middle">
                                                                                                     <div className="table_Cell">
-                                                                                                        <input type={"checkbox"} value={column} name={`multiGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                        <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                                                     </div>
                                                                                                 </td>
                                                                                             }))
