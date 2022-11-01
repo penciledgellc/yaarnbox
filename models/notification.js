@@ -9,6 +9,11 @@ const Notification = mongoose.model('notification', new mongoose.Schema({
         type:Boolean,
         default:false
     },
+    projectId:{
+        type:mongoose.Types.ObjectId,
+        required:true,
+        ref:"project"
+    },
     owner:{
         type:mongoose.Types.ObjectId,
         required:true,
