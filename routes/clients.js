@@ -1305,7 +1305,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 if (participantAlreadyInProject) {
                     if (quanType === "surveys") {
                         const matchingSurvey = await Survey.findById(quantItemId);
+                        const userAlreadyInProjectSurvey = await Survey.findOne({ refToClientSurveyQuestions: matchingSurvey._id, project: matchingSurvey.project, participantRef: participant_user._id });
                         if (!matchingSurvey) return;
+                        if (userAlreadyInProjectSurvey) return;
 
                         const newParticipantSurvey = new Survey({
                             project: matchingSurvey.project,
@@ -1319,7 +1321,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     }
                     if (quanType === "polls") {
                         const matchingPoll = await Poll.findById(quantItemId);
+                        const userAlreadyInProjectPoll = await Poll.findOne({ refToClientPollQuestions: matchingPoll._id, project: matchingPoll.project, participantRef: participant_user._id });
                         if (!matchingPoll) return;
+                        if (userAlreadyInProjectPoll) return
 
                         const newParticipantPoll = new Poll({
                             project: matchingPoll.project,
@@ -1332,7 +1336,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     }
                     if (quanType === "trivias") {
                         const matchingTrivia = await Trivia.findById(quantItemId);
+                        const userAlreadyInProjectTrivia = await Trivia.findOne({ refToClientTriviaQuestions: matchingTrivia._id, project: matchingTrivia.project, participantRef: participant_user._id });
                         if (!matchingTrivia) return;
+                        if (userAlreadyInProjectTrivia) return
 
                         const newParticipantTrivia = new Trivia({
                             project: matchingTrivia.project,
@@ -1346,7 +1352,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     }
                     if (quanType === "questionnaires") {
                         const matchedQuestionnaire = await Questionnaire.findById(quantItemId);
+                        const userAlreadyInProjectQuestionnaire = await Questionnaire.findOne({ refToClientQuestionnaireQuestions: matchedQuestionnaire._id, project: matchedQuestionnaire.project, participantRef: participant_user._id });
                         if (!matchedQuestionnaire) return;
+                        if (userAlreadyInProjectQuestionnaire) return
 
                         const newParticipantQuestionnaire = new Questionnaire({
                             project: matchedQuestionnaire.project,
@@ -1385,7 +1393,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
 
                 if (quanType === "surveys") {
                     const matchingSurvey = await Survey.findById(quantItemId);
+                    const userAlreadyInProjectSurvey = await Survey.findOne({ refToClientSurveyQuestions: matchingSurvey._id, project: matchingSurvey.project, participantRef: participant_user._id });
                     if (!matchingSurvey) return;
+                    if (userAlreadyInProjectSurvey) return
 
                     const newParticipantSurvey = new Survey({
                         project: matchingSurvey.project,
@@ -1399,7 +1409,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 }
                 if (quanType === "polls") {
                     const matchingPoll = await Poll.findById(quantItemId);
+                    const userAlreadyInProjectPoll = await Poll.findOne({ refToClientPollQuestions: matchingPoll._id, project: matchingPoll.project, participantRef: participant_user._id });
                     if (!matchingPoll) return;
+                    if (userAlreadyInProjectPoll) return
 
                     const newParticipantPoll = new Poll({
                         project: matchingPoll.project,
@@ -1412,7 +1424,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 }
                 if (quanType === "trivias") {
                     const matchingTrivia = await Trivia.findById(quantItemId);
+                    const userAlreadyInProjectTrivia = await Trivia.findOne({ refToClientTriviaQuestions: matchingTrivia._id, project: matchingTrivia.project, participantRef: participant_user._id });
                     if (!matchingTrivia) return;
+                    if (userAlreadyInProjectTrivia) return
 
                     const newParticipantTrivia = new Trivia({
                         project: matchingTrivia.project,
@@ -1426,7 +1440,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 }
                 if (quanType === "questionnaires") {
                     const matchedQuestionnaire = await Questionnaire.findById(quantItemId);
+                    const userAlreadyInProjectQuestionnaire = await Questionnaire.findOne({ refToClientQuestionnaireQuestions: matchedQuestionnaire._id, project: matchedQuestionnaire.project, participantRef: participant_user._id });
                     if (!matchedQuestionnaire) return;
+                    if (userAlreadyInProjectQuestionnaire) return
 
                     const newParticipantQuestionnaire = new Questionnaire({
                         project: matchedQuestionnaire.project,
