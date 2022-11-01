@@ -141,7 +141,7 @@ export const submitQuanItemForExternalParticipantUser = async (quanItemType, ite
 
 export const getNotifications = async (token, accountType) => await http.get(`users/${accountType}/notifications`, headers(token))
 
-export const readNotification = async (token, accountType, notificationId, data) => http.post(`users/${accountType}/notifications/${notificationId}`, data, headers(token))
+export const readNotification = async (token, accountType, notificationId) => http.post(`users/${accountType}/notifications/${notificationId}`, headers(token))
 //export const editUserProfile = async (token,accountType,data) => await http.put(`/users/${accountType}/edit-profile`,data,headers(token))
 
 export const getRoomGroupMessages = async (token, accountType, roomId) => await http.get(`/users/room-group-message/${accountType}s/${roomId}`, headers(token, false))
