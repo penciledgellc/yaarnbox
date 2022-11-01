@@ -465,6 +465,76 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
     })
     if (!allMultiChoiceQuestionsHaveOptions) return res.status(400).send("Each 'multipleChoice' question should have at least one option.");
 
+    const areSingleGridQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'singleGrid') {
+            if (!question.rows) return false
+            if (!question.columns) return false
+
+            if (!Array.isArray(question.rows)) return false
+            if (!Array.isArray(question.columns)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.rows) return false
+                if (!childQuestion.columns) return false
+                if (!Array.isArray(childQuestion.rows)) return false
+                if (!Array.isArray(childQuestion.columns)) return false
+            })
+        }
+        return true
+    })
+    if (!areSingleGridQuestionsValid) return res.status(400).send("Each 'singleGrid' question must have an array of 'rows' and 'columns'.");
+
+    const allSingleGridQuestionsHaveAtLeastOneRowAndColumn = req.body.questions.every(question => {
+        if (question.type === 'singleGrid') {
+            if (question.rows.length < 1) return false
+            if (question.columns.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.rows.length < 1) return false
+                if (childQuestion.columns.length < 1) return false
+            })
+        }
+        return true
+    })
+    if (!allSingleGridQuestionsHaveAtLeastOneRowAndColumn) return res.status(400).send("Each 'singleGrid' question should have at least one row and column.");
+
+    const areMultiGridQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'multiGrid') {
+            if (!question.rows) return false
+            if (!question.columns) return false
+
+            if (!Array.isArray(question.rows)) return false
+            if (!Array.isArray(question.columns)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multiGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.rows) return false
+                if (!childQuestion.columns) return false
+                if (!Array.isArray(childQuestion.rows)) return false
+                if (!Array.isArray(childQuestion.columns)) return false
+            })
+        }
+        return true
+    })
+    if (!areMultiGridQuestionsValid) return res.status(400).send("Each 'multiGrid' question must have an array of 'rows' and 'columns'.");
+
+    const allMultiGridQuestionsHaveAtLeastOneRowAndColumn = req.body.questions.every(question => {
+        if (question.type === 'multiGrid') {
+            if (question.rows.length < 1) return false
+            if (question.columns.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multiGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.rows.length < 1) return false
+                if (childQuestion.columns.length < 1) return false
+            })
+        }
+        return true
+    })
+    if (!allMultiGridQuestionsHaveAtLeastOneRowAndColumn) return res.status(400).send("Each 'multiGrid' question should have at least one row and column.");
+
     const survey = new Survey({ title: title, project: req.params.projectId, ownerType: ownerType });
     req.body.questions.forEach(async (question) => {
         const newQuestion = new SurveyQuestion({
@@ -475,7 +545,10 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
         });
 
         if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
-
+        if (question.type === 'singleGrid' || question.type === 'multiGrid') {
+            newQuestion.rows = question.rows;
+            newQuestion.columns = question.columns;
+        }
         if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
 
         if (question.hasChildQuestion) {
@@ -495,6 +568,11 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
                     newChildQuestion.options = childQuestion.options;
                     if (childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = childQuestion.showParentOptions;
                 }
+                if (childQuestion.type === 'singleGrid' || childQuestion.type === 'multiGrid') {
+                    newChildQuestion.rows = childQuestion.rows;
+                    newChildQuestion.columns = childQuestion.columns;
+                }
+                
                 childQuestionIds.push(newChildQuestion._id);
                 whenToShowChildren.push(childQuestion.whenToShow);
                 
@@ -715,6 +793,76 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
     })
     if (!allMultiChoiceQuestionsHaveOptions) return res.status(400).send("Each 'multipleChoice' question should have at least one option.");
 
+    const areSingleGridQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'singleGrid') {
+            if (!question.rows) return false
+            if (!question.columns) return false
+
+            if (!Array.isArray(question.rows)) return false
+            if (!Array.isArray(question.columns)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.rows) return false
+                if (!childQuestion.columns) return false
+                if (!Array.isArray(childQuestion.rows)) return false
+                if (!Array.isArray(childQuestion.columns)) return false
+            })
+        }
+        return true
+    })
+    if (!areSingleGridQuestionsValid) return res.status(400).send("Each 'singleGrid' question must have an array of 'rows' and 'columns'.");
+
+    const allSingleGridQuestionsHaveAtLeastOneRowAndColumn = req.body.questions.every(question => {
+        if (question.type === 'singleGrid') {
+            if (question.rows.length < 1) return false
+            if (question.columns.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'singleGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.rows.length < 1) return false
+                if (childQuestion.columns.length < 1) return false
+            })
+        }
+        return true
+    })
+    if (!allSingleGridQuestionsHaveAtLeastOneRowAndColumn) return res.status(400).send("Each 'singleGrid' question should have at least one row and column.");
+
+    const areMultiGridQuestionsValid = req.body.questions.every(question => {
+        if (question.type === 'multiGrid') {
+            if (!question.rows) return false
+            if (!question.columns) return false
+
+            if (!Array.isArray(question.rows)) return false
+            if (!Array.isArray(question.columns)) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multiGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (!childQuestion.rows) return false
+                if (!childQuestion.columns) return false
+                if (!Array.isArray(childQuestion.rows)) return false
+                if (!Array.isArray(childQuestion.columns)) return false
+            })
+        }
+        return true
+    })
+    if (!areMultiGridQuestionsValid) return res.status(400).send("Each 'multiGrid' question must have an array of 'rows' and 'columns'.");
+
+    const allMultiGridQuestionsHaveAtLeastOneRowAndColumn = req.body.questions.every(question => {
+        if (question.type === 'multiGrid') {
+            if (question.rows.length < 1) return false
+            if (question.columns.length < 1) return false
+        }
+        if ((question.hasChildQuestion) && (question.childQuestions.every(childQuestion => childQuestion.type === 'multiGrid'))) {
+            question.childQuestions.forEach(childQuestion => {
+                if (childQuestion.rows.length < 1) return false
+                if (childQuestion.columns.length < 1) return false
+            })
+        }
+        return true
+    })
+    if (!allMultiGridQuestionsHaveAtLeastOneRowAndColumn) return res.status(400).send("Each 'multiGrid' question should have at least one row and column.");
+
     const questionnaire = new Questionnaire({ title: title, project: req.params.projectId, ownerType: ownerType });
     req.body.questions.forEach(async (question) => {
         const newQuestion = new QuestionnaireQuestion({
@@ -724,9 +872,10 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
             options: null,
         });
 
-        if (question.type === 'singleChoice' || question.type === 'multipleChoice') {
-            newQuestion.options = question.options;
-            if (question.childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = question.childQuestion.showParentOptions;
+        if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+        if (question.type === 'singleGrid' || question.type === 'multiGrid') {
+            newQuestion.rows = question.rows;
+            newQuestion.columns = question.columns;
         }
 
         if (question.type === 'upload') newQuestion.uploadType = question.uploadType ? question.uploadType : null;
@@ -748,6 +897,11 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
                     newChildQuestion.options = childQuestion.options;
                     if (childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = childQuestion.showParentOptions;
                 }
+                if (childQuestion.type === 'singleGrid' || childQuestion.type === 'multiGrid') {
+                    newChildQuestion.rows = childQuestion.rows;
+                    newChildQuestion.columns = childQuestion.columns;
+                }
+
                 childQuestionIds.push(newChildQuestion._id);
                 whenToShowChildren.push(childQuestion.whenToShow);
                 
