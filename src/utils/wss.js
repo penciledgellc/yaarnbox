@@ -14,9 +14,9 @@ import SVGs from "../assets/SVGs";
 let socket = null;
 
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
- socket = io("http://localhost:6777");
+ //socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-// socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+ socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
 
   socket.on("connect", () => {
@@ -130,6 +130,9 @@ store.dispatch(setHostMuteAll(muteAll))
 const {roomId,socketId} = store.getState().meet
 if(muteAll){
 webRTCHandler.toggleMic(socketId, muteAll, roomId)}
+else{
+  webRTCHandler.toggleMic(socketId, true, roomId)
+}
   })
 
 };

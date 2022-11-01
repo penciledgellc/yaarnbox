@@ -123,7 +123,7 @@
 }
 .form_builder_area {
     width:100%;
-    min-height:300px;
+    min-height:450px;
     position: absolute;
     flex-direction: column;
     padding-bottom: 35%;
@@ -221,4 +221,31 @@ input[type="range"].rating {
     display: block;
     margin-bottom: 10px;
     cursor: pointer;
+}
+.form_builder_1 table .thead-primary {
+    background-color: #DDE9F6 !important;
+}
+.form_builder_1 table .white_Bg {
+    background-color: #fff;
+}
+.form_builder_1 table tbody .table_Cell {
+    margin: 0 auto;
+    width: max-content;
+}
+.align_Vert_Middle {
+    vertical-align: middle !important;
+}
+.form_builder_1 .new_Row_Item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.form_builder_1 .fa {
+    cursor: pointer;
+}
+.form_builder_1 table input.form-control.single-grid-col,
+.form_builder_1 table input.form-control.single-grid-row,
+.form_builder_1 table input.form-control.multi-grid-col,
+.form_builder_1 table input.form-control.multi-grid-row{
+    min-width: 100px;
 }

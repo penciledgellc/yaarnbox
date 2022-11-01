@@ -90,6 +90,18 @@ $(document).ready(function () {
         },
         connectToSortable: ".form_builder_area"
     });
+    $(".form_bal_singlegrid").draggable({
+        helper: function () {
+            return getSingleGridFieldHTML();
+        },
+        connectToSortable: ".form_builder_area"
+    });
+    $(".form_bal_multigrid").draggable({
+        helper: function () {
+            return getMultiGridFieldHTML();
+        },
+        connectToSortable: ".form_builder_area"
+    })
 
     $(".form_builder_area").sortable({
         cursor: 'move',
@@ -182,6 +194,18 @@ $(document).ready(function () {
         var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="file" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><select class="select_file_type" data-field="' + field + '" default-value="default_"><option value="default_" selected disabled>Select file type</option><option value="photo">Photo</option><option value="sound">Sound</option><option value="video">Video</option></select></div></div><div class="col-md-12"><div class="form-group"><input type="file" name="file_' + field + '" class="form-control form_input_file" value="" data-field="' + field + '"/></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
+    function getSingleGridFieldHTML() {
+        var field = generateField();
+        var field1 = generateField();
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="single_grid" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control single-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_single_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control single-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_single_grid" data-field="' + field + '" /></p></div></div><hr /><div class="row li_row"><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield '+ field +'" class="form-check-input form_input_req selection_" value="answered"><br /><p>Add question if answered</p></label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered"><br /><p>Add question if not answered</p></label></div></div></div></div></div>'
+        return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
+    }
+    function getMultiGridFieldHTML() {
+        var field = generateField();
+        var field1 = generateField();
+        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="multi_grid" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control multi-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_multi_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control multi-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_multi_grid" data-field="' + field + '" /></p></div></div><hr /><div class="row li_row"><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield '+ field +'" class="form-check-input form_input_req selection_" value="answered"><br /><p>Add question if answered</p></label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered"><br /><p>Add question if not answered</p></label></div></div></div></div></div>'
+        return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
+    }
 
     $(document).on('click', '.add_more_select', function () {
         $(this).closest('.form_builder_field').css('height', 'auto');
@@ -228,6 +252,52 @@ $(document).ready(function () {
         $('.checkbox_list_' + field).html(options);
         getPreview();
     });
+    $(document).on('click', '.add_more_row_single_grid', function () {
+        $(this).closest('.form_builder_field').css('height', 'auto');
+        let field = $(this).attr('data-field');
+        let newField = generateField();
+        let rowSelectionsHtml = '';
+        const tableBodyHtml = $(document).find(`tbody[data-field=${field}]`);
+        const totalNumberOfColumnsMinusHeadingTile = Array.from(tableBodyHtml)[0].rows[0].cells.length - 1;
+        for (let i = 0; i < totalNumberOfColumnsMinusHeadingTile; i++) {
+            rowSelectionsHtml += '<td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + newField + '" value="Value" /></div></td>';
+        }
+        tableBodyHtml.append('<tr><th scope="row" class="thead-primary"><input class="form-control single-grid-row" type="text" name="" value="Value 1" /></th>' + rowSelectionsHtml + '</tr>')
+        getPreview();
+    })
+    $(document).on('click', '.add_more_row_multi_grid', function () {
+        $(this).closest('.form_builder_field').css('height', 'auto');
+        let field = $(this).attr('data-field');
+        let newField = generateField();
+        let rowSelectionsHtml = ''
+        const tableBodyHtml = $(document).find(`tbody[data-field=${field}]`);
+        const totalNumberOfColumnsMinusHeadingTile = Array.from(tableBodyHtml)[0].rows[0].cells.length - 1;
+        for (let i = 0; i < totalNumberOfColumnsMinusHeadingTile; i++) {
+            rowSelectionsHtml += '<td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + newField + '" value="Value" /></div></td>';
+        }
+        tableBodyHtml.append('<tr><th scope="row" class="thead-primary"><input class="form-control multi-grid-row" type="text" name="" value="Value 1" /></th>' + rowSelectionsHtml +'</tr>')
+        getPreview();
+    })
+    $(document).on('click', '.add_more_col_single_grid', function () {
+        let field = $(this).attr('data-field');
+        const tableHeadHtml = Array.from($(document).find(`thead[data-field=${field}]`)[0].rows)[0];
+        const tableBodyRowsHtml = Array.from($(document).find(`tbody[data-field=${field}]`)[0].rows);
+        $('<th scope="col"><input class="form-control single-grid-col" type="text" name="" value="Column 2" /></th>').insertBefore(Array.from(tableHeadHtml.cells)[Array.from(tableHeadHtml.cells).length - 1])
+        tableBodyRowsHtml.forEach(row => {
+            $(row).append('<td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + field + '" value="Value" /></div></td>')
+        })
+        getPreview();
+    })
+    $(document).on('click', '.add_more_col_multi_grid', function () {
+        let field = $(this).attr('data-field');
+        const tableHeadHtml = Array.from($(document).find(`thead[data-field=${field}]`)[0].rows)[0];
+        const tableBodyRowsHtml = Array.from($(document).find(`tbody[data-field=${field}]`)[0].rows);
+        $('<th scope="col"><input class="form-control multi-grid-col" type="text" name="" value="Column 2" /></th>').insertBefore(Array.from(tableHeadHtml.cells)[Array.from(tableHeadHtml.cells).length - 1])
+        tableBodyRowsHtml.forEach(row => {
+            $(row).append('<td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + field + '" value="Value" /></div></td>')
+        })
+        getPreview();
+    })
     $(document).on('keyup', '.s_opt', function () {
         var op_val = $(this).val();
         var field = $(this).closest('.row').attr('data-field');
@@ -353,8 +423,11 @@ $(document).ready(function () {
         const parentElement = $(e.target.parentElement.parentElement.parentElement);
         const prevSelectedItems = $.map(Array.from(document.querySelectorAll(`.pp_${field}`)).map(elem => $(elem.parentElement.parentElement.parentElement.parentElement).find(".form_output"))[0], (val, index) => { return [val] }).filter(res => res.dataset.field !== field).map(res_ => { 
             if (res_.dataset.type === "text") return "textfield"; 
+            if (res_.dataset.type === "single_grid") return "singlegrid"; 
+            if (res_.dataset.type === "multi_grid") return "multigrid"; 
+            
             return res_.dataset.type 
-        })
+        }).filter(item => item !== "heading");
         const currentChildrenFormOptions = Array.from($('.scratch___Options__Overlay').find("ul")[0].children);
         currentChildrenFormOptions.forEach(option => {
             if (prevSelectedItems.includes(option.classList[0].split("mini_")[1])) {
@@ -496,7 +569,40 @@ $(document).ready(function () {
         getPreview();
         parentFieldRef = null;
     });
-    $(document).on('click', '.scratch__Options__Container .form__Close__Icon', function () {
+
+    $(document).on('click', '.scratch__Options__Container .form_bal_mini_singlegrid', function () {
+        let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
+        let field = generateField();
+        let field1 = generateField();
+        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="single_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control single-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_single_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control single-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_single_grid" data-field="' + field + '" /></p></div></div></div></div>'
+        let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
+        
+        // generate html referencing the previous question
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
+        parentFieldRef = null;
+        getPreview();
+    });
+
+    $(document).on('click', '.scratch__Options__Container .form_bal_mini_multigrid', function () {
+        let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
+        let field = generateField();
+        let field1 = generateField();
+        console.log(parentFieldRef)
+        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="multi_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control multi-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_multi_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control multi-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_multi_grid" data-field="' + field + '" /></p></div></div></div></div>'
+        let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
+        
+        // generate html referencing the previous question
+        if (labelTextContent) $('.form_builder_area').append(newHtml);
+        parentFieldRef = null;
+        getPreview();
+    });
+
+    $(document).on('click', '.scratch__Options__Container .form__Close__Icon', function (e) {
+        const addChildInputElements = Array.from($(document).find(`.form-check-input.form_input_req.selection_[data-field=${parentFieldRef}]`));
+        const currentChildrenQuestions = $.map(Array.from(document.querySelectorAll(`.pp_${parentFieldRef}`)).map(elem => $(elem.parentElement.parentElement.parentElement.parentElement).find(".form_output"))[0], (val, index) => { return [val] }).filter(res => res.dataset.field !== parentFieldRef).map(res_ => res_.dataset.type )
+        if (currentChildrenQuestions.length < 1) {
+            addChildInputElements.forEach(elem => elem.checked = false);
+        }
         parentFieldRef = null;
         return $('.scratch___Options__Overlay').hide();
     })
@@ -598,6 +704,22 @@ $(document).ready(function () {
         getPreview();
         updateChildRefs();
     });
+    $(document).on('keyup', '.single-grid-col', function () {
+        getPreview();
+        updateChildRefs();
+    })
+    $(document).on('keyup', '.single-grid-row', function () {
+        getPreview();
+        updateChildRefs();
+    })
+    $(document).on('keyup', '.multi-grid-col', function () {
+        getPreview();
+        updateChildRefs();
+    })
+    $(document).on('keyup', '.multi-grid-row', function () {
+        getPreview();
+        updateChildRefs();
+    })
     $(document).on('click', '.mt-radio.mt-radio-outline', function () {
         getPreview();
         updateChildRefs();
@@ -929,6 +1051,76 @@ $(document).ready(function () {
                 let fileElemPrevAcceptTypes = $(document).find(`.preview .form-group input[type="file"][data-field=${field}]`).attr('accept');
                 if (fileElemPrevAcceptTypes) return html += '<div class="form-group file"><p class="text-dark">' + label + '</p><input type="file" data-field="' + field + '" accept="' + fileElemPrevAcceptTypes + '" /></div>';
                 html += '<div class="form-group file"><p class="text-dark">' + label + '</p><input type="file" data-field="' + field + '" /></div>';
+            }
+            if (data_type === "single_grid") {
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).parent().find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                let showChildValue = null;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                let gridHtml = '';
+                let gridColumnsHtml = '<th></th>';
+                let gridRowsHtml = '';
+                const gridColumns = Array.from($(this).find('.single-grid-col')).map(colInput => colInput.value);
+                const gridRows = Array.from($(this).find('.single-grid-row')).map(inputRow => inputRow.value);
+                gridColumns.forEach(column => gridColumnsHtml += '<th scope="col"><p>' + column + '</p></th>' );
+                gridRows.forEach((row, index) => {
+                    let allRowsHtml = '';
+                    gridColumns.forEach(column => allRowsHtml += '<td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + field + index +'" /></div></td>' );
+                    gridRowsHtml += '<tr><th scope="row" class="thead-primary"><p>' + row + '</p></th>' + allRowsHtml +'</tr>' 
+                });
+                gridHtml = '<div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary"><tr>' + gridColumnsHtml + '</tr></thead><tbody class="white_Bg">' + gridRowsHtml + '</tbody></table></div>'
+                
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
+
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+                    return html += '<div class="form-group single_grid"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
+                }
+                
+                html += '<div class="form-group single_grid"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
+            }
+            if (data_type === "multi_grid") {
+                let field = $(this).data('field');
+                let parentField = null;
+                let checkboxes = Array.from($(this).parent().find('.selection_'));
+                let child = false;
+                let hasChild = false;
+                let showChildValue = null;
+                const hasChildQuestion = checkboxes.find(box => box.checked);
+
+                let gridHtml = '';
+                let gridColumnsHtml = '<th></th>';
+                let gridRowsHtml = '';
+                const gridColumns = Array.from($(this).find('.multi-grid-col')).map(colInput => colInput.value);
+                const gridRows = Array.from($(this).find('.multi-grid-row')).map(inputRow => inputRow.value);
+                gridColumns.forEach(column => gridColumnsHtml += '<th scope="col"><p>' + column + '</p></th>' );
+                gridRows.forEach(row => {
+                    let allRowsHtml = '';
+                    gridColumns.forEach(column => allRowsHtml += '<td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + field + '" /></div></td>' );
+                    gridRowsHtml += '<tr><th scope="row" class="thead-primary"><p>' + row + '</p></th>' + allRowsHtml +'</tr>' 
+                });
+                gridHtml = '<div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary"><tr>' + gridColumnsHtml + '</tr></thead><tbody class="white_Bg">' + gridRowsHtml + '</tbody></table></div>'
+                
+                if (hasChildQuestion) {
+                    hasChild = true;
+                    showChildValue = hasChildQuestion.value;
+                }
+                if (checkboxes.length === 0) {
+                    child = true;
+                    parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+                    console.log($(this).parent().find('.ref-to-prev-elem'))
+                    return html += '<div class="form-group multi_grid"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
+                }
+
+                html += '<div class="form-group multi_grid"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
             }
         });
         if (html.length) {

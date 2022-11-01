@@ -209,6 +209,8 @@ const CreateProject = () => {
                 const newRadioElems = formData.filter(elem => elem.classList[1] === "radio");
                 const fileUploadElems = formData.filter(elem => elem.classList[1] === "file");
                 const numberElems = formData.filter(elem => elem.classList[1] === "number");
+                const singleGridElems = formData.filter(elem => elem.classList[1] === "single_grid");
+                const multiGridElems = formData.filter(elem => elem.classList[1] === "multi_grid");
                 // console.log(numberElems)
                 
                 function getIndexes(arr, val) {
@@ -258,6 +260,8 @@ const CreateProject = () => {
                         const isChildQuestionRating = ratingElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "range" && elem.dataset.parentField === parentField && elem);
                         const isChildQuestionRadio = newRadioElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
                         const isChildQuestionCheckbox = checkboxElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
+                        const isChildQuestionSingleGrid = singleGridElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
+                        const isChildQuestionMultiGrid = multiGridElems.map(elem => Array.from(elem.childNodes)).flat().filter(elem => elem.type === "hidden" && elem.dataset.parentField === parentField && elem);
                         const childQuestionFormats = [];
 
                         if (isChildQuestionText.length !== 0) {
@@ -323,6 +327,40 @@ const CreateProject = () => {
                                 childQuestionFormat.text = question;
                                 childQuestionFormat.type = "multipleChoice";
                                 childQuestionFormat.options = options;
+                                if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                                if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                
+                                childQuestionFormats.push(childQuestionFormat);
+                                childQuestionFormat = {};
+                            })
+                        }
+                        if (isChildQuestionSingleGrid.length !== 0) {
+                            isChildQuestionSingleGrid.forEach((childQuestion, index) => {
+                                const gridItems = Array.from(isChildQuestionSingleGrid[index].parentElement.childNodes);
+                                const question = gridItems[1].innerText;
+                                const tableHeadings = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "THEAD").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.cells)).flat().filter(headElem => headElem.scope === "col").map(elem => elem.textContent);
+                                const tableRows = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "TBODY").map(item => Array.from(item.childNodes)).flat().map(item => item.textContent);
+                                childQuestionFormat.text = question;
+                                childQuestionFormat.type = "singleGrid";
+                                childQuestionFormat.columns = tableHeadings;
+                                childQuestionFormat.rows = tableRows;
+                                if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
+                                if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                
+                                childQuestionFormats.push(childQuestionFormat);
+                                childQuestionFormat = {};
+                            })
+                        }
+                        if (isChildQuestionMultiGrid.length !== 0) {
+                            isChildQuestionMultiGrid.forEach((childQuestion, index) => {
+                                const gridItems = Array.from(isChildQuestionMultiGrid[index].parentElement.childNodes);
+                                const question = gridItems[1].innerText;
+                                const tableHeadings = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "THEAD").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.cells)).flat().filter(headElem => headElem.scope === "col").map(elem => elem.textContent);
+                                const tableRows = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "TBODY").map(item => Array.from(item.childNodes)).flat().map(item => item.textContent);
+                                childQuestionFormat.text = question;
+                                childQuestionFormat.type = "multiGrid";
+                                childQuestionFormat.columns = tableHeadings;
+                                childQuestionFormat.rows = tableRows;
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
                                 
@@ -398,7 +436,7 @@ const CreateProject = () => {
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
                             const foundChildQuestions = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestions;
+                            questionFormat.childQuestions = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -424,7 +462,7 @@ const CreateProject = () => {
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
                             const foundChildQuestions = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestions;
+                            questionFormat.childQuestions = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -450,7 +488,7 @@ const CreateProject = () => {
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
                             const foundChildQuestions = checkForChildElem(field, showChildValue);
-                            questionFormat.childQuestion = foundChildQuestions;
+                            questionFormat.childQuestions = foundChildQuestions;
                         };
                         
                         allQuestions.push(questionFormat);
@@ -498,7 +536,65 @@ const CreateProject = () => {
                         allQuestions.push(questionFormat);
                         questionFormat = {};
                     });
+
+                    singleGridElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const hiddenInput = elemNodes.filter(node => node.type === "hidden")[0];
+                        const hasChildQuestion = hiddenInput.dataset.hasChild;
+                        const isChildQuestion = hiddenInput.dataset.isChild;
+                        const field = hiddenInput.dataset.field;
+                        const showChildValue = hiddenInput.dataset.showChildValue;
+                        const tableHtml = elemNodes.filter(node => node.nodeName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat();
+                        const tableHeadings = tableHtml.filter(elem => elem.nodeName === "THEAD").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.cells)).flat().filter(headElem => headElem.scope === "col").map(elem => elem.textContent);
+                        const tableRows = tableHtml.filter(elem => elem.nodeName === "TBODY").map(item => Array.from(item.childNodes)).flat().map(item => item.textContent);
+                        
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "singleGrid";
+                        questionFormat.columns = tableHeadings;
+                        questionFormat.rows = tableRows;
+                        
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestions = foundChildQuestions;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    })
                     
+                    multiGridElems.forEach(elem => {
+                        let elemNodes = Array.from(elem.childNodes);
+                        const question = elemNodes.filter(node => node.nodeName === "LABEL")[0].innerText;
+                        const hiddenInput = elemNodes.filter(node => node.type === "hidden")[0];
+                        const hasChildQuestion = hiddenInput.dataset.hasChild;
+                        const isChildQuestion = hiddenInput.dataset.isChild;
+                        const field = hiddenInput.dataset.field;
+                        const showChildValue = hiddenInput.dataset.showChildValue;
+                        const tableHtml = elemNodes.filter(node => node.nodeName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat();
+                        const tableHeadings = tableHtml.filter(elem => elem.nodeName === "THEAD").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.cells)).flat().filter(headElem => headElem.scope === "col").map(elem => elem.textContent);
+                        const tableRows = tableHtml.filter(elem => elem.nodeName === "TBODY").map(item => Array.from(item.childNodes)).flat().map(item => item.textContent);
+                        
+                        if (isChildQuestion === "true") return;
+
+                        questionFormat.text = question;
+                        questionFormat.type = "multiGrid";
+                        questionFormat.columns = tableHeadings;
+                        questionFormat.rows = tableRows;
+                        
+                        if (hasChildQuestion === "true") {
+                            questionFormat.hasChildQuestion = true;
+                            const foundChildQuestions = checkForChildElem(field, showChildValue);
+                            questionFormat.childQuestions = foundChildQuestions;
+                        };
+                        
+                        allQuestions.push(questionFormat);
+                        questionFormat = {};
+                    })
+
                     const data = {
                         title: headers[0].innerText,
                         questions: allQuestions,
@@ -747,6 +843,7 @@ const CreateProject = () => {
                                 element={
                                     <CreateInvite 
                                     createData={createData} 
+                                    setCreateData={setCreateData}
                                     />
                                 } 
                             />

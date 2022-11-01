@@ -25,7 +25,7 @@ import ParticipantAccountSetup from "./pages/account_setup/participant_account_s
 import Presentation from "./pages/PresentationPage/Presentation";
 import ReportsPreview from "./pages/dashboard/client/create_report/reportPages/ReportPreview";
 
-import {useSelector} from "react-redux";
+import {useSelector,useDispatch} from "react-redux";
 import ExternalParticipantScreen from "./pages/external_participant/ExternalParticipantScreen";
 import ClientReports from "./pages/dashboard/client/reports/reports";
 import { ReportsContextProvider } from "./context/ReportsContext";
@@ -34,11 +34,13 @@ import OnboardBilling from "./pages/account_setup/payment";
 import TrasnscribeAudio from "./pages/dashboard/client/transcribe";
 import {useLocation} from "react-router-dom"
 import {getRoomGroupMessages} from "./services/userService";
+import { setMessages } from "./store/meeting";
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
 const {socketId,roomId,messages} = useSelector(state=>state.meet)
 
+const dispatch = useDispatch()
   useEffect(()=>{
 connectWithSocketIOServer(userTokenDetails?.id)
   },[])
@@ -49,6 +51,7 @@ if(userTokenDetails?.token&&roomId&&messages?.length===0){
   console.log("get room messages fetcher ran")
   getRoomGroupMessages(userTokenDetails.token,userTokenDetails.accountType,roomId).then(res=>{
     console.log(res)
+dispatch(setMessages(res.data))
   }).catch(err=>console.log(err))
 }
   },[])

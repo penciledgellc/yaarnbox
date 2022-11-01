@@ -22,6 +22,11 @@
     text-decoration: none;
     font-size: 14px;
 }
+.view_Quan__Data_Item .view__Item__Container .title__Container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
 .view_Quan__Data_Item .view__Item__Container {
     margin-top: 2%;
     border: 1px solid #e2e4e4;
@@ -121,6 +126,27 @@
     width: 30rem;
     margin: 2% 0;
     display: none;
+}
+
+.view_Quan__Data_Item table .thead-primary {
+    background-color: #DDE9F6 !important;
+}
+
+.view_Quan__Data_Item table .white_Bg {
+    background-color: #fff;
+}
+
+.view_Quan__Data_Item table tbody .table_Cell {
+    margin: 0 auto;
+    width: max-content;
+}
+
+.align_Vert_Middle {
+    vertical-align: middle !important;
+}
+
+.view_Quan__Data_Item thead tr th {
+    text-align: center;
 }
 
 @media (min-width: 768px) and (max-width: 991.98px) {
