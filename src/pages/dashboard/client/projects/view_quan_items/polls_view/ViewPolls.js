@@ -60,7 +60,7 @@ const ViewPolls = ({ data, dataLoading, projectId, endDate }) => {
                             <div className="title__Container">
                                 <span className="title__Item">Title: {item.title}</span>
                                 <Link 
-                                    to={`/client/dashboard/projects/create/invite?projectId=${projectId}&researchType=quantitative&projectType=polls&quanItemId=${item._id}`}
+                                    to={`/client/dashboard/projects/create/invite?projectId=${projectId}&researchType=quantitative&projectType=poll&quanItemId=${item._id}`}
                                     className="create__New__Quan__Link"
                                     onClick={handleInviteToPoll}
                                 >

@@ -19,9 +19,15 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
         
         const currentSurveyAnswers = answers.slice();
         if (e.target.type === "checkbox") {
-            const selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling.data);
+            let selectedAnswers;
+            if (e.target.name.includes("multiGrid")) {
+                selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.value);
+            } else {
+                selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data);
+            }
             if (e.target.name.includes("singleGrid") || e.target.name.includes("multiGrid")) {
                 const currentAnswer = currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate];
+                if (e.target.type === "checkbox") return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ")
                 if (currentAnswer.length < 1) return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
                 return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = currentAnswer.concat(`, ${value}`);   
             }

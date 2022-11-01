@@ -158,7 +158,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                             <div className="title__Container">
                                 <span className="title__Item">Title: {item.title}</span>
                                 <Link 
-                                    to={`/client/dashboard/projects/create/invite?projectId=${projectId}&researchType=quantitative&projectType=questionnaires&quanItemId=${item._id}`}
+                                    to={`/client/dashboard/projects/create/invite?projectId=${projectId}&researchType=quantitative&projectType=questionnaire&quanItemId=${item._id}`}
                                     className="create__New__Quan__Link"
                                     onClick={handleInviteToQuestionnaire}
                                 >
