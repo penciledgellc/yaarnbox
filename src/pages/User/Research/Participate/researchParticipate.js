@@ -126,7 +126,7 @@ const ParticipateResearch = () => {
                     if (data._id === currentQuanData._id) return { ...data, answered: true }
                     return data
                 })
-                submitPoll(token, "participants", currentQuanData._id, { pollOptionId: dataToPost }).then(res => {
+                submitPoll(token, "participants", currentQuanData.refToClientPollQuestions, { pollOptionId: dataToPost }).then(res => {
                     setProjectData((prevData) => { return { ...prevData, polls : updatedPollData } })
                     toast.success(res.data);
                 }).catch(err => {
