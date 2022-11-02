@@ -6,15 +6,17 @@ import VCSide from "./VC_Side/VC_Side";
 import VCLive from "./VC_Main/VCLive";
 import * as webRTCHandler from "../../../utils/webRTCHandler";
 import { UserContext } from "../../../context/UserContext";
-import { useSelector } from "react-redux";
+import { useSelector,useDispatch} from "react-redux";
 import { useLocation } from "react-router-dom";
 import { connectWithSocketIOServer, endSession } from "../../../utils/wss";
 import { toast } from "react-toastify";
 import { getRoomGroupMessages } from "../../../services/userService";
+import {setMessages} from "../../../store/meeting"
 
 const VC = () => {
     const { isRoomHost, roomId, participants: meetParticipants,messages} = useSelector(state => state.meet)
     const { state } = useLocation()
+    const dispatch = useDispatch()
     // const [participants, setParticipants] = useState(Data.participants);
     // const [gcMessages, setGcMessages] = useState(Data.GC);
     const [showSide, setShowSide] = useState(false);
@@ -100,6 +102,16 @@ toast.info("Session is over!");
     },[roomId,isRoomHost,state?.duration])
   
 
+  useEffect(()=>{
+  console.log("App.js mounted")
+if(userTokenDetails?.token&&roomId&&messages?.length===0){
+  console.log("get room messages fetcher ran")
+  getRoomGroupMessages(userTokenDetails.token,userTokenDetails.accountType,roomId).then(res=>{
+    console.log(res)
+dispatch(setMessages(res.data))
+  }).catch(err=>console.log(err))
+}
+  })
 
     return (
         <div className="VC">
