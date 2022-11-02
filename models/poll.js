@@ -17,6 +17,13 @@ const pollSchema = new mongoose.Schema({
         enum: ["client", "participant"],
         required: true,
     },
+    rewards: {
+        type: Number,
+        required: true,
+    },
+    numberOfParticipantsRequired: {
+        type: Number,
+    },
     refToClientPollQuestions: {
         type: Schema.Types.Mixed
     },
@@ -33,6 +40,8 @@ function validatePoll(question) {
     schema = Joi.object({
         title: Joi.string().min(3).required(),
         ownerType: Joi.string().valid("client", "participant").required(),
+        rewards: Joi.number().required(),
+        numberOfParticipantsRequired: Joi.number().min(1).required(),
     });
 
     return schema.validate(question);
