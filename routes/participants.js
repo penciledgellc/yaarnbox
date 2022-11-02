@@ -414,11 +414,11 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
         console.log(notification);
     }
     if (existingPoll.rewards) {
-        const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: project._id })
+        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
         
-        if (!participantProject) return
-        participantProject.rewardsEarned += existingPoll.rewards;
-        await participantProject.save();
+        if (!participantUser) return
+        participantUser.user.points += existingPoll.rewards;
+        await participantUser.save();
     }
 
     return res.status(200).send("Successfully submitted poll!")
@@ -480,12 +480,12 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
         console.log(notification);
     }
     if (existingTrivia.rewards) {
-        const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: project._id })
+        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
         
-        if (!participantProject) return
+        if (!participantUser) return
         const totalRewardsEarned = countOfCorrectAnswers * existingTrivia.rewards;
-        participantProject.rewardsEarned += totalRewardsEarned;
-        await participantProject.save();
+        participantUser.user.points += totalRewardsEarned;
+        await participantUser.save();
     }
 
     return res.status(200).send("Successfully submitted trivia!")
@@ -546,17 +546,17 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         console.log(notification);
     }
     if (existingQuestionnaire.duration) {
-        const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: project._id })
+        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
         
-        if (!participantProject) return
+        if (!participantUser) return
         let totalRewardsEarned = 0;
 
         if (existingQuestionnaire.duration === "0 - 20") totalRewardsEarned = 20;
         if (existingQuestionnaire.duration === "20 - 40") totalRewardsEarned = 40;
         if (existingQuestionnaire.duration === "40 - 60") totalRewardsEarned = 60;
         
-        participantProject.rewardsEarned += totalRewardsEarned;
-        await participantProject.save();
+        participantUser.user.points += totalRewardsEarned;
+        await participantUser.save();
     }
 
     return res.status(200).send("Successfully submitted questionnaire!")
@@ -618,17 +618,17 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         console.log(notification);
     }
     if (existingSurvey.duration) {
-        const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: project._id })
+        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
         
-        if (!participantProject) return
+        if (!participantUser) return
         let totalRewardsEarned = 0;
 
         if (existingSurvey.duration === "0 - 20") totalRewardsEarned = 20;
         if (existingSurvey.duration === "20 - 40") totalRewardsEarned = 40;
         if (existingSurvey.duration === "40 - 60") totalRewardsEarned = 60;
         
-        participantProject.rewardsEarned += totalRewardsEarned;
-        await participantProject.save();
+        participantUser.user.points += totalRewardsEarned;
+        await participantUser.save();
     }
 
     return res.status(200).send("Successfully submitted survey!")
