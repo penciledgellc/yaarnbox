@@ -6,7 +6,8 @@ import api from "../services/config"
 import { meetActions } from "../context/MeetContext";
 import store from "../store";
 import {toast} from "react-toastify"
-import { setDirectChatHistory, setMessages, setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId, setHostMuteAll } from "../store/meeting";
+import { setDirectChatHistory, setMessages,
+   setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId, setHostMuteAll } from "../store/meeting";
 import SVGs from "../assets/SVGs";
 
 
@@ -15,7 +16,7 @@ let socket = null;
 export const connectWithSocketIOServer = (userId,redirectUrl) => {
  //socket = io("http://localhost:6777");
   //socket = io("https://qu4s5quvaz.us-east-1.awsapprunner.com");
-  socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
+ socket = io("https://clownfish-app-5ti2n.ondigitalocean.app");
 
 
   socket.on("connect", () => {
@@ -109,6 +110,13 @@ export const connectWithSocketIOServer = (userId,redirectUrl) => {
     store.dispatch(setIsRecording(isRecording))
   })
 
+  socket.on("end-call", data => {
+    const {roomId} = data;
+    toast.info('The host has ended the meeting')
+    webRTCHandler.disconnectUser(false)
+    window.location.href = `/user-dashboard/research/join-meeting?meetId=${roomId}`
+  })
+
   socket.on("end-session", data => {
     const {roomId} = data;
     toast.info('Session is over!')
@@ -117,10 +125,14 @@ export const connectWithSocketIOServer = (userId,redirectUrl) => {
 
   socket.on("host-mute-all", data => {
 const {muteAll} = data;
-toast.info(`Host ${muteAll?"muted":"unmuted"} everyone!`)
+toast.info(muteAll?`Host muted everyone!` : 'You can unmute yourself!')
 store.dispatch(setHostMuteAll(muteAll))
 const {roomId,socketId} = store.getState().meet
-webRTCHandler.toggleMic(socketId, muteAll, roomId)
+if(muteAll){
+webRTCHandler.toggleMic(socketId, muteAll, roomId)}
+else{
+  webRTCHandler.toggleMic(socketId, true, roomId)
+}
   })
 
 };
