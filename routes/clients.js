@@ -591,6 +591,7 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new survey to ${project.title}`,
             owner: participant.user._id,
+            projectId: project._id,
             type: "research-update"
         }).save()
         console.log(notification);
@@ -664,6 +665,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new poll to ${project.title}`,
             owner: participant.user._id,
+            projectId: project._id,
             type: "research-update"
         }).save()
         console.log(notification);
@@ -920,6 +922,7 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new questionnaire to ${project.title}`,
             owner: participant.user._id,
+            projectId: project._id,
             type: "research-update"
         }).save()
         console.log(notification);
@@ -1007,6 +1010,7 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new trivia to ${project.title}`,
             owner: participant.user._id,
+            projectId: project._id,
             type: "research-update"
         }).save()
         console.log(notification);
@@ -1251,6 +1255,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
             const notification = await new Notification({
                 content: `${projectOwner.companyName} invited to join ${project.title} research project`,
                 owner: participant_user,
+                projectId: project._id,
                 type: "research-invite"
             }).save()
             console.log(notification);
@@ -1273,6 +1278,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 const notification = await new Notification({
                     content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
                     owner: participant_user,
+                    projectId: checkProject._id,
                     type: "research-invite"
                 }).save()
                 console.log(notification);
@@ -1293,6 +1299,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 const notification = await new Notification({
                     content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
                     owner: participant_user._id,
+                    projectId: checkProject._id,
                     type: "research-invite"
                 }).save()
                 console.log(notification);
@@ -1386,6 +1393,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 await new Notification({
                     content: `${participant_user.name} has joined ${checkProject.title} research project`,
                     owner:  checkProject.owner,
+                    projectId: checkProject._id,
                     type: "research-join",
                 }).save()
 
@@ -1705,6 +1713,24 @@ router.get("/notifications", clientAuth, async (req, res) => {
         const notifications = await Notification.find({ owner: req.user.user, read: false }).sort({ createdAt: 'desc' })
         // console.log('notifications', notifications);
         return res.status(200).send(notifications)
+    }
+    else {
+        return res.status(401).send("Not authenticated!");
+    }
+
+})
+
+router.post("/notifications/:id", clientAuth, async (req, res) => {
+    if (req.user) {
+        // console.log(req.user)
+        const notification = await Notification.findById(req.params.id)
+        // console.log('notifications', notifications);
+        if (!notification) {
+            res.status(404).send("Not found!");
+        }
+        notification.read = true
+        await notification.save()
+        return res.status(200).send("Updated Successfully")
     }
     else {
         return res.status(401).send("Not authenticated!");

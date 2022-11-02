@@ -36,7 +36,8 @@ require("./startup/config")();
 require("./startup/db")();
 require("./startup/prod")(app);
 require("./startup/socket")(io)
-//require("./jobs/subscription")()
+
+//try to push again
 
 // app.get("/api/airtime",async (req,res)=>{
 //   const customer = "07052152823"

@@ -14,7 +14,7 @@ const { Project } = require("../models/project");
 const moment = require('moment');
 const Users = require("../models/user")
 
-module.exports = async function (io, rooms, connectedUsers) {
+module.exports = async function (io) {
 
   // socket.io handlers
 
@@ -94,7 +94,6 @@ module.exports = async function (io, rooms, connectedUsers) {
   };
 
 
-
   const joinRoomHandler = async (data, socket) => {
     const { roomId, userId } = data;
     console.log(data)
@@ -166,7 +165,6 @@ module.exports = async function (io, rooms, connectedUsers) {
   };
 
 
-
   const disconnectHandler = async (data, socket) => {
     console.log("disconnected", socket.id)
     const { endCall } = data
@@ -176,17 +174,18 @@ module.exports = async function (io, rooms, connectedUsers) {
     const user = roomParticipants.find(user => user.socketId === socket.id)
     const format = 'YYYY-MM-DD hh:mm'
     const currentDateTime = moment(Date.now()).format(format)
+    
     if(user?.isRoomHost){
-    console.log('this user is leaving?', endCall);
 
     if(user?.isRoomHost && endCall){
-      console.log("closing room. Bye bye");
       const room = await Room.findById(user.room)
       if(room){
         room.inSession=false;
         await room.save()
       }
     }
+  }
+
 
     if (user) {
       if(!user.isRoomHost){
@@ -201,6 +200,9 @@ user.leavedDates.push(currentDateTime)
 
       socket.leave(roomId);
 
+      if (endCall) {
+        io.to(roomId).emit("end-call", { roomId })
+      }
       // close the room if amount of the users which will stay in room will be 0
       if (roomParticipants?.length > 0) {
 
@@ -212,8 +214,11 @@ user.leavedDates.push(currentDateTime)
         io.to(roomId).emit("user-disconnected", { socketId: socket.id, connectedUsers: roomParticipants });
 
       }
-    }
+
   };
+
+}
+
 
   const signalingHandler = async (data, socket) => {
     const { connUserSocketId, signal } = data;
@@ -504,5 +509,5 @@ await candidate.save()
     socket.on("mute-all-users",async(data)=>await hostMuteAll(data,socket))
   });
 
-}
+
 }

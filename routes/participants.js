@@ -190,6 +190,7 @@ router.post("/add-project/:projectId", participantAuth, async (req, res) => {
         const notification = await new Notification({
             content: `${req.user.user.name} has joined ${existingProject.title} research project`,
             owner:  existingProject.owner,
+            projectId: existingProject._id,
             type: "research-join"
         }).save()
         console.log(notification);
@@ -409,6 +410,7 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a poll in ${project.title}`,
             owner:  project.owner,
+            projectId: project._id,
             type: "survey-submit"
         }).save()
         console.log(notification);
@@ -474,6 +476,7 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a trivia in ${project.title}`,
             owner:  project.owner,
+            projectId: project._id,
             type: "survey-submit"
         }).save()
         console.log(notification);
@@ -540,6 +543,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
             owner:  project.owner,
+            projectId: project._id,
             type: "survey-submit"
         }).save()
         console.log(notification);
@@ -612,6 +616,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a survey in ${project.title}`,
             owner:  project.owner,
+            projectId: project._id,
             type: "survey-submit"
         }).save()
         console.log(notification);
@@ -760,6 +765,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a survey in ${project.title}`,
                 owner:  project.owner,
+                projectId: project._id,
                 type: "survey-submit"
             }).save()
             console.log(notification);
@@ -809,6 +815,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a questionnaire in ${project.title}`,
                 owner:  project.owner,
+                projectId: project._id,
                 type: "survey-submit"
             }).save()
             console.log(notification);
@@ -853,6 +860,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a trivia in ${project.title}`,
                 owner:  project.owner,
+                projectId: project._id,
                 type: "survey-submit"
             }).save()
             console.log(notification);
@@ -896,6 +904,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a poll in ${project.title}`,
                 owner:  project.owner,
+                projectId: project._id,
                 type: "survey-submit"
             }).save()
             console.log(notification);
@@ -914,7 +923,15 @@ router.get("/notifications", participantAuth, async(req, res) => {
         return res.status(200).send(notifications)
 })
 
-
+router.post("/notifications/:id", participantAuth, async(req, res) => {
+    const notification = await Notification.findById(req.params.id)
+    if (!notification) {
+        return res.status(404).send("Notification not found")
+    }
+    notification.read = true
+    await notification.save()
+    return res.status(200).send("Updated Notification Successsfully")
+})
 
 router.post("/redeem-points",participantAuth,async(req,res)=>{
     const {phone,amount} = req.body;
