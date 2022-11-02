@@ -414,10 +414,9 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
         console.log(notification);
     }
     if (existingPoll.rewards) {
-        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
-        
+        const participantUser = await User.findById(req.user.user._id);
         if (!participantUser) return
-        participantUser.user.points += existingPoll.rewards;
+        participantUser.points += existingPoll.rewards;
         await participantUser.save();
     }
 
@@ -480,11 +479,11 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
         console.log(notification);
     }
     if (existingTrivia.rewards) {
-        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
+        const participantUser = await User.findById(req.user.user._id);
         
         if (!participantUser) return
         const totalRewardsEarned = countOfCorrectAnswers * existingTrivia.rewards;
-        participantUser.user.points += totalRewardsEarned;
+        participantUser.points += totalRewardsEarned;
         await participantUser.save();
     }
 
@@ -546,7 +545,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         console.log(notification);
     }
     if (existingQuestionnaire.duration) {
-        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
+        const participantUser = await User.findById(req.user.user._id);
         
         if (!participantUser) return
         let totalRewardsEarned = 0;
@@ -555,7 +554,7 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         if (existingQuestionnaire.duration === "20 - 40") totalRewardsEarned = 40;
         if (existingQuestionnaire.duration === "40 - 60") totalRewardsEarned = 60;
         
-        participantUser.user.points += totalRewardsEarned;
+        participantUser.points += totalRewardsEarned;
         await participantUser.save();
     }
 
@@ -618,7 +617,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         console.log(notification);
     }
     if (existingSurvey.duration) {
-        const participantUser = await ParticipantUser.findById(req.user._id).populate("user");
+        const participantUser = await User.findById(req.user.user._id);
         
         if (!participantUser) return
         let totalRewardsEarned = 0;
@@ -627,7 +626,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         if (existingSurvey.duration === "20 - 40") totalRewardsEarned = 40;
         if (existingSurvey.duration === "40 - 60") totalRewardsEarned = 60;
         
-        participantUser.user.points += totalRewardsEarned;
+        participantUser.points += totalRewardsEarned;
         await participantUser.save();
     }
 
