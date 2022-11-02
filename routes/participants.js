@@ -338,7 +338,7 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
             $match: { $and: [ { project: existingProject._id }, { ownerType: "participant" }, { participantRef: req.user._id } ] }
         },
         {
-            $unset: "answers",
+            $unset: "answers", 
         },
         { 
             $lookup: {
