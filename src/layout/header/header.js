@@ -6,7 +6,8 @@ import image from "../../assets/Ellipse 5.png";
 import { toast } from "react-toastify";
 import { LOGOUT_USER, UserContext, USER_PROFILE, yaarnBoxMaxToken } from "../../context/UserContext";
 import logo from "../../assets/yaarnbox-dark.png";
-import { getNotifications } from "../../services/userService";
+import { getNotifications, readNotification } from "../../services/userService";
+import { update } from "plotly.js";
 
 const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
 
@@ -110,6 +111,16 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
         if (notification.type === 'research-invite') {
             openModal(notification)
         } 
+    }
+
+    const handleAcceptInvite = (notification) => {
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) navigate('user-dashboard/research')
+        readNotification(token, `${userTokenDetails.accountType}s`, notification._id)
+        if (notification.type == 'research-invite') {
+            // navigate(`/user-dashboard/join/${notification.projectId}`)
+            navigate('user-dashboard/research')
+        }
     }
 
     const handleLogout = () => {
@@ -272,7 +283,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                     <div style={{textAlign: "center",paddingTop: "10px"}}>
                         <button
                         style={{width:"25vw",height:"35px",borderRadius:"5px",backgroundColor:"#0076F7",border:"none",outline:"0"}}><a
-                        // onClick={handleAcceptInvite}
+                        onClick={handleAcceptInvite}
                         style={{color:"#fff",fontFamily:"inherit",fontSize:"1.2rem",textDecoration: "none"}}>Accept Invite
                         </a></button>
                     </div>  

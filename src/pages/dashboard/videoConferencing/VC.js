@@ -6,12 +6,20 @@ import VCSide from "./VC_Side/VC_Side";
 import VCLive from "./VC_Main/VCLive";
 import * as webRTCHandler from "../../../utils/webRTCHandler";
 import { UserContext } from "../../../context/UserContext";
+<<<<<<< HEAD
 import { useSelector,useDispatch} from "react-redux";
+=======
+import { useSelector,useDispatch } from "react-redux";
+>>>>>>> godwin-frontend
 import { useLocation } from "react-router-dom";
 import { connectWithSocketIOServer, endSession } from "../../../utils/wss";
 import { toast } from "react-toastify";
 import { getRoomGroupMessages } from "../../../services/userService";
+<<<<<<< HEAD
 import {setMessages} from "../../../store/meeting"
+=======
+import {setMessages} from "../../../store/meeting";
+>>>>>>> godwin-frontend
 
 const VC = () => {
     const { isRoomHost, roomId, participants: meetParticipants,messages} = useSelector(state => state.meet)
@@ -101,7 +109,6 @@ toast.info("Session is over!");
         },roomDuration())
     },[roomId,isRoomHost,state?.duration])
   
-
   useEffect(()=>{
   console.log("App.js mounted")
 if(userTokenDetails?.token&&roomId&&messages?.length===0){

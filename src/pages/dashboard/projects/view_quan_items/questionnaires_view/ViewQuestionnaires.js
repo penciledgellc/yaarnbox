@@ -19,9 +19,15 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
         
         const currentSurveyAnswers = answers.slice();
         if (e.target.type === "checkbox") {
-            const selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling.data);
+            let selectedAnswers;
+            if (e.target.name.includes("multiGrid")) {
+                selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.value);
+            } else {
+                selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data);
+            }
             if (e.target.name.includes("singleGrid") || e.target.name.includes("multiGrid")) {
                 const currentAnswer = currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate];
+                if (e.target.type === "checkbox") return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ")
                 if (currentAnswer.length < 1) return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
                 return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = currentAnswer.concat(`, ${value}`);   
             }
@@ -331,7 +337,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                         React.Children.toArray(question.columns.map(column => {
                                                                                             return <td className="align_Vert_Middle">
                                                                                                 <div className="table_Cell">
-                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
                                                                                                 </div>
                                                                                             </td>
                                                                                         }))
@@ -514,7 +520,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                             React.Children.toArray(question.columns.map(column => {
                                                                                                 return <td className="align_Vert_Middle">
                                                                                                     <div className="table_Cell">
-                                                                                                        <input type={"checkbox"} value={column} name={`multiGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                        <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                                                     </div>
                                                                                                 </td>
                                                                                             }))
