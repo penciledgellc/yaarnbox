@@ -210,12 +210,12 @@
     /* height: 100%; */
   }
 
-  .withdrawal_history_div {
+  /* .withdrawal_history_div { */
     /* height: auto;
     padding-top: 20px; */
     /* width: 100%; */
     /* overflow-x: scroll; */
-  }
+  /* } */
 
 
   .withdrawal_history_div  table th, .withdrawal_history_div  table td {
