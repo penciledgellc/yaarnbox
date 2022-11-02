@@ -97,7 +97,7 @@ const CreateProject = () => {
 
     const toggleProgressView = () => {
         setViewProgress(!viewProgress);
-    }
+    };
     const updateNextRoute = (val) => {
         setNextRoute(val);
     }
