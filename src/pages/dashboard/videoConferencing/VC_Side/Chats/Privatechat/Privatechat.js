@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useContext } from "react";
+import React, { useState, useEffect,useContext,useRef } from "react";
 import "./Privatechat.css";
 import "../Chat.css";
 import SVGs from "../../../../../../assets/SVGs";
@@ -77,14 +77,21 @@ function openModal() {
     function closeModal() {
         setModalOpen(false);
       }
+
+      const messageContainerRef = useRef()
+
+      useEffect(()=>{
+messageContainerRef.current?.scrollIntoView({ behavior: "smooth" });
+},[messages.length])
+
       
-// useEffect(()=>{
-//     setMessages(getDirectChatHistory(
-//     directChatHistory,
-//     activeConversation?activeConversation.socketId:null
-//     ))
-//     console.log("messages-->",messages)
-//     },[activeConversation?.socketId,directChatHistory?.length])
+useEffect(()=>{
+    setMessages(getDirectChatHistory(
+    directChatHistory,
+    activeConversation?activeConversation.socketId:null
+    ))
+    console.log("messages-->",messages)
+    },[activeConversation?.socketId,directChatHistory?.length])
 
 // useEffect(()=>{
 // setMessages(getDirectChatHistory(
@@ -158,6 +165,7 @@ const fileExtension = data.substring(data.lastIndexOf("."))
 saveAs(data,`shared file${fileExtension}`)
   }
 
+ 
     return (
         //!hide ? "PC_div_in":"PC_div_out"}>
         <div className={"PC_div"}
@@ -170,7 +178,7 @@ saveAs(data,`shared file${fileExtension}`)
                 </div>
                 <span>{activeConversation?.user?.name}</span>
             </div>
-            <div className="PC_message_lists">
+            <div className="PC_message_lists" >
                 <ul>
                     {messages.map((message, idx) => (
                         <li className="PC_message_list" key={idx}   
