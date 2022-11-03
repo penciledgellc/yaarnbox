@@ -101,16 +101,16 @@ toast.info("Session is over!");
         },roomDuration())
     },[roomId,isRoomHost,state?.duration])
   
-  useEffect(()=>{
-  console.log("App.js mounted")
-if(userTokenDetails?.token&&roomId&&messages?.length===0){
-  console.log("get room messages fetcher ran")
-  getRoomGroupMessages(userTokenDetails.token,userTokenDetails.accountType,roomId).then(res=>{
-    console.log(res)
-dispatch(setMessages(res.data))
-  }).catch(err=>console.log(err))
-}
-  })
+//   useEffect(()=>{
+//   console.log("App.js mounted")
+// if(userTokenDetails?.token&&roomId&&messages?.length===0){
+//   console.log("get room messages fetcher ran")
+//   getRoomGroupMessages(userTokenDetails.token,userTokenDetails.accountType,roomId).then(res=>{
+//     console.log(res)
+// dispatch(setMessages(res.data))
+//   }).catch(err=>console.log(err))
+// }
+//   })
 
     return (
         <div className="VC">

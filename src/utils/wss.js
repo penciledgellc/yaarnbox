@@ -7,7 +7,7 @@ import { meetActions } from "../context/MeetContext";
 import store from "../store";
 import {toast} from "react-toastify"
 import { setDirectChatHistory, setMessages,
-   setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId, setHostMuteAll } from "../store/meeting";
+   setParticipants, setIsRecording, setRoomId, setRoomInfo, setSocketId, setHostMuteAll,setGroupMessages} from "../store/meeting";
 import SVGs from "../assets/SVGs";
 
 
@@ -133,6 +133,11 @@ webRTCHandler.toggleMic(socketId, muteAll, roomId)}
 else{
   webRTCHandler.toggleMic(socketId, true, roomId)
 }
+  })
+
+  socket.on("group-room-messages", data =>{
+    const {groupMessages} = data;
+    store.dispatch(setGroupMessages(groupMessages))
   })
 
 };

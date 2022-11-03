@@ -17,7 +17,8 @@ export const Actions = Object.freeze({
   'SET_SHOW_GALLERY':'SET_SHOW_GALLERY',
   'SET_ROOM_INFO':'SET_ROOM_INFO',
   'SET_ICE_SERVERS':'SET_ICE_SERVERS',
-  'HOST_MUTE_ALL': 'HOST_MUTE_ALL'
+  'HOST_MUTE_ALL': 'HOST_MUTE_ALL',
+  'SET_GROUP_MESSAGES':'SET_GROUP_MESSAGES'
 })
 
 const initState = {
@@ -78,6 +79,11 @@ export function meetReducer(state=initState,action){
           ...state,
           messages:[...state.messages,action.payload]
       }
+  case Actions.SET_GROUP_MESSAGES:
+    return {
+      ...state,
+      messages:action.payload
+    }
   case Actions.SET_ACTIVE_CONVERSATION:
       return{
           ...state,
@@ -204,3 +210,5 @@ participants:action.payload.connectedUsers
 export const setIceServers = data => ({type:Actions.SET_ICE_SERVERS,payload:data})
 
 export const setHostMuteAll = (data) => ({type:Actions.HOST_MUTE_ALL,payload:data})
+
+export const setGroupMessages = data => ({type:Actions.SET_GROUP_MESSAGES,payload:data})

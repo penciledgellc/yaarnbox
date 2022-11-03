@@ -115,12 +115,10 @@ closeModal()
                                     justifyContent: val?.user === user?.user?._id ? "flex-end" : "flex-start"
                                 }}>
                                 <div className="message_content">
-                                    {((idx == 0) || (idx > 0 && messages[Math.max(0, idx - 1)].user !== val.user)) &&
-                                        <span className="message_sender"
-                                            style={{ color: Colors[Math.floor(Math.random() * 2)] }}>
+                                        <span className="message_sender" style={{color:"#0060FF"}}>
                                             {val.name}
                                         </span>
-                                    }
+                                    
                                     <span className="message_value">{val.content}</span>
                                     {val?.file&&<span style={{color:"#0060FF",cursor:"pointer"}} onClick={()=>handleDownload(val?.file)}>Download File</span>}
                                     <div className="message_time"><span>{val.time}</span></div>
