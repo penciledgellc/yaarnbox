@@ -89,7 +89,15 @@ module.exports = async function (io) {
 
       socket.join(roomId);
 
-      socket.emit("room-update", { connectedUsers: roomParticipants, roomId, title, moderator: client.user?.name });
+      const groupMessages = await GroupMessage.find({room:roomId})
+
+
+if(groupMessages){
+  socket.emit("group-room-messages",{groupMessages})
+}
+
+socket.emit("room-update", { connectedUsers: roomParticipants, roomId, title, moderator: client.user?.name });
+  
     }
   };
 
@@ -159,6 +167,12 @@ module.exports = async function (io) {
         console.log("clients--->", Object.keys(io.engine.clients))
       }
     });
+    const groupMessages = await GroupMessage.find({room:roomId})
+
+    if(groupMessages){
+socket.emit("group-room-messages",{groupMessages})
+    }
+
 
     io.to(parsedRoomId).emit("room-update", { connectedUsers: roomParticipants, roomId, title: room.title, moderator: room.owner?.name });
 
