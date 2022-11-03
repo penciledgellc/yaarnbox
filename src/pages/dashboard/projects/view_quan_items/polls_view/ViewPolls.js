@@ -52,12 +52,12 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                                         
                                         <>
                                         {
-                                            React.Children.toArray(item.polls && item.polls.map(item => {
+                                            React.Children.toArray(item.polls && item.polls.map(pollItem => {
                                                 
                                                 return <div className="form-item">
                                                     <label>
-                                                        <input name={`poll-choice`} type={'radio'} value={item.refToClientPollQuestions} onChange={(e) => setDataToPost(e.target.value)}  />
-                                                        {item.pollChoice.pollOption}
+                                                        <input name={`poll-choice`} type={'radio'} value={pollItem._id} onChange={(e) => setDataToPost(e.target.value)}  />
+                                                        {pollItem.pollChoice.pollOption}
                                                     </label> 
                                                 </div>
                                             }))

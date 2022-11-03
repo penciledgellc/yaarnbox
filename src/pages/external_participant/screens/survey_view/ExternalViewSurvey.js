@@ -20,9 +20,25 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
 
         const currentSurveyAnswers = answers.slice();
         if (e.target.type === "checkbox") {
-            const selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling.data);
+            let selectedAnswers;
+            if (e.target.name.includes("multiGrid")) {
+                selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.value);
+            } else {
+                selectedAnswers = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data);
+            }
+            if (e.target.name.includes("singleGrid") || e.target.name.includes("multiGrid")) {
+                const currentAnswer = currentSurveyAnswers[questionIndexToUpdate];
+                if (e.target.type === "checkbox") return currentSurveyAnswers[questionIndexToUpdate] = selectedAnswers.join(", ")
+                if (currentAnswer.length < 1) return currentSurveyAnswers[questionIndexToUpdate] = selectedAnswers.join(", ");
+                return currentSurveyAnswers[questionIndexToUpdate] = currentAnswer.concat(`, ${selectedAnswers.join(", ")}`);
+            }
             currentSurveyAnswers[questionIndexToUpdate] = selectedAnswers.join(", ");
         } else{
+            if (e.target.name.includes("singleGrid") || e.target.name.includes("multiGrid")) {
+                const currentAnswer = currentSurveyAnswers[questionIndexToUpdate];
+                if (currentAnswer.length < 1) return currentSurveyAnswers[questionIndexToUpdate] = value;
+                return currentSurveyAnswers[questionIndexToUpdate] = currentAnswer.concat(`, ${value}`);   
+            }
             currentSurveyAnswers[questionIndexToUpdate] = value;
         }
         setAnswers(currentSurveyAnswers);
@@ -45,79 +61,81 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
 
         if (e.target.dataset.isParent !== "true") return
         if (e.target.dataset.showChildIfAnswered !== "true") return
-        if (e.target.dataset.childId === "null") return
+        if (e.target.dataset.childIds === "null") return
 
-        const childQuestionElem = Array.from(document.getElementsByClassName(`child__Question ${e.target.dataset.childId}`))[0];
-        if (childQuestionElem === undefined) return
-        
-        // console.log("parent ->", e.target)
-        // console.log("child ->", childQuestionElem)
+        e.target.dataset.childIds.split(",").forEach((childId, currentChildIndex) => {
+            const childQuestionElem = Array.from(document.getElementsByClassName(`child__Question ${e.target.dataset.childId}`))[0];
+            if (childQuestionElem === undefined) return
+            
+            // console.log("parent ->", e.target)
+            // console.log("child ->", childQuestionElem)
 
-        const insertChildAfterElem = () => {
-            if (e.target.type === "radio" || e.target.type === "checkbox") {
-                e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
+            const insertChildAfterElem = () => {
+                if (e.target.type === "radio" || e.target.type === "checkbox") {
+                    e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
+                    childQuestionElem.style.display = "block";
+                    return
+                }
+                e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
                 childQuestionElem.style.display = "block";
-                return
             }
-            e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
-            childQuestionElem.style.display = "block";
-        }
-        
-        // checkbox question
-        if (e.target.type === "checkbox") {
-            const checkboxes = Array.from(document.querySelectorAll(`input[name=${e.target.name}]`));
-            const activeCheckboxes = checkboxes.filter(checkbox => checkbox.checked);
-            if (activeCheckboxes.length > 0 && childQuestionElem.dataset.showParentOptions === "true") {
-                const childSpanElem = Array.from(Array.from(childQuestionElem.children)[0].children)[0];
-                const currentRadioOptions = Array.from(document.querySelectorAll(`input[name=singleChoice-${e.target.dataset.childId}]`));
-                currentRadioOptions.forEach(elem => { elem.parentElement.remove() });
-                
-                activeCheckboxes.forEach(checkbox => {
-                    let div = document.createElement("div");
-                    let labelElem = document.createElement("label");
-                    let newRadioOption = document.createElement("input");
+            
+            // checkbox question
+            if (e.target.type === "checkbox") {
+                const checkboxes = Array.from(document.querySelectorAll(`input[name=${e.target.name}]`));
+                const activeCheckboxes = checkboxes.filter(checkbox => checkbox.checked);
+                if (activeCheckboxes.length > 0 && childQuestionElem.dataset.showParentOptions === "true") {
+                    const childSpanElem = Array.from(Array.from(childQuestionElem.children)[0].children)[0];
+                    const currentRadioOptions = Array.from(document.querySelectorAll(`input[name=singleChoice-${e.target.dataset.childIds[currentChildIndex]}]`));
+                    currentRadioOptions.forEach(elem => { elem.parentElement.remove() });
                     
-                    newRadioOption.name = `singleChoice-${e.target.dataset.childId}`;
-                    newRadioOption.type = "radio";
-                    newRadioOption.value = checkbox.nextSibling.textContent;
-                    let currentQuestions = questions.slice();
-                    let currentQuestionIndex = currentQuestions.findIndex(question => question === e.target.dataset.childId);
-                    newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentQuestionIndex, evt.target.value));
-                    labelElem.innerText = checkbox.nextSibling.textContent;
-                    
-                    div.appendChild(newRadioOption);
-                    div.appendChild(labelElem);
-                    
-                    childSpanElem.parentNode.insertBefore(div, childSpanElem.nextSibling);
-                })
-                       
-                return insertChildAfterElem();
+                    activeCheckboxes.forEach(checkbox => {
+                        let div = document.createElement("div");
+                        let labelElem = document.createElement("label");
+                        let newRadioOption = document.createElement("input");
+                        
+                        newRadioOption.name = `singleChoice-${e.target.dataset.childIds[currentChildIndex]}`;
+                        newRadioOption.type = "radio";
+                        newRadioOption.value = checkbox.nextSibling.textContent;
+                        let currentQuestions = questions.slice();
+                        let currentQuestionIndex = currentQuestions.findIndex(question => question === e.target.dataset.childIds[currentChildIndex]);
+                        newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentQuestionIndex, evt.target.value));
+                        labelElem.innerText = checkbox.nextSibling.textContent;
+                        
+                        div.appendChild(newRadioOption);
+                        div.appendChild(labelElem);
+                        
+                        childSpanElem.parentNode.insertBefore(div, childSpanElem.nextSibling);
+                    })
+                        
+                    return insertChildAfterElem();
+                }
+                return childQuestionElem.style.display = "none";
             }
-            return childQuestionElem.style.display = "none";
-        }
-        
-        // question not answered
-        if (e.target.value === "") {
-            if (e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
-        if (!isNaN(e.target.value) && Number(e.target.value) === 0) {
-            console.log("number")
-            if(e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
+            
+            // question not answered
+            if (e.target.value === "") {
+                if (e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
+            if (!isNaN(e.target.value) && Number(e.target.value) === 0) {
+                console.log("number")
+                if(e.target.dataset.showChildIfAnswered !== "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
 
 
-        // question answered
-        if (e.target.value !== "") {
-            if (e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
-        if (!isNaN(e.target.value) && Number(e.target.value) > 0) {
-            console.log("number")
-            if(e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
-            return childQuestionElem.style.display = "none";
-        }
+            // question answered
+            if (e.target.value !== "") {
+                if (e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
+            if (!isNaN(e.target.value) && Number(e.target.value) > 0) {
+                console.log("number")
+                if(e.target.dataset.showChildIfAnswered === "true") return insertChildAfterElem();
+                return childQuestionElem.style.display = "none";
+            }
+        })
     }
 
     useEffect(() => {
@@ -249,6 +267,94 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                 
                                             </>:
                                             
+                                            question.type === "singleGrid" ? <>
+                                                <div className="form-item">
+                                                    <label className="full__Width">
+                                                        <span className="mini__Title__Item">{question.text}</span>
+                                                        <div className="form-group table-responsive">
+                                                            <table className="table table-bordered table-hover">
+                                                                <thead className="thead-primary">
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        {
+                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                return <th scope="col"><p>{column}</p></th>
+                                                                            }))
+                                                                        }
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {
+                                                                        React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                            return <tr>
+                                                                                <th className="thead-primary" scope="row">
+                                                                                    <p>{row}</p>
+                                                                                </th>
+                                                                                <>
+                                                                                    {
+                                                                                        React.Children.toArray(question.columns.map(column => {
+                                                                                            return <td className="align_Vert_Middle">
+                                                                                                <div className="table_Cell">
+                                                                                                    <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, questionIndex, e.target.value)} />
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        }))
+                                                                                    }
+                                                                                </>
+                                                                            </tr>
+                                                                        }))
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            </> :
+
+                                            question.type === "multiGrid" ? <>
+                                                <div className="form-item">
+                                                    <label className="full__Width">
+                                                        <span className="mini__Title__Item">{question.text}</span>
+                                                        <div className="form-group table-responsive">
+                                                            <table className="table table-bordered table-hover">
+                                                                <thead className="thead-primary">
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        {
+                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                return <th scope="col"><p>{column}</p></th>
+                                                                            }))
+                                                                        }
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {
+                                                                        React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                            return <tr>
+                                                                                <th className="thead-primary" scope="row">
+                                                                                    <p>{row}</p>
+                                                                                </th>
+                                                                                <>
+                                                                                    {
+                                                                                        React.Children.toArray(question.columns.map(column => {
+                                                                                            return <td className="align_Vert_Middle">
+                                                                                                <div className="table_Cell">
+                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, questionIndex, e.target.value)} />
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        }))
+                                                                                    }
+                                                                                </>
+                                                                            </tr>
+                                                                        }))
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            </> :
+                                            
                                             <></>
                                         }
                                     </div>
@@ -260,7 +366,7 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'text'} disabled={disableInputs} onChange={(e) => handleChange(e, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                            <input type={'text'} disabled={disableInputs} onChange={(e) => handleChange(e, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                         </label>
                                                     </div>
                                                 </> :
@@ -269,7 +375,7 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <textarea disabled={disableInputs} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} ></textarea>
+                                                            <textarea disabled={disableInputs} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} ></textarea>
                                                         </label>
                                                     </div>
                                                     
@@ -282,7 +388,7 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <div>
                                                                     <label>
-                                                                        <input disabled={disableInputs} name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                        <input disabled={disableInputs} name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                         {option}
                                                                     </label>
                                                                 </div> 
@@ -299,7 +405,7 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <div>
                                                                     <label>
-                                                                        <input disabled={disableInputs} name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                                        <input disabled={disableInputs} name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                         {option}
                                                                     </label>
                                                                 </div>
@@ -313,7 +419,7 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input disabled={disableInputs} className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                            <input disabled={disableInputs} className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                         </label> 
                                                     </div>
                                                     
@@ -323,7 +429,7 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                 <div className="form-item">
                                                     <label className="full__Width">
                                                         <span className="mini__Title__Item">{question.text}</span>
-                                                        <input disabled={disableInputs} type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                        <input disabled={disableInputs} type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
 
                                                         <div className="form_img_container">
                                                             <span className="mini__Title__Item">Your uploaded image:</span>
@@ -338,11 +444,98 @@ const ExternalViewSurvey = ({ data, dataLoading, handleSubmitBtnClick }) => {
                                                 <div className="form-item">
                                                     <label className="full__Width">
                                                         <span className="mini__Title__Item">{question.text}</span>
-                                                        <input disabled={disableInputs} type={'number'} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-id={question.hasChildQuestion ? question.childQuestionId : null} />
+                                                        <input disabled={disableInputs} type={'number'} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                     </label> 
                                                 </div> 
                                                 
                                                 </>:
+                                                question.type === "singleGrid" ? <>
+                                                <div className="form-item">
+                                                    <label className="full__Width">
+                                                        <span className="mini__Title__Item">{question.text}</span>
+                                                        <div className="form-group table-responsive">
+                                                            <table className="table table-bordered table-hover">
+                                                                <thead className="thead-primary">
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        {
+                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                return <th scope="col"><p>{column}</p></th>
+                                                                            }))
+                                                                        }
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {
+                                                                        React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                            return <tr>
+                                                                                <th className="thead-primary" scope="row">
+                                                                                    <p>{row}</p>
+                                                                                </th>
+                                                                                <>
+                                                                                    {
+                                                                                        React.Children.toArray(question.columns.map(column => {
+                                                                                            return <td className="align_Vert_Middle">
+                                                                                                <div className="table_Cell">
+                                                                                                    <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        }))
+                                                                                    }
+                                                                                </>
+                                                                            </tr>
+                                                                        }))
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                                </> :    
+
+                                                question.type === "multiGrid" ? <>
+                                                <div className="form-item">
+                                                    <label className="full__Width">
+                                                        <span className="mini__Title__Item">{question.text}</span>
+                                                        <div className="form-group table-responsive">
+                                                            <table className="table table-bordered table-hover">
+                                                                <thead className="thead-primary">
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        {
+                                                                            React.Children.toArray(question.columns.map(column => {
+                                                                                return <th scope="col"><p>{column}</p></th>
+                                                                            }))
+                                                                        }
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {
+                                                                        React.Children.toArray(question.rows.map((row, rowIndex) => {
+                                                                            return <tr>
+                                                                                <th className="thead-primary" scope="row">
+                                                                                    <p>{row}</p>
+                                                                                </th>
+                                                                                <>
+                                                                                    {
+                                                                                        React.Children.toArray(question.columns.map(column => {
+                                                                                            return <td className="align_Vert_Middle">
+                                                                                                <div className="table_Cell">
+                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                </div>
+                                                                                            </td>
+                                                                                        }))
+                                                                                    }
+                                                                                </>
+                                                                            </tr>
+                                                                        }))
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                                </> :
                                                 
                                                 <></>
                                             }

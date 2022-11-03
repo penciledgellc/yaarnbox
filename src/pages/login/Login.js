@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import Banner from "../../components/Banner/Banner";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import "./styles.css";
+// import "./styles.css";
 import {login} from "../../services/userService";
 import {UserContext, USER_TOKEN, yaarnBoxMaxToken} from "../../context/UserContext"
 import { toast } from "react-toastify";

@@ -12,15 +12,19 @@ import CreateForm from "./createPages/Page4";
 import CreateInvite from "./createPages/Invite";
 import CreateSuccess from "./createPages/Success";
 import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
-import { createNewPoll, createNewProject, createNewQuestionnaire, createNewSurvey, createNewTrivia }
+import { createNewPoll, createNewProject, createNewQuestionnaire, createNewSurvey, createNewTrivia, getUserProfile }
  from "../../../../../services/userService";
-import { yaarnBoxMaxToken } from "../../../../../context/UserContext";
+import { UserContext, yaarnBoxMaxToken } from "../../../../../context/UserContext";
 import { toast } from "react-toastify";
 import FormTemplate from "./createPages/formTemplate";
 import { useProjectsContext } from "../../../../../context/ProjectsContext";
 import NewForm from "./createPages/newForm/newForm";
 import data from "../View/data";
 import { useEffect } from "react";
+import { AiOutlineClose } from "react-icons/ai";
+import Select from "react-select";
+import useClickOutside from "../../../../../hooks/useClickOutside";
+import { useContext } from "react";
 
 
 const CreateProject = () => {
@@ -43,6 +47,36 @@ const CreateProject = () => {
     const [viewProgress, setViewProgress] = useState(true);
     const [ params, setParams ] = useSearchParams();
     const [ hideBottomNavBtns, setHideBottomNavBtns ] = useState(false);
+    const { userTokenDetails } = useContext(UserContext);
+    const [ showQuanRewardSetupModal, setShowQuantRewardSetupModal ] = useState(false);
+    const [ showQuantParticipantSetupModal, setShowQuantParticipantSetupModal ] = useState(false);
+    const [ quanRewardSetup, setQuantRewardSetup ] = useState(false);
+    const [ quanParticipantSetup, setQuantParticipantSetup ] = useState(false);
+    const quantRewardModalRef = useRef(null);
+    const showSelectParticipantNumberRef = useRef(null);
+    const [ currentUserPaymentPlan, setCurrentUserPaymentPlan ] = useState(null);
+    const [ showConfirmationForQuant, setShowConfirmationForQuant ] = useState(true);
+    const [ showConfirmationForQuantModal, setShowConfirmationForQuantModal ] = useState(false);
+    const quantConfirmationModalRef = useRef(null);
+    
+    useClickOutside(quantRewardModalRef, () => setShowQuantRewardSetupModal(false));
+    useClickOutside(showSelectParticipantNumberRef, () => setShowQuantParticipantSetupModal(false));
+    useClickOutside(quantConfirmationModalRef, () => setShowConfirmationForQuantModal(false));
+    
+    useEffect(() => {
+
+        if (currentUserPaymentPlan || !userTokenDetails || userTokenDetails.accountType !== "client") return
+        
+        const token = localStorage.getItem(yaarnBoxMaxToken);
+        if (!token) return
+
+        getUserProfile(token, `${userTokenDetails.accountType}`).then(res => {
+            setCurrentUserPaymentPlan(res.data.user && res.data.user.paymentPlan ? res.data.user.paymentPlan : "");
+        }).catch(err => {
+            console.log(err);
+        })
+
+    }, [])
     
     useEffect(() => {
 
@@ -63,7 +97,7 @@ const CreateProject = () => {
 
     const toggleProgressView = () => {
         setViewProgress(!viewProgress);
-    }
+    };
     const updateNextRoute = (val) => {
         setNextRoute(val);
     }
@@ -246,6 +280,21 @@ const CreateProject = () => {
                 if (!createData.formData) {
                     setLoading(false);
                     return toast.info("Please create a form before proceeding");
+                }
+
+                if (!quanRewardSetup) {
+                    setLoading(false);
+                    return setShowQuantRewardSetupModal(true);
+                }
+
+                if (!quanParticipantSetup) {
+                    setLoading(false);
+                    return setShowQuantParticipantSetupModal(true);
+                }
+
+                if (showConfirmationForQuant) {
+                    setLoading(false);
+                    return setShowConfirmationForQuantModal(true);
                 }
 
                 if (createData.projectType === "surveys" || createData.projectType === "questionnaire") {
@@ -598,7 +647,9 @@ const CreateProject = () => {
                     const data = {
                         title: headers[0].innerText,
                         questions: allQuestions,
-                        ownerType: "client"
+                        ownerType: "client",
+                        duration: createData.quantDuration,
+                        numberOfParticipantsRequired: createData.quantParticipants,
                     }
 
                     console.log(data)
@@ -638,7 +689,9 @@ const CreateProject = () => {
                         const newPoll = {
                             title: headers[0].innerText,
                             pollChoices: radioOptions.map(option => ({ pollOption: option.value })),
-                            ownerType: "client"
+                            ownerType: "client",
+                            rewards: createData.quantRewards,
+                            numberOfParticipantsRequired: createData.quantParticipants,
                         }
                         createNewPoll(newPoll, token, createData.project_id).then(res => {
                             console.log(res);
@@ -684,7 +737,9 @@ const CreateProject = () => {
                         title: title,
                         questions: questions,
                         answers: answers,
-                        ownerType: "client"
+                        ownerType: "client",
+                        rewards: createData.quantRewards,
+                        numberOfParticipantsRequired: createData.quantParticipants,
                     }
                     console.log(newTrivia)
 
@@ -707,6 +762,49 @@ const CreateProject = () => {
                 setLoading(false)
                 navigate(forwardPath);
         }
+    }
+    
+    const customStyles = {
+        control: (styles) => ({
+            ...styles,
+            paddingTop: 4,
+            paddingRight: 8,
+            paddingLeft: 8,
+            paddingBottom: 4,
+            borderRadius: 10,
+        }),
+        option: (provided, state) => ({
+            ...provided,
+            padding: 10
+        })
+    }
+
+    const handleSetRewards = () => {
+        if (!createData.quantDuration && !createData.quantRewards) return setShowQuantRewardSetupModal(false);
+        setQuantRewardSetup(true);
+        setShowQuantRewardSetupModal(false);
+        setShowQuantParticipantSetupModal(true);
+    }
+
+    const handleSetParticipants = () => {
+        if (!createData.quantParticipants) return setShowQuantParticipantSetupModal(false);
+        setQuantParticipantSetup(true);
+        setShowQuantParticipantSetupModal(false);
+        setShowConfirmationForQuantModal(true);
+    }
+
+    const handleConfirmQuantDetails = () => {
+        setShowConfirmationForQuant(false);
+        setShowConfirmationForQuantModal(false);
+        setLoading(true);
+        handleButtonClick();
+    }
+
+    const handleCancelConfirmQuanDetails = () => {
+        setShowConfirmationForQuantModal(false);
+        setQuantRewardSetup(false);
+        setQuantParticipantSetup(false);
+        setShowQuantRewardSetupModal(true);
     }
     
     return (
@@ -919,6 +1017,164 @@ const CreateProject = () => {
             </div>
             {viewProgress &&
                 <ProgressSidebar viewProgress={viewProgress} />
+            }
+            {
+                showQuanRewardSetupModal && <div className="scratch___Options__Overlay">
+                    <div className="scratch__Options__Container quant__Reward" ref={quantRewardModalRef}>
+                        <span className="report_big_txt">
+                            Rewards Setup
+                            <AiOutlineClose className="close__Icon" onClick={() => setShowQuantRewardSetupModal(false)} />
+                        </span>
+                        <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>
+                            Setup rewards for answering your {createData.projectType ? createData.projectType.slice(0, -1) : ""} {( createData.projectType === "surveys" || createData.projectType === "questionnaires" ) ? "depending on its duration." : "" }
+                        </span>
+                        <br />
+                        {
+                            ( createData.projectType === "surveys" || createData.projectType === "questionnaires" ) &&
+                            <>
+                                <p><b>Duration</b></p>
+                                <div className="scratch__Quant__Rewards">
+                                    <Select 
+                                        className="select"
+                                        width="100%"
+                                        options={
+                                            [
+                                                { label: "0 - 20 minutes", value: "0 - 20"},
+                                                { label: "20 - 40 minutes", value: "20 - 40"},
+                                                { label: "40 - 60 minutes", value: "40 - 60"},
+                                            ]
+                                        }
+                                        value={createData.quantDuration ? { label: createData.quantDuration + " minutes", value: createData.quantDuration } : { label: "Select...", value: null } }
+                                        isSearchable={true}
+                                        onChange={(val) => updateCreateData("quantDuration", val.value)}
+                                        closeMenuOnSelect={true}
+                                    />
+                                </div>
+                                <br />
+                                <p><b>Reward</b></p>
+                                <div className="scratch__Quant__Rewards">
+                                    <Select 
+                                        className="select"
+                                        width="100%"
+                                        isDisabled={true}
+                                        isSearchable={true}
+                                        value={
+                                            createData.quantDuration ? 
+                                            createData.quantDuration === "0 - 20" ? { label: "20 points", value: "20 points" } : 
+                                            createData.quantDuration === "20 - 40" ? { label: "40 points", value: "40 points" }  : 
+                                            createData.quantDuration === "40 - 60" ? { label: "60 points", value: "60 points" } : 
+                                            { label: 0, value : 0 } : { label: 0, value : 0 }
+                                        }
+                                    />
+                                </div>
+                            </>
+                        }
+                        {
+                            (createData.projectType === "polls" || createData.projectType === "trivias") && <>
+                                <p><b>Point per question</b></p>
+                                <div className="scratch__Quant__Rewards">
+                                    <Select 
+                                        className="select"
+                                        width="100%"
+                                        isSearchable={true}
+                                        options={ [ { label: "1 point" , value: 1} ] }
+                                        onChange={(val) => updateCreateData("quantRewards", val.value)}
+                                        value={
+                                            createData.quantRewards ? 
+                                            { label: `${createData.quantRewards} point`, value: createData.quantRewards } :{ label: 0, value : 0 }
+                                        }
+                                    />
+                                </div>
+                            </>
+                        }
+                        <div className="scratch__Confirmation__Container">
+                            <span className="option confirm" onClick={() => handleSetRewards()}>Confirm</span>
+                            <span className="option cancel" onClick={() => setShowQuantRewardSetupModal(false)}>Cancel</span>
+                        </div>
+                    </div>
+                </div>
+            }
+            {
+                showQuantParticipantSetupModal && <div className="scratch___Options__Overlay">
+                    <div className="scratch__Options__Container quant__Reward" ref={showSelectParticipantNumberRef}>
+                        <span className="report_big_txt">
+                            Participants Setup
+                            <AiOutlineClose className="close__Icon" onClick={() => setShowQuantParticipantSetupModal(false)} />
+                        </span>
+                        <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>
+                            Choose the number of participants you would like for your {createData.projectType ? createData.projectType.slice(0, -1) : ""}
+                        </span>
+                        <br />
+                        <div style={{ height: "3.5rem", marginBottom: 10, width: "100%" }}>
+                            <Select 
+                                className="select"
+                                width="100%"
+                                styles={customStyles}
+                                options={
+                                    currentUserPaymentPlan ?
+                                    
+                                    currentUserPaymentPlan === "basic" ?
+                                    [...Array(101).keys()].map(key => { return { "label": key, "value": key } }) :
+                                    
+                                    currentUserPaymentPlan === "premium" ?
+                                    [...Array(501).keys()].map(key => { return { "label": key, "value": key } }) :
+                                    
+                                    currentUserPaymentPlan === "enterprise" ?
+                                    [...Array(1001).keys()].map(key => { return { "label": key, "value": key } }) :
+                                    
+                                    [] : []
+                                }
+                                value={createData.quantParticipants ? { label: createData.quantParticipants, value: createData.quantParticipants } : { label: 0, value: 0 } }
+                                isSearchable={true}
+                                onChange={(val) => updateCreateData("quantParticipants", val.value)}
+                                closeMenuOnSelect={true}
+                            />
+                        </div>
+                        <div className="scratch__Confirmation__Container">
+                            <span className="option confirm" onClick={() => handleSetParticipants()}>Confirm</span>
+                            <span className="option cancel" onClick={() => setShowQuantParticipantSetupModal(false)}>Cancel</span>
+                        </div>
+                    </div>
+                </div>
+            }
+            {
+                showConfirmationForQuantModal && <div className="scratch___Options__Overlay">
+                    <div className="scratch__Options__Container quant__Reward" ref={quantConfirmationModalRef}>
+                        <span className="report_big_txt">
+                            Confirm details
+                            <AiOutlineClose className="close__Icon" onClick={() => setShowConfirmationForQuantModal(false)} />
+                        </span>
+                        <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>
+                            Please confirm that the details for your {createData.projectType ? createData.projectType.slice(0, -1) : ""} are correct.
+                        </span>
+                        <br />
+                        <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>
+                            <b>Your {createData.projectType ? createData.projectType.slice(0, -1) : ""} will:</b>
+                        </span>
+                        <span className="report_small_txt" style={{ maxWidth: "90%"}}>
+                            {
+                                ( createData.projectType === "surveys" || createData.projectType === "questionnaires" ) ? 
+                                `- Have a duration of ${createData.quantDuration} minutes with a reward of
+                                ${createData.quantDuration ?
+                                    createData.quantDuration === "0 - 20" ? "20 points" : 
+                                    createData.quantDuration === "20 - 40" ? "40 points" : 
+                                    createData.quantDuration === "40 - 60" ? "60 points" :
+                                    "0 points" : "0 points"
+                                }` :
+                                ( createData.projectType === "polls" || createData.projectType === "trivias" ) ? 
+                                `- Have a reward of ${createData.quantRewards} point per question` :
+                                ""
+                            }
+                        </span>
+                        <span className="report_small_txt" style={{ maxWidth: "90%"}}>
+                            - Have a total number of {createData.quantParticipants} participants
+                        </span>
+                        <div className="scratch__Confirmation__Container">
+                            <span className="option confirm" onClick={() => handleConfirmQuantDetails()}>Confirm</span>
+                            <span className="option cancel" onClick={() => handleCancelConfirmQuanDetails()}>Cancel</span>
+                        </div>
+                    </div>
+                </div>
             }
         </div>
     )

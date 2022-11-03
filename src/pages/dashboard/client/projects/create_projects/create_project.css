@@ -541,6 +541,44 @@
 .scratch__Options__Container ul li.unactive {
     border-color: #D9D9D9 !important;
 }
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward {
+    position: relative;
+    box-shadow: none;
+    padding-top: 2%;
+    padding-bottom: 2%;
+}
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .report_big_txt {
+    position: relative;
+}
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .report_small_txt {
+    margin-top: 5%;
+}
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .close__Icon {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .scratch__Confirmation__Container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8%;
+}
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .scratch__Confirmation__Container .option {
+    padding: 4%;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .scratch__Confirmation__Container .option.confirm {
+    background-color: #0076F7;
+    color: #FFFFFF;
+}
+.create_projects .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .scratch__Confirmation__Container .option.cancel {
+    background-color: #DDE9F6;
+}
 .report_content .research input {
     width: 100%;
 }
