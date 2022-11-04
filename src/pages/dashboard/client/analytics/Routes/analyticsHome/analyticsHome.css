@@ -378,3 +378,21 @@
         padding: 8px 7px;
     }
 }
+
+.btn-export-chat{
+    padding: 30px;
+    text-align: center;
+}
+
+.btn-export-chat button {
+    background-color: #0076F7;
+    font-family: inherit;
+    width: 80%;
+    height: 50px;
+    border-radius: 7px;
+    border: none;
+    outline: none;
+    font-size: 17px;
+    color: white;
+    padding: 10px;
+}

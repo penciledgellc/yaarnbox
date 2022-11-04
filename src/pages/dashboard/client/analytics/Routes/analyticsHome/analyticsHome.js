@@ -12,6 +12,7 @@ import { useProjectsContext } from "../../../../../../context/ProjectsContext";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
 import { toast } from "react-toastify";
 import AnalyticDownloadModal from "../analyticDownloadModal/analyticDownloadModal";
+import { saveAs } from "file-saver";
 
 const ClientAnalyticsHome = () => {
 
@@ -23,6 +24,7 @@ const ClientAnalyticsHome = () => {
     const [slider, setSlider] = useState(0);
     const sliderRef = useRef(null);
     const divRef = useRef(null);
+    const [messages,setMessages] = useState([])
     // const [widthValue, setWidthValue] = useState(0);
 
     const initialArr = (inputArr) => {
@@ -46,9 +48,7 @@ const ClientAnalyticsHome = () => {
     const qualitativeRoutes = [
         { title: "heatmap", dataKey: "heatmap" },
         { title: "wordcloud", dataKey: "wordcloud" },
-    ]
-
-
+        {title:"Export Chat", dataKey:"export-chat"}]
     const updater = (arr, chunks) => {
         if(!arr) return setAnalyticsArray([]);
         let updateArr = [];
@@ -174,6 +174,7 @@ const ClientAnalyticsHome = () => {
         
     }, [])
 
+    //grabbing group messages from server
     useEffect(() => {
 
         if (!currentProjectSelected) return setAnalyticsDataLoading(false);
@@ -187,6 +188,7 @@ const ClientAnalyticsHome = () => {
             
             getGroupMessages(token, currentProjectSelected._id).then(async (res) => {
                 const messages = res.data;
+                setMessages(messages)
 
                 if (messages.length < 1) return setAnalyticsDataLoading(false);
 
@@ -285,6 +287,17 @@ const ClientAnalyticsHome = () => {
         navigate("/client/dashboard/analytics/download");
     }
 
+    const handleChatExport = () =>{
+        if(messages.length===0) return;
+        const data = []
+        messages.map(message=>{
+            data.push(`${message.name}:${message.content}\n`)
+        })
+        const file = new Blob([data.join('')],{type:"text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(file);
+        saveAs(url,"chats.txt")
+           }
+
     return (
         <div className="analyticsHome">
             <div className="analyticsHome_wrapper">
@@ -376,11 +389,17 @@ const ClientAnalyticsHome = () => {
                                         {
                                             !qualitativeAnalyticsData ? <div className="AMD_no_content">
                                                 <div className="AMD_no_content_div">
-                                                    <img src={noVal} alt="" />
+<img src={noVal} alt="" />
                                                     <span>{`No ${qualitativeAnalyticsType} report to display`}</span>
                                                 </div>
                                             </div> : <div className="qual_AMD_Content">
-                                                <img src={"data:image/png;base64," + qualitativeAnalyticsData[qualitativeAnalyticsType]} alt={qualitativeAnalyticsType} />
+                                            {qualitativeAnalyticsType==="export-chat"? 
+                                            <div className="btn-export-chat">
+                                            <button disabled={messages.length===0?true:false} onClick={handleChatExport}>
+                                            Download Chat
+                                            </button> 
+                                            </div>
+                                           :  <img src={"data:image/png;base64," + qualitativeAnalyticsData[qualitativeAnalyticsType]} alt={qualitativeAnalyticsType} />}
                                             </div>
                                         }
                                         </> : <>
@@ -497,14 +516,14 @@ const ClientAnalyticsHome = () => {
                             }
                         </div>
                     </div>
-                    <div className="create_report_container">
+                  {  qualitativeAnalyticsType !== "export-chat"&& <div className="create_report_container">
                         <div className="create_report_div">
                             <Button 
                             text={"Create report"}
                             handleButtonClick={handleButtonClick}
                             />
                         </div>
-                    </div>
+                    </div>}
                 </div>
             </div>
             
