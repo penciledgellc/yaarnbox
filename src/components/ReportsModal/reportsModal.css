@@ -1,0 +1,145 @@
+.reportModal {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.reportModal, .RML_relative {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    align-items: center;
+}
+.reportModal > div {
+    width: 100%;
+}
+.RM_Top {
+    height: 60px;
+    box-sizing: border-box;
+    padding: 5px;
+}
+.RM_Top h1 {
+    font-size: 18px;
+    font-family: Bold;
+    text-align: center;
+}
+.reportModal .RM_Main {
+    height: calc(100% - 100px);
+    border-top: 1px solid #e2e8f0;
+    box-sizing: border-box;
+    padding: 10px 20px;
+}
+.RM_Main ul {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+    padding: 0px;
+    margin: 0;
+}
+.RM_lists li {
+    width: 170px;
+    height: calc(100% - 20px);
+    border-radius: 10px;
+    margin-top: 20px;
+    background-color: #FFFFFF;
+}
+.RM_list .RML_relative {
+    width: 170px;
+    height: 170px;
+}
+.RML_relative .RML_relative_img {
+    width: 100%;
+    height: calc(100% - 30px);
+    position: relative;
+    cursor: pointer;
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+}
+.RML_relative_img.selected {
+    border: 2px solid #2D9CDB;
+}
+.RML_relative_img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    opacity: 1;
+}
+.RML_relative_img.selected img {
+    opacity: 0.4;
+}
+.RML_relative span {
+    margin-top: 10px;
+    font-size: 20px;
+    font-weight: 550;
+}
+
+.RML_absolute {
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: 40px;
+    width: 40px;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+.RML_relative_img.selected .RML_absolute {
+    display: block;
+}
+.RML_absolute svg {
+    width: 35px;
+    height: 35px;
+}
+.RM_Bottom {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 60px;
+    box-sizing: border-box;
+    padding: 10px 20px;
+    border-top: 1px solid #e2e8f0;
+}
+.RM_Bottom > div {
+    width: max-content;
+    height: 50px;
+    margin-top: 10px;
+    box-sizing: border-box;
+    padding: 15px 30px;
+    font-size: 18px;
+    color: white;
+    font-weight: bold;
+    background: #0076F7;
+    cursor: pointer;
+    border-radius: 10px;
+}
+.RM_Bottom > div:hover {
+    background: #68aef8;
+}
+
+@media screen and (max-width: 450px) {
+    .reportModal {
+        overflow-y: scroll;
+    }
+    .RM_Main ul {
+        width: 100%;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+        align-items: center;
+        justify-content: center;
+    }
+    .RM_lists li {
+        width: 95%;
+        height: 170px;
+    }
+    .RM_list .RML_relative {
+        width: 100%;
+        height: 100%;
+    }
+}

@@ -1,0 +1,380 @@
+.analytics_full .analyticsHome,
+.analytics .analyticsHome {
+    width: 100%;
+    background: #DDE9F6;
+    box-sizing: border-box;
+    transition: width .5s ease-in-out;
+    font-family: Light;
+}
+.analyticsHome .analyticsHome_wrapper {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 50px 0px;
+    height: auto;
+}
+.analyticsHome_content .analyticsHome,
+.analyticsHome_content .analyticsHome_field {
+    width: 100%;
+    height: auto;
+}
+.analyticsHome_wrapper {
+    display: flex;
+    justify-content: center;
+}
+.LS_div_top {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.analyticsHome_wrapper .analyticsHome_content {
+    width: 90%;
+    height: auto;
+}
+.analyticsHome_content, .analyticsHome_main_content,
+.AMD_li, .AMD_no_content_div {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.analyticsHome_content {
+    box-sizing: border-box;
+}
+.analyticsHome_breadcrumb {
+    margin-top: 0px;
+    width: auto;
+    height: auto;
+}
+.analyticsHome_content h1 {
+    margin-top: 25px;
+    font-size: 28px;
+    font-family: Bold;
+    line-height: 2rem;
+    margin-bottom: 10px;
+}
+.analyticsHome_big {
+    font-size: 18px;
+    font-weight: 600;
+    color: #8E8E8E;
+    font-family: Light;
+    line-height: 1.5rem;
+}
+.analyticsHome_content .analyticsHome_main {
+    height: auto !important;
+    box-sizing: border-box;
+    padding: 0px 20px 20px 20px;
+    background: #FFFFFF;
+    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    margin-top: 20px;
+}
+.analyticsHome_main .analyticsHome_main_content,
+.analyticsHome_main_content .analyticsHome_main_top
+.analyticsHome_main_content .analyticsHome_Main_display,
+.analyticsHome_Main_display .AMD_content {
+    width: 100%;
+    height: auto;
+}
+.analytics_Name {
+    width: max-content;
+    height: auto;
+    position: relative;
+}
+.analytics_name {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    height: auto;
+}
+.analytics_name h1 {
+    font-family: SemiBold;
+    font-size: 25px;
+}
+.analyticsDropdown_toggler {
+    width: max-content;
+    height: max-content;
+    box-sizing: border-box;
+    margin: 10px 0px 0px 10px;
+    padding: 15px;
+    border-radius: 5px;
+    background: #DDE9F6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+.analyticsDropdown_toggler svg {
+    transition: transform .1s ease-out;
+}
+.analytics_Name .analytics_absolute_dropdown {
+    width: 100%;
+}
+.analytics_absolute_dropdown {
+    position: absolute;
+    z-index: 10;
+    background: #FFFFFF;
+    border-radius: 10px;
+    top: 60px;
+    left: 0px;
+    width: max-content;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px 0px;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    box-shadow: 5px 5px 20px rgba(0,0,0,0.05), -5px -5px 20px rgba(0,0,0,0.05);
+}
+.analytics_absolute_dropdown .analytics_dropdown_list {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    /* font-weight: 600; */
+}
+.analytics_dropdown_list:hover {
+    background: rgb(234, 232, 232);
+}
+.analytics_routes_div {
+    margin-top: 25px;
+}
+.analytics_routes_div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.analytics_routes_div > div {
+    width: 20%;
+    height: auto;
+    border-radius: 20px;
+    text-align: center;
+    box-sizing: border-box;
+    padding: 10px 0px;
+    text-transform: capitalize;
+    cursor: pointer;
+}
+.analyticsHome_Main_display {
+    margin-top: 20px;
+    box-sizing: border-box;
+    /* padding: 30px; */
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    position: relative;
+}
+.analyticsHome_Main_display .AMD_no_content {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 350px;
+}
+.AMD_no_content > div {
+    width: max(250px, 60%);
+    height: 90%;
+}
+.AMD_no_content_div img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.AMD_no_content_div span {
+    margin-top: 20px;
+    font-size: 18px;
+    text-align: center;
+}
+.AMD_content {
+    overflow-x: hidden;
+    box-sizing: border-box;
+    /* padding: 0px 30px; */
+    position: relative;
+}
+.AMD_absolute_arrow {
+    width: max-content;
+    height: max-content;
+    padding: 15px 18px;
+    border-radius: 50%;
+    position: absolute;
+    z-index: 11;
+    background: #DDE9F6;
+    top: 50%;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+.AMD_absolute_arrow.left {
+    left: 0px;
+}
+.AMD_absolute_arrow.right {
+    right: 0px;
+}
+.AMD_content .AMD_content_main {
+    display: flex;
+    transition: transform .5s ease-in-out;
+}
+.AMD_content_main .AMD_ul {
+    width: 100%;
+    height: auto;
+}
+.AMD_ul {
+    display: grid;
+    grid-template-columns: 47% 47%;
+    grid-template-rows: auto auto;
+    column-gap: 6%;
+    row-gap: 30px;
+    list-style: none;
+    box-sizing: border-box;
+    margin: 0px;
+    padding: 40px 30px;
+}
+/* .AMD_li {
+    background: grey;
+    height: 200px;
+} */
+.AMD_li > span {
+    font-size: 17px;
+    text-transform: capitalize;
+}
+.AMD_li > div {
+    width: 100%;
+    height: auto;
+}
+.AMD_li_title {
+    position: relative;
+    /* width: calc(100% - calc(30px * 2));
+    left: 50%;
+    transform: translateX(-50%); */
+    height: max-content;
+    font-size: 18px;
+    text-transform: capitalize;
+    /* top: 20px; */
+    grid-column: span 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.AMD_li_title .export__Analytic__Item {
+    font-size: 12px;
+    border-radius: 20px;
+    padding: 0.7% 2%;
+    border: 1px solid rgb(0, 118, 247);
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+}
+.AMD_li_title .export__Analytic__Item:hover,
+.AMD_li_title .export__Analytic__Item:focus {
+    background-color: rgb(0, 118, 247);
+    color: #FFFFFF;
+}
+.AMD_li_text:first-child {
+    margin-top: 5%;
+}
+.AMD_li_text {
+    /* margin-top: 5%; */
+    grid-column: span 2;
+}
+.AMD_li_text .question__Text {
+    margin-bottom: 2px;
+    width: 100%;
+}
+.AMD_li_text .answer__Count {
+    font-size: 10px;
+    color: #8E8E8E;
+    width: 100%;
+}
+.AMD_li_text .answers__Container {
+    max-height: 15rem;
+    overflow-y: auto;
+    width: 100%;
+}
+.AMD_li_text .answers__Container p {
+    margin: 0;
+    padding: 1%;
+    width: 100%;
+}
+.AMD_li_text .answers__Container p:nth-child(odd) {
+    background-color: rgb(249, 249, 249);
+}
+.AMD_li_text .answers__Container p:nth-child(even) {
+    background-color: rgb(221, 233, 246);
+}
+.qual_AMD_Content {
+    width: 60%;
+    margin: 0 auto;
+}
+.qual_AMD_Content img {
+    max-width: 100%;
+}
+.analytics_routes_div.qual__Type > *:last-child {
+    margin-left: 4%;
+    margin-right: auto;
+}
+.analyticsHome_content .create_report_container {
+    width: 100%;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 30px;
+}
+.create_report_container .create_report_div {
+    width: 200px;
+    height: auto;
+    /* box-sizing: border-box;
+    padding: 10px 15px; */
+}
+@media screen and (max-width: 770px) {
+    .AMD_content_main .AMD_ul {
+        width: 100%;
+        height: auto;
+    }
+    .AMD_ul {
+        display: flex;
+        flex-direction: column;
+        align-content: space-around;
+    }
+    .AMD_ul li {
+        width: 100%;
+        height: auto;
+    }
+    .AMD_li:nth-child(2) {
+        margin-top: 20px;
+    }
+}
+@media screen and (max-width: 400px) {
+    .analyticsHome_big {
+        font-size: 16px;
+    }
+}
+@media screen and (max-width: 500px) {
+    .analyticsHome_content > h1 {
+        font-size: 25px;
+    }
+    .analyticsHome_top span {
+        font-size: 16px;
+        line-height: 1.5rem;
+        line-height: 1.8rem;
+    }
+}
+@media screen and (max-width: 510px) {
+    .analytics_routes_div > div {
+        width: max-content;
+        padding: 10px 20px;
+    }
+}
+@media screen and (max-width: 445px) {
+    .analytics_routes_div > div {
+        width: max-content;
+        padding: 10px;
+    }
+    .AMD_ul {
+        padding: 20px;
+    }
+    .AMD_li > span {
+        font-size: 15px;
+    }
+}
+@media screen and (max-width: 360px) {
+    .analytics_routes_div > div {
+        font-size: 13px;
+        padding: 8px 7px;
+    }
+}
