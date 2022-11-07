@@ -48,7 +48,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         <path d="M15.6647 27.2759V19.9636" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
         <path d="M21.4965 27.276V18.1357" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>,
-        association_chart:
+        correlation_or_regression:
         <svg width="39" height="36" viewBox="0 0 39 36" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M9.90279 27.1622V18.0625M17.644 27.1622V12.6027M25.3851 27.1622V23.5223M17.644 5.32298H6.03221C5.00566 5.32298 4.02116 5.70646 3.29529 6.38907C2.56941 7.07168 2.16162 7.99749 2.16162 8.96284V30.8021C2.16162 31.7674 2.56941 32.6932 3.29529 33.3758C4.02116 34.0584 5.00566 34.4419 6.03221 34.4419H29.2557C30.2823 34.4419 31.2668 34.0584 31.9926 33.3758C32.7185 32.6932 33.1263 31.7674 33.1263 30.8021V19.8825M31.191 1.68311V7.14291M31.191 12.6027V7.14291M31.191 7.14291H36.9969M31.191 7.14291H25.3851" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>,
@@ -377,9 +377,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
         
-        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Association Chart" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
+        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Correlation Or Regression" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
         const currentSelectedArray = selectedData.map(val => (
-            (val.value === "Association Chart" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
+            (val.value === "Correlation Or Regression" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
             {
                 dataType: val.value,
                 data: currentQuestionsData,
@@ -411,7 +411,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         AreaChart: (values) => <AreaChart data={values} addListElementWrapper={true} />,
         RadarChart: (values) => <RadarChart data={values} addListElementWrapper={true} />,
         TextType: (values) => <ReportTextContent data={values} />,
-        AssociationChart: (values) => <ReportImageContent data={values} />,
+        CorrelationOrRegression: (values) => <ReportImageContent data={values} />,
         CrossTabulationData: (values) => <ReportJsonTableData data={values} />,
         DescriptiveStatistics: (values) => <ReportJsonTableData data={values} />,
         ClusterChart: (values) => <ReportImageContent data={values} />,
@@ -462,7 +462,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         {label: "Treemap Chart", value: "Treemap Chart"},
         {label: "Tables Plot", value: "Tables Plot"},
         {label: "Text Data", value: "Text Type"},
-        {label: "Association Chart", value: "Association Chart"},
+        {label: "Correlation Or Regression", value: "Correlation Or Regression"},
         {label: "Cross Tabulation Data", value: "Cross Tabulation Data"},
         {label: "Descriptive Statistics", value: "Descriptive Statistics"},
         {label: "Cluster Chart", value: "Cluster Chart"},
@@ -471,7 +471,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
     ]
 
     const extraInsightOptions = [
-        "Association Chart",
+        "Correlation Or Regression",
         "Cross Tabulation Data",
         "Descriptive Statistics",
         "Cluster Chart",
@@ -624,9 +624,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
         
-        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Association Chart" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
+        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Correlation Or Regression" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
         const currentSelectedArray = selectedData.map(val => (
-            (val.value === "Association Chart" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
+            (val.value === "Correlation Or Regression" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
             {
                 dataType: val.value,
                 data: currentQuestionsData,
@@ -641,7 +641,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         
         let newForm = new FormData();
 
-        if (insightToGet === "Association Chart") {
+        if (insightToGet === "Correlation Or Regression") {
             if (!firstColumnSelected) return toast.info("Please select a question.");
             if (!otherColumnSelected) return toast.info("Please select another question.");
 
@@ -653,7 +653,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
 
             try {
                 const data = await (await generateAnalyticalData("association-data", newForm)).data;
-                setSelected((prevData) => { return [ ...prevData,  { dataType: "Association Chart", imageType: true, imgUrl: data.image }]})
+                setSelected((prevData) => { return [ ...prevData,  { dataType: "Correlation Or Regression", imageType: true, imgUrl: data.image }]})
                 // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
@@ -830,7 +830,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                     insightToGet && 
                     <div>
                         {
-                            insightToGet === "Association Chart" ? <div className="extra__Insights__Info__Container">
+                            insightToGet === "Correlation Or Regression" ? <div className="extra__Insights__Info__Container">
                                 <div>
                                     <p>First Question</p>
                                     <Select
