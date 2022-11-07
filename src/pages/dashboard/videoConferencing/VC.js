@@ -13,6 +13,29 @@ import { toast } from "react-toastify";
 import { getRoomGroupMessages } from "../../../services/userService";
 import {setMessages} from "../../../store/meeting";
 
+
+
+export  function roomDuration(duration){
+    const toMilliseconds = (hrs,min,sec) => (hrs*60*60+min*60+sec)*1000;
+    switch (duration) {
+        case "5mins":
+            return toMilliseconds(0,5,0)
+        case "30 mins":
+            return toMilliseconds(0,30,0)
+    case "45mins":
+    return toMilliseconds(0,45,0)
+    case "1hr":
+        return toMilliseconds(1,0,0)
+    case "3hrs":
+    return toMilliseconds(3,0,0)
+    case "4hrs":
+        return toMilliseconds(4,0,0)
+        default:
+            return 1000;
+    }
+    
+}
+
 const VC = () => {
     const { isRoomHost, roomId, participants: meetParticipants,messages} = useSelector(state => state.meet)
     const { state } = useLocation()
@@ -68,26 +91,7 @@ const VC = () => {
     //     })
     // }, [])
 
-    function roomDuration(){
-        const toMilliseconds = (hrs,min,sec) => (hrs*60*60+min*60+sec)*1000;
-        switch (state?.duration) {
-            case "5mins":
-                return toMilliseconds(0,5,0)
-            case "30 mins":
-                return toMilliseconds(0,30,0)
-        case "45mins":
-        return toMilliseconds(0,45,0)
-        case "1hr":
-            return toMilliseconds(1,0,0)
-        case "3hrs":
-        return toMilliseconds(3,0,0)
-        case "4hrs":
-            return toMilliseconds(4,0,0)
-            default:
-                return 1000;
-        }
-        
-    }
+   
 
     useEffect(()=>{
         console.log("VC.js rendered!!")
@@ -98,7 +102,7 @@ window.location.href = state.redirectUrl
 console.log("session is over")
 toast.info("Session is over!");
 }
-        },roomDuration())
+        },roomDuration(state?.duration))
     },[roomId,isRoomHost,state?.duration])
   
 //   useEffect(()=>{
