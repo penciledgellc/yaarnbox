@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, send_from_directory, send_file
 from app.routes.analytics_route import delete_files
 import os
-from app.analytic_tool.transcribe_tool import transcribe_audio, convert_audio_file_to_wav
+from app.analytic_tool.transcribe_tool import transcribe_audio, ASSEMBLY_AI_SUPPORTED_LANGUAGES
 
 transcribe_blueprint = Blueprint("transcribe_blueprint", __name__)
 ALLOWED_FILE_TYPES = ["m4a", "wav", "mp3", "ogg"]
@@ -29,64 +29,31 @@ def transcribe(selection):
         # saving the file before proceeding
         uploaded_file.save(uploaded_file.filename)
 
-        converted_audio, new_audio_file, audio_text = False, "new-audio-file.wav", ""
+        if selection == "generate-text":
+            audio_data, passed_language = None, request.form.get("language")
 
-        if uploaded_file.filename.split(".")[1].lower() == "m4a":
-            convert_audio_file_to_wav(os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "m4a",
-                                      new_audio_file)
-            converted_audio = True
+            if passed_language is not None:
+                if passed_language in ASSEMBLY_AI_SUPPORTED_LANGUAGES:
+                    audio_data = transcribe_audio(uploaded_file.filename, language=passed_language)
 
-        if uploaded_file.filename.split(".")[1].lower() == "mp3":
-            convert_audio_file_to_wav(os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "mp3",
-                                      new_audio_file)
-            converted_audio = True
+                else:
+                    delete_files([uploaded_file.filename])
+                    supported_languages_string = ", ".join(list(ASSEMBLY_AI_SUPPORTED_LANGUAGES.keys()))
 
-        if uploaded_file.filename.split(".")[1].lower() == "ogg":
-            convert_audio_file_to_wav(os.path.join(os.path.dirname(__file__), f"../../{uploaded_file.filename}"), "ogg",
-                                      new_audio_file)
-            converted_audio = True
+                    return jsonify(
+                        {"message": f"These are the languages currently supported: {supported_languages_string}"}), 400
 
-        if converted_audio:
-            try:
-                audio_text = transcribe_audio(new_audio_file)
-            except Exception:
-                # deleting the file passed
-                delete_files([uploaded_file.filename])
+            else:
+                audio_data = transcribe_audio(uploaded_file.filename)
 
-                return jsonify({"message": "An error occurred while trying to generate your text file."}), 400
+            # deleting the file passed
+            delete_files([uploaded_file.filename])
 
-            delete_files([new_audio_file])
-        else:
-            try:
-                audio_text = transcribe_audio(uploaded_file.filename)
-            except Exception:
-                # deleting the file passed
-                delete_files([uploaded_file.filename])
-
-                return jsonify({"message": "An error occurred while trying to generate your text file."}), 400
+            # returning an object containing the text and language of the audio
+            return jsonify({"data": audio_data})
 
         # deleting the file passed
         delete_files([uploaded_file.filename])
-
-        try:
-            delete_files([new_audio_file])
-        except FileNotFoundError:
-            pass
-
-        new_text_file = "audio-text-file.txt"
-
-        try:
-            # delete previously generated text files to save space
-            delete_files([new_text_file])
-        except FileNotFoundError:
-            pass
-
-        if selection == "generate-text":
-            with open(new_text_file, mode="w") as file:
-                file.write(audio_text)
-
-            # returning the text file of the audio
-            return send_file(os.path.join(os.path.dirname(__file__), f"../../{new_text_file}"))
 
     # return a message for an invalid 'selection'
     return jsonify({"message": f"{selection} not available"}), 404

@@ -1,57 +1,107 @@
-import speech_recognition as sr
-from pydub.silence import split_on_silence
-import shutil
-from pydub import AudioSegment
 import os
-import sys
+import requests
+from dotenv import load_dotenv
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/"))
-AudioSegment.converter = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffmpeg.exe")
-AudioSegment.ffmpeg = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffmpeg.exe")
-AudioSegment.ffprobe = os.path.join(os.path.dirname(__file__), "../../static/external_packages/ffmpeg/bin/ffprobe.exe")
+load_dotenv()
 
-
-def transcribe_audio(audio_file):
-    r = sr.Recognizer()
-
-    # open the audio file using pydub
-    sound = AudioSegment.from_wav(audio_file)
-
-    # split audio sound where silence is 700 milliseconds or more and get chunks
-    chunks = split_on_silence(sound, min_silence_len=500, silence_thresh=sound.dBFS - 14, keep_silence=500)
-    folder_name = "audio-chunks"
-
-    # create a directory to store the audio chunks
-    if not os.path.isdir(folder_name):
-        os.mkdir(folder_name)
-
-    whole_text = ""
-
-    # process each chunk
-    for i, audio_chunk in enumerate(chunks, start=1):
-        # export audio chunk and save it in the `folder_name` directory.
-        chunk_filename = os.path.join(folder_name, f"chunk{i}.wav")
-        audio_chunk.export(chunk_filename, format="wav")
-
-        # recognize the chunk
-        with sr.AudioFile(chunk_filename) as source:
-            audio_listened = r.record(source)
-            # try converting it to text
-            try:
-                text = r.recognize_google(audio_listened)
-            except sr.UnknownValueError as e:
-                print("Error:", str(e))
-            else:
-                text = f"{text.capitalize()}. "
-                whole_text += text
-
-    # deleting the 'folder_name' directory
-    shutil.rmtree(folder_name)
-
-    # return the text for all chunks detected
-    return whole_text
+ASSEMBLY_AI_UPLOAD_ENDPOINT = "https://api.assemblyai.com/v2/upload"
+ASSEMBLY_AI_TRANSCRIBE_ENDPOINT = "https://api.assemblyai.com/v2/transcript"
+ASSEMBLY_AI_SUPPORTED_LANGUAGES = {
+    "en": "English",
+    "en_au": "English",
+    "en_uk": "English",
+    "en_us": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "pt": "Portuguese",
+    "nl": "Dutch",
+    "hi": "Hindi",
+    "ja": "Japanese",
+}
 
 
-def convert_audio_file_to_wav(input_audio_file, input_audio_file_type, output_audio_file):
-    audio_file = AudioSegment.from_file(input_audio_file, format=input_audio_file_type)
-    audio_file.export(output_audio_file, format="wav")
+def transcribe_audio(audio_file, **kwargs):
+    if audio_file is None:
+        return {}
+
+    def read_file(filename, chunk_size=5242880):
+        with open(filename, 'rb') as _file:
+            while True:
+                data = _file.read(chunk_size)
+                if not data:
+                    break
+                yield data
+
+    auth_headers = {
+        'authorization': os.environ.get("ASSEMBLY_AI_API_KEY")
+    }
+
+    def upload():
+        upload_response = requests.post(
+            ASSEMBLY_AI_UPLOAD_ENDPOINT,
+            headers=auth_headers,
+            data=read_file(filename=audio_file)
+        )
+
+        return upload_response.json()["upload_url"]
+
+    uploaded_file_data_url = upload()
+
+    json = {}
+    language_passed = kwargs.get("language")
+
+    if language_passed is not None:
+        json = {
+            "audio_url": uploaded_file_data_url,
+            "language_code": language_passed
+        }
+    else:
+        json = {
+            "audio_url": uploaded_file_data_url,
+            "language_detection": True
+        }
+
+    def transcribe(passed_json):
+        transcribe_headers = auth_headers
+        transcribe_headers["content-type"] = "application/json"
+
+        transcript_response = requests.post(
+            ASSEMBLY_AI_TRANSCRIBE_ENDPOINT,
+            json=passed_json,
+            headers=transcribe_headers
+        )
+
+        return transcript_response.json()["id"]
+
+    def get_current_status_of_transcribe_task(task_id):
+        poll_response = requests.get(
+            ASSEMBLY_AI_TRANSCRIBE_ENDPOINT + "/" + task_id,
+            headers=auth_headers
+        )
+        return poll_response.json()
+
+    def get_transcription_results():
+        current_transcript_id, transcription_not_done = transcribe(passed_json=json), True
+
+        while transcription_not_done:
+            current_poll_response = get_current_status_of_transcribe_task(current_transcript_id)
+            if current_poll_response["status"] == "completed":
+                return current_poll_response, None
+            elif current_poll_response["status"] == "error":
+                return "Couldn't transcribe your file", current_poll_response["error"]
+
+    assembly_ai_transcribe_results, error = get_transcription_results()
+
+    if error:
+        return {
+            "error": assembly_ai_transcribe_results
+        }
+
+    response = {
+        "text": assembly_ai_transcribe_results["text"],
+        "language_used": ASSEMBLY_AI_SUPPORTED_LANGUAGES[assembly_ai_transcribe_results["language_code"]],
+    }
+
+    return response
