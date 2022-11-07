@@ -53,7 +53,7 @@ const Participants = ({ changeToggled, toggleContent }) => {
                                         <span>{val?.user?.name}</span>
                                     </div>
                                     <div className="participant_mode">
-                                        <div className="participant_microphone">
+                                        {/* <div className="participant_microphone">
                                             {false ? 
                                                 SVGs.microphoneRedSlash :
                                                 SVGs.microphoneBlue
@@ -64,7 +64,7 @@ const Participants = ({ changeToggled, toggleContent }) => {
                                                 SVGs.videoBlue :
                                                 SVGs.videoRedSlash
                                             }
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
                             </li>
