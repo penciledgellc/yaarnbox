@@ -4,7 +4,37 @@ import os
 from app.analytic_tool.transcribe_tool import transcribe_audio, ASSEMBLY_AI_SUPPORTED_LANGUAGES
 
 transcribe_blueprint = Blueprint("transcribe_blueprint", __name__)
-ALLOWED_FILE_TYPES = ["m4a", "wav", "mp3", "ogg"]
+ALLOWED_FILE_TYPES = [
+    "3ga",
+    "8svx",
+    "aac",
+    "ac3",
+    "aif",
+    "aiff",
+    "alac",
+    "amr",
+    "ape",
+    "au",
+    "dss",
+    "flac",
+    "flv",
+    "m4a",
+    "m4b",
+    "m4p",
+    "m4r",
+    "mp3",
+    "mpga"
+    "ogg",
+    "oga",
+    "mogg",
+    "opus",
+    "qcp",
+    "tta",
+    "voc",
+    "wav",
+    "wma",
+    "wv",
+]
 
 
 @transcribe_blueprint.route("/<selection>", methods=["POST"])
@@ -24,7 +54,8 @@ def transcribe(selection):
             return jsonify({"message": "Please upload a file"}), 400
 
         if uploaded_file.filename.split(".")[1].lower() not in ALLOWED_FILE_TYPES:
-            return jsonify({"message": "Only '.m4a', '.wav', '.mp3', '.ogg' files are allowed"}), 400
+            file_types_list_string = ", ".join(ALLOWED_FILE_TYPES)
+            return jsonify({"message": f"Only {file_types_list_string} files are allowed"}), 400
 
         # saving the file before proceeding
         uploaded_file.save(uploaded_file.filename)
