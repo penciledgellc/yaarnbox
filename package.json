@@ -33,6 +33,7 @@
     "react": "^18.2.0",
     "react-chartjs-2": "^4.3.1",
     "react-context-devtool": "^2.0.3",
+    "react-countdown-circle-timer": "^3.0.9",
     "react-country-region-selector": "^3.6.1",
     "react-csv": "^2.2.2",
     "react-dom": "^18.2.0",

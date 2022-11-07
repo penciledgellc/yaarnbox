@@ -11,6 +11,8 @@ import { hostMuteAll, startRecord, stopRecord } from "../../../../utils/wss";
 import { useDispatch } from "react-redux";
 import { setHostMuteAll } from "../../../../store/meeting";
 import { compose } from "@reduxjs/toolkit";
+import { roomDuration } from "../VC";
+import Timer from "./Timer";
 // import { disconnectUser } from "../../../../utils/wss";
 
 const VCLive = ({ showSide, showSideView }) => {
@@ -206,6 +208,7 @@ const VCLive = ({ showSide, showSideView }) => {
                 </div>}
 
                 <div className="VC_live_bottom">
+            <Timer duration={roomDuration(state?.duration?state.duration:0)}/>
                     <div className="VC_live_bottom_div">
                         <div className="VC_live_bottom_icons">
                             <div className="VC_live_icon_blue tooltip_container" style={{background:isMicMuted||muteAll&&!isRoomHost?"red":""}} onClick={handleMicToggle}>
