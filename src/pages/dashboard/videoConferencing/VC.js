@@ -19,17 +19,28 @@ export  function roomDuration(duration){
     const toMilliseconds = (hrs,min,sec) => (hrs*60*60+min*60+sec)*1000;
     switch (duration) {
         case "5mins":
-            return toMilliseconds(0,5,0)
+            return {milSecs:toMilliseconds(0,5,0),
+                data:{hours:0,minutes:5,seconds:0}
+            }
         case "30 mins":
-            return toMilliseconds(0,30,0)
+            return {milSecs:toMilliseconds(0,30,0),
+                data:{hours:0,minutes:30,seconds:0}
+            }
     case "45mins":
-    return toMilliseconds(0,45,0)
+    return  {milSecs:toMilliseconds(0,45,0),
+        data:{hours:0,minutes:45,seconds:0}
+    }
     case "1hr":
-        return toMilliseconds(1,0,0)
+        return {milSecs:toMilliseconds(1,0,0),
+            data:{hours:1,minutes:0,seconds:0}        }
     case "3hrs":
-    return toMilliseconds(3,0,0)
+    return {milSecs:toMilliseconds(3,0,0),
+        data:{hours:3,minutes:0,seconds:0}        
+    }
     case "4hrs":
-        return toMilliseconds(4,0,0)
+        return {milSecs:toMilliseconds(4,0,0),
+            data:{hours:4,minutes:0,seconds:0}        
+        }
         default:
             return 1000;
     }
@@ -102,7 +113,7 @@ window.location.href = state.redirectUrl
 console.log("session is over")
 toast.info("Session is over!");
 }
-        },roomDuration(state?.duration))
+        },roomDuration(state?.duration).milSecs)
     },[roomId,isRoomHost,state?.duration])
   
 //   useEffect(()=>{
