@@ -55,11 +55,7 @@ const {name,email,password} = user;
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-<<<<<<< HEAD
                         <span>Yaarnbox Max</span>
-=======
-                        <img src={logo} />
->>>>>>> origin/godwin-frontend-new
                     </div>
                     <h2>Create an account</h2>
                     <span className="small_light"
