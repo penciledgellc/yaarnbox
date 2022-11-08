@@ -1,0 +1,430 @@
+.dashboard_contents .rp__Container {
+    height: 100%;
+    width: calc(100% - 250px);
+}
+.dashboard_contents .rp__Container_full {
+    width: calc(100% - 100px);
+    height: 100%;
+}
+.Presentation_main_content .rp__Container_full {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.rp__Container .rp__Wrapper,
+.rp__Container_full .rp__Wrapper {
+    width: 100%;
+    height: 100%;
+}
+.rp__Wrapper .rp__Top {
+    width: 100%;
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding: 15px;
+    background-color: white;
+    border-bottom: 1px solid #e2e8f0;
+    border-top: 1px solid #e2e8f0;
+}
+.rp__Top h1 {
+    font-size: 23px;
+    font-family: SemiBold;
+}
+.rp__Top .rp__Top__Left {
+    width: max-content;
+    height: 100%;
+    /* box-sizing: border-box;
+    padding: 10px 20px; */
+    display: flex;
+    align-items: center;
+}
+.rp__Top__Left .publish__Button,
+.rp__Top__Left .progress__Button {
+    width: max-content;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    background: #0076F7;
+    cursor: pointer;
+    border: 1px solid #e2e8f0;
+}
+.publish__Button:hover,
+.progress__Button:hover {
+    background: #68aef8;
+}
+.publish__Button svg,
+.progress__Button svg {
+    width: 20px;
+    height: 20px;
+}
+.publish__Button span,
+.progress__Button span {
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+}
+.progress__Button {
+    margin-left: 20px;
+}
+.rp__Wrapper .rp__Main {
+    width: 100%;
+    height: calc(100% - 70px);
+    /* height: 100%; */
+    display: flex;
+    overflow: hidden;
+}
+.rp__Main {
+    position: relative;
+}
+.rp__Main.block {
+    display: block;
+}
+.rp__Main .rp__Main__Div {
+    height: 100%;
+    transition: width .7s ease-in-out;
+    display: flex;
+    justify-content: center;
+    position: relative;
+}
+.rp__Main .rp__Main__Div.grow {
+    width: 100%;
+}
+.rp__Main .rp__Main__Div.shrink {
+    width: calc(100% - 350px);
+}
+.rp__Main__Div.grow .rp__Main__Container {
+    width: 90%;
+}
+.rp__Main__Div.shrink .rp__Main__Container {
+    width: 100%;
+}
+.rp__Main__Div.grow .rp__Main__Container,
+.rp__Main__Div.shrink .rp__Main__Container {
+    height: 100%;
+    overflow: scroll;
+}
+.rp__Side__Toggler {
+    position: absolute;
+    z-index: 20;
+    right: 30px;
+    top: 20px;
+    width: max-content;
+    height: auto;
+    box-sizing: border-box;
+    padding: 13px;
+    border-radius: 50%;
+    background-color: #343c6a;
+    /* box-shadow: 1px 1px 10px rgba(0,0,0,0.1); */
+    cursor: pointer;
+    color: white;
+}
+.rp__Side__Toggler svg {
+    width: 20px;
+    height: 20px;
+}
+.rp__Side__Toggler:hover {
+    box-shadow: 2px 2px 11px rgba(0,0,0,0.1), -2px -2px 11px rgba(0,0,0,0.1);
+    /* border: 5px solid #6972a2; */
+}
+.rp__Main__Absolutes {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    position: absolute;
+    z-index: 20;
+    bottom: 30px;
+    left: 30px;
+}
+.rp__Main__Absolutes > div {
+    width: 40px;
+    height: auto;
+    box-sizing: border-box;
+    padding: 8px;
+    border-radius: 5px;
+    background-color: #FFFFFF;
+    box-shadow: 1px 1px 10px rgba(0,0,0,0.1);
+    margin-top: 6px;
+    display: flex;
+    justify-content: center;
+    cursor: pointer;
+}
+.rp__Main__Absolutes > div span {
+    font-size: 13px;
+    font-weight: 550;
+    color: #6f76a7;
+}
+.rp__Main__Absolutes > div svg {
+    width: 12px;
+    height: 12px;
+    fill: #6f76a7;
+}
+.rp__Svg__FullScreen {
+    width: 16px !important;
+    height: 16px !important;
+    fill: #6f76a7 !important;
+}
+.rp__Main__Container ul {
+    width: auto;
+    height: auto;
+    list-style: none;
+    box-sizing: border-box;
+    padding: 20px 0px;
+}
+.rp__Pages li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.rp__PageContainer__Top {
+    width: max-content;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px;
+    background-color: #FFFFFF;
+    box-shadow: 1.5px 1.5px 10px rgba(0,0,0,0.15);
+    border: 1px solid #e2e8f0;
+    font-size: bold;
+}
+.rp__PageContent {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 40px;
+}
+.rp__PageChartCard {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #e2e6f0;
+    box-sizing: border-box;
+    padding: 20px;
+}
+.rp__PageChartCard canvas {
+    width: 100%;
+    height: 100%;
+}
+.rp__PageChartCard .custom_polls {
+    width: 100%;
+    height: 100%;
+}
+.rp__Pages li {
+    margin-top: 30px;
+}
+.rp__Pages li:first-child {
+    margin-top: 0px;
+}
+.rp__Main .rp__Side {
+    height: 100%;
+    background-color: #404651;
+    transition: transform .7s ease-in-out;
+}
+.rp__Side {
+    width: 350px;
+}
+.rp__Side {
+    transform: translateX(0%);
+}
+.rp__Side.hide {
+    transform: translateX(100%);
+}
+.rp__Side .rp__Side__Top {
+    width: 100%;
+    height: 55px;
+    background: transparent;
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f073;
+}
+.rp__Side__Top > div {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    height: auto;
+}
+.rp__Side__Slide span {
+    margin-left: 10px;
+    font-size: 20px;
+    color: white;
+    font-family: Light;
+    font-weight: 550;
+}
+.rp__Side__Slide svg {
+    width: 25px;
+    height: 25px;
+}
+.rp__Side__Close svg {
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+}
+.rp__Side, .rp__Side__Main {
+    display: flex;
+    flex-direction: column;
+    align-content: space-between;
+}
+.rp__Side .rp__Side__Main,
+.rp__Side .rp__Side__Nocontent {
+    width: 100%;
+    height: calc(100% - 50px);
+    overflow: hidden;
+}
+.rp__Side__Nocontent {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.rp__Side__Main ul {
+    width: 100%;
+    overflow-y: scroll;
+    display: flex;
+    flex-direction: column;
+    margin: 0px;
+    padding: 20px 10px;
+}
+.rp__Side__Pages li {
+    width: 100%;
+    height: 130px;
+    display: flex;
+    box-sizing: border-box;
+    padding: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+.rp__Side__Pages li:first-child {
+    margin-top: 0px;
+}
+.rp__Side__Pages li:hover {
+    background-color: #30333982;
+}
+.rp__Side__Page.selected {
+    background: #303339;
+    border-left: 3px solid #68aef8;
+}
+.rp__Side__Page  .rp__Side__Number {
+    width: 25%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.rp__Side__Page  .rp__Side__Img {
+    width: 50%;
+    height: 100%;
+}
+.rp__Side__Img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.rp__Side__Main .rp__Side__Bottom {
+    width: 100%;
+    height: 60px;
+    box-sizing: border-box;
+    padding: 10px 30px;
+    border-top: 1px solid #e2e8f073;
+    cursor: pointer;
+}
+.rp__Side__Bottom > div {
+    width: 100%;
+    height: 100%;
+    background: #0076F7;
+}
+.rp__Side__Bottom > div:hover {
+    background: #68aef8;
+}
+.rp__Side__Bottom > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.rp__Side__Bottom__Button div {
+    display: flex;
+    width: max-content;
+    height: auto;
+    color: white;
+    align-items: center;
+}
+.rp__Side__Bottom__Button div svg {
+    width: 20px;
+    height: 20px;
+}
+.rp__Side__Bottom__Button div span {
+    font-size: 20px;
+    font-weight: 600;
+    margin-left: 10px;
+    font-family: Light;
+}
+.rp__PageChartCard table {
+    width: 140% !important;
+    margin-bottom: 10% !important;
+}
+.rp__PageChartCard table thead tr th, .rp__PageChartCard table td {
+    padding: 2% 1%;
+}
+.rp__PageChartCard table thead tr th:first-child {
+    min-width: 11%;
+}
+.rp__PageChartCard table td {
+    white-space: nowrap;
+}
+.rp__PageChartCard table tr:nth-child(odd) {
+    background-color: rgb(249, 249, 249);
+}
+.rp__PageChartCard table tr:nth-child(even) {
+    background-color: rgb(221, 233, 246);
+}
+.rp__PageChartCard table thead tr{
+    background-color: #0076F7 !important;
+    color: #FFFFFF;
+}
+@media screen and (max-width: 770px) {
+    .dashboard_contents .rp__Container {
+        display: none;
+        width: 0px;
+    }
+    .dashboard_contents .rp__Container_full {
+        width: 100%;
+    }
+    /* .rp__Main {
+        display: block;
+    }
+    .rp__Side {
+        position: fixed;
+        right: 0px;
+        top: 0px;
+        z-index: 21;
+    }
+    .rp__Main .rp__Main__Div.grow,
+    .rp__Main .rp__Main__Div.shrink {
+        width: 100%;
+    } */
+}
+@media screen and (max-width: 350px) {
+    .rp__Main .rp__Main__Div.shrink {
+        display: none;
+        width: 0px;
+    }
+    .rp__Main .rp__Main__Div.grow {
+        width: 100%;
+    }
+    .rp__Main .rp__Side {
+        width: 100%;
+    }
+}
+
+@media screen and (max-width: 500px) {
+    .publish__Button span, .progress__Button span {
+        display: none;
+    }
+    .rp__Top h1 {
+        font-size: 20px;
+    }
+}

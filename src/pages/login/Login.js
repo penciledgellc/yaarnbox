@@ -1,10 +1,11 @@
 import React, { useContext, useEffect, useState } from "react";
 import Banner from "../../components/Banner/Banner";
-import { Link, useNavigate } from "react-router-dom";
-import "./styles.css";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+// import "./styles.css";
 import {login} from "../../services/userService";
-import {UserContext, USER_TOKEN} from "../../context/UserContext"
+import {UserContext, USER_TOKEN, yaarnBoxMaxToken} from "../../context/UserContext"
 import { toast } from "react-toastify";
+import logo from "../../assets/yaarnbox-dark.png";
 
 const Login = () => {
 
@@ -17,11 +18,15 @@ const {name,email,password} = user;
     const [show, setShow] = useState(false);
     // const [focused, setFocused] = useState(null);
 const navigate = useNavigate()
+const {search} = useLocation()
+const meetId = new URLSearchParams(search).get("meetId");
 
 const {userTokenDetails,userTokenDetailsDispatch} = useContext(UserContext)
 
 useEffect(()=>{
-if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/dashboard")
+if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/client/dashboard")
+if(meetId&&userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant") return navigate(`/user-dashboard/research/join-meeting?meetId=${meetId}`)
+if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant") return navigate("/user-dashboard")
 },[])
     function handleFormInputChange({target:{name,value}}){
         const details = {...user}
@@ -29,10 +34,13 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
         setUser(details)
     }
 
-    function handleFormSubmit(e){
+    function handleFormSubmit(e){    
         e.preventDefault()
+      
+        // return toast.info("Still in development")
         login(user).then(res=>{
             console.log(res)
+
             userTokenDetailsDispatch({
                 type:USER_TOKEN,
                 payload:res.headers["auth-token"]
@@ -42,17 +50,23 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
 
             if(!res.data.accountConfigured && res.data.accountType==="new" && res.data.accountVerified){
                 toast.success("Logged in successfuly!")
+                if(meetId) return navigate(`/onboarding?meetId=${meetId}`)
                 return navigate("/onboarding")
             }
             
-            if(res.data.accountType==="participant") return toast.success("Participant experience in still in development!",{position:"top-center"})
+            if(res.data.accountType==="participant"){
+                toast.success("Logged in successfully!")
+                if(meetId) return navigate(`/user-dashboard/research/join-meeting?meetId=${meetId}`)
+                return navigate("/user-dashboard")
+            }
 
             if(res.data.accountType==="client"){
-                toast.success("Logged in successfuly!")
-                return navigate("/dashboard")
+                toast.success("Logged in successfully!")
+                return navigate("/client/dashboard")
             }
         }).catch(err=>{
             console.log(err)
+            toast.error(err.response.data)
         })
        
     }
@@ -63,7 +77,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <span>yaarnbox</span>
+                        <img src={logo} />
                     </div>
                     <h2>Login to your account</h2>
                     <span className="small_light"
@@ -120,8 +134,10 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") retu
                             </div>
                         </div>
                         <div className="signup_button">
-                            <input type="submit" title="Sign up" />
+                            <input type="submit" title="Log in" value={"Login"} />
                         </div>
+                        <br/>
+                        <Link to="/forgot-password" style={{color:"#0060FF;"}}>Forgotten password?</Link>
                     </form>
                     {/* <div className="signup_bottom">
                         <span className="small_light">By registering you agree with</span>

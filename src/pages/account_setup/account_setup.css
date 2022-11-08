@@ -3,6 +3,7 @@
     height: 100vh;
     background: #DDE9F6;
     overflow-x: hidden;
+    font-family: Light;
 }
 .account_setup {
     display: flex;
@@ -24,7 +25,14 @@
     align-items: center;
     margin-top: 40px;
 }
-.account_setup_top .message, .account_setup_top .avatar {
+/* .account_setup_top .message {
+    width: 100px;
+    height: auto;
+} 
+.message {
+    width: 100%;
+} */
+.account_setup_top .avatar {
     width: 50px;
     height: 50px;
     border-radius: 50%;

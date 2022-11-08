@@ -1,0 +1,355 @@
+.dashboard_contents .createReport, 
+.dashboard_contents .createReport_full {
+    height: 100%;
+    display: flex;
+    background-color: #DDE9F6;
+    transition: width .5s ease-in-out;
+    overflow: hidden;
+    font-family: Light;
+    /* align-items: center; */
+}
+.createReport {
+    width: calc(100% - 250px);
+}
+.createReport_full {
+    width: calc(100% - 100px);
+}
+.createReport .createReport_container,
+.createReport_full .createReport_container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    background-color: #DDE9F6;
+    transition: width .5s ease-in-out;
+    overflow: hidden;
+    font-family: Light;
+    position: relative;
+    /* align-items: center; */
+}
+.createReport_container .createReport_wrapper,
+.createReport_container .createReport_wrapper_full {
+    height: 100%;
+    transition: width .5s ease-in-out;
+    box-sizing: border-box;
+    padding: 50px 0px;
+    overflow-y: scroll;
+    display: flex;
+    justify-content: center;  
+}
+.createReport_container.block {
+    display: block;
+}
+.createReport_container .createReport_wrapper { 
+    width: calc(100% - 320px);
+}
+.createReport_container .createReport_wrapper_full { 
+    width: 100%;
+}
+.createReport_wrapper .createReport_content,
+.createReport_wrapper_full .createReport_content {
+    width: max(400px , 90%);
+}
+.createReport_content { 
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    box-sizing: border-box;
+    padding: 10px 0px 50px 0px;
+}
+.createReport_content > h1 {
+    font-size: 25px;
+    line-height: 2rem;
+    margin-top: 28px !important;
+}
+.createReport_content .big {
+    font-size: 18px;
+    line-height: 1.5rem;
+    color: #8E8E8E;
+    font-weight: 500;
+}
+.createReport_content > span {
+    margin-top: 6px !important;
+}
+
+.createReport_content .report_container {
+    width: 100%;
+    background: #FEFEFE;
+    border-radius: 10px;
+    box-sizing: border-box;
+    padding: 10px 50px 50px 50px;
+    margin-top: 20px;
+}
+.createReport .report_container {
+    height: max(calc(100% - 80px), auto);
+}
+.report_container .report_content {
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.report_content .research,
+.report_content .research_goals,
+.report_content .research_type_select,
+.research_type_select .research_types,
+.report_content .date {
+    width: 100%;
+    height: auto;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+
+.RT_texts span {
+    padding: 0px;
+}
+.RT_texts .med_thick {
+    margin: 0px !important;
+}
+.RT_texts .light_thin {
+    margin-top: 10px !important;
+}
+.report_content input {
+    margin-top: 10px;
+}
+.big {
+    font-size: 20px;
+    font-weight: 550;
+    line-height: 1.5rem;
+}
+.med_thick {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5rem;
+}
+.light_thin {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5rem;
+}
+
+.createReport_content .createReport_base {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 30px;
+    box-sizing: border-box;
+    padding-bottom: 30px;
+}
+.createReport_base_content {
+    width: auto;
+    display: flex;
+}
+.createReport_back {
+    text-decoration: none;
+    color: white;
+    cursor: pointer;
+}
+.createReport_base_content .createReport_base_button {
+    margin-left: 20px;
+    width: 200px;
+    height: auto;
+}
+.report_content span {
+    margin-top: 15px;
+    line-height: 1.5rem;
+}
+.report_big_txt {
+    font-size: 20px;
+    font-weight: bold;
+}
+.report_small_txt {
+    font-size: 15px;
+    font-weight: 500;
+}
+.report_content > ul {
+    width: 100%;
+    height: auto;
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+    display: grid !important;
+    grid-template-columns: calc(50% - 19px) calc(50% - 19px);
+    column-gap: 20px;
+    row-gap: 20px;
+}
+.report_content_lists li {
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.report_content_list div {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    align-items: center;
+}
+.report_content_list div img,
+.report_content_list div svg {
+    width: 60px;
+    height: 60px;
+}
+.report_content_list span {
+    text-align: center;
+}
+.report_content .report_invite {
+    width: 100%;
+    height: auto;
+    margin-top: 20px;
+    display: flex;
+}
+.report_invite .report_invite_input {
+    /* width: calc(100% - 150px); */
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+
+.report_content .report_invite_dropdown {
+    width: calc(100% - 150px);
+    /* height: 250px; */
+    height: min(250px, auto);
+    margin-top: 10px;
+    box-sizing: border-box;
+    padding: 5px 10px 5px 10px;
+    border-radius: 10px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+    background-color: #fff;
+}
+.report_invite_input input {
+    width: 100%;
+    height: auto;
+    margin-top: 0px;
+    border: none;
+    background: none;
+    outline: none;
+}
+.report_invite_input input:focus {
+    border: none;
+}
+.report_invite_dropdown .invite_dropdowns {
+    width: 100%;
+    height: auto;
+    overflow-y: scroll;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.invite_dropdowns::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.report_content .create_success {
+    width: 100%;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+.create_success .create_success_message {
+    width: 90%;
+    max-width: 30rem;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.create_success span {
+    text-align: center;
+}
+.create_success img {
+    width: 100%;
+    height: 200px;
+    margin-top: 20px;
+}
+@media screen and (min-width: 461px) and (max-width: 951px) {
+    .createReport_container .createReport_wrapper { 
+        width: 100%;
+    }
+}
+@media screen and (max-width: 460px) {
+    .createReport_container .createReport_wrapper {
+        width: 0px;
+        display: none;
+    }
+}
+@media screen and (max-width: 770px) {
+    .createReport {
+        display: none;
+        width: 0px;
+    }
+    .dashboard_contents .createReport_full {
+        width: 100%;
+    }
+    .createReport_content > h1 {
+        font-size: 25px;
+        line-height: 1.5rem;
+    }
+    .createReport .big {
+        font-size: 15px;
+    }
+    .createReport .big_span {
+        font-size: 16px !important;
+    }
+    .createReport_content .report_container {
+        padding: 10px 20px 50px 20px;
+    }
+}
+.react-form-builder .react-form-builder-toolbar {
+    bottom: 0px !important;
+    margin-top: 20px !important;
+}
+.form-place-holder {
+    height: 750px !important;
+}
+@media screen and (min-width: 1000px) {
+    .form_builder > div > div > div {
+        display: flex;
+   }
+   
+   .react-form-builder .react-form-builder-preview {
+       width: 60% !important;
+   }
+   .react-form-builder .react-form-builder-toolbar {
+       width: 40% !important;
+       margin-top: 0px !important;
+   }
+} 
+@media screen and (max-width: 450px) {
+    .createReport_wrapper_full .createReport_content {
+        width: 100%;
+    }
+    .createReport .createReport_wrapper_full {
+        padding: 50px 20px;
+    }
+    .createReport .big_span {
+        font-size: 15px !important;
+    }
+}
+@media screen and (max-width: 355px) {
+    .createReport .createReport_wrapper_full {
+        padding: 50px 10px;
+    }
+    .med_thick {
+        font-size: 15px;
+    }
+    .light_thin {
+        font-size: 13px;
+    }
+}

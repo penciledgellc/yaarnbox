@@ -3,7 +3,7 @@
 <rect width="50" height="50" fill="url(#pattern0)"/>
 </mask>
 <g mask="url(#mask0_24_929)">
-<rect y="-10.1695" width="60.1695" height="60.1695" fill="white" fill-opacity="0.7"/>
+<rect y="-10.1695" width="60.1695" height="60.1695" fill="white"/>
 </g>
 <defs>
 <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">

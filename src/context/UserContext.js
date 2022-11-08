@@ -7,6 +7,7 @@ export const UserContext  = createContext();
 export const USER_TOKEN = "USER_TOKEN";
 export const USER_PROFILE="USER_PROFILE"
 export const yaarnBoxMaxToken = "yaarnBoxMaxToken";
+export const LOGOUT_USER = "logout_user";
 
 function userReducer(state,action){
 switch(action.type){
@@ -15,6 +16,8 @@ switch(action.type){
     return decodeUserToken(action.payload);
     case USER_PROFILE:
     return action.payload;
+    case LOGOUT_USER:
+        return {};
 }
 }
 
@@ -35,8 +38,11 @@ function UserContextProvider({children}) {
 const token = localStorage.getItem(yaarnBoxMaxToken)
 if(token){
     console.log(token)
-    if (userTokenDetails.accountType === "new") return
-    getUserProfile(token,userTokenDetails.accountType).then(res=>{
+    if (!userTokenDetails?.accountType) return;
+    // if (userTokenDetails.accountType === "new") return
+    getUserProfile(token,
+        userTokenDetails.accountType,
+        userTokenDetails?.user&&userTokenDetails?.user).then(res=>{
         console.log(res)
         userDispatch({
             type:USER_PROFILE,
@@ -44,7 +50,7 @@ if(token){
         })
     }).catch(err=>{
         console.log(err)
-        toast.error(err.response.data)
+        toast.error(err.response.data ? err.response.data : err.message)
     })
 }
 else{

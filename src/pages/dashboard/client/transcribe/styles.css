@@ -1,0 +1,25 @@
+input[type='file'].audio-upload{
+    width: 100%;
+    border: 1px solid #8E8E8E;
+    height: 80px;
+    border-radius: 10px;
+    margin-top: 30px;
+    padding: 20px;
+}
+
+input[type=file].audio-upload::-webkit-file-upload-button{
+    width: 150px;
+    height: 40px;
+    border-radius: 10px;
+    background: #0076F7;
+    color: white;
+    border: none;
+    outline: none;
+   height: 40px;
+   margin-right: 10px;
+   cursor: pointer;
+}
+
+.transcribe_main{
+    min-height: 200px;
+}

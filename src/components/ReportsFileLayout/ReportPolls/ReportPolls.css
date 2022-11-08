@@ -1,0 +1,105 @@
+.rp__PageChartCard .report_polls {
+    width: 100%;
+    height: 100%;
+}
+.report_polls {
+    justify-content: space-between;
+}
+.report_polls .report_polls__Top {
+    width: 100%;
+    height: auto;
+}
+.report_polls, .report_polls__Top, .report_polls_display {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.report_polls__Top .report_polls_display {
+    width: 100%;
+    height: auto;
+    max-height: calc(100% - 30px);
+}
+.report_polls__Top > span {
+    line-height: 1.5rem;
+}
+.report_polls_display {
+    margin-top: 15px;
+}
+.report_polls_bars {
+    /* margin-top: 10px; */
+    position: relative;
+}
+.report_polls_bars .report_polls_details {
+    width: 100%;
+    height: 100%; 
+    display: flex;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    align-items: center;
+    z-index: 20;
+}
+.report_polls_details .report_polls_bar_width {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 10px;
+    transition: width .6s ease-in-out;
+    background-color: #B2D6FD;
+}
+.report_polls_bar_width .report_polls_index {
+    color: blue !important;
+    width: auto;
+    /* font-size: 25px; */
+    font-weight: bold;
+}
+.report_polls_bar_width .report_polls_name {
+    width: auto;
+    min-width: 100px !important;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    color: black;
+    position: absolute;
+    z-index: 3;
+    left: 40px;
+}
+.report_polls_bars .report_polls_right {
+    width: 80%;
+    height: 100%;
+    position: absolute;
+    right: 0px;
+    box-sizing: border-box;
+    padding: 10px;
+    top: 0px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+.report_polls_bars .report_polls_responsive {
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    padding: 5px;
+    display: none;
+    justify-content: flex-start;
+}
+.report_polls_votes {
+    /* font-size: 20px; */
+    color:black !important;
+}
+.report_polls_percentage {
+    /* font-size: 25px; */
+    margin-left: 15px;
+    font-weight: 550;
+    font-family: SemiBold;
+    color:black !important;
+}
+
+.report_polls_total {
+    /* font-size: 20px; */
+    color: blue !important;
+    margin-left: 15px;
+}

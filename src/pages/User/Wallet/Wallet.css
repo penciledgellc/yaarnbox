@@ -1,0 +1,290 @@
+.user_dashboard_contents .user_wallet, .user_dashboard_contents .user_wallet_full {
+    height: 100%;
+    background: #DDE9F6;
+    transition: width 1s ease-in-out;
+    overflow-y: scroll;
+    font-family: Light;
+}
+.user_wallet {
+    width: calc(100% - 250px);
+}
+.user_wallet_full {
+    width: calc(100% - 100px);
+}
+.user_wallet .user_wallet_wrapper, 
+.user_wallet_full .user_wallet_wrapper {
+    width: 100%;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 50px 0px;
+    /* align-items: center; */
+}
+.user_wallet_wrapper .user_wallet_content {
+    width: 90%;
+}
+.user_wallet_content, .user_wallet_points,
+.wallet_history, .user_wallet_sys { 
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    box-sizing: border-box;
+}
+.withdrawal_history_top, .wallet_all {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.user_wallet_content h1 {
+    font-size: 30px;
+    font-weight: bold;
+    line-height: 2rem;
+    font-family: Medium;
+    /* margin-top: 30px; */
+}
+.user_wallet_content .big {
+    font-size: 18px;
+    line-height: 1.8rem;
+    color: black;
+    font-weight: 550;
+    font-family: SemiBold;
+}
+.user_wallet_content .light_thin {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5rem;
+    color: black !important;
+}
+.user_wallet_content .user_wallet_main_contents {
+    width: 100%;
+    height: auto;
+}
+.user_wallet_main_contents .user_wallet_main_content {
+    width: 100%;
+    height: 330px;
+    box-sizing: border-box;
+    padding: 15px 0px;
+    display: flex;
+    margin-top: 20px;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+.user_wallet_main_content > div {
+    width: 95%;
+    height: 95%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.user_wallet_main_content_div .user_wallet_sys {
+    width: 95%;
+    height: 95%;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+    background: #FFFFFF;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    position: relative;
+}
+.rotate_img {
+    transform: rotateY(180deg);
+}
+.user_wallet_sys .base_coin_imgs {
+    width: 99%;
+    /* background-color: red; */
+    position: absolute;
+    bottom: -22px;
+    left: 3px;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.base_coin_imgs img {
+    width: 150px;
+    height: 100px;
+    object-fit: contain;
+}
+.user_wallet_points {
+    width: max-content;
+}
+.wallet_points_txt {
+    font-size: 40px;
+    font-family: Bold;
+    text-align: center;
+}
+.points_earned {
+    font-size: 14px;
+    text-align: center;
+}
+.redeem_points_link {
+    width: max-content;
+    height: auto;
+    box-sizing: border-box;
+    padding: 10px 30px;
+    font-size: 14px;
+    color: white;
+    border-radius: 10px;
+    margin-top: 15px;
+    background-color: #0076F7;
+}
+.redeem_points_link:hover {
+    color: white !important;
+}
+.user_wallet_main_content_div .withdrawal_history {
+    width: 100%;
+    height: 100%;
+}
+.withdrawal_history > div {
+    width: 100%;
+}
+.withdrawal_history .withdrawal_history_div {
+    height: calc(100% - 30px);
+    /* background-color: #F2F2F2; */
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow-x:scroll;
+}
+.wallet_semibold {
+    font-size: 18px;
+    font-family: SemiBold;
+}
+.wallet_all svg {
+    margin-left: 15px;
+}
+@media screen and (max-width: 770px) {
+    .user_wallet {
+        display: none;
+    }
+    .user_dashboard_contents .user_wallet_full {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+}
+
+.redeem-container{
+    display: flex;
+    flex-direction: column;
+}
+
+.redeem-container input{
+    width: 100%;
+    margin-top: 10px;
+    height: 50px;
+    padding-left: 10px;
+    font-family: inherit;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    outline: none;
+}
+
+.redeem-container button{
+    margin-top: 10px;
+    height: 50px;
+    width: 100%;
+    border-radius: 10px;
+    background-color: #0076F7;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    color:white;
+    font-size: 2rem;
+}
+
+.redeem-container h3{
+    font-family: inherit;
+    font-weight: 400;
+}
+
+/*table*/
+.withdrawal_history_div table {
+    border-collapse: collapse;
+   font-size: 1.4rem;
+    width: 100%;
+    /* height: 100%; */
+  }
+
+  /* .withdrawal_history_div { */
+    /* height: auto;
+    padding-top: 20px; */
+    /* width: 100%; */
+    /* overflow-x: scroll; */
+  /* } */
+
+
+  .withdrawal_history_div  table th, .withdrawal_history_div  table td {
+    text-align: left;
+    padding: 8px;
+  }
+
+.withdrawal_history_div  table td select{
+    font-family: inherit;
+}
+  
+.withdrawal_history_div  table tr:nth-child(even){background-color: #f2f2f2}
+  
+
+.withdrawal_history_div  table tr:hover{
+  /* background-color: #e8e6e64d;
+  cursor: pointer; */
+}
+.withdrawal_history_div  table th {
+    background-color: #0076F7;
+    color: white;
+    padding-bottom: 10px;
+  }
+
+  /* .order-container  table th.serial-number {
+    border-top-left-radius: 20px;
+  }
+
+  .order-container  table th.table-prducts-price {
+    border-top-right-radius: 20px;
+  } */
+  
+  .withdrawal_history_div  table td a:hover{
+    text-decoration: underline;
+  }
+
+/*footer styles*/
+.tableFooterX {
+    background-color: transparent;
+      padding: 8px 0px;
+      width: 100%;
+      font-weight: 500;
+      text-align: left;
+      font-size: 16px;
+      color: #2c3e50;
+      border-bottom-left-radius: 15px;
+      border-bottom-right-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .buttonX {
+      border: none;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-right: 4px;
+      margin-left: 4px;
+      /* margin-top: 10px; */
+    }
+    
+    .activeButtonX {
+      color: white;
+      background-color:#1268c4;;
+    }
+    
+    .inactiveButtonX {
+      color: #2c3e50;
+      background: #f9f9f9;
+    }
+/* end */

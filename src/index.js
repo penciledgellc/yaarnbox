@@ -6,14 +6,27 @@ import "react-toastify/dist/ReactToastify.css";
 import reportWebVitals from './reportWebVitals';
 import UserContextProvider from './context/UserContext';
 import { debugContextDevtool } from 'react-context-devtool';
+import MeetContextProvider from './context/MeetContext';
+import { Provider } from 'react-redux';
+import store from './store';
+import * as process from "process"
+window.process = process;
+
 
 const container =   ReactDOM.createRoot(document.getElementById("root"));
 
 container.render(
     <UserContextProvider>
-      <App/>
+    <Provider store={store}>
+        <App/>
+        </Provider>
     </UserContextProvider>
 );
+// root.render(
+//   <React.StrictMode>
+//     <App />
+//   </React.StrictMode>
+// );
 
 // Attach root container
 debugContextDevtool(container, {debugContext:true,debugReducer:true});

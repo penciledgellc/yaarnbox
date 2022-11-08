@@ -1,0 +1,38 @@
+.menu__Actions__Container {
+    position: absolute;
+    right: 10%;
+    top: 10%;
+}
+
+.menu__Actions__Container img {
+    cursor: pointer;
+}
+
+.menu__Actions__Container img:hover,
+.menu__Actions__Container img:focus {
+    filter: brightness(0.5);
+    color: #0076F7;
+}
+
+.menu__Actions__Container .menu__Actions {
+    width: 10rem;
+    height: auto;
+    padding: 15px;
+    box-shadow: 5px 5px 12px 4px rgba(0, 0, 0, 0.2);
+    background-color: #fff;
+    z-index: 999999;
+    list-style: none;
+    border-radius: 10px;
+    position: absolute;
+    right: 100%;
+}
+
+.menu__Actions__Container .menu__Actions li {
+    margin: 3% 0;
+    cursor: pointer;
+}
+
+.menu__Actions__Container .menu__Actions li:hover,
+.menu__Actions__Container .menu__Actions li:focus {
+    color: #0076F7;
+}

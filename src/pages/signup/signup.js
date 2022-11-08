@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import Banner from "../../components/Banner/Banner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+//import logo from "../../assets/yaarnbox-dark.png";
+import logo from "../../assets/yaarnbox-dark.png";
 import "./signup.css";
 import {register} from "../../services/userService";
 import { toast } from "react-toastify";
-
+// import logo from "../../assets/logo.png";
 
 const Signup = () => {
 
@@ -16,25 +18,35 @@ const [user,setUser] = useState({
 
 const {name,email,password} = user;
     const [show, setShow] = useState(false);
-    // const [focused, setFocused] = useState(null);
-const navigate = useNavigate()
+    const [details, setDetails] = useState({});
+    const navigate = useNavigate();
 
-    function handleFormInputChange({target:{name,value}}){
-        const details = {...user}
-        details[name] = value;
-        setUser(details)
+    const handleChange = (e, name) => {
+        setDetails({
+            ...details,
+            [name]: e.target.value
+        })
     }
 
-    function handleFormSubmit(e){
-        e.preventDefault()
-        register(user).then(res=>{
+    const {search} = useLocation()
+
+    const handleSubmit = (e) => {
+        const meetId = new URLSearchParams(search).get("meetId");
+        e.preventDefault();
+        // return toast.info("Still in development")
+        register({...details,meetId:meetId?meetId:""}).then(res=>{
             console.log(res)
             toast.success("Account successfully created!")
-     navigate("/verify-account",{state:{usrEmail:res.data.email}})
+
+            if(meetId){
+                navigate(`/verify-account?meetId=${meetId}`,{state:{usrEmail:res.data.email}})
+            }else{
+                navigate(`/verify-account`,{state:{usrEmail:res.data.email}})
+            }
         }).catch(err=>{
             console.log(err)
+            toast.error(err.response.data ?  err.response.data : err.message)
         })
-       
     }
 
     return (
@@ -43,23 +55,25 @@ const navigate = useNavigate()
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
+<<<<<<< HEAD
                         <span>Yaarnbox Max</span>
+=======
+                        <img src={logo} />
+>>>>>>> origin/godwin-frontend-new
                     </div>
                     <h2>Create an account</h2>
                     <span className="small_light"
                     style={{marginTop: "20px"}}>
                         {/* Some Info */}
                     </span>
-                    <form onSubmit={handleFormSubmit}>
+                    <form onSubmit={handleSubmit}>
                         <div className="input_field">
                             <label>Full name</label>
                             <div className="input">
-                                <input placeholder="Enter full name" 
+                                <input placeholder="Enter full name"
+                                onChange={(e) => handleChange(e, "name")} 
                                 type="text"
-                                name="name"
                                 required
-                                onChange={handleFormInputChange}
-                                value={name}
                                 minLength={5} />
                             </div>
                         </div>
@@ -67,22 +81,18 @@ const navigate = useNavigate()
                             <label>Email</label>
                             <div className="input">
                                 <input placeholder="Enter email address" 
-                                type="email" 
-                                name="email"
+                                onChange={(e) => handleChange(e, "email")}
+                                type="email"
                                 min={3}
-                                onChange={handleFormInputChange}
-                                value={email}
                                 required />
                             </div>
                         </div>
                         <div className="input_field">
                             <label>Password</label>
                             <div className="input_password">
-                                <input placeholder="Enter password" 
+                                <input placeholder="Enter password"
+                                  onChange={(e) => handleChange(e, "password")} 
                                 type={!show?"password":"text"}
-                                value={password}
-                                name="password"
-                                onChange={handleFormInputChange}
                                 minLength={5}
                                 required />
                                 {
@@ -112,7 +122,7 @@ const navigate = useNavigate()
                             </div>
                         </div>
                         <div className="signup_button">
-                            <input type="submit" title="Sign up" />
+                            <input type="submit" title="Sign up" value={"Submit"} />
                         </div>
                     </form>
                     <div className="signup_bottom">
