@@ -35,10 +35,10 @@ const {userTokenDetails}  = useContext(UserContext)
 
         if (!createData.projectType || !createData.newQuanItemId || !createData.project_id) return
 
-        if (createData.projectType === "surveys") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/survey/" + createData.newQuanItemId);
-        if (createData.projectType === "questionnaires") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/questionnaire/" + createData.newQuanItemId);
-        if (createData.projectType === "polls") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/poll/" + createData.newQuanItemId);
-        if (createData.projectType === "trivias") setNewQuanItemLink(window.location.host + "/external/" + createData.project_id + "/trivia/" + createData.newQuanItemId);
+        if (createData.projectType === "surveys") setNewQuanItemLink(window.location.origin + "/external/" + createData.project_id + "/survey/" + createData.newQuanItemId);
+        if (createData.projectType === "questionnaires") setNewQuanItemLink(window.location.origin + "/external/" + createData.project_id + "/questionnaire/" + createData.newQuanItemId);
+        if (createData.projectType === "polls") setNewQuanItemLink(window.location.origin + "/external/" + createData.project_id + "/poll/" + createData.newQuanItemId);
+        if (createData.projectType === "trivias") setNewQuanItemLink(window.location.origin + "/external/" + createData.project_id + "/trivia/" + createData.newQuanItemId);
 
     }, [createData])
 

@@ -5,6 +5,10 @@ import { CSVLink } from "react-csv";
 import Modal from "react-modal";
 import { useRef } from "react";
 import * as XLSX from "xlsx"
+import { convertFile } from "../../../../../../services/userService";
+import { saveAs } from "file-saver";
+import { toast } from "react-toastify";
+import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
 Modal.setAppElement("#root");
 
 const AnalyticDownloadModal = ({ data, headersData ,title }) => {
@@ -13,6 +17,7 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
     const [selectedId, setSelectedId] = useState(null);
     const [fullWidth, setFullWidth] = useState(window.innerWidth <= 450);
     const csvLinkRef = useRef(null);
+    const [ convertLoading, setConvertLoading ] = useState(false);
     
     useEffect(() => {
         const handleFullWidth = () => {
@@ -54,6 +59,10 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
         {
             img: CSV,
             text: "XLSX"
+        },
+        {
+            img: CSV,
+            text: "SPSS"
         }
     ]
 
@@ -61,8 +70,8 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
         navigate(-1);
     }
 
-    const handleDownload = () => {
-        if(selectedId === null || !data || data.length < 1) return;
+    const handleDownload = async () => {
+        if(selectedId === null || !data || data.length < 1 || convertLoading) return;
         else if(selectedId===0 && csvLinkRef.current) {
             csvLinkRef.current.link.click()
             closeModal();
@@ -72,6 +81,32 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
             XLSX.utils.book_append_sheet(workbook, newSheet, "Sheet 1");
             XLSX.writeFile(workbook, title + ".xlsx");
             closeModal();
+        } else if (selectedId === 2) {
+            setConvertLoading(true);
+
+            try {
+                const response = await convertFile("sav", { title: title, data: data }, {
+                    headers: {
+                        "content-type": "application/json"
+                    }
+                })
+                const responseData = await response.data;
+                const reponseType = await response.headers["content-type"];
+                
+                // creating a new blob and file of the converted file gotten back above
+                const responseBlob = new Blob([responseData], { type: reponseType })
+                const convertedDataFile = new File([responseBlob], title + '.sav', { type: responseBlob.type });
+                
+                const url = URL.createObjectURL(convertedDataFile);
+                saveAs(url, convertedDataFile.name);
+                setConvertLoading(false);
+                closeModal();
+
+            } catch (error) {
+                console.log(error);
+                setConvertLoading(false);
+                toast.error("An error occurred while trying to generate your .sav file");
+            }
         }
     }
 
@@ -80,7 +115,7 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
         isOpen={true}
         style={styles}
         onRequestClose={closeModal}>
-            <div className="reportModal">
+            <div className="reportModal analytics">
                 <div className="RM_Top">
                     <h1>Download {title}</h1>
                 </div>
@@ -108,8 +143,8 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
                     </ul>
                 </div>
                 <div className="RM_Bottom">
-                    <div className="RM_Button" onClick={handleDownload}
-                    >Download</div>
+                    <div className="RM_Button" onClick={handleDownload}>
+                    { convertLoading ? <LoadingSpinner /> : "Download"}</div>
                 </div>
                 <CSVLink data={data ? data : []} headers={headersData ? headersData : []} ref={csvLinkRef} filename={title.replaceAll(" ", "_") + ".csv"} />
             </div>

@@ -263,7 +263,7 @@ const ClientAnalyticsHome = () => {
             }
             if (element.labels && element.datasets[0]) {
                 return element.datasets[0].data.map((dataItem, index) => { 
-                    return { [element.datasets[0].label]: dataItem, answersCount: element.datasets[0].data.length, row: index } 
+                    return { [element.datasets[0].label]: element.labels[index], answersCount: element.datasets[0].data.length, row: index } 
                 })
             }
             return {}

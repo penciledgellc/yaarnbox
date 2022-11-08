@@ -396,3 +396,20 @@
     color: white;
     padding: 10px;
 }
+.reportModal.analytics {
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 40px;
+}
+.reportModal.analytics .RM_Main .RM_lists {
+    flex-wrap: wrap;
+}
+.reportModal.analytics .RM_Main .RM_lists li:nth-child(n + 3) {
+    flex: 1 0 100%;
+}
+.reportModal.analytics .RM_Bottom {
+    position: absolute;
+    bottom: -58%;
+    padding-bottom: 80px;
+}
