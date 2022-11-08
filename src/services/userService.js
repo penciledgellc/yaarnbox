@@ -157,7 +157,7 @@ export const makeSubscription = async (data, token) => await http.post(`users/cl
 
 export const subscribeStatus = async (token) => await http.get("users/clients/subscribe-status", headers(token))
 
-export const trasnscribeAudio = async (formData) => await http.post(`https://yaarnbox-analytics-api-v3.herokuapp.com/audio-transcribe/generate-text`, formData, headers(null, true))
+export const trasnscribeAudio = async (formData) => await http.post(`${analytics_api}/audio-transcribe/generate-text`, formData, headers(null, true))
 
 export const bookingDemo = async (data) => await http.post("users/book-demo", data);
 
