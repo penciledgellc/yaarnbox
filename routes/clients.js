@@ -1236,7 +1236,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
 
 
     }
-
+    
     const room = await Room.findOne({ _id: roomId }).populate("owner", ['name']);
     console.log("room-->", room)
 
@@ -1269,9 +1269,13 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
         if (!checkProject) return res.status(404).send("Project not found!")
 
         if (checkProject.researchType === "qualitative") {
+            let newRoom;
             const projectOwner = await Client.findById(req.user._id).populate("user")
-            const newRoom = await new Room({ owner: req.user.user._id, title: checkProject.title, dateCreated: Date.now(), project: projectId }).save()
-            mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, newRoom._id)
+            const checkRoom = await Room.findOne({project:projectId});
+            if(!checkRoom){
+             newRoom = await new Room({ owner: req.user.user._id, title: checkProject.title, dateCreated: Date.now(), project: projectId }).save()
+}
+            mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, !checkRoom?newRoom._id:checkRoom._id)
 
             users.map(async (user) => {
                 const participant_user = await User.findOne({ email: user.email }).lean()
