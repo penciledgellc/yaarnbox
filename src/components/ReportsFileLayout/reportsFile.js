@@ -28,6 +28,7 @@ import WaterfallChart from "../Charts/WaterfallChart";
 import TreemapChart from "../Charts/TreemapChart";
 import TablesPlot from "../Charts/TablesPlot";
 import { formatDataForPolls } from "./reportUtil";
+import PieChart from "../PieChart";
 
 
 const ReportsPresentation = ({ full, hidePublishButton }) => {
@@ -72,6 +73,16 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,
                     imgStr: dataItem.imgStr,
+                    displayType: dataItem.dataType,
+                }
+            ]
+
+            if (dataItem.dataType === "Text Analysis Data") return [
+                {
+                    title: dataItem.title ? dataItem.title : dataItem.dataType,
+                    labels: dataItem.data.labels ? dataItem.data.labels : [],
+                    datasets: dataItem.data.datasets ? dataItem.data.datasets : [],
+                    total: dataItem.data.datasets ? dataItem.data.datasets[0].data.reduce((a, b) => a + b, 0) : 0,
                     displayType: dataItem.dataType,
                 }
             ]
@@ -165,6 +176,16 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     {
                         title: dataItem.title ? dataItem.title : dataItem.dataType,
                         imgStr: dataItem.imgStr,
+                        displayType: dataItem.dataType,
+                    }
+                ]
+    
+                if (dataItem.dataType === "Text Analysis Data") return [
+                    {
+                        title: dataItem.title ? dataItem.title : dataItem.dataType,
+                        labels: dataItem.labels ? dataItem.labels : [],
+                        datasets: dataItem.datasets ? dataItem.datasets : [],
+                        total: dataItem.datasets ? dataItem.datasets[0].data.reduce((a, b) => a + b, 0) : 0,
                         displayType: dataItem.dataType,
                     }
                 ]
@@ -317,7 +338,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
             // console.log(dataToPost)
             try {
                 const token = localStorage.getItem(yaarnBoxMaxToken);
-                if (!token) return
+                if (!token) return setPublishReportLoading(false);
 
                 const response = await (await saveReport(token, dataToPost)).data;
                 setNewReport(response);
@@ -427,6 +448,10 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                                                             }))
                                                                         }
                                                                     </> :
+
+                                                                    chart.displayType === "Text Analysis Data" ? <div className="text__Analysis__Container">
+                                                                        <PieChart data={{ datasets: chart.datasets, labels: chart.labels }} />
+                                                                    </div> :
 
                                                                     <></>
                                                                 }

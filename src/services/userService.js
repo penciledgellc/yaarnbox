@@ -1,6 +1,7 @@
 import http from "./httpService";
 import jwtDecode from "jwt-decode";
 import { analytics_api } from "./config";
+import axios from "axios";
 
 function headers(token, data) {
     if (!data) return { headers: { "auth-token": token } }
@@ -186,3 +187,22 @@ export function decodeUserToken(token) {
 }
 
 export const inviteUsersByText = async (token, data) => await http.post("/users/clients/send-invite-texts", data, headers(token))
+export const generateTextAnalyticalData = async (textContent) => {
+    if (!textContent || typeof textContent !== "string") throw Error("'textContent' must be a valid string");
+    
+    const encodedParams = new URLSearchParams();
+    encodedParams.append("text", textContent);
+
+    const options = {
+        url: 'https://twinword-sentiment-analysis.p.rapidapi.com/analyze/',
+        method: 'POST',
+        headers: {
+            'content-type': 'application/x-www-form-urlencoded',
+            'X-RapidAPI-Key': process.env.REACT_APP_TWINWORD_RAPID_API_KEY,
+            'X-RapidAPI-Host': 'twinword-sentiment-analysis.p.rapidapi.com'
+        },
+        data: encodedParams,
+    };
+
+    return await axios.request(options)
+}

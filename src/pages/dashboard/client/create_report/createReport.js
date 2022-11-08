@@ -10,7 +10,7 @@ import CreateReport2 from "./reportPages/Page2/Page2";
 import CreateReport3 from "./reportPages/Page3/Page3";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
 import { toast } from "react-toastify";
-import { convertFile, generateAnalyticalData, getClientAnalytics, getGroupMessages } from "../../../../services/userService";
+import { convertFile, generateAnalyticalData, generateTextAnalyticalData, getClientAnalytics, getGroupMessages } from "../../../../services/userService";
 import { yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import CreateQualitativeReportPage2 from "./reportPages/QualitativePage2/QualitativePage2";
@@ -36,6 +36,7 @@ const CreateReport = ({ full }) => {
     const [viewProgress, setViewProgress] = useState(true);
     const [ analyticsData, setAnalyticsData ] = useState(null);
     const [ dataLoading, setDataLoading ] = useState(false);
+    const FILE_STACK_API = "https://cdn.filestackcontent.com/security=p:"+ process.env.REACT_APP_FILE_STACK_ENCODED_POLICY +",s:" + process.env.REACT_APP_FILE_STACK_SIGNATURE +"/text_sentiment=text:";
 
     const toggleProgressView = () => {
         setViewProgress(!viewProgress);
@@ -269,10 +270,12 @@ const CreateReport = ({ full }) => {
 
                         const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.image;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
+                        const textAnalysisData = await (await generateTextAnalyticalData(messageContents)).data;
 
                         updateCreateData("generatedData", {
                             wordcloud: wordcloudImg,
                             heatmap: heatmapImg,
+                            textanalysisdata: textAnalysisData,
                         });
 
                         setDataLoading(false);

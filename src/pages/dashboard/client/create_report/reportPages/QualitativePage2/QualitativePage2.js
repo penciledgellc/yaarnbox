@@ -7,6 +7,7 @@ import React from "react";
 
 import "./style.css";
 import { useRef } from "react";
+import PieChart from "../../../../../../components/PieChart";
 
 const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNextRoute, title }) => {
     
@@ -32,6 +33,7 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
     const Data = [
         {label: "Word Cloud", value: "Word Cloud"},
         {label: "Heat Map", value: "Heat Map"},
+        {label: "Text Analysis And Mining", value: "Text Analysis Data"},
     ]
 
     const dataSourceType = ["Preview PPTX","Preview PDF","Export as CSV"];
@@ -66,6 +68,20 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
         <rect id="_Transparent_Rectangle" style={{ fill: "none" }} width="32" height="32"/>
         </svg>,
         heat_map: <svg width="2253px" height="2253px" viewBox="0 -1.5 2253 2253" style={{ fillRule: "evenodd", clipRule: "evenodd", strokeLinecap: "round", strokeLinejoin: "round", strokeMiterlimit : "1.5" }} version="1.1" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg" xmlnsserif="http://www.serif.com/" xmlnsXlink="http://www.w3.org/1999/xlink"><rect height="2250" id="Heatmap" style={{ fill: "none" }} width="2250" x="1.288" y="0"/><rect height="495.833" style={{ fill: "#3050f3", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="134.621" y="133.333"/><rect height="495.833" style={{ fill: "#3050f3", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="630.454" y="133.333"/><rect height="495.833" style={{ fill: "#308df8", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="1126.29" y="133.333"/><rect height="495.833" style={{ fill: "#4dbe4b", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="1622.12" y="133.333"/><rect height="495.833" style={{ fill: "#3050f3", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="134.621" y="629.167"/><rect height="495.833" style={{ fill: "#308df8", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="134.621" y="1125"/><rect height="495.833" style={{ fill: "#308df8", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="134.621" y="1620.83"/><rect height="495.833" style={{ fill: "#308df8" ,stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="630.454" y="629.167"/><rect height="495.833" style={{ fill: "#308df8", stroke:"#000", strokeWidth: "66.67px" }} width="495.833" x="630.454" y="1125"/><rect height="495.833" style={{ fill: "#308df8", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="630.454" y="1620.83"/><rect height="495.833" style={{ fill: "#308df8", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="1126.29" y="629.167"/><rect height="495.833" style={{ fill:"#308df8", stroke: "#000", strokeWidth: "66.67px"}} width="495.833" x="1126.29" y="1125"/><rect height="495.833" style={{ fill: "#4dbe4b", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="1126.29" y="1620.83"/><rect height="495.833" style={{ fill: "#4dbe4b", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="1622.12" y="629.167"/><rect height="495.833" style={{ fill: "#4dbe4b", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="1622.12" y="1125"/><rect height="495.833" style={{ fill: "#4dbe4b", stroke: "#000", strokeWidth: "66.67px" }} width="495.833" x="1622.12" y="1620.83"/></svg>,
+        text_analysis_and_mining: <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+            viewBox="0 0 485 485" xmlSpace="preserve">
+            <g>
+                <path d="M413.974,71.026C368.171,25.225,307.274,0,242.5,0S116.829,25.225,71.026,71.026C25.225,116.829,0,177.726,0,242.5
+                    s25.225,125.671,71.026,171.474C116.829,459.775,177.726,485,242.5,485s125.671-25.225,171.474-71.026
+                    C459.775,368.171,485,307.274,485,242.5S459.775,116.829,413.974,71.026z M242.5,455C125.327,455,30,359.673,30,242.5
+                    S125.327,30,242.5,30S455,125.327,455,242.5S359.673,455,242.5,455z"/>
+                <path d="M318.514,231.486c19.299,0,35-15.701,35-35s-15.701-35-35-35s-35,15.701-35,35S299.215,231.486,318.514,231.486z"/>
+                <path d="M166.486,231.486c19.299,0,35-15.701,35-35s-15.701-35-35-35s-35,15.701-35,35S147.188,231.486,166.486,231.486z"/>
+                <path d="M242.5,355c-46.911,0-89.35-29.619-105.604-73.703l-28.148,10.378C129.329,347.496,183.08,385,242.5,385
+                    s113.171-37.504,133.752-93.325l-28.148-10.378C331.85,325.381,289.411,355,242.5,355z"/>
+            </g>
+            <g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g>
+        </svg>,
     }
 
     const CustomOption = ({ value, label }) => (
@@ -77,12 +93,29 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
 
     const handleMultiSelect = (values) => {
 
-        const newArray = values.map(val => (
-            {
+        const newArray = values.map(val => {
+            if (val.value === "Text Analysis Data") {
+                const data = reportData[val.value.toLocaleLowerCase().split(" ").join("")];
+                const datasetData = {
+                    labels: data.keywords ? data.keywords.map(keyword => keyword.word) : [],
+                    datasets: [
+                        {
+                            label: data.type && data.score ? `Mood: ${data.type} with a score of ${data.score.toFixed(2)}` : "",
+                            data: data.keywords ? data.keywords.map(keyword => keyword.score) : []
+                        }
+                    ],
+                }
+                return {
+                    dataType: val.value,
+                    data: datasetData,
+                    datasetData: true,
+                }
+            }
+            return {
                 dataType: val.value,
                 imgStr: reportData[val.value.toLocaleLowerCase().split(" ").join("")],
             }
-        ));
+        });
 
         console.log(newArray);
         updateCreateData("presentationData", newArray);
@@ -170,7 +203,12 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
                                         <span>Notes</span>
                                         <input type={"text"} placeholder="Notes" onChange={(e) => handleCommentChange(e.target.value, index)} />
                                     </div>
-                                    <div><img src={"data:image/png;base64," + item.imgStr} alt={item.dataType} /></div>
+                                    <div>
+                                        {
+                                            item.datasetData ? <PieChart data={item.data} /> :
+                                            <img src={"data:image/png;base64," + item.imgStr} alt={item.dataType} />
+                                        }
+                                    </div> 
                                 </li>
                             </>
                         }))

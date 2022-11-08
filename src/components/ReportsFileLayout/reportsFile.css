@@ -385,6 +385,10 @@
     background-color: #0076F7 !important;
     color: #FFFFFF;
 }
+.rp__PageChartCard .text__Analysis__Container {
+    width: 80vw;
+    height: 35rem;
+}
 @media screen and (max-width: 770px) {
     .dashboard_contents .rp__Container {
         display: none;

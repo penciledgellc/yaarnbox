@@ -25,6 +25,7 @@ import ScatterChart from "../../../../../components/ScatterChart";
 import { useReportsContext } from "../../../../../context/ReportsContext";
 import { yaarnBoxMaxToken } from "../../../../../context/UserContext";
 import { getAllReports } from "../../../../../services/userService";
+import PieChart from "../../../../../components/PieChart";
 
 import "./style.css";
 
@@ -236,6 +237,10 @@ const SingleReportView = () => {
                                                             
                                                             if (dataItem.dataType === "Tables") return <>
                                                                 <TablesPlot data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Text Analysis Data") return <>
+                                                                <PieChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"}  />
                                                             </>
                                                             
                                                             return <></>
