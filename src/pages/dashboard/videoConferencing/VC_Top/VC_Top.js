@@ -344,7 +344,7 @@ const notHostParticipants = participants.filter(user=>!user.isRoomHost);
                         <div className="VC_top_title">
                             <h1>{projectTitle}</h1> 
                             <span className="date">{date.toLocaleDateString('en-US',options)}  | {am_pm}</span>
-                          <CountDownTimer duration={roomDuration(state?.duration ? state.duration : 0).data}/>
+                    {isRoomHost&&<CountDownTimer duration={roomDuration(state?.duration ? state.duration : 0).data}/>}
                         </div>
                     </div>
                     <div className="VC_top_right">
