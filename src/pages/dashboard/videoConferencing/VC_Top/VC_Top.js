@@ -15,6 +15,8 @@ import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import * as  xlsx from "xlsx";
+import CountDownTimer from "../VC_Main/CountDownTimer";
+import { roomDuration } from "../VC";
 
 export const customStyles = {
     content: {
@@ -39,7 +41,7 @@ export const customStyles = {
   };
 
 const VCTop = () => {
-  
+  const location = useLocation()
     // const ParticipantsPics = [Lady,MrUyi,Paul,Ibukun,Oluseyi]
     Modal.setAppElement('#root');
 
@@ -340,8 +342,9 @@ const notHostParticipants = participants.filter(user=>!user.isRoomHost);
                             <img src={zoom} />
                         </div>
                         <div className="VC_top_title">
-                            <h1>{projectTitle}</h1>
+                            <h1>{projectTitle}</h1> 
                             <span className="date">{date.toLocaleDateString('en-US',options)}  | {am_pm}</span>
+                          <CountDownTimer duration={roomDuration(state?.duration ? state.duration : 0).data}/>
                         </div>
                     </div>
                     <div className="VC_top_right">

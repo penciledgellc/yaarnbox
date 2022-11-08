@@ -25,9 +25,9 @@ function CountDownTimer({duration}) {
     });
 
     return (
-             <p>{`Time left:\n${hrs.toString().padStart(2, '0')}:${mins
+             <span style={{fontWeight:"500",color:"black"}}>{`Time left:\n${hrs.toString().padStart(2, '0')}:${mins
             .toString()
-            .padStart(2, '0')}:${secs.toString().padStart(2, '0')}`}</p> 
+            .padStart(2, '0')}:${secs.toString().padStart(2, '0')}`}</span> 
     );
 }
 

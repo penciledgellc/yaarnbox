@@ -207,8 +207,8 @@ const VCLive = ({ showSide, showSideView }) => {
           </div>
         </div>}
 
+          {/* <CountDownTimer duration={roomDuration(state?.duration ? state.duration : 0).data} /> */}
         <div className="VC_live_bottom">
-          <CountDownTimer duration={roomDuration(state?.duration ? state.duration : 0).data} />
           <div className="VC_live_bottom_div">
             <div className="VC_live_bottom_icons">
               <div className="VC_live_icon_blue tooltip_container" style={{ background: isMicMuted || muteAll && !isRoomHost ? "red" : "" }} onClick={handleMicToggle}>
