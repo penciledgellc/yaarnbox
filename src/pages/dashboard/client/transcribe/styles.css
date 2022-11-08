@@ -7,7 +7,8 @@ input[type='file'].audio-upload{
     padding: 20px;
 }
 
-input[type=file].audio-upload::-webkit-file-upload-button{
+input[type=file].audio-upload::-webkit-file-upload-button,
+input[type=file].audio-upload::file-selector-button{
     width: 150px;
     height: 40px;
     border-radius: 10px;
