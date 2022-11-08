@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, send_file
 import pandas as pd
 import os
 from app.routes.analytics_route import delete_files
+import pyreadstat
 
 
 convert_file_blueprint = Blueprint("convert_route_blueprint", __name__)
@@ -9,6 +10,35 @@ convert_file_blueprint = Blueprint("convert_route_blueprint", __name__)
 
 @convert_file_blueprint.route("/<selection>", methods=["POST"])
 def convert_file(selection):
+    if selection == "sav" and request.is_json:
+        data_to_convert = request.get_json()
+        new_df = pd.DataFrame(data_to_convert["data"])
+
+        # formatting column headers
+        new_df.columns = new_df.columns.str.replace(' ', '_')
+        new_df.columns = new_df.columns.str.replace('?', '')
+        new_df.columns = new_df.columns.str.replace('.', '')
+
+        # formatting column values
+        new_df = new_df.replace(' ', '', regex=True)
+        new_file = ""
+
+        if "title" in data_to_convert:
+            new_file = data_to_convert["title"].replace(" ", "-") + ".sav"
+        else:
+            new_file = "new-converted-file.sav"
+
+        try:
+            # delete previously generated xlsx files to save space
+            delete_files([new_file])
+        except FileNotFoundError:
+            pass
+
+        pyreadstat.write_sav(new_df, new_file)
+
+        # returning the converted file
+        return send_file(os.path.join(os.path.dirname(__file__), f"../../{new_file}"))
+
     try:
         # checking that a 'file' key is present in the request
         uploaded_file = request.files['file']
@@ -41,7 +71,7 @@ def convert_file(selection):
             # deleting the file passed
             delete_files([uploaded_file.filename])
 
-            # returning the text file of the audio
+            # returning the converted file
             return send_file(os.path.join(os.path.dirname(__file__), f"../../{new_file}"))
 
     # deleting the file passed
