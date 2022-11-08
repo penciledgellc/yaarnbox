@@ -1,0 +1,58 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{content.subject}}</title>
+</head>
+
+<body
+  style="-ms-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;background-color:#DDE9F6;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;margin:0;padding:0">
+  <style></style>
+  <div class="content"
+    style="box-sizing:border-box;display:block;margin:0 auto;max-width:580px;padding:10px;position:relative;top:80px">
+    <div style="text-align:center">
+      <img src={{content.logo}} style="width: 300px;"/>
+    </div>
+    <div class="main" style="background:#fff;border-radius:3px;width:100%; padding-bottom: 40px;">
+      <div class="wrapper" style="box-sizing:border-box;padding:20px; line-height: 2px;text-align: center;">
+        <p style="font-size:1.5rem;word-spacing:.9px;font-weight: 500;">Hi {{ content.participant_name }},</p>
+        <p style="font-weight: 500">{{ content.moderator }} invited to join {{ content.title }} research project.</p>
+        <div>
+<br/>
+<br/>   
+        <div style="">
+              <p><b>{{ content.title }}</b></p>
+              <br/>
+              <p style="font-size: 0.9rem;">Owner: {{ content.moderator }}</p>
+        </div>
+          
+          <p style="font-size: 0.7rem;">
+            There are currently {{ content.count }}+ members
+          </p>
+
+<br/>
+  <div style="text-align: center;padding-top: 10px;">
+    <button
+    style="width:25vw;height:35px;border-radius:5px;background-color:#0076F7;border:none;outline:0"><a
+    href={{content.inviteUrl}}
+      style="color:#fff;font-family:inherit;font-size:1.2rem;text-decoration: none;">Accept Invite
+    </a></button>
+  </div>  
+
+        </div>
+      
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" style="clear:both;text-align:center;width:100%; line-height: 4px; padding-bottom: 30px;">
+    <p style="color:#4B4B4B;font-size:1rem;text-align:center;word-spacing:.9px">&copy; {{year}} Yaarnbox Max</p>
+    <p style="color:#4B4B4B;font-size:0.7rem;text-align:center;word-spacing:.9px">Yaarnbox Max is a data research platform by Pierrine Consulting</p>
+    <p style="color:#4B4B4B;">Privacy Policy | Terms | Help</p>
+  </footer>
+</body>
+
+</html>
