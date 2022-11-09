@@ -1294,6 +1294,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
             const projectOwner = await Client.findById(req.user._id).populate("user")
 
             mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
+            let totalNewParticipants = 0;
             users.map(async (user) => {
                 const user_account = await User.findOne({ email: user.email }).lean()
                 if (user_account.accountType !== "participant") return
@@ -1385,14 +1386,12 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     title: checkProject.title,
                     goal: checkProject.goal,
                     researchType: checkProject.researchType,
-                    startDate: checkProject.startDate,
-                    endDate: checkProject.startDate,
                 })
-                // console.log("new->", newParticipantProject)
-
+                if (checkProject.startDate) newParticipantProject.startDate = checkProject.startDate;
+                if (checkProject.endDate) newParticipantProject.endDate = checkProject.endDate;
+                
                 await newParticipantProject.save();
-                checkProject.participantsCount += 1;
-                await checkProject.save();
+                totalNewParticipants += 1;
 
                 await new Notification({
                     content: `${participant_user.name} has joined ${checkProject.title} research project`,
@@ -1416,7 +1415,6 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                         duration: matchingSurvey.duration,
                     })
                     await newParticipantSurvey.save();
-                
                 }
                 if (quanType === "polls") {
                     const matchingPoll = await Poll.findById(quantItemId);
@@ -1468,6 +1466,8 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     await newParticipantQuestionnaire.save();
                 }
             })
+            checkProject.participantsCount += totalNewParticipants;
+            await checkProject.save();
 
             return res.status(200).send(`Sent invite mail to ${users.length > 1 ? 'users' : "user"}!`)
         }
