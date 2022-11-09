@@ -1295,7 +1295,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
 
             mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
             let totalNewParticipants = 0;
-            users.map(async (user) => {
+            await Promise.all(users.map(async (user) => {
                 const user_account = await User.findOne({ email: user.email }).lean()
                 if (user_account.accountType !== "participant") return
                 const participant_user = await Participants.findOne({ "user": mongoose.Types.ObjectId(user_account._id) }).lean()
@@ -1465,7 +1465,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     })
                     await newParticipantQuestionnaire.save();
                 }
-            })
+            }))
             checkProject.participantsCount += totalNewParticipants;
             await checkProject.save();
 
