@@ -57,6 +57,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
     ]
 
     const [notifications, setNotifications] = useState([])
+    const [modalNotification, setModalNotification] = useState({})
 
     const {userTokenDetailsDispatch,user, userTokenDetails,userDispatch} = useContext(UserContext);
     const navigate = useNavigate();
@@ -107,19 +108,19 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
     }, [])
 
     const handleNotificationClick = (notification) => {
-        console.log(notification);
+        setModalNotification(notification)
         if (notification.type === 'research-invite') {
             openModal(notification)
         } 
     }
 
-    const handleAcceptInvite = (notification) => {
+    const handleAcceptInvite = async (notification) => {
         const token = localStorage.getItem(yaarnBoxMaxToken);
-        if (!token) navigate('user-dashboard/research')
-        readNotification(token, `${userTokenDetails.accountType}s`, notification._id)
-        if (notification.type == 'research-invite') {
-            // navigate(`/user-dashboard/join/${notification.projectId}`)
-            navigate('user-dashboard/research')
+        if (!token) navigate('/user-dashboard/research')
+        let res = await readNotification(token, `${userTokenDetails.accountType}s`, notification._id)
+        if (res.data.type == 'research-invite') {
+            navigate(`/user-dashboard/join/${res.data.projectId}`)
+            // navigate('user-dashboard/research')
         }
     }
 
@@ -283,7 +284,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                     <div style={{textAlign: "center",paddingTop: "10px"}}>
                         <button
                         style={{width:"25vw",height:"35px",borderRadius:"5px",backgroundColor:"#0076F7",border:"none",outline:"0"}}><a
-                        onClick={handleAcceptInvite}
+                        onClick={() => handleAcceptInvite(modalNotification)}
                         style={{color:"#fff",fontFamily:"inherit",fontSize:"1.2rem",textDecoration: "none"}}>Accept Invite
                         </a></button>
                     </div>  
