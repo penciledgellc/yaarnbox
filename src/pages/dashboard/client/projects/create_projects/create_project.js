@@ -55,7 +55,7 @@ const CreateProject = () => {
     const quantRewardModalRef = useRef(null);
     const showSelectParticipantNumberRef = useRef(null);
     const [ currentUserPaymentPlan, setCurrentUserPaymentPlan ] = useState(null);
-    const [ showConfirmationForQuant, setShowConfirmationForQuant ] = useState(true);
+    const [ showConfirmationForQuant, setShowConfirmationForQuant ] = useState(false);
     const [ showConfirmationForQuantModal, setShowConfirmationForQuantModal ] = useState(false);
     const quantConfirmationModalRef = useRef(null);
     
@@ -64,6 +64,11 @@ const CreateProject = () => {
     useClickOutside(quantConfirmationModalRef, () => setShowConfirmationForQuantModal(false));
     
     useEffect(() => {
+
+        const savedProjectType = localStorage.getItem("projectType");
+        const savedProjectId = localStorage.getItem("project_id");
+        
+        if (savedProjectId && savedProjectType) setCreateData((prevData) => { return { ...prevData, "projectType": savedProjectType, "project_id": savedProjectId }});
 
         if (currentUserPaymentPlan || !userTokenDetails || userTokenDetails.accountType !== "client") return
         
@@ -212,23 +217,29 @@ const CreateProject = () => {
             
             case "/client/dashboard/projects/create/invite":
                 if (!createData.projectType) {
-                    const savedProjectType = localStorage.getItem("projectType");
-                    if (!savedProjectType){
-                        setLoading(false);
-                        toast.error("No research selected.");
-                        return navigate(-1);
-                    }
-                    updateCreateData("projectType", savedProjectType);
+                    setLoading(false);
+                    toast.error("No research selected.");
+                    return navigate(-1);
+                    // const savedProjectType = localStorage.getItem("projectType");
+                    // if (!savedProjectType){
+                    //     setLoading(false);
+                    //     toast.error("No research selected.");
+                    //     return navigate(-1);
+                    // }
+                    // updateCreateData("projectType", savedProjectType);
                 }
 
                 if (!createData.project_id) {
-                    const savedProjectId = localStorage.getItem("project_id");
-                    if (!savedProjectId){
-                        setLoading(false);
-                        toast.info("No project selected.");
-                        return navigate("/client/dashboard/projects/create");
-                    }
-                    updateCreateData("project_id", savedProjectId);
+                    setLoading(false);
+                    toast.info("No project selected.");
+                    return navigate("/client/dashboard/projects/create");
+                    // const savedProjectId = localStorage.getItem("project_id");
+                    // if (!savedProjectId){
+                    //     setLoading(false);
+                    //     toast.info("No project selected.");
+                    //     return navigate("/client/dashboard/projects/create");
+                    // }
+                    // updateCreateData("project_id", savedProjectId);
                 }
 
                 const formData = createData.formData;
@@ -294,6 +305,8 @@ const CreateProject = () => {
 
                 if (showConfirmationForQuant) {
                     setLoading(false);
+                    if (!quanRewardSetup) return setShowQuantRewardSetupModal(true);
+                    if (!quanParticipantSetup) return setShowQuantParticipantSetupModal(true);
                     return setShowConfirmationForQuantModal(true);
                 }
 
@@ -802,6 +815,7 @@ const CreateProject = () => {
 
     const handleCancelConfirmQuanDetails = () => {
         setShowConfirmationForQuantModal(false);
+        setShowConfirmationForQuant(true);
         setQuantRewardSetup(false);
         setQuantParticipantSetup(false);
         setShowQuantRewardSetupModal(true);
