@@ -113,15 +113,15 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
 
         if (passedProjectType === "quantitative") {
             setListSelect(1);
-            return updateNextRoute("/client/dashboard/reports/presentation");
+            return updateNextRoute("/client/dashboard/reports/create/presentation");
         }
         
         if (passedProjectType === "qualitative") {
             setListSelect(2);
-            return updateNextRoute("/client/dashboard/reports/qual-presentation");
+            return updateNextRoute("/client/dashboard/reports/create/qual-presentation");
         }
 
-    }, [params, projects])
+    }, [params])
 
     return (
         <div className="report_content" style={{paddingBottom: "60px"}}>
