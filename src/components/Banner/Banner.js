@@ -6,7 +6,7 @@ import { useLocation } from "react-router-dom";
 import Lottie from "lottie-react";
 import animation from "../../assets/slozfelbcp.json";
 
-const Banner = () => {
+const Banner = ({adminLogin}) => {
     const {search}= useLocation()
 
 
@@ -18,7 +18,7 @@ const Banner = () => {
     return (
         <div className="banner">
             <div className="banner_content">
-                <div className="banner_top">
+               {!adminLogin&&<div className="banner_top">
                     <div className="banner_top_texts">
                         <span className="med_light">
                             {isSignup ? "Already have an account?":"Don't have an account"}</span>
@@ -27,7 +27,7 @@ const Banner = () => {
                             {isSignup ? "Sign in" : "Sign up"}
                         </Link>
                     </div>
-                </div>
+                </div>}
                 <div className="big_text">
                     <h1>1-single platform to ease consumer data research</h1>
                 </div>

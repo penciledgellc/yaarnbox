@@ -3,6 +3,7 @@ import "./sidebar.css";
 import { Link, useNavigate } from "react-router-dom";
 import clientData from "./sidebarClientData";
 import participantData from "./sidebarParticipantData";
+import adminData from "./sideBarAdminData";
 import { LOGOUT_USER, UserContext, USER_PROFILE } from "../../context/UserContext";
 import { toast } from "react-toastify";
 
@@ -12,7 +13,7 @@ const Sidebar = ({ full }) => {
     const [dropdown, setDropdown] = useState(false);
     const path = window.location.pathname;
     const navigate = useNavigate();
-    const {userTokenDetails, userTokenDetailsDispatch,userDispatch} = useContext(UserContext);
+    const { userTokenDetails, userTokenDetailsDispatch, userDispatch } = useContext(UserContext);
     // const [isMobile, setIsMobile] = useState(false);
     const clientWorkspace = [
         {
@@ -36,23 +37,27 @@ const Sidebar = ({ full }) => {
     }
 
     const checkRoute = (index, val) => {
-        if(index===0) return path === val;
+        if (index === 0) return path === val;
         else return path.includes(val);
     }
 
 
-    const data = userTokenDetails?.accountType==="client"?clientData:participantData;
+    const data = userTokenDetails?.accountType === "client" ? clientData : userTokenDetails?.accountType === "participant" ? participantData : adminData;
     const handleLogout = (e) => {
         e.preventDefault();
         localStorage.clear();
+        let details = { ...userTokenDetails }
         userTokenDetailsDispatch({
             type: LOGOUT_USER,
         })
         userDispatch({
-            type:USER_PROFILE,
-            payload:{}
+            type: USER_PROFILE,
+            payload: {}
         })
-        navigate("/login");
+        navigate(details?.accountType === "admin" ?
+            "/pc/admin/login" :
+            "/login");
+        details = {};
         toast.success("Successfully logged out!")
     }
 
@@ -60,25 +65,26 @@ const Sidebar = ({ full }) => {
         <div className={full ? "sidebar_full" : "sidebar"}>
             <div className="sidebar_contents">
                 <div className="sidebar_workspace">
-                    <span 
-                    onClick={() => setDropdown(!dropdown)}>
+
+                    {userTokenDetails?.accountType !== "admin" && <span
+                        onClick={() => setDropdown(!dropdown)}>
                         {full ? "Create" : ""}
-                        {full && 
-                            <svg width="20px" height="20px" viewBox="0 0 24 24" 
-                            style={{transform: !dropdown?"rotate(0deg)":"rotate(180deg)"}}
-                            xmlns="http://www.w3.org/2000/svg">
-                                <rect x="0" fill="none" width="24" height="24"/>
-                                <g><path d="M7 10l5 5 5-5"/></g>
+                        {full &&
+                            <svg width="20px" height="20px" viewBox="0 0 24 24"
+                                style={{ transform: !dropdown ? "rotate(0deg)" : "rotate(180deg)" }}
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" fill="none" width="24" height="24" />
+                                <g><path d="M7 10l5 5 5-5" /></g>
                             </svg>
                         }
-                    </span>
-                    
-                    {dropdown && 
+                    </span>}
+
+                    {dropdown &&
                         <div className="workspace_dropdown">
                             <div className="workspace_dropdown_content">
                                 {clientWorkspace.map((val, idx) => (
-                                    <div className="workspace_dropdown_span" 
-                                    key={`workspace-${idx}`} onClick={() => navigate(val.link)}>
+                                    <div className="workspace_dropdown_span"
+                                        key={`workspace-${idx}`} onClick={() => navigate(val.link)}>
                                         {val.text}
                                     </div>
                                 ))}
@@ -86,17 +92,17 @@ const Sidebar = ({ full }) => {
                         </div>
                     }
                 </div>
-                
+
                 <ul className="sidebar_routes">
                     {data.map((val, idx) => (
                         <li key={idx}>
-                            <Link to={val.link} 
-                            className={full ? "sidebar_route_full" : "sidebar_route"}
-                            style={{textDecoration: "none"}}
-                            onClick={() => handleRoute(val.link)}>
-                                <img src={val.img} style={{opacity: checkRoute(idx,val.link)?"1":"0.6"}}/>
+                            <Link to={val.link}
+                                className={full ? "sidebar_route_full" : "sidebar_route"}
+                                style={{ textDecoration: "none" }}
+                                onClick={() => handleRoute(val.link)}>
+                                <img src={val.img} style={{ opacity: checkRoute(idx, val.link) ? "1" : "0.6" }} />
                                 <span className="route_txt"
-                                style={{color: (checkRoute(idx,val.link))?"white":"rgba(255, 255, 255, 0.6)"}}>
+                                    style={{ color: (checkRoute(idx, val.link)) ? "white" : "rgba(255, 255, 255, 0.6)" }}>
                                     {val.text}</span>
                             </Link>
                         </li>
@@ -104,9 +110,9 @@ const Sidebar = ({ full }) => {
                 </ul>
                 <div className="invite">
                     <Link to="/logout" className={full ? "invite_link_full" : "invite_link"}
-                    style={{textDecoration: "none"}} onClick={(e) => handleLogout(e)}>
+                        style={{ textDecoration: "none" }} onClick={(e) => handleLogout(e)}>
                         <svg version="1.1" id="Capa_1" fill="rgba(255, 255, 255, 0.7)" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                            viewBox="0 0 384.971 384.971" style={{maxWidth: "30px"}} xmlSpace="preserve">
+                            viewBox="0 0 384.971 384.971" style={{ maxWidth: "30px" }} xmlSpace="preserve">
                             <g>
                                 <g id="Sign_Out">
                                     <path d="M180.455,360.91H24.061V24.061h156.394c6.641,0,12.03-5.39,12.03-12.03s-5.39-12.03-12.03-12.03H12.03
