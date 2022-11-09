@@ -1,15 +1,18 @@
 const express = require("express");
 const router = express.Router();
 const Admin = require("../models/admin")
-const {validateRequestBody, generateHashedPassword,generateAuthToken} =  require("../utils/user")
+const {validateRequestBody, generateHashedPassword,generateAuthToken, validateAdmin,uploadFile,deleteUploadedFile,deleteFile} =  require("../utils/user")
 const bcrypt = require("bcrypt");
 const {adminAuth} = require("../middlewares/auth");
-const _ = require("lodash")
+const upload = require("../middlewares/upload");
+const _ = require("lodash");
+const User = require("../models/user");
+
 
 
 const requiredProperty = ["_id","name","email"]
 
-router.post("/signup", async(req,res)=>{
+router.post("/pcdev8/signup", async(req,res)=>{
     const {error} = validateRequestBody(req.body,null,null,null)
     if (error) return res.status(400).send(error.details[0].message);
 
@@ -34,7 +37,7 @@ router.post("/login",async (req,res)=>{
     const validPassword = await bcrypt.compare(req.body.password, user.password);
   if (!validPassword) return res.status(400).send("Invalid email or password");
 
-  const token = generateAuthToken(user._id,user.accountType,process.env.ADMIN_KEY,user.accountConfigured)
+  const token = generateAuthToken(user._id,"admin",process.env.ADMIN_KEY)
   return res
   .header("auth-token", token)
   .header("access-control-expose-headers", "auth-token")
@@ -48,6 +51,48 @@ router.get("/profile", adminAuth, async(req,res)=>{
         return res.status(200).send(_.pick(req.user,requiredProperty))
     }
 })
+
+router.get("/all-users",adminAuth,async(req,res)=>{
+    const users = await User.find({accountVerified:true,accountConfigured:true}).select("-password"); //add subUser:false
+    return res.status(200).send(!users?[]:users);
+})
+
+router.put("/profile",adminAuth,async(req,res)=>{
+    const {error} = validateAdmin(req.body);
+    if(error) return res.status(400).send(error.details[0].message);
+
+    const admin = await Admin.findById(req.user._id).select("-password");
+    admin.email = req.body.email;
+    admin.password = req.body.password;
+    await admin.save()
+
+    return res.status(200).send(admin);
+})
+
+router.put("/profile-image", [adminAuth,upload.single("image")], async (req,res)=>{
+    const admin = await Admin.findById(req.user._id).select("-password");
+    if (!req.file) return res.status(400).send('Please upload a file!')
+
+async function uploadAndPerformUpdate(){
+const {secure_url, public_id } = await uploadFile(req.file.path)
+if(secure_url && public_id){
+admin.image = secure_url;
+admin.image_id = public_id;
+await admin.save();
+await deleteFile(req.file.filename)
+return res.status(200).send(admin)
+}
+return res.status(500).send("Couldn't upload file")
+}
+
+    if(admin.image){
+await deleteUploadedFile(admin.image_id);
+await uploadAndPerformUpdate()
+    }else{
+        await uploadAndPerformUpdate()
+    }
+})
+
 
 
 

@@ -162,6 +162,7 @@ router.post("/create-sub-account", clientAuth, async (req, res) => {
         name,
         email,
         password,
+        subUser:true,
         accountConfigured: true,
         accountType: "client",
         accountVerified: true
