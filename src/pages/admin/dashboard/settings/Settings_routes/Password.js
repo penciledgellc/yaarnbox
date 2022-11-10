@@ -2,7 +2,7 @@ import React, { useState, useContext } from "react";
 import Button from "../../../../../components/Button/Button";
 import "./Settings_routes.css";
 import { UserContext } from "../../../../../context/UserContext";
-import { editUserPassword } from "../../../../../services/userService";
+import { updatePassword} from "../../../../../services/adminService";
 import { toast } from "react-toastify";
 import ClientDashboardLayout from "../../../../../components/client/ClientDashboardLayout";
 
@@ -31,9 +31,8 @@ const AdminPasswordSettings = () => {
             return toast.error('All fields are required!')
         }
         if (userTokenDetails?.token) {
-            editUserPassword(userTokenDetails?.token,
-                { newPassword: settingsData.new_password, oldPassword: settingsData.current_password },
-                "participant")
+            updatePassword(userTokenDetails?.token,
+                { newPassword: settingsData.new_password, oldPassword: settingsData.current_password })
                 .then(res => {
                     setSettingsData({
                         current_password: "",

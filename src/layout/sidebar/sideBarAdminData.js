@@ -18,7 +18,7 @@ text:"Participants",link:`${adminDashboardRoute}/view-participants`,
 img:adminIcons.participantsColored
     },
     {
-text:"Transactions",link:`${adminDashboardRoute}/transactions`,
+text:"Transactions",link:`${adminDashboardRoute}/view-transactions`,
 img:adminIcons.paymentColored
     },
     {

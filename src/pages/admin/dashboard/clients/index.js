@@ -1,4 +1,5 @@
 import React, { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ClientDashboardLayout from '../../../../components/client/ClientDashboardLayout';
 import { UserContext } from '../../../../context/UserContext';
 import usePagination from '../../../../hooks/usePagination';
@@ -11,6 +12,7 @@ const ViewClients = ({ full }) => {
     const { verifiedAndConfiguredUsers } = useContext(UserContext)
     const [page, setPage] = useState(1)
     const { slice, range } = usePagination(verifiedAndConfiguredUsers?.c, page, rowsPerPage)
+    const navigate = useNavigate();
     return (
         <>
             <ClientDashboardLayout>
@@ -30,6 +32,7 @@ const ViewClients = ({ full }) => {
                                                 <tr>
                                                     <th>Name</th>
                                                     <th>Email</th>
+                                                    <th>Plan</th>
                                                     <th></th>
                                                 </tr>
                                             </thead>
@@ -39,8 +42,9 @@ const ViewClients = ({ full }) => {
                                                     <tr key={idx}>
                                                         <td>{h.name}</td>
                                                         <td>{h.email}</td>
+                                                        <td>{h.paymentPlan?h.paymentPlan:"N/A"}</td>
                                                         <td>
-                                                            <button className='clients-projects-button'>Projects</button>
+                                                            <button className='clients-projects-button' onClick={()=>navigate(`/pc/admin/dashboard/view-projects?owner=${h.email}`)}>Projects</button>
                                                         </td>
                                                     </tr>
                                                 ))}

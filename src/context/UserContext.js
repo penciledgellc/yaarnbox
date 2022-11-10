@@ -40,6 +40,10 @@ function UserContextProvider({children}) {
         c:[]
     })
 
+    const [projects,setProjects] = useState([]);
+
+    const [transactions,setTransactions] = useState([]);
+
 
     useEffect(()=>{
 const token = localStorage.getItem(yaarnBoxMaxToken)
@@ -70,7 +74,12 @@ else{
     return (
        <UserContext.Provider value={{userTokenDetails,
        userTokenDetailsDispatch,
-       user,userDispatch,verifiedAndConfiguredUsers,setVerifiedAndConfiguredUsers}}>
+       user,userDispatch,
+       verifiedAndConfiguredUsers,
+       setVerifiedAndConfiguredUsers,
+       projects,setProjects,
+       transactions,setTransactions
+       }}>
 {children}
        </UserContext.Provider>
     );

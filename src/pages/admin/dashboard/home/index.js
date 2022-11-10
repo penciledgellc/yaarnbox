@@ -13,12 +13,12 @@ const AdminDasboardHomePage = ({ full }) => {
         else return 3;
     }
     const greeting = val[getGreeting()];
-    const { user,verifiedAndConfiguredUsers } = useContext(UserContext)
+    const { user,verifiedAndConfiguredUsers,projects} = useContext(UserContext)
 
     const data = [
 {title:"Clients",number:verifiedAndConfiguredUsers?.c?.length,link:"/pc/admin/dashboard/view-clients"},
 {title:"Participants",number:verifiedAndConfiguredUsers?.p?.length,link:"/pc/admin/dashboard/view-participants"},
-{title:"Projects",number:0,link:"/pc/admin/dashboard/view-projects"}
+{title:"Projects",number:projects?.length,link:"/pc/admin/dashboard/view-projects"}
     ]
 
     const navigate = useNavigate()
@@ -47,7 +47,8 @@ const AdminDasboardHomePage = ({ full }) => {
             <div className="PCs_content">
                 <span className="PCs_big">{value.title}</span>
                 <span className="PCs_small">{value.number}</span>
-                <div className="PCs_button" onClick={() => navigate(value.link)}>
+               
+                <div className="PCs_button"  onClick={() => navigate(value.title !== "Projects" ? value.link:"#")}>
                  View All
                 </div>
             </div>

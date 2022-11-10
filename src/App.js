@@ -40,7 +40,8 @@ import AdminDasboardHomePage from "./pages/admin/dashboard/home";
 import ViewClients from "./pages/admin/dashboard/clients";
 import ViewParticipants from "./pages/admin/dashboard/participants";
 import AdminSettings from "./pages/admin/dashboard/settings";
-import AdminPasswordSettings from "./pages/admin/dashboard/settings/Settings_routes/Password";
+import ViewProjects from "./pages/admin/dashboard/projects";
+import ViewTransactions from "./pages/admin/dashboard/transactions";
 
 
 function App() {
@@ -144,6 +145,8 @@ connectWithSocketIOServer(userTokenDetails?.id)
 <Route path="/pc/admin/dashboard/view-clients" exact element={<ViewClients/>}/>
 <Route path="/pc/admin/dashboard/view-participants" exact element={<ViewParticipants/>}/>
 <Route path="/pc/admin/dashboard/settings/*" element={<AdminSettings/>}/>
+<Route path="/pc/admin/dashboard/view-projects" exact element={<ViewProjects/>}/>
+<Route path="/pc/admin/dashboard/view-transactions" exact element={<ViewTransactions/>}/>
 
    {/* end of admin routes */}
 

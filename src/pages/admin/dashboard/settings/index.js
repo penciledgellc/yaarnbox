@@ -6,6 +6,7 @@ import AdminPasswordSettings from "./Settings_routes/Password";
 import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 import "./Settings.css";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
+import CreateAdmin from "./Settings_routes/CreateAdmin";
 
 const AdminSettings = ({ full }) => {
 
@@ -49,12 +50,12 @@ const AdminSettings = ({ full }) => {
                                             className={`Settings_route${selected == "password"}`}>
                                             Password
                                         </Link>
-                                        {/* <Link to="billing"
+                                        <Link to="create-admin"
                                     style={{textDecoration: "none"}}
-                                    onClick={() => setSelected("billing")}
-                                    className={`Settings_route${selected=="billing"}`}>
-                                        Billing
-                                    </Link> */}
+                                    onClick={() => setSelected("create-admin")}
+                                    className={`Settings_route${selected=="create-admin"}`}>
+                                        Create Admin
+                                    </Link>
                                     </div>
                                     <div className="Settings_routes_content">
                                         <Routes>
@@ -64,9 +65,9 @@ const AdminSettings = ({ full }) => {
                                             <Route path="/password"
                                                 element={<AdminPasswordSettings />}
                                             />
-                                            {/* <Route path="/billing" 
-                                        element={<Billing />} 
-                                        /> */}
+                                            <Route path="/create-admin" 
+                                        element={<CreateAdmin />} 
+                                        />
                                         </Routes>
                                         {/* <div className="Settings_button_div">
                                         {!window.location.pathname.includes("billing") &&

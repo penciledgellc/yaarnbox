@@ -6,7 +6,7 @@ import { UserContext } from "../../context/UserContext";
 // import Modal from "react-modal";
 // Modal.setAppElement("#root");
 import { useNavigate } from "react-router-dom";
-import { getAllUsers } from "../../services/adminService";
+import { getAllProjects, getAllTransactions, getAllUsers } from "../../services/adminService";
 
 const ClientDashboardLayout = ({ children }) => {
 
@@ -16,7 +16,13 @@ const ClientDashboardLayout = ({ children }) => {
     }
 
     const navigate = useNavigate()
-    const { userTokenDetails, setVerifiedAndConfiguredUsers } = useContext(UserContext)
+    const { userTokenDetails,
+         setVerifiedAndConfiguredUsers,
+         verifiedAndConfiguredUsers,
+         setProjects,
+         projects,
+         transactions,setTransactions
+        } = useContext(UserContext)
 
     useEffect(() => {
         if (userTokenDetails?.accountType === "new" ||
@@ -28,14 +34,29 @@ const ClientDashboardLayout = ({ children }) => {
 
     useEffect(() => {
         if (userTokenDetails?.accountType === "admin" && userTokenDetails?.token) {
+
+           if(verifiedAndConfiguredUsers?.p?.length===0&&verifiedAndConfiguredUsers?.c?.length===0){
             getAllUsers(userTokenDetails.token).then(res => {
                 console.log(res)
                 const participants = res.data.filter(user => user.accountType === "participant")
                 const clients = res.data.filter(user => user.accountType === "client")
                 setVerifiedAndConfiguredUsers({ p: participants ? participants : [], c: clients ? clients : [] })
-            }).catch(err => {
-                console.log(err)
-            })
+            }).catch(console.log)
+        }
+
+if(projects?.length===0){
+            getAllProjects(userTokenDetails.token).then(res=>{
+                console.log(res);
+                setProjects(res.data)
+            }).catch(console.log)
+        }}
+
+
+        if(transactions?.length===0){
+            getAllTransactions(userTokenDetails.token).then(res=>{
+                console.log(res)
+                setTransactions(res.data)
+            }).catch(console.log)
         }
     }, [])
 

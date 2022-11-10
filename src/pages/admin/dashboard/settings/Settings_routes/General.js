@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { toast } from "react-toastify";
 import Button from "../../../../../components/Button/Button";
 import { UserContext ,USER_PROFILE} from "../../../../../context/UserContext";
-import { editUserImage, editUserProfile } from "../../../../../services/userService";
+import { editProfileDetails, editProfileImage } from "../../../../../services/adminService";
 import "./Settings_routes.css";
 
 
@@ -13,7 +13,6 @@ const General = () => {
     const {userTokenDetails,user,userDispatch} = useContext(UserContext)
     const [image, setImage] = useState(null);
     const [settingsData, setSettingsData] = useState({ name:"",
-    industry:"",
     email:""});
     const [selected, setSelected] = useState("general"); 
     const [loading,setLoading] =useState(false)   
@@ -40,12 +39,12 @@ setSettingsData({
 
     const handleButtonClick = () => {
         setLoading(true)
-       if(!settingsData.name  || !settingsData.email || !settingsData.industry){
+       if(!settingsData.name  || !settingsData.email){
        setLoading(false)
         return toast.info("Empty fields aren't allowed!")}
         else{
             if(userTokenDetails?.token){
-            editUserProfile(userTokenDetails?.token,userTokenDetails?.accountType,settingsData).then(res=>{
+            editProfileDetails(userTokenDetails?.token,settingsData).then(res=>{
                 console.log(res)
                 setLoading(false)
                 toast.success("Updated details successfully!")
@@ -66,8 +65,7 @@ setSettingsData({
         if(userTokenDetails?.token){
             const formData = new FormData()
             formData.append('image',img) 
-        editUserImage(userTokenDetails.token,
-            userTokenDetails.accountType,formData).then(res=>{
+        editProfileImage(userTokenDetails.token,formData).then(res=>{
                 console.log(user)
                 toast.success("Successfully updated profile!")
                 userDispatch({
