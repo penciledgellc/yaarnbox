@@ -38,6 +38,7 @@ const { ReportData } = require("../models/reportsData");
 const { ReportSubData } = require("../models/reportsSubData");
 const moment = require('moment');
 const smsService = require("../services/smsService");
+const PaymentHistory = require("../models/paymentHistory");
 
 const plans = ["basic", "premium", "enterprise"]
 
@@ -83,6 +84,13 @@ router.post("/subscribe", clientAuth, async (req, res) => {
     user.paymentPlan = paymentPlan;
     user.paymentAmount = amount;
     await user.save();
+
+    await new PaymentHistory({
+        client:req.user._id,
+        plan:paymentPlan,
+        date:Date.now(),
+        amount
+    }).save()
 
     return res.status(200).send({ isPaid: user.isPaid, paymentPlan: user.paymentPlan })
 })
