@@ -82,6 +82,10 @@ default:0
     points:{
         type:Number,
     default:0
+    },
+    subUser:{
+        type:Boolean,
+        default:false
     }
 },{timestamps:true})
 

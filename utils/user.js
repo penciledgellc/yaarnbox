@@ -66,6 +66,15 @@ exports.validateRequestBody = function (newUser, oldUser, emailOnly, passwordOnl
   if (passwordOnly) return passwordSchema.validate(passwordOnly)
 }
 
+exports.validateAdmin = (user) =>{
+const schema = Joi.object({
+  name: Joi.string().min(5).required(),
+  email: Joi.string().required().min(5).email(),
+})
+
+return schema.validate(user)
+}
+
 exports.generateAuthToken = function (id, accountType, userKey, accountConfigured, user) {
   console.log(userKey)
   const token = jwt.sign(
@@ -203,3 +212,4 @@ exports.getAirtime = async (amount, customer) => {
   }
   return await flw.Bills.create_bill(details)
 }
+
