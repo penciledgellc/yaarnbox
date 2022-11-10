@@ -86,6 +86,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
     }
     
     useEffect(() => {
+        if(userTokenDetails?.accountType==="admin") return;
         getAllNotifications().then(res => {
             console.log('response', res);
             setNotifications(res)
@@ -187,7 +188,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                         </div> */}
                     </div>
                     {!nonLoggedInUserView && <div className="header_right">
-                        <div className="for_notification">
+{userTokenDetails?.accountType !=="admin"&&<div className="for_notification">
                         <div className="notification"> 
                         {/* onClick={() => setShowNotifications(!showNotifications)}> */}
                             <span>
@@ -215,7 +216,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                                 {/* <Link to="#" className="notification_base">All Notifications</Link> */}
                             </div>
                         </div>
-                        </div>
+                        </div>}
                         <div className="profile"> 
                         {/* onClick={() => setShowNotifications(false)}> */}
                             <div className="avatar">
@@ -224,7 +225,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                             <div className="logout_dropdown">
                                 <div className="logout_dropdown_content">
                                     <div style={{border: "none"}}
-                                    onClick={() => navigate("/client/dashboard/settings")}
+                                    onClick={() => navigate(userTokenDetails?.accountType==="admin"?"/pc/admin/dashboard/settings":"/client/dashboard/settings")}
                                     >
                                         
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" style={{color: "black"}} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-user mb-1 md:my-4 md:mr-2 text-lg w-6 h-6 md:w-6 md:h-6">
@@ -254,6 +255,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                             </div>
                         </div>
                     </div>}
+
                 </div>
                 {/* {showNotifications && 
                     

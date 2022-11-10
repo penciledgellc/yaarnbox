@@ -275,16 +275,22 @@
       cursor: pointer;
       margin-right: 4px;
       margin-left: 4px;
+      border: none;
+      outline: none;
       /* margin-top: 10px; */
     }
     
     .activeButtonX {
       color: white;
-      background-color:#1268c4;;
+      background-color:#1268c4;
+      border: none;
+      outline: none;
     }
     
     .inactiveButtonX {
       color: #2c3e50;
       background: #f9f9f9;
+      border: none;
+      outline: none;
     }
 /* end */

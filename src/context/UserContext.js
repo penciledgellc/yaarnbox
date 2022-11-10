@@ -1,4 +1,4 @@
-import React,{createContext,useEffect,useReducer} from 'react';
+import React,{createContext,useEffect,useReducer,useState} from 'react';
 import { toast } from 'react-toastify';
 import {decodeUserToken, getUserProfile} from "../services/userService";
 export const UserContext  = createContext();
@@ -32,6 +32,17 @@ function UserContextProvider({children}) {
 
     //live user info
     const [user,userDispatch] = useReducer(userReducer,{})
+    
+    //p property below stands for participants
+    //c property below stands for clients
+    const [verifiedAndConfiguredUsers,setVerifiedAndConfiguredUsers] = useState({
+        p:[],
+        c:[]
+    })
+
+    const [projects,setProjects] = useState([]);
+
+    const [transactions,setTransactions] = useState([]);
 
 
     useEffect(()=>{
@@ -61,7 +72,14 @@ else{
  
 
     return (
-       <UserContext.Provider value={{userTokenDetails,userTokenDetailsDispatch,user,userDispatch}}>
+       <UserContext.Provider value={{userTokenDetails,
+       userTokenDetailsDispatch,
+       user,userDispatch,
+       verifiedAndConfiguredUsers,
+       setVerifiedAndConfiguredUsers,
+       projects,setProjects,
+       transactions,setTransactions
+       }}>
 {children}
        </UserContext.Provider>
     );

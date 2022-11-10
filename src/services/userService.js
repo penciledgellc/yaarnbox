@@ -3,7 +3,7 @@ import jwtDecode from "jwt-decode";
 import { analytics_api } from "./config";
 import axios from "axios";
 
-function headers(token, data) {
+export function headers(token, data) {
     if (!data) return { headers: { "auth-token": token } }
     else return {
         headers: {
@@ -45,6 +45,7 @@ export async function getUserProfile(token, accountType, user) {
         if (accountType === client && user) return `/users/clients/profile/${user}`;
         if (accountType === participant) return configured_user_url;
         if (accountType === "new") return `/users/new/profile`;
+        if(accountType==="admin") return `/users/admin/profile`
     }
     // const userType = accountType==="client"?"clients":accountType==="participant"?"participants":"new";
     return await http.get(getProfileUrl(), headers(token))

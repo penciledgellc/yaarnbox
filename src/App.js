@@ -35,6 +35,14 @@ import TrasnscribeAudio from "./pages/dashboard/client/transcribe";
 import {useLocation} from "react-router-dom"
 import {getRoomGroupMessages} from "./services/userService";
 import { setMessages } from "./store/meeting";
+import AdminLogin from "./pages/admin/login/Login"
+import AdminDasboardHomePage from "./pages/admin/dashboard/home";
+import ViewClients from "./pages/admin/dashboard/clients";
+import ViewParticipants from "./pages/admin/dashboard/participants";
+import AdminSettings from "./pages/admin/dashboard/settings";
+import ViewProjects from "./pages/admin/dashboard/projects";
+import ViewTransactions from "./pages/admin/dashboard/transactions";
+
 
 function App() {
 const {userTokenDetails} = useContext(UserContext)
@@ -127,10 +135,24 @@ connectWithSocketIOServer(userTokenDetails?.id)
 <Route path="/forgot-password" exact element={<ForgotPassword/>}/>
 
 <Route path="/onboarding-payment" exact element={<OnboardBilling/>}/>
+
+
+
+{/* admin routes */}
+   
+<Route path="/pc/admin/login" exact element={<AdminLogin/>}/>
+<Route path="/pc/admin/dashboard" exact element={<AdminDasboardHomePage/>}/>
+<Route path="/pc/admin/dashboard/view-clients" exact element={<ViewClients/>}/>
+<Route path="/pc/admin/dashboard/view-participants" exact element={<ViewParticipants/>}/>
+<Route path="/pc/admin/dashboard/settings/*" element={<AdminSettings/>}/>
+<Route path="/pc/admin/dashboard/view-projects" exact element={<ViewProjects/>}/>
+<Route path="/pc/admin/dashboard/view-transactions" exact element={<ViewTransactions/>}/>
+
+   {/* end of admin routes */}
+
+
       </Routes>
 
-
-   
     </BrowserRouter>
   );
 }
