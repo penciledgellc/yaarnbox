@@ -13,6 +13,7 @@ const [user,setUser] = useState({
     password:""
 })
 
+const navigate = useNavigate()
 
 const {name,email,password} = user;
     const [show, setShow] = useState(false);
@@ -30,6 +31,7 @@ const handleFormSubmit = e => {
             type:USER_TOKEN,
             payload:res.headers["auth-token"]
         })
+        navigate("/pc/admin/dashboard")
     }).catch(err=>{
         toast.error(err.response.data)
     })

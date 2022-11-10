@@ -31,7 +31,7 @@ const AdminDasboardHomePage = ({ full }) => {
                         <div className="dash_home_content">
                             <h1>Hi, {user.name ? user.name : "Admin"} 👋🏼</h1>
                             <span className="big_span" style={{ marginTop: "5px" }}>
-                                Good {greeting}, see how your research is doing
+                                Good {greeting}, welcome to Yaarnbox Max Dashboard
                             </span>
                             <div className="dash_home_nocontent">
                                 <div className="dash_main_contents">
