@@ -25,6 +25,7 @@ const { QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 const Notification = require("../models/notification");
 const { validateNewClient, User: Client } = require("../models/client");
 const redeemHistory = require("../models/redeemHistory");
+const Admin = require("../models/admin")
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -940,7 +941,10 @@ router.post("/redeem-points",participantAuth,async(req,res)=>{
     const user = await User.findById(req.user.user).select("-password")
     if(!user) return res.status(404).send('User not found')
 
-const amount_to_points  = Number(amount) / 5;
+    const super_admin = await Admin.findOne({email:'admin@penciledge.net'});
+const point_rate = super_admin.pointRate ? super_admin.pointRate : 5;
+
+const amount_to_points  = Number(amount) / point_rate;
 if(amount_to_points > user.points) return res.status(400).send("Insufficient points!")
 
     const data = await getAirtime(Number(amount),phone)

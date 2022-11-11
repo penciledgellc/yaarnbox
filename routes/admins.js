@@ -9,7 +9,7 @@ const _ = require("lodash");
 const User = require("../models/user");
 const {Project:Projects} = require("../models/project");
 const Transactions = require("../models/paymentHistory");
-
+const { ParticipantProjects:ParticipantsProjects} = require("../models/participantProjects")
 
 const requiredProperty = ["_id","name","email"]
 
@@ -87,6 +87,18 @@ router.get("/all-transactions",adminAuth,async(req,res)=>{
         }]
     })
     return res.status(200).send(!transactions?[]:transactions);
+})
+
+router.get("/all-participants-projects",adminAuth,async(req,res)=>{
+const participantsProjects = await ParticipantsProjects.find({}).populate({
+    path:"participant",
+    select:"user",
+    populate:[{
+        path:"user",
+        select:["name","email","_id"]
+    }]
+});
+return res.status(200).send(!participantsProjects?[]:participantsProjects)
 })
 
 router.put("/profile",adminAuth,async(req,res)=>{

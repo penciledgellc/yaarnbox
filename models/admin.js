@@ -21,6 +21,9 @@ const adminSchema = new mongoose.Schema({
     },
     image_id:{
         type:String,
+    },
+    pointRate:{
+        type:Number,
     }
 },{timestamps:true})
 
