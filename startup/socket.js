@@ -12,7 +12,8 @@ const upload = require("../middlewares/upload")
 const path = require("path");
 const { Project } = require("../models/project");
 const moment = require('moment');
-const Users = require("../models/user")
+const Users = require("../models/user");
+const Admin = require("../models/admin")
 
 module.exports = async function (io) {
 
@@ -338,6 +339,8 @@ user.leavedDates.push(currentDateTime)
 
   const systemEndSessionHandler = async (data, socket) => {
     const { roomId,duration } = data;
+    const super_admin = await Admin.findOne({email:'admin@penciledge.net'});
+    const point_rate = super_admin.pointRate ? super_admin.pointRate : 5;
 
     //converts duration in hours to min
     function returnHrsOrMin(){
@@ -378,23 +381,35 @@ let timeSpent = 0;
           const candidate = await Users.findById(user.user);
           const half_duration = returnHrsOrMin().duration / 2 ;
           const full_duration = returnHrsOrMin().duration;
+
+         
+
+async function updateParticipantProject(points_earned){
+  const participant_user = await Participant.findOne({user:candidate._id});
+  await ParticipantProjects.findOneAndUpdate({room:roomId,participant:participant_user._id},{rewardsEarned:points_earned},{new:true})
+}
+
 //1 points equals 5 naira
 if(full_duration === timeSpent && candidate){
   console.log("first reward ran");
-  candidate.points += 2000 / 5;
+  const points_earned = 2000 / point_rate;
+  candidate.points += points_earned;
+ await updateParticipantProject(points_earned)
   await candidate.save()
 }
 
 if(half_duration < timeSpent && candidate){
   console.log("second reward ran");
-  const points_amount = 1200;
-candidate.points += points_amount /5;
+  const points_earned = 1200 / point_rate;
+candidate.points += points_earned;
+await updateParticipantProject(points_earned)
 await candidate.save()
 }
           if(half_duration > timeSpent && candidate){
             console.log("third reward ran");
-            const points_amount = 500;
-          candidate.points += points_amount / 5;
+            const points_earned = 500 / point_rate;
+          candidate.points += points_earned;
+          await updateParticipantProject(points_earned)
           await candidate.save()
           }
 
