@@ -20,3 +20,7 @@ export const createAdminUser = (token,data) => http.post(`${adminEndPoint}/creat
 export const getAllTransactions = (token) => http.get(`${adminEndPoint}/all-transactions`,headers(token));
 
 export const getAllParticipantsProjects = (token) => http.get(`${adminEndPoint}/all-participants-projects`,headers(token))
+
+export const getPointRate = (token) => http.get(`${adminEndPoint}/point-rate`,headers(token));
+
+export const updatePointRate = (token,data) => http.put(`${adminEndPoint}/point-rate`,data,headers(token));
