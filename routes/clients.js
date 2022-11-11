@@ -214,6 +214,32 @@ router.get("/all-projects", clientAuth, async (req, res) => {
     return res.status(200).send(data.reverse());
 })
 
+
+router.get("/projects/:id", clientAuth, async(req, res) => {
+    if (!isMongooseIdValid(req.params.id)) return res.status(400).send("Invalid project id provided");
+    const foundProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(req.params.id) }).lean();
+    if (!foundProject) return res.status(404).send("Project not found");
+    
+    let clonedProject = {};
+
+    const participantProjects = await ParticipantProjects.find({ project: foundProject._id }).populate({
+        path: "participant",
+        select: "image_url",
+        populate: [{
+            path: "user",
+            select: "name"
+        }]
+    }).lean()
+    
+    if (participantProjects?.length >= 1) {
+        clonedProject = { ...foundProject, projectParticipants: participantProjects }
+    } else {
+        clonedProject = foundProject
+    }
+
+    return res.status(200).send(clonedProject);
+})
+
 router.post("/new-project", clientAuth, async (req, res) => {
     const types = ["qualitative", "quantitative"]
     const { title, researchType, goal } = req.body;
