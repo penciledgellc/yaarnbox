@@ -919,7 +919,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
 })
 
 router.get("/notifications", participantAuth, async(req, res) => {
-        const notifications = await Notification.find({owner: req.user.user, read: false}).sort({ createdAt: 'desc' })
+        const notifications = await Notification.find({owner: req.user._id, read: false}).sort({ createdAt: 'desc' })
         console.log(notifications);
         return res.status(200).send(notifications)
 })

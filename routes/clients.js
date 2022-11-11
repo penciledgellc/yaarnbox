@@ -599,7 +599,7 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new survey to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -673,7 +673,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new poll to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -930,7 +930,7 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new questionnaire to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -1018,7 +1018,7 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new trivia to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -1287,10 +1287,14 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
             mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, !checkRoom?newRoom._id:checkRoom._id)
 
             users.map(async (user) => {
-                const participant_user = await User.findOne({ email: user.email }).lean()
+                const user_account = await User.findOne({ email: user.email }).lean()
+                if (user_account.accountType !== "participant") return
+                const participant_user = await Participants.findOne({ "user": mongoose.Types.ObjectId(user_account._id) }).lean()
+                if (!participant_user) return
+                
                 const notification = await new Notification({
                     content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
-                    owner: participant_user,
+                    owner: participant_user._id,
                     projectId: checkProject._id,
                     type: "research-invite"
                 }).save()
@@ -1403,7 +1407,7 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                 totalNewParticipants += 1;
 
                 await new Notification({
-                    content: `${participant_user.name} has joined ${checkProject.title} research project`,
+                    content: `${user.name ? user.name : "A new user"} has joined ${checkProject.title} research project`,
                     owner:  checkProject.owner,
                     projectId: checkProject._id,
                     type: "research-join",
@@ -1723,7 +1727,7 @@ router.get("/group-messages/:id", validateObjectId, async (req, res) => {
 router.get("/notifications", clientAuth, async (req, res) => {
     if (req.user) {
         // console.log(req.user)
-        const notifications = await Notification.find({ owner: req.user.user, read: false }).sort({ createdAt: 'desc' })
+        const notifications = await Notification.find({ owner: req.user._id, read: false }).sort({ createdAt: 'desc' })
         // console.log('notifications', notifications);
         return res.status(200).send(notifications)
     }
