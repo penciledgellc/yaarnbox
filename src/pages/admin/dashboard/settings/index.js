@@ -7,6 +7,7 @@ import BreadCrumb from "../../../../components/Breadcrumb/Breadcrumb2";
 import "./Settings.css";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
 import CreateAdmin from "./Settings_routes/CreateAdmin";
+import PointRate from "./Settings_routes/PointRate";
 
 const AdminSettings = ({ full }) => {
 
@@ -56,6 +57,12 @@ const AdminSettings = ({ full }) => {
                                     className={`Settings_route${selected=="create-admin"}`}>
                                         Create Admin
                                     </Link>
+                                        <Link to="point-rate"
+                                    style={{textDecoration: "none"}}
+                                    onClick={() => setSelected("point-rate")}
+                                    className={`Settings_route${selected=="point-rate"}`}>
+                                        Point Rate
+                                    </Link>
                                     </div>
                                     <div className="Settings_routes_content">
                                         <Routes>
@@ -67,6 +74,9 @@ const AdminSettings = ({ full }) => {
                                             />
                                             <Route path="/create-admin" 
                                         element={<CreateAdmin />} 
+                                        />
+                                          <Route path="/point-rate" 
+                                        element={<PointRate/>} 
                                         />
                                         </Routes>
                                         {/* <div className="Settings_button_div">

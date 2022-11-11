@@ -1,4 +1,5 @@
 import React, { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ClientDashboardLayout from '../../../../components/client/ClientDashboardLayout';
 import { UserContext } from '../../../../context/UserContext';
 import usePagination from '../../../../hooks/usePagination';
@@ -10,6 +11,7 @@ const ViewParticipants = ({ full }) => {
     const { verifiedAndConfiguredUsers } = useContext(UserContext)
     const [page, setPage] = useState(1)
     const { slice, range } = usePagination(verifiedAndConfiguredUsers?.p, page, rowsPerPage)
+    const navigate = useNavigate();
     return (
         <>
             <ClientDashboardLayout>
@@ -39,7 +41,7 @@ const ViewParticipants = ({ full }) => {
                                                         <td>{h.name}</td>
                                                         <td>{h.email}</td>
                                                         <td>
-                                                            <button className='clients-projects-button'>Projects</button>
+                                                            <button className='clients-projects-button' onClick={()=>navigate(`/pc/admin/dashboard/participants-projects?owner=${h.email}`)}>Projects</button>
                                                         </td>
                                                     </tr>
                                                 ))}

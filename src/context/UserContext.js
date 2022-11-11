@@ -44,6 +44,8 @@ function UserContextProvider({children}) {
 
     const [transactions,setTransactions] = useState([]);
 
+     const [participantsProjects,setParticipantsProjects] = useState([]);
+
 
     useEffect(()=>{
 const token = localStorage.getItem(yaarnBoxMaxToken)
@@ -78,7 +80,8 @@ else{
        verifiedAndConfiguredUsers,
        setVerifiedAndConfiguredUsers,
        projects,setProjects,
-       transactions,setTransactions
+       transactions,setTransactions,
+       participantsProjects,setParticipantsProjects
        }}>
 {children}
        </UserContext.Provider>

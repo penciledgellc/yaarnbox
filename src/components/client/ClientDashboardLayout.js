@@ -6,7 +6,7 @@ import { UserContext } from "../../context/UserContext";
 // import Modal from "react-modal";
 // Modal.setAppElement("#root");
 import { useNavigate } from "react-router-dom";
-import { getAllProjects, getAllTransactions, getAllUsers } from "../../services/adminService";
+import { getAllParticipantsProjects, getAllProjects, getAllTransactions, getAllUsers } from "../../services/adminService";
 
 const ClientDashboardLayout = ({ children }) => {
 
@@ -17,17 +17,18 @@ const ClientDashboardLayout = ({ children }) => {
 
     const navigate = useNavigate()
     const { userTokenDetails,
-         setVerifiedAndConfiguredUsers,
-         verifiedAndConfiguredUsers,
-         setProjects,
-         projects,
-         transactions,setTransactions
-        } = useContext(UserContext)
+        setVerifiedAndConfiguredUsers,
+        verifiedAndConfiguredUsers,
+        setProjects,
+        projects,
+        transactions, setTransactions,
+        participantsProjects, setParticipantsProjects
+    } = useContext(UserContext)
 
     useEffect(() => {
-        if (userTokenDetails?.accountType === "new" ||
-            userTokenDetails?.accountType === "participant" ||
-            !userTokenDetails?.accountConfigured && userTokenDetails?.accountType !== "admin")
+        if ((userTokenDetails?.accountType === "new") ||
+            (userTokenDetails?.accountType === "participant") ||
+            (!userTokenDetails?.accountConfigured && userTokenDetails?.accountType !== "admin"))
             return navigate("/login")
     }, [])
 
@@ -35,27 +36,35 @@ const ClientDashboardLayout = ({ children }) => {
     useEffect(() => {
         if (userTokenDetails?.accountType === "admin" && userTokenDetails?.token) {
 
-           if(verifiedAndConfiguredUsers?.p?.length===0&&verifiedAndConfiguredUsers?.c?.length===0){
-            getAllUsers(userTokenDetails.token).then(res => {
+            if (verifiedAndConfiguredUsers?.p?.length === 0 && verifiedAndConfiguredUsers?.c?.length === 0) {
+                getAllUsers(userTokenDetails.token).then(res => {
+                    console.log(res)
+                    const participants = res.data.filter(user => user.accountType === "participant")
+                    const clients = res.data.filter(user => user.accountType === "client")
+                    setVerifiedAndConfiguredUsers({ p: participants ? participants : [], c: clients ? clients : [] })
+                }).catch(console.log)
+            }
+
+            if (projects?.length === 0) {
+                getAllProjects(userTokenDetails.token).then(res => {
+                    console.log(res);
+                    setProjects(res.data)
+                }).catch(console.log)
+            }
+        }
+
+
+        if (transactions?.length === 0) {
+            getAllTransactions(userTokenDetails.token).then(res => {
                 console.log(res)
-                const participants = res.data.filter(user => user.accountType === "participant")
-                const clients = res.data.filter(user => user.accountType === "client")
-                setVerifiedAndConfiguredUsers({ p: participants ? participants : [], c: clients ? clients : [] })
+                setTransactions(res.data)
             }).catch(console.log)
         }
 
-if(projects?.length===0){
-            getAllProjects(userTokenDetails.token).then(res=>{
-                console.log(res);
-                setProjects(res.data)
-            }).catch(console.log)
-        }}
-
-
-        if(transactions?.length===0){
-            getAllTransactions(userTokenDetails.token).then(res=>{
+        if (participantsProjects?.length === 0) {
+            getAllParticipantsProjects(userTokenDetails?.token).then(res => {
                 console.log(res)
-                setTransactions(res.data)
+                setParticipantsProjects(res.data)
             }).catch(console.log)
         }
     }, [])
