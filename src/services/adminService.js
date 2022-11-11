@@ -18,3 +18,5 @@ export const updatePassword = (token,data) => http.put(`${adminEndPoint}/update-
 export const createAdminUser = (token,data) => http.post(`${adminEndPoint}/create-admin-user`,data,headers(token))
 
 export const getAllTransactions = (token) => http.get(`${adminEndPoint}/all-transactions`,headers(token));
+
+export const getAllParticipantsProjects = (token) => http.get(`${adminEndPoint}/all-participants-projects`,headers(token))

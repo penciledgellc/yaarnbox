@@ -48,7 +48,7 @@ const AdminDasboardHomePage = ({ full }) => {
                 <span className="PCs_big">{value.title}</span>
                 <span className="PCs_small">{value.number}</span>
                
-                <div className="PCs_button"  onClick={() => navigate(value.title !== "Projects" ? value.link:"#")}>
+                <div className="PCs_button"  onClick={() => navigate(value.link)}>
                  View All
                 </div>
             </div>
