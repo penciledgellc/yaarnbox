@@ -1694,7 +1694,7 @@ router.get("/notifications", clientAuth, async (req, res) => {
 
 })
 
-router.post("/notifications/:id", clientAuth, async (req, res) => {
+router.get("/notifications/:id", clientAuth, async (req, res) => {
     if (req.user) {
         // console.log(req.user)
         const notification = await Notification.findById(req.params.id)
@@ -1704,7 +1704,7 @@ router.post("/notifications/:id", clientAuth, async (req, res) => {
         }
         notification.read = true
         await notification.save()
-        return res.status(200).send("Updated Successfully")
+        return res.status(200).send(notification)
     }
     else {
         return res.status(401).send("Not authenticated!");
