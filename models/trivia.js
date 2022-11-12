@@ -18,6 +18,13 @@ const triviaSchema = new mongoose.Schema({
         enum: ["client", "participant"],
         required: true,
     },
+    rewards: {
+        type: Number,
+        required: true,
+    },
+    numberOfParticipantsRequired: {
+        type: Number,
+    },
     refToClientTriviaQuestions: {
         type: Schema.Types.Mixed
     },
@@ -35,6 +42,8 @@ function validateTrivia(question) {
         title: Joi.string().min(3).required(),
         answers: Joi.array().min(1).required().items(Joi.string()),
         ownerType: Joi.string().valid("client", "participant").required(),
+        rewards: Joi.number().required(),
+        numberOfParticipantsRequired: Joi.number().min(1).required(),
     })
 
     return schema.validate(question);

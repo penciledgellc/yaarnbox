@@ -25,6 +25,7 @@ const { QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 const Notification = require("../models/notification");
 const { validateNewClient, User: Client } = require("../models/client");
 const redeemHistory = require("../models/redeemHistory");
+const Admin = require("../models/admin")
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -338,7 +339,7 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
             $match: { $and: [ { project: existingProject._id }, { ownerType: "participant" }, { participantRef: req.user._id } ] }
         },
         {
-            $unset: "answers",
+            $unset: "answers", 
         },
         { 
             $lookup: {
@@ -376,6 +377,9 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     
     if (!existingPoll) return res.status(404).send("Poll not found");
 
+    const totalParticipantsThatHaveTakenThePoll = await (await ParticipantQuantitativeActivity.find({ refToQuestion: req.params.pollId })).length;
+    
+    if ((existingPoll.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenThePoll === existingPoll.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this poll has closed.")
     const participantAlreadyTookPoll = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToPoll: req.params.pollId });
     
     if (participantAlreadyTookPoll) return res.status(409).send("Sorry, you have already taken this poll");
@@ -412,6 +416,12 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
         }).save()
         console.log(notification);
     }
+    if (existingPoll.rewards) {
+        const participantUser = await User.findById(req.user.user._id);
+        if (!participantUser) return
+        participantUser.points += existingPoll.rewards;
+        await participantUser.save();
+    }
 
     return res.status(200).send("Successfully submitted poll!")
 })
@@ -427,6 +437,9 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     const existingTrivia = await Trivia.findOne({_id: mongoose.Types.ObjectId(req.params.triviaId), ownerType: "client"});
     
     if (!existingTrivia) return res.status(404).send("Trivia not found");
+
+    const totalParticipantsThatHaveTakenTheTrivia = await (await ParticipantQuantitativeActivity.find({ refToQuestion: req.params.triviaId })).length;
+    if ((existingTrivia.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenTheTrivia === existingTrivia.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this trivia has closed.")
 
     const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToQuestion: req.params.triviaId });
     
@@ -469,6 +482,14 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
         }).save()
         console.log(notification);
     }
+    if (existingTrivia.rewards) {
+        const participantUser = await User.findById(req.user.user._id);
+        
+        if (!participantUser) return
+        const totalRewardsEarned = countOfCorrectAnswers * existingTrivia.rewards;
+        participantUser.points += totalRewardsEarned;
+        await participantUser.save();
+    }
 
     return res.status(200).send("Successfully submitted trivia!")
 })
@@ -486,6 +507,9 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
     const existingQuestionnaire = await Questionnaire.findOne({ _id: mongoose.Types.ObjectId(req.params.questionnaireId), ownerType: "client" });
     
     if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
+
+    const totalParticipantsThatHaveTakenTheQuestioonaire = await (await ParticipantQuantitativeActivity.find({ refToQuestion: req.params.questionnaireId })).length;
+    if ((existingQuestionnaire.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenTheQuestioonaire === existingQuestionnaire.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this questionnaire has closed.")
 
     const participantAlreadyTookQuestionnaire = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToQuestion: req.params.questionnaireId });
     
@@ -525,6 +549,19 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         }).save()
         console.log(notification);
     }
+    if (existingQuestionnaire.duration) {
+        const participantUser = await User.findById(req.user.user._id);
+        
+        if (!participantUser) return
+        let totalRewardsEarned = 0;
+
+        if (existingQuestionnaire.duration === "0 - 20") totalRewardsEarned = 20;
+        if (existingQuestionnaire.duration === "20 - 40") totalRewardsEarned = 40;
+        if (existingQuestionnaire.duration === "40 - 60") totalRewardsEarned = 60;
+        
+        participantUser.points += totalRewardsEarned;
+        await participantUser.save();
+    }
 
     return res.status(200).send("Successfully submitted questionnaire!")
 })
@@ -542,6 +579,9 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
     const existingSurvey = await Survey.findOne({ _id: mongoose.Types.ObjectId(req.params.surveyId), ownerType: "client"});
     
     if (!existingSurvey) return res.status(404).send("Survey not found");
+
+    const totalParticipantsThatHaveTakenTheSurvey = await (await ParticipantQuantitativeActivity.find({ refToQuestion: req.params.surveyId })).length;
+    if ((existingSurvey.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenTheSurvey === existingSurvey.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this survey has closed.")
 
     const participantAlreadyTookSurvey = await ParticipantQuantitativeActivity.findOne({ participant: req.user._id, refToQuestion: req.params.surveyId });
     
@@ -581,6 +621,19 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
             type: "survey-submit"
         }).save()
         console.log(notification);
+    }
+    if (existingSurvey.duration) {
+        const participantUser = await User.findById(req.user.user._id);
+        
+        if (!participantUser) return
+        let totalRewardsEarned = 0;
+
+        if (existingSurvey.duration === "0 - 20") totalRewardsEarned = 20;
+        if (existingSurvey.duration === "20 - 40") totalRewardsEarned = 40;
+        if (existingSurvey.duration === "40 - 60") totalRewardsEarned = 60;
+        
+        participantUser.points += totalRewardsEarned;
+        await participantUser.save();
     }
 
     return res.status(200).send("Successfully submitted survey!")
@@ -680,6 +733,9 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const existingSurvey = await Survey.findOne({ _id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client" });
         if (!existingSurvey) return res.status(404).send("Survey not found");
 
+        const totalParticipantsThatHaveTakenTheSurvey = await (await ParticipantQuantitativeActivity.find({ refToQuestion: req.params.itemId })).length;
+        if ((existingSurvey.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenTheSurvey === existingSurvey.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this survey has closed.")
+    
         const participantAlreadyTookSurvey = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
         if (participantAlreadyTookSurvey) return res.status(409).send("Sorry, you have already taken this survey");
 
@@ -727,6 +783,9 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const existingQuestionnaire = await Questionnaire.findOne({ _id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client"});
         if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
 
+        const totalParticipantsThatHaveTakenTheQuestionnaire = await (await ParticipantQuantitativeActivity.find({ refToQuestion: req.params.itemId })).length;
+        if ((existingQuestionnaire.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenTheQuestionnaire === existingQuestionnaire.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this questionnaire has closed.")
+    
         const participantAlreadyTookQuestionnaire = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
         if (participantAlreadyTookQuestionnaire) return res.status(409).send("Sorry, you have already taken this questionnaire");
         
@@ -773,6 +832,9 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const existingTrivia = await Trivia.findOne({_id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client"});
         if (!existingTrivia) return res.status(404).send("Trivia not found");
 
+        const totalParticipantsThatHaveTakenTheTrivia = await (await ParticipantQuantitativeActivity.find({ refToQuestion: req.params.itemId })).length;
+        if ((existingTrivia.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenTheTrivia === existingTrivia.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this trivia has closed.")
+    
         const participantAlreadyTookTrivia = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToQuestion: req.params.itemId });
         if (participantAlreadyTookTrivia) return res.status(409).send("Sorry, you have already taken this trivia");
         
@@ -814,6 +876,9 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const existingPoll = await Poll.findOne({ _id: mongoose.Types.ObjectId(req.body.pollId), ownerType: "client" });
         if (!existingPoll) return res.status(404).send("Poll not found");
 
+        const totalParticipantsThatHaveTakenThePoll = await (await ParticipantQuantitativeActivity.find({ refToPoll: req.params.itemId })).length;
+        if ((existingPoll.numberOfParticipantsRequired) && (totalParticipantsThatHaveTakenThePoll === existingPoll.numberOfParticipantsRequired)) return res.status(400).send("Sorry, this poll has closed.")
+    
         const participantAlreadyTookPoll = await ParticipantQuantitativeActivity.findOne({ email: req.body.email, refToPoll: req.body.pollId });
         if (participantAlreadyTookPoll) return res.status(409).send("Sorry, you have already taken this poll");
         
@@ -876,7 +941,10 @@ router.post("/redeem-points",participantAuth,async(req,res)=>{
     const user = await User.findById(req.user.user).select("-password")
     if(!user) return res.status(404).send('User not found')
 
-const amount_to_points  = Number(amount) / 5;
+    const super_admin = await Admin.findOne({email:'admin@penciledge.net'});
+const point_rate = super_admin.pointRate ? super_admin.pointRate : 5;
+
+const amount_to_points  = Number(amount) / point_rate;
 if(amount_to_points > user.points) return res.status(400).send("Insufficient points!")
 
     const data = await getAirtime(Number(amount),phone)

@@ -17,6 +17,14 @@ const surveySchema = new mongoose.Schema({
         enum: ["client", "participant"],
         required: true,
     },
+    duration: {
+        type: String,
+        enum: ["0 - 20", "20 - 40", "40 - 60"],
+        required: true,
+    },
+    numberOfParticipantsRequired: {
+        type: Number,
+    },
     refToClientSurveyQuestions: {
         type: Schema.Types.Mixed
     },
@@ -33,6 +41,8 @@ function validateSurvey(survey) {
     schema = Joi.object({
         title: Joi.string().min(3).required(),
         ownerType: Joi.string().valid("client", "participant").required(),
+        duration: Joi.string().valid("0 - 20", "20 - 40", "40 - 60").required(),
+        numberOfParticipantsRequired: Joi.number().min(1).required(),
     });
 
     return schema.validate(survey);

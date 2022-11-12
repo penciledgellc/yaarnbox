@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const Joi = require("joi");
 
 const adminSchema = new mongoose.Schema({
     name:{
@@ -17,17 +16,17 @@ const adminSchema = new mongoose.Schema({
     required: true,
     minlength: 5,
     },
-    accountType:{
+    image:{
         type:String,
-        enum:["admin"],
-        default:"admin"
     },
-    accountConfigured:{
-        type:Boolean,
-        enum:[true],
-        default:true
+    image_id:{
+        type:String,
+    },
+    pointRate:{
+        type:Number,
     }
 },{timestamps:true})
+
 
 //creating user model based on already defined user schema
 module.exports = mongoose.model("admin", adminSchema);
