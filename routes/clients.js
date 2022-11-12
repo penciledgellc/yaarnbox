@@ -214,6 +214,32 @@ router.get("/all-projects", clientAuth, async (req, res) => {
     return res.status(200).send(data.reverse());
 })
 
+
+router.get("/projects/:id", clientAuth, async(req, res) => {
+    if (!isMongooseIdValid(req.params.id)) return res.status(400).send("Invalid project id provided");
+    const foundProject = await Project.findOne({ owner: req.user._id, _id: mongoose.Types.ObjectId(req.params.id) }).lean();
+    if (!foundProject) return res.status(404).send("Project not found");
+    
+    let clonedProject = {};
+
+    const participantProjects = await ParticipantProjects.find({ project: foundProject._id }).populate({
+        path: "participant",
+        select: "image_url",
+        populate: [{
+            path: "user",
+            select: "name"
+        }]
+    }).lean()
+    
+    if (participantProjects?.length >= 1) {
+        clonedProject = { ...foundProject, projectParticipants: participantProjects }
+    } else {
+        clonedProject = foundProject
+    }
+
+    return res.status(200).send(clonedProject);
+})
+
 router.post("/new-project", clientAuth, async (req, res) => {
     const types = ["qualitative", "quantitative"]
     const { title, researchType, goal } = req.body;
@@ -599,7 +625,7 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new survey to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -673,7 +699,7 @@ router.post("/project-poll/:projectId", clientAuth, async (req, res) => {
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new poll to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -930,7 +956,7 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new questionnaire to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -1018,7 +1044,7 @@ router.post("/project-trivia/:projectId", clientAuth, async (req, res) => {3
     participants.map(async (participant) => {
         const notification = await new Notification({
             content: `${projectOwner.companyName} has added a new trivia to ${project.title}`,
-            owner: participant.user._id,
+            owner: participant.participant,
             projectId: project._id,
             type: "research-update"
         }).save()
@@ -1287,10 +1313,14 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
             mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, !checkRoom?newRoom._id:checkRoom._id)
 
             users.map(async (user) => {
-                const participant_user = await User.findOne({ email: user.email }).lean()
+                const user_account = await User.findOne({ email: user.email }).lean()
+                if (user_account.accountType !== "participant") return
+                const participant_user = await Participants.findOne({ "user": mongoose.Types.ObjectId(user_account._id) }).lean()
+                if (!participant_user) return
+                
                 const notification = await new Notification({
                     content: `${projectOwner.companyName} invited to join ${checkProject.title} research project`,
-                    owner: participant_user,
+                    owner: participant_user._id,
                     projectId: checkProject._id,
                     type: "research-invite"
                 }).save()
@@ -1303,7 +1333,8 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
             const projectOwner = await Client.findById(req.user._id).populate("user")
 
             mailUsers(users, checkProject.researchType, checkProject.title, req.user.user.name, checkProject._id, "inviteParticipant", "Invitation to research project", checkProject.participantsCount)
-            users.map(async (user) => {
+            let totalNewParticipants = 0;
+            await Promise.all(users.map(async (user) => {
                 const user_account = await User.findOne({ email: user.email }).lean()
                 if (user_account.accountType !== "participant") return
                 const participant_user = await Participants.findOne({ "user": mongoose.Types.ObjectId(user_account._id) }).lean()
@@ -1394,17 +1425,15 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     title: checkProject.title,
                     goal: checkProject.goal,
                     researchType: checkProject.researchType,
-                    startDate: checkProject.startDate,
-                    endDate: checkProject.startDate,
                 })
-                // console.log("new->", newParticipantProject)
-
+                if (checkProject.startDate) newParticipantProject.startDate = checkProject.startDate;
+                if (checkProject.endDate) newParticipantProject.endDate = checkProject.endDate;
+                
                 await newParticipantProject.save();
-                checkProject.participantsCount += 1;
-                await checkProject.save();
+                totalNewParticipants += 1;
 
                 await new Notification({
-                    content: `${participant_user.name} has joined ${checkProject.title} research project`,
+                    content: `${user.name ? user.name : "A new user"} has joined ${checkProject.title} research project`,
                     owner:  checkProject.owner,
                     projectId: checkProject._id,
                     type: "research-join",
@@ -1425,7 +1454,6 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                         duration: matchingSurvey.duration,
                     })
                     await newParticipantSurvey.save();
-                
                 }
                 if (quanType === "polls") {
                     const matchingPoll = await Poll.findById(quantItemId);
@@ -1476,7 +1504,9 @@ router.post("/invite-to-project", clientAuth, async (req, res) => {
                     })
                     await newParticipantQuestionnaire.save();
                 }
-            })
+            }))
+            checkProject.participantsCount += totalNewParticipants;
+            await checkProject.save();
 
             return res.status(200).send(`Sent invite mail to ${users.length > 1 ? 'users' : "user"}!`)
         }
@@ -1723,7 +1753,7 @@ router.get("/group-messages/:id", validateObjectId, async (req, res) => {
 router.get("/notifications", clientAuth, async (req, res) => {
     if (req.user) {
         // console.log(req.user)
-        const notifications = await Notification.find({ owner: req.user.user, read: false }).sort({ createdAt: 'desc' })
+        const notifications = await Notification.find({ owner: req.user._id, read: false }).sort({ createdAt: 'desc' })
         // console.log('notifications', notifications);
         return res.status(200).send(notifications)
     }
@@ -1771,7 +1801,7 @@ router.get("/reports/get-reports", clientAuth, async (req, res) => {
     async function getChartOrTabularData(reportData) {
         let result = await Promise.all(reportData.map(async (report) => {
             let formattedData = await Promise.all(report.data.map(async (dataItem) => {
-                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area" || dataItem.dataType === "Sunburst" || dataItem.dataType === "Box" || dataItem.dataType === "Surface" || dataItem.dataType === "Funnel" || dataItem.dataType === "Stock" || dataItem.dataType === "Waterfall" || dataItem.dataType === "Treemap" || dataItem.dataType === "Tables") {
+                if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area" || dataItem.dataType === "Sunburst" || dataItem.dataType === "Box" || dataItem.dataType === "Surface" || dataItem.dataType === "Funnel" || dataItem.dataType === "Stock" || dataItem.dataType === "Waterfall" || dataItem.dataType === "Treemap" || dataItem.dataType === "Tables" || dataItem.dataType === "Text Analysis Data") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     subData.forEach(subDataItem => {
                         dataItem["datasets"] = [];
@@ -1940,7 +1970,7 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                 console.log(error)
             }
         }
-        if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area" || dataItem.dataType === "Sunburst" || dataItem.dataType === "Box" || dataItem.dataType === "Surface" || dataItem.dataType === "Funnel" || dataItem.dataType === "Stock" || dataItem.dataType === "Waterfall" || dataItem.dataType === "Treemap" || dataItem.dataType === "Tables") {
+        if (dataItem.dataType === "Doughnut" || dataItem.dataType === "Polls" || dataItem.dataType === "Bar" || dataItem.dataType === "Line" || dataItem.dataType === "Scatter" || dataItem.dataType === "Radar" || dataItem.dataType === "Area" || dataItem.dataType === "Sunburst" || dataItem.dataType === "Box" || dataItem.dataType === "Surface" || dataItem.dataType === "Funnel" || dataItem.dataType === "Stock" || dataItem.dataType === "Waterfall" || dataItem.dataType === "Treemap" || dataItem.dataType === "Tables" || dataItem.dataType === "Text Analysis Data") {
             const newReportData = new ReportData({
                 reportId: newReport._id,
                 dataType: dataItem.dataType,

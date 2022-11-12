@@ -205,6 +205,14 @@ router.get("/all-projects", participantAuth, async(req, res) => {
     return res.status(200).send(projectsForParticipant);
 })
 
+router.get("/projects/:id", participantAuth, async(req, res) => {
+    if (!isMongooseIdValid(req.params.id)) return res.status(400).send("Invalid project id provided");
+    const foundProject = await ParticipantProjects.findOne({ participant: req.user._id, _id: req.params.id });
+    if (!foundProject) return res.status(404).send("Project not found");
+    return res.status(200).send(foundProject)
+})
+
+
 router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res) => {
     if (!isMongooseIdValid(req.params.projectId)) return res.status(400).send("Invalid project id provided");
     
@@ -919,7 +927,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
 })
 
 router.get("/notifications", participantAuth, async(req, res) => {
-        const notifications = await Notification.find({owner: req.user.user, read: false}).sort({ createdAt: 'desc' })
+        const notifications = await Notification.find({owner: req.user._id, read: false}).sort({ createdAt: 'desc' })
         console.log(notifications);
         return res.status(200).send(notifications)
 })
