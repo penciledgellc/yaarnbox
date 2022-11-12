@@ -25,7 +25,8 @@ const { QuestionnaireQuestion } = require("../models/questionnaireQuestions");
 const Notification = require("../models/notification");
 const { validateNewClient, User: Client } = require("../models/client");
 const redeemHistory = require("../models/redeemHistory");
-const Admin = require("../models/admin")
+const Admin = require("../models/admin");
+const { ParticipantQuantitativeFile, validateNewParticipantQuantitativeFile } = require("../models/participantQuantitativeFile");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -415,6 +416,8 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
 
     const project = await Project.findById(existingPoll.project)
     const projectOwner = await Client.findOne({user: project.owner})
+    const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingPoll.project })
+    
     if (projectOwner) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a poll in ${project.title}`,
@@ -429,6 +432,11 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
         if (!participantUser) return
         participantUser.points += existingPoll.rewards;
         await participantUser.save();
+
+        if (participantProject) {
+            participantProject.rewardsEarned += existingPoll.rewards;
+            await participantProject.save();
+        }
     }
 
     return res.status(200).send("Successfully submitted poll!")
@@ -481,6 +489,8 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
 
     const project = await Project.findById(existingTrivia.project)
     const projectOwner = await Client.findOne({user: project.owner})
+    const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingTrivia.project })
+    
     if (projectOwner) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a trivia in ${project.title}`,
@@ -497,18 +507,23 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
         const totalRewardsEarned = countOfCorrectAnswers * existingTrivia.rewards;
         participantUser.points += totalRewardsEarned;
         await participantUser.save();
+
+        if (participantProject) {
+            participantProject.rewardsEarned += totalRewardsEarned;
+            await participantProject.save();
+        }
     }
 
     return res.status(200).send("Successfully submitted trivia!")
 })
 
-router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, async (req, res) => {
+router.post("/projects/submit-questionnaire/:questionnaireId", [participantAuth, upload.fields([{name: 'imageData[]', maxCount: 100}, { name: 'videoData[]', maxCount: 100 }, { name: 'audioData[]', maxCount: 100 }])], async (req, res) => {
     
     if (!isMongooseIdValid(req.params.questionnaireId)) return res.status(400).send("Invalid questionnaire id provided");
     
     if (!req.body.questions) return res.status(400).send("'questions' required");
-    if (!req.body.answers) return res.status(400).send("'answers' required");
-    
+    if (!req.body.answers && !req.files) return res.status(400).send("'answers' required");
+
     if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
     if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
 
@@ -539,6 +554,79 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
+    const passedAnswers = await Promise.all(req.body.answers.map(async (answer, index) => {
+        try {
+            const answerWithFile = JSON.parse(answer);
+            const isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
+            const isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
+            const isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
+            
+            if (isAudioFile) {
+                const { secure_url, public_id } = await uploadFile(isAudioFile.path)
+                const newFileObj = {
+                    typeOfFile: "audio",
+                    fileName: isAudioFile.filename,
+                    fileId: public_id,
+                    fileUrl: secure_url,
+                    question: req.body.questions[index]
+                }
+
+                const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                if (newValidParticipantFile.error) return;
+
+                await deleteFile(isAudioFile.filename);
+                const newFile = new ParticipantQuantitativeFile(newFileObj);
+                await newFile.save();
+
+                return newFile._id.toString();
+            }
+            
+            if (isImageFile) {
+                const { secure_url, public_id } = await uploadFile(isImageFile.path)
+                const newFileObj = {
+                    typeOfFile: "image",
+                    fileName: isImageFile.filename,
+                    fileId: public_id,
+                    fileUrl: secure_url,
+                    question: req.body.questions[index]
+                }
+
+                const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                if (newValidParticipantFile.error) return;
+
+                await deleteFile(isImageFile.filename);
+                const newFile = new ParticipantQuantitativeFile(newFileObj);
+                await newFile.save();
+
+                return newFile._id.toString();
+            }
+            
+            if (isVideoFile) {
+                const { secure_url, public_id } = await uploadFile(isVideoFile.path)
+                const newFileObj = {
+                    typeOfFile: "video",
+                    fileName: isVideoFile.filename,
+                    fileId: public_id,
+                    fileUrl: secure_url,
+                    question: req.body.questions[index]
+                }
+
+                const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                if (newValidParticipantFile.error) return;
+
+                await deleteFile(isVideoFile.filename);
+                const newFile = new ParticipantQuantitativeFile(newFileObj);
+                await newFile.save();
+
+                return newFile._id.toString();
+            }
+        } catch (error) {
+            console.log("INFO: Not a file")
+            return answer
+        }
+    }))
+
+    newParticipantActivityObj.answers = passedAnswers;
     newParticipantActivityObj.refToQuestion = existingQuestionnaire._id;
     newParticipantActivityObj.participant = req.user._id;
     
@@ -548,6 +636,8 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
 
     const project = await Project.findById(existingQuestionnaire.project)
     const projectOwner = await Client.findOne({user: project.owner})
+    const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingQuestionnaire.project })
+    
     if (projectOwner) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
@@ -569,20 +659,25 @@ router.post("/projects/submit-questionnaire/:questionnaireId", participantAuth, 
         
         participantUser.points += totalRewardsEarned;
         await participantUser.save();
+
+        if (participantProject) {
+            participantProject.rewardsEarned += totalRewardsEarned;
+            await participantProject.save();
+        }
     }
 
     return res.status(200).send("Successfully submitted questionnaire!")
 })
 
-router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, res) => {
+router.post("/projects/submit-survey/:surveyId", [participantAuth, upload.fields([{name: 'imageData[]', maxCount: 100}, { name: 'videoData[]', maxCount: 100 }, { name: 'audioData[]', maxCount: 100 }])], async (req, res) => {
     
     if (!isMongooseIdValid(req.params.surveyId)) return res.status(400).send("Invalid survey id provided");
     
     if (!req.body.questions) return res.status(400).send("'questions' required");
-    if (!req.body.answers) return res.status(400).send("'answers' required");
+    if (!req.body.answers && !req.files) return res.status(400).send("'answers' required");
 
     if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
-    if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+    if ((Object.keys(req.files).length < 1 && !Array.isArray(req.body.answers)) && (!Array.isArray(req.files['imageData[]']) || !Array.isArray(req.files['audioData[]']) || !Array.isArray(req.files['videoData[]']))) return res.status(400).send("'answers' must be an array.");
 
     const existingSurvey = await Survey.findOne({ _id: mongoose.Types.ObjectId(req.params.surveyId), ownerType: "client"});
     
@@ -612,6 +707,79 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
 
     if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
+    const passedAnswers = await Promise.all(req.body.answers.map(async (answer, index) => {
+        try {
+            const answerWithFile = JSON.parse(answer);
+            const isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
+            const isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
+            const isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
+            
+            if (isAudioFile) {
+                const { secure_url, public_id } = await uploadFile(isAudioFile.path)
+                const newFileObj = {
+                    typeOfFile: "audio",
+                    fileName: isAudioFile.filename,
+                    fileId: public_id,
+                    fileUrl: secure_url,
+                    question: req.body.questions[index]
+                }
+
+                const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                if (newValidParticipantFile.error) return;
+
+                await deleteFile(isAudioFile.filename);
+                const newFile = new ParticipantQuantitativeFile(newFileObj);
+                await newFile.save();
+
+                return newFile._id.toString();
+            }
+            
+            if (isImageFile) {
+                const { secure_url, public_id } = await uploadFile(isImageFile.path)
+                const newFileObj = {
+                    typeOfFile: "image",
+                    fileName: isImageFile.filename,
+                    fileId: public_id,
+                    fileUrl: secure_url,
+                    question: req.body.questions[index]
+                }
+
+                const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                if (newValidParticipantFile.error) return;
+
+                await deleteFile(isImageFile.filename);
+                const newFile = new ParticipantQuantitativeFile(newFileObj);
+                await newFile.save();
+
+                return newFile._id.toString();
+            }
+            
+            if (isVideoFile) {
+                const { secure_url, public_id } = await uploadFile(isVideoFile.path)
+                const newFileObj = {
+                    typeOfFile: "video",
+                    fileName: isVideoFile.filename,
+                    fileId: public_id,
+                    fileUrl: secure_url,
+                    question: req.body.questions[index]
+                }
+
+                const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                if (newValidParticipantFile.error) return;
+
+                await deleteFile(isVideoFile.filename);
+                const newFile = new ParticipantQuantitativeFile(newFileObj);
+                await newFile.save();
+
+                return newFile._id.toString();
+            }
+        } catch (error) {
+            console.log("INFO: Not a file")
+            return answer
+        }
+    }))
+
+    newParticipantActivityObj.answers = passedAnswers;
     newParticipantActivityObj.refToQuestion = existingSurvey._id;
     newParticipantActivityObj.participant = req.user._id;
     
@@ -621,6 +789,7 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
 
     const project = await Project.findById(existingSurvey.project)
     const projectOwner = await Client.findOne({user: project.owner})
+    const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingSurvey.project })
     if (projectOwner) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a survey in ${project.title}`,
@@ -642,6 +811,11 @@ router.post("/projects/submit-survey/:surveyId", participantAuth, async (req, re
         
         participantUser.points += totalRewardsEarned;
         await participantUser.save();
+
+        if (participantProject) {
+            participantProject.rewardsEarned += totalRewardsEarned;
+            await participantProject.save();
+        }
     }
 
     return res.status(200).send("Successfully submitted survey!")

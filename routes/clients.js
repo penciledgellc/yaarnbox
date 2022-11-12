@@ -39,6 +39,7 @@ const { ReportSubData } = require("../models/reportsSubData");
 const moment = require('moment');
 const smsService = require("../services/smsService");
 const PaymentHistory = require("../models/paymentHistory");
+const { ParticipantQuantitativeFile } = require("../models/participantQuantitativeFile");
 
 const plans = ["basic", "premium", "enterprise"]
 
@@ -1665,6 +1666,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
 
             let outputData = await Promise.all(dataItem.questions.map(async (question) => {
                 const participantAnswers = await ParticipantQuantitativeActivity.find({ refToQuestion: dataItem._id, typeOfQuantitativeResearch: typeOfQuantitativeResearch, questions: question._id.toString() }).lean()
+                const partipantFileAnswers = await ParticipantQuantitativeFile.find({ question: question._id.toString() });
 
                 let outputDataObj = {
                     answers: [],
@@ -1682,6 +1684,12 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                     textType: true,
                     question: question.text,
                     answers: outputDataObj.answers,
+                }
+
+                if (question.type === 'upload') return {
+                    uploadType: true,
+                    question: question.text,
+                    answers: partipantFileAnswers,
                 }
 
                 // console.log("question ->", question._id.toString())
