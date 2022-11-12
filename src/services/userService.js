@@ -207,3 +207,5 @@ export const generateTextAnalyticalData = async (textContent) => {
 
     return await axios.request(options)
 }
+
+export const getProjectById = async (token, accountType, projectId) => await http.get(`/users/${accountType}s/projects/${projectId}`, headers(token))

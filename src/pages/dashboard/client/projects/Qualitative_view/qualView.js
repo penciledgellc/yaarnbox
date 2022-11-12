@@ -3,7 +3,7 @@ import "./qualView.css";
 import BreadCrumb from "../../../../../components/Breadcrumb/Breadcrumb2";
 import { Link, Routes, Route, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { MeetingContext, meetActions } from "../../../../../context/MeetContext";
-import { checkRoom, generateAnalyticalData, getAllProjects, getGroupMessages } from "../../../../../services/userService"
+import { checkRoom, generateAnalyticalData, getAllProjects, getGroupMessages, getProjectById } from "../../../../../services/userService"
 import { UserContext, yaarnBoxMaxToken } from "../../../../../context/UserContext";
 import { useDispatch } from "react-redux";
 import { setIsRoomHost } from "../../../../../store/meeting";
@@ -24,23 +24,26 @@ const QualView = () => {
     const { pathname } = useLocation()
 
     useEffect(() => {
-        if (projects.length > 1) return
+        const currentProjectId = params.get('id');
 
-        setDataLoading(true);
+        if (!currentProjectId) return;
+
+        setDataLoading(true)
 
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return setDataLoading(false);
 
-        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : "").then(res => {
-            setProjects(res.data);
+        getProjectById(token, userTokenDetails ? userTokenDetails.accountType : "", currentProjectId).then(res => {
+            setCurrentData(res.data);
             setDataLoading(false);
         }).catch(err => {
             console.log(err);
-            toast.error(err.response.data);
+            toast.error(err.response.data ? err.response.data : err.message);
             setDataLoading(false);
         })
 
     }, [])
+
     const { userTokenDetails } = useContext(UserContext)
     const [room, setRoom] = useState({
         participant: { _id: "",room:"" },
@@ -53,12 +56,6 @@ const QualView = () => {
         const currentProjectId = params.get('id');
 
         if (!currentProjectId) return;
-        const foundProject = projects.find(project => project._id === currentProjectId);
-
-        if (!foundProject) return;
-
-        setCurrentData(foundProject);
-        console.log(foundProject)
 
         if (userTokenDetails?.token) {
             checkRoom(currentProjectId, userTokenDetails?.token).then(res => {
@@ -68,7 +65,7 @@ const QualView = () => {
                 console.log(err)
             })
         }
-    }, [params, projects]);
+    }, [params]);
 
     const meetId = "12345"
    async function handleStartSession() {

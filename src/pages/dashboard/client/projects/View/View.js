@@ -11,7 +11,7 @@ import CustomPolls from "../../../../../components/Polls/Polls";
 import ParticipantsLists from "./ViewRoutes/ParticipantsLists";
 import { useProjectsContext } from "../../../../../context/ProjectsContext";
 import { UserContext, yaarnBoxMaxToken } from "../../../../../context/UserContext";
-import { getAllProjects, getPolls, getSurveys, getTrivias, getClientAnalytics } from "../../../../../services/userService";
+import { getAllProjects, getPolls, getSurveys, getTrivias, getClientAnalytics, getProjectById } from "../../../../../services/userService";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../../../components/LoadingSpinner/Spinner";
 import ViewPolls from "../view_quan_items/polls_view/ViewPolls";
@@ -119,15 +119,16 @@ const Views = () => {
         localStorage.removeItem("projectType");
         localStorage.removeItem("project_id");
         
-        if (projects.length > 1) return
+        const currentProjectId = params.get('id');
+        if (!currentProjectId) return
 
         setDataLoading(true);
 
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return setDataLoading(false);
 
-        getAllProjects(token, userTokenDetails.accountType === "client" ? "clients" : "").then(res => {
-            setProjects(res.data);
+        getProjectById(token, userTokenDetails ? userTokenDetails.accountType : "", currentProjectId).then(res => {
+            setCurrentData(res.data);
             setDataLoading(false);
         }).catch(err => {
             console.log(err);
@@ -213,17 +214,12 @@ const Views = () => {
         const currentProjectId = params.get('id');
 
         if (!currentProjectId) return;
-        const foundProject = projects.find(project => project._id === currentProjectId);
-
-        if (!foundProject) return;
-
-        setCurrentData(foundProject);
 
         if (selectedInsights === "polls") return setLinkToQuanItem(`/client/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=polls`)
         if (selectedInsights === "surveys") return setLinkToQuanItem(`/client/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=surveys`)
         if (selectedInsights === "trivias") return setLinkToQuanItem(`/client/dashboard/projects/quantitative-view/?id=${currentProjectId}&view=trivias`)
 
-    }, [params, projects, selectedInsights]);
+    }, [params, selectedInsights]);
 
     return (
         <div className="projects_view_full">

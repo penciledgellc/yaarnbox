@@ -8,7 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { useProjectsContext } from "../../../../context/ProjectsContext";
 import { UserContext, yaarnBoxMaxToken } from "../../../../context/UserContext";
 import { useContext } from "react";
-import { getAllProjects, getPolls, getQuestionnaires, getSurveys, getTrivias, submitPoll, submitQuestionnaire, submitSurvey, submitTrivia } from "../../../../services/userService";
+import { getAllProjects, getPolls, getProjectById, getQuestionnaires, getSurveys, getTrivias, submitPoll, submitQuestionnaire, submitSurvey, submitTrivia } from "../../../../services/userService";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
 import ViewSurvey from "../../../dashboard/projects/view_quan_items/survey_view/ViewSurvey";
@@ -39,15 +39,17 @@ const ParticipateResearch = () => {
     }
 
     useEffect(() => {
-        if (projects.length > 1) return
+        const participantProjectId = params.get('id');
         
+        if (!participantProjectId) return
+
         setDataLoading(true);
 
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return setDataLoading(false);
 
-        getAllProjects(token, userTokenDetails.accountType === "participant" ? "participants" : "").then(res => {
-            setProjects(res.data);
+        getProjectById(token, userTokenDetails.accountType ? userTokenDetails.accountType  : "", participantProjectId).then(res => {
+            setCurrentData(res.data);
             setDataLoading(false);
         }).catch(err => {
             console.log(err);
@@ -58,15 +60,9 @@ const ParticipateResearch = () => {
     }, [])
 
     useEffect(() => {
-        const participantProjectId = params.get('id');
         const clientProjectId = params.get('projectId');
         
-        if ((!participantProjectId) || (!clientProjectId)) return;
-        const foundProject = projects.find(project => project._id === participantProjectId);
-
-        if (!foundProject) return;
-        
-        setCurrentData(foundProject);
+        if (!clientProjectId) return;
 
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return
@@ -99,7 +95,7 @@ const ParticipateResearch = () => {
             toast.error(err.response.data ? err.response.data : err.message);
         })
 
-    }, [params, projects]);
+    }, [params]);
 
     const handleSubmitBtnClick = (currentQuanData, dataToPost, quantitativeItemType) => {
         if (!dataToPost) return
