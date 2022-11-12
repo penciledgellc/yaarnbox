@@ -28,8 +28,11 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
         setDataToPost(updatedData)
     }
 
-    const handleSubmitTrivia = (currentTrivia, answers) => {
+    const handleSubmitTrivia = (e, currentTrivia, answers) => {
         if (!answers.every(item => item !== "")) return toast.info("You are not done answering this trivia yet");
+        
+        e.target.disabled = true;
+
         handleSubmitBtnClick(currentTrivia, answers)
     }
 
@@ -99,7 +102,7 @@ const ViewTrivias = ({ data, participantView, dataLoading, projectId, handleSubm
                                     }
                                 </div>
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitTrivia(item, dataToPost[itemIndex])}>Submit Trivia</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={(e) => handleSubmitTrivia(e, item, dataToPost[itemIndex])}>Submit Trivia</button> }
                             </>
                             }
                         </div>

@@ -96,6 +96,15 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 }
             ]
 
+            if (dataItem.dataType === "File Data") return [
+                {
+                    title: dataItem.title ? dataItem.title : dataItem.dataType,
+                    displayType: "Text Type",
+                    textData: true,
+                    data: dataItem.data.filter(item => item.uploadType),
+                }
+            ]
+
             if (dataItem.dataType === "Association Chart" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
                 {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,

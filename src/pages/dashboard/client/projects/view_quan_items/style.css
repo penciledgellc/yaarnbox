@@ -149,6 +149,30 @@
     text-align: center;
 }
 
+/* .view_Quan__Data_Item .view__Item__Container input[type=file] {
+    width: 100%;
+    border: 1px solid #8E8E8E;
+    height: 80px;
+    border-radius: 10px;
+    margin-top: 30px;
+    padding: 20px;
+} */
+
+.view_Quan__Data_Item .view__Item__Container input[type=file]::-webkit-file-upload-button,
+.view_Quan__Data_Item .view__Item__Container input[type=file]::file-selector-button {
+    width: 100px;
+    height: 40px;
+    border-radius: 10px;
+    background: #0076F7;
+    color: white;
+    border: none;
+    outline: none;
+    margin-right: 10px;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
 @media (min-width: 768px) and (max-width: 991.98px) {
     .view_Quan__Data_Item .view__Item__Container {
         padding: 4% 3%;

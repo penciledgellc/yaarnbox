@@ -132,9 +132,9 @@ export const submitPoll = async (token, accountType, pollId, data) => await http
 
 export const submitTrivia = async (token, accountType, triviaId, data) => await http.post(`/users/${accountType}/projects/submit-trivia/${triviaId}`, data, headers(token))
 
-export const submitQuestionnaire = async (token, accountType, questionnaireId, data) => await http.post(`/users/${accountType}/projects/submit-questionnaire/${questionnaireId}`, data, headers(token))
+export const submitQuestionnaire = async (token, accountType, questionnaireId, data) => await http.post(`/users/${accountType}/projects/submit-questionnaire/${questionnaireId}`, data, headers(token, true))
 
-export const submitSurvey = async (token, accountType, surveyId, data) => await http.post(`/users/${accountType}/projects/submit-survey/${surveyId}`, data, headers(token))
+export const submitSurvey = async (token, accountType, surveyId, data) => await http.post(`/users/${accountType}/projects/submit-survey/${surveyId}`, data, headers(token, true))
 
 export const uploadMessagefile = async (token, accountType, data) => await http.post(`/users/upload-message-file/${accountType}`, data, headers(token, true))
 export const getClientAnalytics = async (token, accountType, projectId) => await http.get(`/users/${accountType}/projects/${projectId}/get-analytics`, headers(token))

@@ -296,6 +296,29 @@
 .AMD_li_text .answers__Container p:nth-child(even) {
     background-color: rgb(221, 233, 246);
 }
+.AMD_li_text.upload .answers__Container {
+    max-height: 28rem;
+    display: flex;
+    justify-content: space-between;
+}
+.AMD_li_text.upload audio {
+    width: 30rem;
+    margin-right: 10%;
+}
+.AMD_li_text.upload video {
+    margin-right: 10%;
+}
+.AMD_li_text.upload audio:last-child {
+    margin-right: 0;
+}
+.AMD_li_text.upload video:last-child {
+    margin-right: 0;
+}
+.AMD_li_text.upload img{
+    max-width: 100%;
+    max-height: 50rem;
+    object-fit: contain;
+}
 .qual_AMD_Content {
     width: 60%;
     margin: 0 auto;

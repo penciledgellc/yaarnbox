@@ -8,6 +8,11 @@ import check from "../../../../../assets/Checkmark.png";
 
 const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
     const [ dataToPost, setDataToPost ] = useState(null);
+    const handleSubmitPoll = (e, currentPoll, currentPollAnswer) => {
+        e.target.disabled = true;
+        handleSubmitBtnClick(currentPoll, currentPollAnswer);
+    }
+
     return <>
         <div className="view_Quan__Data_Item">
             <span className="page__Title">
@@ -66,7 +71,7 @@ const ViewPolls = ({ data, participantView, dataLoading, projectId, handleSubmit
                                     }
                                 </div>
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitBtnClick(item, dataToPost)}>Submit Poll</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={(e) => handleSubmitPoll(e, item, dataToPost)}>Submit Poll</button> }
                         </div>
                     </>
                 }))

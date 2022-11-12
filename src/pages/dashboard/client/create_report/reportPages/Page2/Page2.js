@@ -267,7 +267,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             if (!data.chartData) return {};
 
             let extractedData = data.chartData.map(dataItem => {
-                if (dataItem.textType) return {
+                if (dataItem.textType || dataItem.uploadType) return {
                     "question": dataItem.question,
                     "answers": dataItem.answers,
                 }
@@ -425,6 +425,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         WaterfallChart: (values) => <WaterfallChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width report__List__Auto__Height"} />,
         TreemapChart: (values) => <TreemapChart data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
         TablesPlot: (values) => <TablesPlot data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
+        FileData: (values) => <ReportTextContent data={values} />,
     }
 
     const Data = [
@@ -468,6 +469,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         {label: "Cluster Chart", value: "Cluster Chart"},
         {label: "Conjoint Chart", value: "Conjoint Chart"},
         {label: "Max Difference Chart", value: "Max Difference Chart"},
+        {label: "File Data", value: "File Data"},
     ]
 
     const extraInsightOptions = [
@@ -1020,6 +1022,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                                     React.Children.toArray(val.data.map(chartDataItem => {
                                         // console.log(chartDataItem)
                                         if (chartDataItem && chartDataItem.textType) return <>
+                                            {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
+                                        </>
+                                        if (chartDataItem && chartDataItem.uploadType) return <>
                                             {chartsType[val.dataType.split(" ").join("")](chartDataItem)}
                                         </>
 

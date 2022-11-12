@@ -78,8 +78,10 @@ const DashboardHome = ({ full }) => {
         getClientAnalytics(token, "clients", quantitativeProjectData[0]._id).then(res => {
             // console.log(res.data)
             setAnalyticsDataLoading(false);
-            if (!res.data.surveyData[res.data.surveyData.length - 1] || !res.data.surveyData[res.data.surveyData.length - 1].chartData) return
-            const lastSurveyAnalyticData = res.data.surveyData[res.data.surveyData.length - 1].chartData.find(dataItem => dataItem.datasets);
+            const surveyAnalyticsDataInReverse = res.data.surveyData.reverse();
+            if (surveyAnalyticsDataInReverse.length < 1) return
+            
+            const lastSurveyAnalyticData = surveyAnalyticsDataInReverse.find(item => item.chartData.find(dataItem => dataItem.datasets))
             if (!lastSurveyAnalyticData) return
             setAnalyticsData(lastSurveyAnalyticData);
         }).catch(err => {

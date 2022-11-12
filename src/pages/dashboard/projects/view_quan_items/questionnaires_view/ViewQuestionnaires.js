@@ -47,6 +47,23 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
 
         if (e.target.type === "file") {
             if (e.target.files && e.target.files[0]){
+                // if the file is more than 10mb
+                if (e.target.files[0].size > 10485760) return toast.info("Please upload a file less than 10mb");
+
+                let fileType = null;
+                if (e.target.accept === "image/png, image/jpeg, image/jpg") fileType = "imageData";
+                if (e.target.accept === ".mp4,video/*") fileType = "videoData";
+                if (e.target.accept === ".mp3,audio/*") fileType = "audioData";
+
+                if (fileType) {
+                    let newAnswerObj = {
+                        fileType: fileType,
+                        file: e.target.files[0]
+                    }
+                    currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = newAnswerObj;
+                    setAnswers(currentSurveyAnswers);
+                }
+
                 if (!["image/png", "image/jpeg", "image/jpg"].includes(e.target.files[0].type)) return;
                 
                 convertFileObjectToImageStr(e.target.files[0]).then(res => {
@@ -149,16 +166,35 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
 
     }, [data])
 
-    const handleSubmitSurvey = (currentSurvey, currentSurveyIndexToSubmit) => {
+    const handleSubmitSurvey = (e, currentSurvey, currentSurveyIndexToSubmit) => {
         
-        const dataToPost = {
-            questions: questions[currentSurveyIndexToSubmit],
-            answers: answers[currentSurveyIndexToSubmit],
+        const surveyAnswersToSubmit = answers[currentSurveyIndexToSubmit];
+        const surveyQuestionsToSubmit = questions[currentSurveyIndexToSubmit];
+
+        if (surveyAnswersToSubmit.every(answer => answer === "")) return toast.info("You have not yet answered any questions");
+
+        e.target.disabled = true;
+
+        const fileUploadPresent = surveyAnswersToSubmit.find(item => typeof item === "object");
+        const newFormData = new FormData();
+
+        if (!fileUploadPresent || fileUploadPresent === "") {
+            surveyQuestionsToSubmit.forEach(question => newFormData.append("questions[]", question));
+            surveyAnswersToSubmit.forEach(answer => newFormData.append("answers[]", answer));
+        
+            return handleSubmitBtnClick(currentSurvey, newFormData);
         }
 
-        if (answers[currentSurveyIndexToSubmit].every(answer => answer === "")) return toast.info("You have not yet answered any questions");
+        surveyQuestionsToSubmit.forEach(question => newFormData.append("questions[]", question));
+        surveyAnswersToSubmit.forEach(item => {
+            if (typeof item === "object") {
+                newFormData.append("answers[]", JSON.stringify({ fileName: item.file.name }));
+                return newFormData.append(`${item.fileType}[]`, item.file);
+            }
+            newFormData.append("answers[]", item)
+        })
 
-        handleSubmitBtnClick(currentSurvey, dataToPost)
+        handleSubmitBtnClick(currentSurvey, newFormData)
     }
 
     return <>
@@ -543,7 +579,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                     }))
                                 }
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={() => handleSubmitSurvey(item, itemIndex)}>Submit Survey</button> }
+                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={(e) => handleSubmitSurvey(e, item, itemIndex)}>Submit Survey</button> }
                         </div>
                     </>
                 }))

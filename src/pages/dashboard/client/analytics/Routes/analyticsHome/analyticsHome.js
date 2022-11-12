@@ -250,6 +250,7 @@ const ClientAnalyticsHome = () => {
 
         const headers = currentAnalyticData.chartData.map(element => {
             if (element.textType) return { label: element.question, key: element.question }
+            if (element.uploadType) return { label: element.question, key: element.question }
             if (element.labels && element.datasets[0]) return { label: element.datasets[0].label, key: element.datasets[0].label }
             return {}
         });
@@ -259,6 +260,11 @@ const ClientAnalyticsHome = () => {
             if (element.textType) {
                 return element.answers.map((answer, index) => { 
                     return { [element.question]: answer, answersCount: element.answers.length, row: index } 
+                })
+            }
+            if (element.uploadType) {
+                return element.answers.map((answer, index) => { 
+                    return { [element.question]: answer.fileUrl, answersCount: element.answers.length, row: index } 
                 })
             }
             if (element.labels && element.datasets[0]) {
@@ -467,6 +473,26 @@ const ClientAnalyticsHome = () => {
                                                                                     {
                                                                                         React.Children.toArray(chartData.answers.map(answer => {
                                                                                             return <p>{answer}</p>
+                                                                                        }))
+                                                                                    }
+                                                                                </div>
+                                                                            </li> :
+                                                                            chartData.uploadType ? <li className="AMD_li_text upload">
+                                                                                <p className="question__Text">{chartData.question}</p>
+                                                                                <p className="answer__Count">{chartData.answers.length} {chartData.answers.length > 1 ? 'responses' : 'response'}</p>
+                                                                                <div className="answers__Container">
+                                                                                    
+                                                                                    {
+                                                                                        React.Children.toArray(chartData.answers.map(answer => {
+                                                                                            if (answer.typeOfFile === "image") return <img src={answer.fileUrl} alt="" />
+                                                                                            if (answer.typeOfFile === "audio") return <audio controls>
+                                                                                                <source src={answer.fileUrl} type={`audio/mp4`}></source>
+                                                                                            </audio>
+                                                                                            if (answer.typeOfFile === "video") return <video width={"320"} height={"240"} controls>
+                                                                                                <source src={answer.fileUrl} type={`video/mp4`}></source>
+                                                                                            </video>
+                                                                                            
+                                                                                            return <></>
                                                                                         }))
                                                                                     }
                                                                                 </div>

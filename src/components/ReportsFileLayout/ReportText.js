@@ -12,6 +12,7 @@ export const ReportTextContent = ({ data }) => {
                 <div className="answers__Container">
                     {
                         React.Children.toArray(data.answers.map(answer => {
+                            if (typeof answer === "object") return <p>{answer.fileUrl}</p>
                             return <p>{answer}</p>
                         }))
                     }

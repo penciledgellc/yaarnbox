@@ -33,6 +33,10 @@ const ParticipateResearch = () => {
         polls: [],
         questionnnaires: [],
     })
+    const [ surveyDataLoading, setSurveyDataLoading ] = useState(false);
+    const [ pollDataLoading, setPollDataLoading ] = useState(false);
+    const [ triviaDataLoading, setTriviaDataLoading ] = useState(false);
+    const [ questionnaireDataLoading, setQuestionnaireDataLoading ] = useState(false);
 
     const handleClicked = (val) => {
         setId(val);
@@ -66,32 +70,45 @@ const ParticipateResearch = () => {
 
         const token = localStorage.getItem(yaarnBoxMaxToken);
         if (!token) return
+        
+        setSurveyDataLoading(true);
+        setPollDataLoading(true);
+        setTriviaDataLoading(true);
+        setQuestionnaireDataLoading(true);
 
         getPolls(token, userTokenDetails.accountType === "participant" ? "participants" : "", clientProjectId).then(res => {
             setProjectData((prevData) => { return { ...prevData, polls : res.data } });
+            setPollDataLoading(false);
         }).catch(err => {
             console.log(err);
+            setPollDataLoading(false);
             toast.error(err.response.data ? err.response.data : err.message);
         })
 
         getTrivias(token, userTokenDetails.accountType === "participant" ? "participants" : "", clientProjectId).then(res => {
             setProjectData((prevData) => { return { ...prevData, trivias : res.data } });
+            setTriviaDataLoading(false);
         }).catch(err => {
             console.log(err);
+            setTriviaDataLoading(false);
             toast.error(err.response.data ? err.response.data : err.message);
         })
 
         getQuestionnaires(token, userTokenDetails.accountType === "participant" ? "participants" : "", clientProjectId).then(res => {
             setProjectData((prevData) => { return { ...prevData, questionnnaires : res.data } });
+            setQuestionnaireDataLoading(false);
         }).catch(err => {
             console.log(err);
+            setQuestionnaireDataLoading(false);
             toast.error(err.response.data ? err.response.data : err.message);
         })
 
         getSurveys(token, userTokenDetails.accountType === "participant" ? "participants" : "", clientProjectId).then(res => {
             setProjectData((prevData) => { return { ...prevData, surveys : res.data } });
+            setSurveyDataLoading(false);
         }).catch(err => {
             console.log(err);
+            setSurveyDataLoading(false);
             toast.error(err.response.data ? err.response.data : err.message);
         })
 
@@ -220,10 +237,10 @@ const ParticipateResearch = () => {
                                         //         <span>{routes[id]} completed</span>
                                         //     </div>
                                         // </div> :
-                                        id === 0 ? <ViewSurvey participantView={true} data={projectData.surveys} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "surveys")} /> :
-                                        id === 1 ? <ViewPolls participantView={true} data={projectData.polls} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "polls")} /> :
-                                        id === 2 ? <ViewTrivias participantView={true} data={projectData.trivias} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "trivias")} /> :
-                                        id === 3 ? <ViewQuestionnaires participantView={true} data={projectData.questionnnaires} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "questionnaires")} /> :
+                                        id === 0 ? <ViewSurvey participantView={true} data={projectData.surveys} dataLoading={surveyDataLoading} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "surveys")} /> :
+                                        id === 1 ? <ViewPolls participantView={true} data={projectData.polls} dataLoading={pollDataLoading} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "polls")} /> :
+                                        id === 2 ? <ViewTrivias participantView={true} data={projectData.trivias} dataLoading={triviaDataLoading} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "trivias")} /> :
+                                        id === 3 ? <ViewQuestionnaires participantView={true} data={projectData.questionnnaires} dataLoading={questionnaireDataLoading} handleSubmitBtnClick={(currentData, dataToPost) => handleSubmitBtnClick(currentData, dataToPost, "questionnaires")} /> :
                                         <></>
                                     }
                                     
