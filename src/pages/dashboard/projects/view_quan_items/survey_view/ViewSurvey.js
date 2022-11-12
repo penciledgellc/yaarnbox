@@ -180,7 +180,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
 
         if (!fileUploadPresent) {
             surveyQuestionsToSubmit.forEach(question => newFormData.append("questions[]", question));
-            surveyQuestionsToSubmit.forEach(answer => newFormData.append("answers[]", answer));
+            surveyAnswersToSubmit.forEach(answer => newFormData.append("answers[]", answer));
         
             return handleSubmitBtnClick(currentSurvey, newFormData);
         }
