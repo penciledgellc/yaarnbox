@@ -859,14 +859,14 @@ router.get("/notifications", participantAuth, async(req, res) => {
         return res.status(200).send(notifications)
 })
 
-router.post("/notifications/:id", participantAuth, async(req, res) => {
+router.get("/notifications/:id", participantAuth, async(req, res) => {
     const notification = await Notification.findById(req.params.id)
     if (!notification) {
         return res.status(404).send("Notification not found")
     }
     notification.read = true
     await notification.save()
-    return res.status(200).send("Updated Notification Successsfully")
+    return res.status(200).send(notification)
 })
 
 router.post("/redeem-points",participantAuth,async(req,res)=>{
