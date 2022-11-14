@@ -415,10 +415,9 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
     await newParticipantActivity.save()
 
     const project = await Project.findById(existingPoll.project)
-    const projectOwner = await Client.findOne({user: project.owner})
     const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingPoll.project })
     
-    if (projectOwner) {
+    if (project) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a poll in ${project.title}`,
             owner:  project.owner,
@@ -488,10 +487,9 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingTrivia.project)
-    const projectOwner = await Client.findOne({user: project.owner})
     const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingTrivia.project })
     
-    if (projectOwner) {
+    if (project) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a trivia in ${project.title}`,
             owner:  project.owner,
@@ -557,9 +555,13 @@ router.post("/projects/submit-questionnaire/:questionnaireId", [participantAuth,
     const passedAnswers = await Promise.all(req.body.answers.map(async (answer, index) => {
         try {
             const answerWithFile = JSON.parse(answer);
-            const isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
-            const isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
-            const isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
+            let isAudioFile = false;
+            let isImageFile = false;
+            let isVideoFile = false;
+            
+            if (req.files["audioData[]"]) isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
+            if (req.files["imageData[]"]) isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
+            if (req.files["videoData[]"]) isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
             
             if (isAudioFile) {
                 const { secure_url, public_id } = await uploadFile(isAudioFile.path)
@@ -635,10 +637,9 @@ router.post("/projects/submit-questionnaire/:questionnaireId", [participantAuth,
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingQuestionnaire.project)
-    const projectOwner = await Client.findOne({user: project.owner})
     const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingQuestionnaire.project })
     
-    if (projectOwner) {
+    if (project) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a questionnaire in ${project.title}`,
             owner:  project.owner,
@@ -710,9 +711,13 @@ router.post("/projects/submit-survey/:surveyId", [participantAuth, upload.fields
     const passedAnswers = await Promise.all(req.body.answers.map(async (answer, index) => {
         try {
             const answerWithFile = JSON.parse(answer);
-            const isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
-            const isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
-            const isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
+            let isAudioFile = false;
+            let isImageFile = false;
+            let isVideoFile = false;
+            
+            if (req.files["audioData[]"]) isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
+            if (req.files["imageData[]"]) isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
+            if (req.files["videoData[]"]) isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
             
             if (isAudioFile) {
                 const { secure_url, public_id } = await uploadFile(isAudioFile.path)
@@ -788,9 +793,8 @@ router.post("/projects/submit-survey/:surveyId", [participantAuth, upload.fields
     await newParticipantActivity.save();
 
     const project = await Project.findById(existingSurvey.project)
-    const projectOwner = await Client.findOne({user: project.owner})
     const participantProject = await ParticipantProjects.findOne({ participant: req.user._id, project: existingSurvey.project })
-    if (projectOwner) {
+    if (project) {
         const notification = await new Notification({
             content: `${req.user.user.name} submitted a survey in ${project.title}`,
             owner:  project.owner,
