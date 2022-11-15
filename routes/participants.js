@@ -947,8 +947,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         await newParticipantActivity.save();
 
         const project = await Project.findById(existingSurvey.project)
-        const projectOwner = await Client.findOne({user: project.owner})
-        if (projectOwner) {
+        if (project) {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a survey in ${project.title}`,
                 owner:  project.owner,
@@ -997,8 +996,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         await newParticipantActivity.save();
 
         const project = await Project.findById(existingQuestionnaire.project)
-        const projectOwner = await Client.findOne({user: project.owner})
-        if (projectOwner) {
+        if (project) {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a questionnaire in ${project.title}`,
                 owner:  project.owner,
@@ -1042,8 +1040,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         await newParticipantActivity.save();
 
         const project = await Project.findById(existingTrivia.project)
-        const projectOwner = await Client.findOne({user: project.owner})
-        if (projectOwner) {
+        if (project) {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a trivia in ${project.title}`,
                 owner:  project.owner,
@@ -1086,8 +1083,7 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         await validPollOption.save();
 
         const project = await Project.findById(existingPoll.project)
-        const projectOwner = await Client.findOne({user: project.owner})
-        if (projectOwner) {
+        if (project) {
             const notification = await new Notification({
                 content: `${req.body.email} submitted a poll in ${project.title}`,
                 owner:  project.owner,
