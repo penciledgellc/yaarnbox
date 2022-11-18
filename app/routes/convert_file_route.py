@@ -3,6 +3,7 @@ import pandas as pd
 import os
 from app.routes.analytics_route import delete_files
 import pyreadstat
+# from app.analytic_tool.tool import pu
 
 
 convert_file_blueprint = Blueprint("convert_route_blueprint", __name__)
@@ -16,11 +17,15 @@ def convert_file(selection):
 
         # formatting column headers
         new_df.columns = new_df.columns.str.replace(' ', '_')
-        new_df.columns = new_df.columns.str.replace('?', '')
-        new_df.columns = new_df.columns.str.replace('.', '')
+        punctuations = r'''! ( ) - [ ] { } ; : ' " \ , < > . / ? @ # $ % ^ & * _ ~ | \n , ●'''
+        for char in punctuations.split():
+            if char == " ":
+                pass
+            new_df.columns = new_df.columns.str.replace(char, '')
 
         # formatting column values
         new_df = new_df.replace(' ', '', regex=True)
+        new_df = new_df.fillna(0)
         new_file = ""
 
         if "title" in data_to_convert:
