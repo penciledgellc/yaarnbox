@@ -45,6 +45,9 @@ const reportDataSchema = new mongoose.Schema({
     total: {
         type: Number,
     },
+    uploadType: {
+        type: Boolean,
+    }
 })
 
 const ReportData = mongoose.model("report-data", reportDataSchema);

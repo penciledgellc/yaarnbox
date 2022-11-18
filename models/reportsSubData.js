@@ -21,7 +21,20 @@ const reportSubDataSchema = new mongoose.Schema({
     },
     tableNumber: {
         type: Number,
-    }
+    },
+    typeOfFile: {
+        type: String,
+        enum: ["image", "audio", "video"],
+    },
+    fileName: {
+        type: String,
+    },
+    fileId: {
+        type: String,
+    },
+    fileUrl: {
+        type: String,
+    },
 })
 
 const ReportSubData = mongoose.model("report-sub-data", reportSubDataSchema);

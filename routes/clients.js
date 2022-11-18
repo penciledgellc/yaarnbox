@@ -1850,6 +1850,11 @@ router.get("/reports/get-reports", clientAuth, async (req, res) => {
                     dataItem["tableData"] = tableData;
                     return dataItem
                 }
+                if (dataItem.dataType === "File Data") {
+                    const subData = await ReportSubData.find({ reportDataId: dataItem._id });
+                    dataItem.answers = subData;
+                    return dataItem
+                }
                 return dataItem
             }))
             report.data = formattedData;
@@ -1903,6 +1908,32 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                     question: data.question,
                     answers: data.answers,
                     title: dataItem.title,
+                })
+                await newReportData.save();
+            })
+        }
+        if (dataItem.dataType === "File Data") {
+            let fileData = dataItem.data;
+            fileData.forEach(async (data) => {
+                const newReportData = new ReportData({
+                    reportId: newReport._id,
+                    dataType: dataItem.dataType,
+                    uploadType: true,
+                    title: dataItem.title,
+                    question: data.question,
+                })
+                
+                if (!data.answers) return newReportData.save();
+
+                data.answers.forEach(async (fileDataItem) => {
+                    const newReportSubData = new ReportSubData({
+                        reportDataId: newReportData._id,
+                        typeOfFile: fileDataItem.typeOfFile,
+                        fileName: fileDataItem.fileName,
+                        fileId: fileDataItem.fileId,
+                        fileUrl: fileDataItem.fileUrl,
+                    })
+                    await newReportSubData.save();
                 })
                 await newReportData.save();
             })

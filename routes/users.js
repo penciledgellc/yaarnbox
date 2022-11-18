@@ -257,6 +257,11 @@ router.get("/external-user/reports/get-report/:reportId", async (req, res) => {
                     dataItem["tableData"] = tableData;
                     return dataItem
                 }
+                if (dataItem.dataType === "File Data") {
+                    const subData = await ReportSubData.find({ reportDataId: dataItem._id });
+                    dataItem.answers = subData;
+                    return dataItem
+                }
                 return dataItem
             }))
             report.data = formattedData;
