@@ -1,0 +1,23 @@
+.reports__File__Answers__Container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 1fr;
+    grid-gap: 1rem;
+}
+
+.reports__File__Answers__Container img,
+.reports__File__Answers__Container audio,
+.reports__File__Answers__Container video {
+    max-width: 100%;
+    width: 100% !important;
+    max-height: 60rem;
+    overflow-y: auto;
+}
+
+@media screen and (max-width: 767px) {
+    .reports__File__Answers__Container {
+        grid-template-columns: repeat(1, 1fr);
+        max-height: 40rem;
+        overflow-y: auto;
+    }
+}

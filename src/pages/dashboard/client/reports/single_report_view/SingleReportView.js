@@ -28,6 +28,7 @@ import { getAllReports } from "../../../../../services/userService";
 import PieChart from "../../../../../components/PieChart";
 
 import "./style.css";
+import ReportFileContent from "../../../../../components/ReportsFileLayout/ReportFileContent/ReportFileContent";
 
 const SingleReportView = () => {
     const { reports, setReports, setNewReport } = useReportsContext();
@@ -241,6 +242,10 @@ const SingleReportView = () => {
 
                                                             if (dataItem.dataType === "Text Analysis Data") return <>
                                                                 <PieChart data={dataItem} addListElementWrapper={true} listElementWrapperClassName={"large__List"}  />
+                                                            </>
+
+                                                            if (dataItem.dataType === "File Data") return <>
+                                                                <ReportFileContent data={dataItem} />
                                                             </>
                                                             
                                                             return <></>

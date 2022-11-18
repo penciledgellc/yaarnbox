@@ -29,6 +29,7 @@ import TreemapChart from "../Charts/TreemapChart";
 import TablesPlot from "../Charts/TablesPlot";
 import { formatDataForPolls } from "./reportUtil";
 import PieChart from "../PieChart";
+import ReportFileContent from "./ReportFileContent/ReportFileContent";
 
 
 const ReportsPresentation = ({ full, hidePublishButton }) => {
@@ -99,8 +100,8 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
             if (dataItem.dataType === "File Data") return [
                 {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,
-                    displayType: "Text Type",
-                    textData: true,
+                    displayType: dataItem.dataType,
+                    fileData: true,
                     data: dataItem.data.filter(item => item.uploadType),
                 }
             ]
@@ -205,6 +206,15 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                         displayType: dataItem.dataType,
                         textData: true,
                         data: [{question: dataItem.question, answers: dataItem.answers}],
+                    }
+                ]
+
+                if (dataItem.dataType === "File Data") return [
+                    {
+                        title: dataItem.title ? dataItem.title : dataItem.dataType,
+                        displayType: dataItem.dataType,
+                        fileData: true,
+                        data: [dataItem],
                     }
                 ]
     
@@ -461,6 +471,15 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                                                     chart.displayType === "Text Analysis Data" ? <div className="text__Analysis__Container">
                                                                         <PieChart data={{ datasets: chart.datasets, labels: chart.labels }} />
                                                                     </div> :
+
+                                                                    
+                                                                    chart.fileData ? <>
+                                                                        {
+                                                                            React.Children.toArray(chart.data.map(dataItem => {
+                                                                                return <ReportTextContent data={dataItem} />
+                                                                            }))
+                                                                        }
+                                                                    </> :
 
                                                                     <></>
                                                                 }

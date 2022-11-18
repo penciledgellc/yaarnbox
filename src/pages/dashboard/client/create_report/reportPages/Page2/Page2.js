@@ -25,6 +25,7 @@ import StockChart from "../../../../../../components/Charts/StockChart";
 import WaterfallChart from "../../../../../../components/Charts/WaterfallChart";
 import TreemapChart from "../../../../../../components/Charts/TreemapChart";
 import TablesPlot from "../../../../../../components/Charts/TablesPlot";
+import ReportFileContent from "../../../../../../components/ReportsFileLayout/ReportFileContent/ReportFileContent";
 
 const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fileUploaded, setCreateData }) => {
 
@@ -425,7 +426,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         WaterfallChart: (values) => <WaterfallChart data={values} addListElementWrapper={true} listElementWrapperClassName={"lg__report__List__Size_1 report__List__Auto__Width report__List__Auto__Height"} />,
         TreemapChart: (values) => <TreemapChart data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
         TablesPlot: (values) => <TablesPlot data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
-        FileData: (values) => <ReportTextContent data={values} />,
+        FileData: (values) => <ReportFileContent data={values} />,
     }
 
     const Data = [
