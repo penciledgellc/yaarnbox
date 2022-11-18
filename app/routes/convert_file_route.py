@@ -3,7 +3,6 @@ import pandas as pd
 import os
 from app.routes.analytics_route import delete_files
 import pyreadstat
-# from app.analytic_tool.tool import pu
 
 
 convert_file_blueprint = Blueprint("convert_route_blueprint", __name__)
