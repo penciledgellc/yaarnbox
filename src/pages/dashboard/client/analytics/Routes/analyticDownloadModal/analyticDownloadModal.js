@@ -9,6 +9,9 @@ import { convertFile } from "../../../../../../services/userService";
 import { saveAs } from "file-saver";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
+import CSV_IMG from "../../../../../../assets/csv-img.png";
+import XLSX_IMG from "../../../../../../assets/excel-img.png";
+import SPSS_IMG from "../../../../../../assets/spss-img.png";
 Modal.setAppElement("#root");
 
 const AnalyticDownloadModal = ({ data, headersData ,title }) => {
@@ -53,15 +56,15 @@ const AnalyticDownloadModal = ({ data, headersData ,title }) => {
 
     const lists = [
         {
-            img: CSV,
+            img: CSV_IMG,
             text: "CSV"
         },
         {
-            img: CSV,
+            img: XLSX_IMG,
             text: "XLSX"
         },
         {
-            img: CSV,
+            img: SPSS_IMG,
             text: "SPSS"
         }
     ]
