@@ -47,6 +47,9 @@ const surveyQuestionSchema = new mongoose.Schema({
     rows: {
         type: SchemaTypes.Mixed,
     },
+    hasTextPiping: {
+        type: Boolean,
+    },
 }, {timestamps: true})
 
 const SurveyQuestion = mongoose.model("survey-question", surveyQuestionSchema);

@@ -609,6 +609,8 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
                     newChildQuestion.columns = childQuestion.columns;
                 }
                 
+                if (childQuestion.hasTextPiping) newChildQuestion.hasTextPiping = true;
+                
                 childQuestionIds.push(newChildQuestion._id);
                 whenToShowChildren.push(childQuestion.whenToShow);
                 
@@ -937,6 +939,8 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
                     newChildQuestion.rows = childQuestion.rows;
                     newChildQuestion.columns = childQuestion.columns;
                 }
+
+                if (childQuestion.hasTextPiping) newChildQuestion.hasTextPiping = true;
 
                 childQuestionIds.push(newChildQuestion._id);
                 whenToShowChildren.push(childQuestion.whenToShow);
