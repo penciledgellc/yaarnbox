@@ -11,6 +11,7 @@ import { convertFileObjectToImageStr } from "../../../../../utils/imageHelper";
 import $ from "jquery";
 
 let previousTextPipingValue = null;
+const randomShuffleNumber = Math.random() - 0.5;
 
 const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
 
@@ -286,7 +287,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
                                                             question.showParentOptions ? <></> :
-                                                            React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
+                                                            React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                 return <label>
                                                                     <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  />
                                                                     {option}
@@ -301,7 +302,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                     <div className="form-item">
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
-                                                            React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
+                                                            React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                 return <label>
                                                                     <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} />
                                                                     {option}
@@ -440,7 +441,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
+                                                                React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
@@ -457,7 +458,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
+                                                                React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
