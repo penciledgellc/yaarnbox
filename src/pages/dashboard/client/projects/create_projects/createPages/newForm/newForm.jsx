@@ -162,14 +162,14 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                     <span className="report_big_txt">How to use text piping</span>
                     <br />
                     <span className="report_small_txt">
-                        To use text piping, simply add a dollar($) sign followed by 'piping_selection' <br /> i.e.<code>$piping_selection</code> in the place of where you would like the answer to the <br /> previous question to show up.
+                        To use text piping, simply add a dollar($) sign followed by '&#123;piping_selection&#125;' <br />in curly braces i.e.<code>$&#123;piping_selection&#125;</code> in the place of where you would like the  <br />answer to the previous question to show up.
                         <br />
                         <br />
                         For example: <br />
                         If the answer to a previous question: <mark>Which state do you like most</mark> was <mark>Lagos</mark> <br /> and you want to ask another question based on that, you can construct <br />the question like this:
                         <br /><br />
                         <mark>
-                            Why do you like <code>$piping_selection</code>
+                            Why do you like <code>$&#123;piping_selection&#125;</code>
                         </mark>
                         <br /><br />
                         And the question will be shown as:
