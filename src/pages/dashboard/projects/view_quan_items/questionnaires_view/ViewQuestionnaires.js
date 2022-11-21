@@ -287,7 +287,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
                                                             question.showParentOptions ? <></> :
-                                                            React.Children.toArray(question.options.map(option => {
+                                                            React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                 return <label>
                                                                     <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  />
                                                                     {option}
@@ -302,7 +302,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
-                                                            React.Children.toArray(question.options.map(option => {
+                                                            React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                 return <label>
                                                                     <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} />
                                                                     {option}
@@ -441,7 +441,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.map(option => {
+                                                                React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
@@ -458,7 +458,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.map(option => {
+                                                                React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
