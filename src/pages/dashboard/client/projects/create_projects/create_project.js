@@ -329,10 +329,12 @@ const CreateProject = () => {
                         if (isChildQuestionText.length !== 0) {
                             isChildQuestionText.forEach((childQuestion, index) => {
                                 const question = Array.from(isChildQuestionText[index].parentElement.childNodes)[0].innerText;
+                                const hasTextPiping = Array.from(isChildQuestionText[index].parentElement.childNodes)[1].dataset.hasTextPiping;
                                 childQuestionFormat.text = question;
                                 childQuestionFormat.type = "singleOpen";
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                if (hasTextPiping && hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
 
                                 childQuestionFormats.push(childQuestionFormat);
                                 childQuestionFormat = {};
@@ -340,12 +342,14 @@ const CreateProject = () => {
                         }
                         if (isChildQuestionTextArea.length !== 0) {
                             isChildQuestionTextArea.forEach((childQuestion, index) => {
-                                const question = Array.from(isChildQuestionTextArea[0].parentElement.childNodes)[0].innerText;
+                                const question = Array.from(isChildQuestionTextArea[index].parentElement.childNodes)[0].innerText;
+                                const hasTextPiping = Array.from(isChildQuestionTextArea[index].parentElement.childNodes)[1].dataset.hasTextPiping;
                                 childQuestionFormat.text = question;
                                 childQuestionFormat.type = "multipleOpen";
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                                
+                                if (hasTextPiping && hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
+
                                 childQuestionFormats.push(childQuestionFormat);
                                 childQuestionFormat = {};
                             })
@@ -353,10 +357,12 @@ const CreateProject = () => {
                         if (isChildQuestionRating.length !== 0) {
                             isChildQuestionRating.forEach((childQuestion, index) => {
                                 const question = Array.from(isChildQuestionRating[index].parentElement.childNodes)[0].innerText;
+                                const hasTextPiping = Array.from(isChildQuestionRating[index].parentElement.childNodes)[1].dataset.hasTextPiping;
                                 childQuestionFormat.text = question;
                                 childQuestionFormat.type = "rating";
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                if (hasTextPiping && hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
 
                                 childQuestionFormats.push(childQuestionFormat);
                                 childQuestionFormat = {};
@@ -370,6 +376,7 @@ const CreateProject = () => {
                                 
                                 if (radioItems[0].dataset.showParentOptions === "true") childQuestionFormat.showParentOptions = true;
                                 if (radioItems[0].dataset.showParentOptions === "false") childQuestionFormat.showParentOptions = false;
+                                if (radioItems[0].dataset.hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
 
                                 childQuestionFormat.text = question;
                                 childQuestionFormat.type = "singleChoice";
@@ -384,6 +391,7 @@ const CreateProject = () => {
                         if (isChildQuestionCheckbox.length !== 0) {
                             isChildQuestionCheckbox.forEach((childQuestion, index) => {
                                 const checkboxItems = Array.from(isChildQuestionCheckbox[index].parentElement.childNodes);
+                                const checkboxDataset = checkboxItems[0].dataset;
                                 const question = checkboxItems[1].innerText;
                                 const options = Array.from(checkboxItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "checkbox").map(item => item.value);
                                 childQuestionFormat.text = question;
@@ -391,6 +399,7 @@ const CreateProject = () => {
                                 childQuestionFormat.options = options;
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
+                                if (checkboxDataset && checkboxDataset.hasTextPiping && checkboxDataset.hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
                                 
                                 childQuestionFormats.push(childQuestionFormat);
                                 childQuestionFormat = {};
@@ -399,6 +408,7 @@ const CreateProject = () => {
                         if (isChildQuestionSingleGrid.length !== 0) {
                             isChildQuestionSingleGrid.forEach((childQuestion, index) => {
                                 const gridItems = Array.from(isChildQuestionSingleGrid[index].parentElement.childNodes);
+                                const gridDataset = gridItems[0].dataset;
                                 const question = gridItems[1].innerText;
                                 const tableHeadings = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "THEAD").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.cells)).flat().filter(headElem => headElem.scope === "col").map(elem => elem.textContent);
                                 const tableRows = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "TBODY").map(item => Array.from(item.childNodes)).flat().map(item => item.textContent);
@@ -408,7 +418,8 @@ const CreateProject = () => {
                                 childQuestionFormat.rows = tableRows;
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                                
+                                if (gridDataset && gridDataset.hasTextPiping && gridDataset.hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
+
                                 childQuestionFormats.push(childQuestionFormat);
                                 childQuestionFormat = {};
                             })
@@ -416,6 +427,7 @@ const CreateProject = () => {
                         if (isChildQuestionMultiGrid.length !== 0) {
                             isChildQuestionMultiGrid.forEach((childQuestion, index) => {
                                 const gridItems = Array.from(isChildQuestionMultiGrid[index].parentElement.childNodes);
+                                const gridDataset = gridItems[0].dataset;
                                 const question = gridItems[1].innerText;
                                 const tableHeadings = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "THEAD").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.cells)).flat().filter(headElem => headElem.scope === "col").map(elem => elem.textContent);
                                 const tableRows = Array.from(gridItems[3].childNodes).map(item => Array.from(item.childNodes)).flat().filter(elem => elem.nodeName === "TBODY").map(item => Array.from(item.childNodes)).flat().map(item => item.textContent);
@@ -425,7 +437,8 @@ const CreateProject = () => {
                                 childQuestionFormat.rows = tableRows;
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
-                                
+                                if (gridDataset && gridDataset.hasTextPiping && gridDataset.hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
+
                                 childQuestionFormats.push(childQuestionFormat);
                                 childQuestionFormat = {};
                             })

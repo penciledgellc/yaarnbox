@@ -428,7 +428,7 @@ $(document).ready(function () {
             
             return res_.dataset.type 
         }).filter(item => item !== "heading");
-        const currentChildrenFormOptions = Array.from($('.scratch___Options__Overlay').find("ul")[0].children);
+        const currentChildrenFormOptions = Array.from($('.scratch___Options__Overlay.form_options').find("ul")[0].children);
         currentChildrenFormOptions.forEach(option => {
             if (prevSelectedItems.includes(option.classList[0].split("mini_")[1])) {
                 option.classList.add("chosen")
@@ -457,7 +457,7 @@ $(document).ready(function () {
             if (inputSelected) inputSelected.checked = true;
 
             parentFieldRef = field;
-            return $('.scratch___Options__Overlay').show();
+            return $('.scratch___Options__Overlay.form_options').show();
         }
 
         html = '<input type="hidden" value="off" data-field=' + field +'>';
@@ -466,14 +466,28 @@ $(document).ready(function () {
         if (inputSelected) inputSelected.checked = true;
 
         parentFieldRef = field
-        return $('.scratch___Options__Overlay').show();
+        return $('.scratch___Options__Overlay.form_options').show();
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_textfield', function () {
+    $(document).on('click', '.text_piping_selection', function(e) {
+        const textPipingInfoShownOnce = localStorage.getItem('textPipingInfoShown');
+        if (!textPipingInfoShownOnce) $('.scratch___Options__Overlay.piping').show();
+
+        getPreview();
+    })
+
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_textfield', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
         let field = generateField();
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="text" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div></div></div>';
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="text" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div>';
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="text" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div></div></div>';
+        }
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -482,11 +496,17 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_textarea', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_textarea', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
         let field = generateField();
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="textarea" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div></div>';
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="textarea" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div>';
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="textarea" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div></div>';
+        }
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -495,12 +515,19 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_select', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_select', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
         let field = generateField();
         var opt1 = generateField();
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="select" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><select name="select_' + field + '" class="form-control"><option data-opt="' + opt1 + '" value="Value">Option</option></select></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row select_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="s_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="s_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_select" data-field="' + field + '"></i></div></div></div></div></div></div>';
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="select" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><select name="select_' + field + '" class="form-control"><option data-opt="' + opt1 + '" value="Value">Option</option></select></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row select_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="s_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="s_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_select" data-field="' + field + '"></i></div></div></div></div></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div>';
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="select" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><select name="select_' + field + '" class="form-control"><option data-opt="' + opt1 + '" value="Value">Option</option></select></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row select_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4"><div class="form-group"><input type="text" value="Option" class="s_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="s_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_select" data-field="' + field + '"></i></div></div></div></div></div></div>';
+        }
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -509,16 +536,22 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_radio', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_radio', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
         let field = generateField();
         let opt1 = generateField();
-        let isParentElemCheckbox = $(document).find(`input[name=checkbox_${parentFieldRef}][type='checkbox']`);
+        let isParentElemCheckbox = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
         let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
         
+        // show text piping option
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div></div>';
+        }
+        
         // option to populate options with parent checkbox selected items
-        if (isParentElemCheckbox) {
+        if (isParentElemCheckbox && isParentElemARadioFormItem === 'checkbox') {
             html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-checkbox-list checkbox_list_'+ field +'"><label class="mt-checkbox mt-checkbox-outline child_"><input type="checkbox" style="margin-right: 1.2%;" data-field=' + field +'></input>Loop through parent selected options</label></div></div><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
         }
         
@@ -530,12 +563,19 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_checkbox', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_checkbox', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
         let field = generateField();
         let opt1 = generateField();
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="checkbox" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-checkbox-list checkbox_list_' + field + '"><label class="mt-checkbox mt-checkbox-outline"><input data-opt="' + opt1 + '" type="checkbox" name="checkbox_' + field + '" value="Value"> <p class="c_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row checkbox_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="c_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="c_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_checkbox" data-field="' + field + '"></i></div></div></div></div></div></div>';
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="checkbox" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-checkbox-list checkbox_list_' + field + '"><label class="mt-checkbox mt-checkbox-outline"><input data-opt="' + opt1 + '" type="checkbox" name="checkbox_' + field + '" value="Value"> <p class="c_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row checkbox_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="c_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="c_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_checkbox" data-field="' + field + '"></i></div></div></div></div></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div>';    
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="checkbox" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-checkbox-list checkbox_list_' + field + '"><label class="mt-checkbox mt-checkbox-outline"><input data-opt="' + opt1 + '" type="checkbox" name="checkbox_' + field + '" value="Value"> <p class="c_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row checkbox_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="c_opt form-control"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="c_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_checkbox" data-field="' + field + '"></i></div></div></div></div></div></div>';
+        }
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -544,11 +584,18 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_number', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_number', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
         let field = generateField();
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="number" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div></div>';
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="number" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div>'
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="number" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><input type="text" name="placeholder_' + field + '" data-field="' + field + '" class="form-control form_input_placeholder" placeholder="' + `${radioParentElem.val() ? radioParentElem.val() : "Placeholder"}` + '"/></div></div>'
+        }
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -557,11 +604,18 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_range', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_range', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
 
         let field = generateField();
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="range" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Rating title" data-field="' + field + '"/></div></div></div>';
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="range" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Rating title" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div>';
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div></div><hr/><div class="row li_row form_output" data-type="range" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Rating title" data-field="' + field + '"/></div></div></div>';
+        }
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -570,11 +624,18 @@ $(document).ready(function () {
         parentFieldRef = null;
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_singlegrid', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_singlegrid', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let field = generateField();
         let field1 = generateField();
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="single_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control single-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_single_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control single-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_single_grid" data-field="' + field + '" /></p></div></div></div></div>'
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="single_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control single-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_single_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control single-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_single_grid" data-field="' + field + '" /></p></div></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div></div>'
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="single_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control single-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_single_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control single-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="radio" name="radio_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_single_grid" data-field="' + field + '" /></p></div></div></div></div>'
+        }
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -583,12 +644,19 @@ $(document).ready(function () {
         getPreview();
     });
 
-    $(document).on('click', '.scratch__Options__Container .form_bal_mini_multigrid', function () {
+    $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_multigrid', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let field = generateField();
         let field1 = generateField();
-        console.log(parentFieldRef)
-        let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="multi_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control multi-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_multi_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control multi-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_multi_grid" data-field="' + field + '" /></p></div></div></div></div>'
+        let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
+        let html = '';
+
+        if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="multi_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control multi-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_multi_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control multi-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_multi_grid" data-field="' + field + '" /></p></div></div><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div></div>'
+        } else {
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button class="btn btn-primary btn-sm remove_bal_field_ pull-right" type="button" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr /><div class="row li_row form_output" data-type="multi_grid" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input class="form-control form_input_label" type="text" name="label_' + field + '" value="Label" data-field="' + field + '" /></div><div class="form-group table-responsive"><table class="table table-bordered table-hover"><thead class="thead-primary" data-field="' + field + '"><tr><th></th><th scope="col"><input class="form-control multi-grid-col" type="text" name="" value="Column 1" /></th><th class="white_Bg align_Vert_Middle"><div class="table__Cell"><i class="fa fa-plus-circle pull-right add_more_col_multi_grid" data-field="' + field + '" /></div></th></tr></thead><tbody class="white_Bg" data-field="' + field + '"><tr><th scope="row" class="thead-primary"><input class="form-control multi-grid-row" type="text" name="" value="Value 1" /></th><td class="align_Vert_Middle"><div class="table_Cell"><input type="checkbox" name="checkbox_' + field1 + '" value="Value" /></div></td></tr></tbody></table></div></div></div><div class="row li_row"><div class="col-md-6"><p class="new_Row_Item"><span>Add new row</span><i class="fa fa-plus-circle pull-right add_more_row_multi_grid" data-field="' + field + '" /></p></div></div></div></div>'
+        }
+
         let newHtml = $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         
         // generate html referencing the previous question
@@ -597,14 +665,18 @@ $(document).ready(function () {
         getPreview();
     });
 
-    $(document).on('click', '.scratch__Options__Container .form__Close__Icon', function (e) {
+    $(document).on('click', '.scratch__Options__Container.form_options .form__Close__Icon', function (e) {
         const addChildInputElements = Array.from($(document).find(`.form-check-input.form_input_req.selection_[data-field=${parentFieldRef}]`));
         const currentChildrenQuestions = $.map(Array.from(document.querySelectorAll(`.pp_${parentFieldRef}`)).map(elem => $(elem.parentElement.parentElement.parentElement.parentElement).find(".form_output"))[0], (val, index) => { return [val] }).filter(res => res.dataset.field !== parentFieldRef).map(res_ => res_.dataset.type )
         if (currentChildrenQuestions.length < 1) {
             addChildInputElements.forEach(elem => elem.checked = false);
         }
         parentFieldRef = null;
-        return $('.scratch___Options__Overlay').hide();
+        return $('.scratch___Options__Overlay.form_options').hide();
+    })
+    $(document).on('click', '.scratch__Options__Container.text__Piping__Info .form__Close__Icon', function (e) {
+        localStorage.setItem('textPipingInfoShown', true);
+        return $('.scratch___Options__Overlay.piping').hide();
     })
     $(document).on('change', '.select_file_type', function (e) {
         let field = e.target.dataset.field;
@@ -796,6 +868,8 @@ $(document).ready(function () {
                 var child = false;
                 var hasChild = false;
                 var showChildValue = null;
+                var hasTextPipingInput = Array.from($(this).find('.text_piping_selection'))[0];
+                var hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
                 if (hasChildQuestion) {
                     hasChild = true;
@@ -804,8 +878,8 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
-
-                    return html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField +'></div>';
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
+                    return html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField +' data-has-text-piping=' + hasTextPiping + '></div>';
                 };
 
                 html += '<div class="form-group text"><label class="control-label">' + label + '</label><input type="text" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue + '></div>';
@@ -818,6 +892,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 if (hasChildQuestion) {
@@ -827,8 +903,9 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
                     
-                    return html += '<div class="form-group number"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
+                    return html += '<div class="form-group number"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + ' data-has-text-piping=' + hasTextPiping + '></div>';
                 }
                 
                 html += '<div class="form-group number"><label class="control-label">' + label + '</label><input type="number" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue +'></div>';
@@ -841,6 +918,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 if (hasChildQuestion) {
@@ -850,8 +929,9 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
-                    
-                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +'></div>';
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
+
+                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +' data-has-text-piping=' + hasTextPiping + '></div>';
                 }
                 
                 html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="email" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-show-child-value=' + showChildValue + '></div>';
@@ -864,6 +944,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 if (hasChildQuestion) {
@@ -873,8 +955,9 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
                     
-                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + '></div>';
+                    return html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-parent-field=' + parentField + ' data-has-text-piping=' + hasTextPiping + '></div>';
                 }
                 
                 html += '<div class="form-group"><label class="control-label">' + label + '</label><input type="password" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field + ' data-show-child-value=' + showChildValue + '></div>';
@@ -887,6 +970,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 if (hasChildQuestion) {
@@ -896,8 +981,9 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).find('.ref-to-prev-elem').attr('id');
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
                     
-                    return html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '" data-parent-field="' + parentField + '"></textarea></div>';
+                    return html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '" data-parent-field="' + parentField + '" data-has-text-piping="' + hasTextPiping + '"></textarea></div>';
                 }
                 
                 html += '<div class="form-group textarea"><label class="control-label">' + label + '</label><textarea rows="5" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child="' + hasChild + '" data-is-child="' + child + '" data-field="' + field + '" data-show-child-value="' + showChildValue + '"></textarea></div>';
@@ -931,6 +1017,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).parent().find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 if (hasChildQuestion) {
@@ -947,8 +1035,9 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
 
-                    return html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField + '/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
+                    return html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField + ' data-has-text-piping=' + hasTextPiping + '/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
                 }
 
                 html += '<div class="form-group select"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-show-child-value=' + showChildValue +'/><label class="control-label">' + label + '</label><select class="form-control" name="' + name + '">' + option_html + '</select></div>';
@@ -961,6 +1050,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).parent().find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
                 let showParentOptionsVal = false;
 
@@ -982,7 +1073,8 @@ $(document).ready(function () {
                     if (Array.from(showParentOptions)[0]) showParentOptionsVal = Array.from(showParentOptions)[0].checked;
 
                     if (showParentOptionsVal) return html += '<div class="form-group radio"><input type="hidden" data-show-parent-options=' + true + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
-                    return html += '<div class="form-group radio"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
+                    return html += '<div class="form-group radio"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '" data-has-text-piping="' + hasTextPiping + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
                 }
 
                 html += '<div class="form-group radio"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue +'"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
@@ -995,6 +1087,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).parent().find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 if (hasChildQuestion) {
@@ -1011,8 +1105,8 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
-
-                    return html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
+                    return html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '" data-has-text-piping="' + hasTextPiping + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
                 }
 
                 html += '<div class="form-group checkbox"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue + '"/><label class="control-label">' + label + '</label>' + option_html + '</div>';
@@ -1025,6 +1119,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 if (hasChildQuestion) {
@@ -1034,8 +1130,9 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
 
-                    return html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +'></div>';
+                    return html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-parent-field=' + parentField +' data-has-text-piping=' + hasTextPiping + '></div>';
                 }
                 
                 html += '<div class="form-group range"><label class="control-label">' + label + '</label><input class="rating" type="range" max="5" oninput="this.style.setProperty(`--value`, `${this.valueAsNumber}`)" step="0.5" value="1" name="' + name + '" placeholder="' + placeholder + '" class="form-control" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field=' + field +' data-show-child-value=' + showChildValue +'></div>';
@@ -1059,6 +1156,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).parent().find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 let gridHtml = '';
@@ -1082,7 +1181,8 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
-                    return html += '<div class="form-group single_grid"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
+                    return html += '<div class="form-group single_grid"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '" data-has-text-piping="' + hasTextPiping + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
                 }
                 
                 html += '<div class="form-group single_grid"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
@@ -1094,6 +1194,8 @@ $(document).ready(function () {
                 let child = false;
                 let hasChild = false;
                 let showChildValue = null;
+                let hasTextPipingInput = Array.from($(this).parent().find('.text_piping_selection'))[0];
+                let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
 
                 let gridHtml = '';
@@ -1116,8 +1218,8 @@ $(document).ready(function () {
                 if (checkboxes.length === 0) {
                     child = true;
                     parentField = $(this).parent().find('.ref-to-prev-elem').attr('id');
-                    console.log($(this).parent().find('.ref-to-prev-elem'))
-                    return html += '<div class="form-group multi_grid"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
+                    if (hasTextPipingInput && hasTextPipingInput.checked) hasTextPiping = true
+                    return html += '<div class="form-group multi_grid"><input type="hidden"  data-show-parent-options=' + false + ' data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-parent-field="' + parentField + '" data-has-text-piping="' + hasTextPiping + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'
                 }
 
                 html += '<div class="form-group multi_grid"><input type="hidden" data-has-child=' + hasChild + ' data-is-child=' + child + ' data-field="' + field + '" data-show-child-value="' + showChildValue + '"/><label class="control-label">' + label + '</label> ' + gridHtml + '</div>'

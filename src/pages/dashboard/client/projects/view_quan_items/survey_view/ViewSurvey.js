@@ -6,10 +6,12 @@ import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spin
 import { convertFileObjectToImageStr } from "../../../../../../utils/imageHelper";
 import moment from "moment";
 import { toast } from "react-toastify";
+import $ from "jquery";
 
 const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
 
     const navigate = useNavigate();
+    let previousTextPipingValue = null;
 
     const handleCreateNewSurvey = (e) => {
         e.preventDefault();
@@ -61,6 +63,25 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                 if (e.target.type === "radio" || e.target.type === "checkbox") {
                     e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
                     childQuestionElem.style.display = "block";
+                    const allElementsWithPiping = Array.from(document.querySelectorAll('[data-has-text-piping=true]'));
+                    
+                    allElementsWithPiping.forEach(elem => {
+                        const jqueryQuestionTextObj = $(elem).find(".mini__Title__Item")
+                        const questionTextElem = Array.from(jqueryQuestionTextObj)[0]
+                        const originalTextContent = jqueryQuestionTextObj.text();
+                        
+                        let modifiedTextContent = "";
+                        const startIndexOfTextToReplace = originalTextContent.indexOf("$");
+                        const endIndexOfTextToReplace = originalTextContent.indexOf("}");
+                        
+                        if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + e.target.value + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        if (previousTextPipingValue) modifiedTextContent = originalTextContent.replace(previousTextPipingValue, e.target.value);
+                        
+                        questionTextElem.innerText = modifiedTextContent;
+                    })
+                    
+                    previousTextPipingValue = e.target.value;
+
                     return
                 }
                 e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
@@ -166,7 +187,7 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                             <div className="active__Item">
                                 {
                                     React.Children.toArray(item.questions && item.questions.map(question => {
-                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`} data-show-parent-options={question.showParentOptions ? true : false}>
+                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`} data-show-parent-options={question.showParentOptions ? true : false} data-has-text-piping={question.hasTextPiping ? true : false}>
                                             {/* <>child</> */}
                                             {
                                                 question.type === "singleOpen" ? <>
@@ -349,7 +370,7 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} value={option} />
                                                                             {option}
                                                                         </label>
                                                                     </div> 

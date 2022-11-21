@@ -139,8 +139,8 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                     </div>
                 </div>
             </div>
-            <div className="scratch___Options__Overlay">
-                <div className="scratch__Options__Container" ref={questionsRef}>
+            <div className="scratch___Options__Overlay form_options">
+                <div className="scratch__Options__Container form_options" ref={questionsRef}>
                     <AiOutlineClose className="form__Close__Icon" />
                     <span className="report_big_txt">Select Question Type</span>
                     <span className="report_small_txt" style={{ whiteSpace: "nowrap"}}>What type of question will you be adding?</span>
@@ -154,6 +154,32 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                             }))
                         }
                     </ul>
+                </div>
+            </div>
+            <div className="scratch___Options__Overlay piping">
+                <div className="scratch__Options__Container text__Piping__Info">
+                    <AiOutlineClose className="form__Close__Icon" />
+                    <span className="report_big_txt">How to use text piping</span>
+                    <br />
+                    <span className="report_small_txt">
+                        To use text piping, simply add a dollar($) sign followed by 'piping_selection' <br /> i.e.<code>$piping_selection</code> in the place of where you would like the answer to the <br /> previous question to show up.
+                        <br />
+                        <br />
+                        For example: <br />
+                        If the answer to a previous question: <mark>Which state do you like most</mark> was <mark>Lagos</mark> <br /> and you want to ask another question based on that, you can construct <br />the question like this:
+                        <br /><br />
+                        <mark>
+                            Why do you like <code>$piping_selection</code>
+                        </mark>
+                        <br /><br />
+                        And the question will be shown as:
+                        <br /><br />
+                        <mark>
+                            Why do you like <span style={{ color: "#0076F7", display: "inline-block" }}>Lagos</span>
+                        </mark>
+                        <br />
+                        <p></p>
+                    </span>
                 </div>
             </div>
         </div>

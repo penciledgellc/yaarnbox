@@ -36,7 +36,6 @@ const CreateReport = ({ full }) => {
     const [viewProgress, setViewProgress] = useState(true);
     const [ analyticsData, setAnalyticsData ] = useState(null);
     const [ dataLoading, setDataLoading ] = useState(false);
-    const FILE_STACK_API = "https://cdn.filestackcontent.com/security=p:"+ process.env.REACT_APP_FILE_STACK_ENCODED_POLICY +",s:" + process.env.REACT_APP_FILE_STACK_SIGNATURE +"/text_sentiment=text:";
 
     const toggleProgressView = () => {
         setViewProgress(!viewProgress);
@@ -182,7 +181,12 @@ const CreateReport = ({ full }) => {
                         newFormData.append("file", createData.uploadedFileData);
                         
                         // converting the spss file to a csv 
-                        const response = await convertFile("csv", newFormData);
+                        let response
+                        try {
+                            response = await convertFile("csv", newFormData);
+                        } catch (err) {
+                            setDataLoading(false)
+                        }
                         const responseData = await response.data
                         const reponseType = await response.headers["content-type"]
                         

@@ -249,3 +249,8 @@ input[type="range"].rating {
 .form_builder_1 table input.form-control.multi-grid-row{
     min-width: 100px;
 }
+
+.form_builder_1 mark {
+    font-size: 1.25rem;
+    background-color: #DDE9F6;
+}

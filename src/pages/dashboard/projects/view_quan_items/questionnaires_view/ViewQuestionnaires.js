@@ -8,7 +8,9 @@ import { useEffect } from "react";
 import check from "../../../../../assets/Checkmark.png";
 import { toast } from "react-toastify";
 import { convertFileObjectToImageStr } from "../../../../../utils/imageHelper";
+import $ from "jquery";
 
+let previousTextPipingValue = null;
 
 const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
 
@@ -91,6 +93,25 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                 if (e.target.type === "radio" || e.target.type === "checkbox") {
                     e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
                     childQuestionElem.style.display = "block";
+                    const allElementsWithPiping = Array.from(document.querySelectorAll('[data-has-text-piping=true]'));
+                    
+                    allElementsWithPiping.forEach(elem => {
+                        const jqueryQuestionTextObj = $(elem).find(".mini__Title__Item")
+                        const questionTextElem = Array.from(jqueryQuestionTextObj)[0]
+                        const originalTextContent = jqueryQuestionTextObj.text();
+                        
+                        let modifiedTextContent = "";
+                        const startIndexOfTextToReplace = originalTextContent.indexOf("$");
+                        const endIndexOfTextToReplace = originalTextContent.indexOf("}");
+                        
+                        if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + value + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        if (previousTextPipingValue) modifiedTextContent = originalTextContent.replace(previousTextPipingValue, value);
+                        
+                        questionTextElem.innerText = modifiedTextContent;
+                    })
+                    
+                    previousTextPipingValue = value;
+                    
                     return
                 }
                 e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
@@ -265,7 +286,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
                                                             question.showParentOptions ? <></> :
-                                                            React.Children.toArray(question.options.map(option => {
+                                                            React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
                                                                 return <label>
                                                                     <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  />
                                                                     {option}
@@ -280,7 +301,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
-                                                            React.Children.toArray(question.options.map(option => {
+                                                            React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
                                                                 return <label>
                                                                     <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} />
                                                                     {option}
@@ -419,7 +440,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.map(option => {
+                                                                React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
@@ -436,7 +457,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.map(option => {
+                                                                React.Children.toArray(question.options.sort(() => Math.random() - 0.5).map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
