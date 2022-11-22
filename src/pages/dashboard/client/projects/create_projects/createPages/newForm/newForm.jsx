@@ -182,6 +182,19 @@ const NewForm = ({ formType, updateCreateData, updateNextRoute }) => {
                     </span>
                 </div>
             </div>
+            <div className="scratch___Options__Overlay close_Form">
+                <div className="scratch__Options__Container close_Form_Info">
+                    <AiOutlineClose className="form__Close__Icon" />
+                    <span className="report_big_txt">Close Survey</span>
+                    <br />
+                    <span className="report_small_txt">Close the Survey on selecting one of these options
+                        <ul className="close_Form_Options"></ul>
+                    </span>
+                    <div className="scratch__Confirmation__Container">
+                        <span className="option confirm close_Form_Confirm_Btn">Ok</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </>
 }

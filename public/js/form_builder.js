@@ -1,4 +1,6 @@
 var parentFieldRef = null;
+var closeFormFieldRef = null;
+var currentCloseOptions = [];
 $(document).ready(function () {
     $(".form_bal_textfield").draggable({
         helper: function () {
@@ -159,13 +161,14 @@ $(document).ready(function () {
     function getRadioFieldHTML(hideAddChildOptions) {
         var field = generateField();
         var opt1 = generateField();
+        var html = '';
 
         if (hideAddChildOptions) {
-            var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Value</p><span></span></label></div></div></div></div><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Value</p><span></span></label></div></div></div></div><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
             return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
         }
 
-        var html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row"><div class="col-md-12"><label class="form-check-label"><input data-field="' + field + '" type="file" accept=".txt" name="file-upload-selection ' + field +'" class="form-check-input form_input_external_file_upload" style="display: none;"><br/><span class="external_options_upload">Populate options with external text file</span></label></div></div><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Value</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="answered"><br/><p>Add question if answered</p></label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered"><br/><p>Add question if not answered</p></label></div></div><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
+        html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row"><div class="col-md-12"><label class="form-check-label"><input data-field="' + field + '" type="file" accept=".txt" name="file-upload-selection ' + field +'" class="form-check-input form_input_external_file_upload" style="display: none;"><br/><span class="external_options_upload">Populate options with external text file</span></label></div></div><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Value</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="answered"><br/><p>Add question if answered</p></label></div></div><div class="col-md-12"><div class="form-check"><label class="form-check-label"><input data-field="' + field + '" type="radio" name="selection-textfield ' + field +'" class="form-check-input form_input_req selection_" value="not answered"><br/><p>Add question if not answered</p></label></div></div><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div><div class="row li_row"><div class="col-md-12"><label><input type="checkbox" data-field="' + field + '" class="close__Form__Selection"></input> Close form if option selected</label></div></div></div>';
         return $('<div>').addClass('li_' + field + ' form_builder_field').html(html);
     }
     function getCheckboxFieldHTML() {
@@ -476,6 +479,63 @@ $(document).ready(function () {
         getPreview();
     })
 
+    $(document).on('click', '.close__Form__Selection', function(e) {
+        let closeFormOverlay = $('.scratch___Options__Overlay.close_Form');
+        let field = e.target.dataset.field;
+        let optionsListElem = closeFormOverlay.find('ul.close_Form_Options');
+        let currentOptionsElems = Array.from($(document).find(`.mt-radio.mt-radio-outline`).find(`input[name=radio_${field}]`));
+        let currentOptions = currentOptionsElems.map(option => option.value);
+        let dataFieldsForCurrentOptions = currentOptionsElems.map(option => option.dataset.opt);
+        let newOptionsListHtml = '';
+        
+        optionsListElem.empty();
+        
+        currentOptions.forEach((option, index) => {
+            let singleListHtml = '<li class="close_Form_Option_Item" data-field="' + field + '"><span>' + option + '</span></li>';
+            let foundCloseOption = currentCloseOptions.find(option => option === dataFieldsForCurrentOptions[index])
+            if (foundCloseOption) {
+                singleListHtml = '<li class="close_Form_Option_Item selected" data-field="' + dataFieldsForCurrentOptions[index] + '"><span>' + option + '</span></li>';
+            } else {
+                singleListHtml = '<li class="close_Form_Option_Item" data-field="' + dataFieldsForCurrentOptions[index] + '"><span>' + option + '</span></li>';
+            }
+
+            newOptionsListHtml += singleListHtml;
+        })
+
+        optionsListElem.append(newOptionsListHtml);
+        closeFormFieldRef = field;
+
+        closeFormOverlay.show();
+    })
+
+    $(document).on('click', '.close_Form_Option_Item', function(e) {
+        const allOptions = Array.from($(document).find('.close_Form_Option_Item'));
+        allOptions.forEach(option => option.classList.remove('selected'));
+
+        const listItemSelected = Array.from($(e.target).closest('.close_Form_Option_Item'))[0];
+        if (listItemSelected) listItemSelected.classList.add('selected');
+    })
+
+    $(document).on('click', '.scratch___Options__Overlay.close_Form .close_Form_Confirm_Btn', function (e) {
+        let closeFormOverlay = $('.scratch___Options__Overlay.close_Form');
+        let atLeastOneOptionSelected = Array.from($(document).find('.close_Form_Option_Item.selected'))[0];
+        let optionsListElem = closeFormOverlay.find('ul.close_Form_Options');
+        let closeFormInputCheckbox = Array.from($(document).find(`.close__Form__Selection[data-field=${closeFormFieldRef}]`))[0];
+        
+        if (!atLeastOneOptionSelected) return
+
+        let fieldToAdd = atLeastOneOptionSelected.dataset.field;
+        let optionFieldAlreadyAdded = currentCloseOptions.find(option => option === fieldToAdd);
+
+        if (!optionFieldAlreadyAdded) currentCloseOptions.push(fieldToAdd);
+        closeFormFieldRef = null;
+        closeFormInputCheckbox.checked = true;
+        optionsListElem.empty();
+        closeFormOverlay.hide();
+
+        getPreview();
+    })
+
     $(document).on('click', '.scratch__Options__Container.form_options .form_bal_mini_textfield', function () {
         let labelTextContent = $(document).find(`input[name=label_${parentFieldRef}]`).val()
         let radioParentElem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find(`input[name=radio_${parentFieldRef}]`);
@@ -545,9 +605,9 @@ $(document).ready(function () {
         let isParentElemARadioFormItem = $(document).find(`.li_${parentFieldRef}.form_builder_field`).find('.row.li_row.form_output').attr('data-type');
         let html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div></div>';
         
-        // show text piping option
+        // show text piping and close options
         if (isParentElemARadioFormItem && isParentElemARadioFormItem === 'radio') {
-            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div></div>';
+            html = '<div class="all_div"><div class="row li_row"><div class="col-md-12"><button type="button" class="btn btn-primary btn-sm remove_bal_field_ pull-right" data-field="' + field + '"><i class="fa fa-times"></i></button></div></div><hr/><div class="row li_row form_output" data-type="radio" data-field="' + field + '"><div class="col-md-12"><p class="ref-to-prev-elem pp_'+ parentFieldRef + '" id=' + parentFieldRef +'>Ref to: ' + labelTextContent + '</p><div class="form-group"><input type="text" name="label_' + field + '" class="form-control form_input_label" value="Label" data-field="' + field + '"/></div></div><div class="col-md-12"><div class="form-group"><div class="mt-radio-list radio_list_' + field + '"><label class="mt-radio mt-radio-outline"><input data-opt="' + opt1 + '" type="radio" name="radio_' + field + '" value="Value"> <p class="r_opt_name_' + opt1 + '">Option</p><span></span></label></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="field_extra_info_' + field + '"><div data-field="' + field + '" class="row radio_row_' + field + '" data-opt="' + opt1 + '"><div class="col-md-4" style="display: none;"><div class="form-group"><input type="text" value="Option" class="r_opt form-control" style="display: none;"/></div></div><div class="col-md-4"><div class="form-group"><input type="text" value="Value" class="r_val form-control"/></div></div><div class="col-md-4"><i class="margin-top-5 fa fa-plus-circle fa-2x default_blue add_more_radio" data-field="' + field + '"></i></div></div></div></div></div><div class="row li_row"><div class="col-md-12"><div class="form-group"><label><input class="text_piping_selection" type="checkbox"></input> Add text piping</label></div></div></div><div class="row li_row"><div class="col-md-12"><label><input type="checkbox" data-field="' + field + '" class="close__Form__Selection"></input> Close form if option selected</label></div></div></div>';
         }
         
         // option to populate options with parent checkbox selected items
@@ -674,10 +734,33 @@ $(document).ready(function () {
         parentFieldRef = null;
         return $('.scratch___Options__Overlay.form_options').hide();
     })
+
     $(document).on('click', '.scratch__Options__Container.text__Piping__Info .form__Close__Icon', function (e) {
         localStorage.setItem('textPipingInfoShown', true);
         return $('.scratch___Options__Overlay.piping').hide();
     })
+
+    $(document).on('click', '.scratch__Options__Container.close_Form_Info .form__Close__Icon', function (e) {
+        let allOptions = Array.from($(document).find('.close_Form_Option_Item'));
+        let closeFormInputCheckbox = Array.from($(document).find(`.close__Form__Selection[data-field=${closeFormFieldRef}]`))[0];
+        let optionsListElem = $('.scratch___Options__Overlay.close_Form').find('ul.close_Form_Options');
+        let atLeastOneOptionSelected = Array.from($(document).find('.close_Form_Option_Item.selected'))[0];
+        
+        allOptions.forEach(option => option.classList.remove('selected'));
+        closeFormFieldRef = null;
+        
+        if (!atLeastOneOptionSelected) {
+            closeFormInputCheckbox.checked = false;
+        } else {
+            closeFormInputCheckbox.checked = true;
+        }
+
+        optionsListElem.empty();
+        getPreview();
+        
+        return $('.scratch___Options__Overlay.close_Form').hide();
+    })
+
     $(document).on('change', '.select_file_type', function (e) {
         let field = e.target.dataset.field;
 
@@ -1054,16 +1137,23 @@ $(document).ready(function () {
                 let hasTextPiping = false;
                 const hasChildQuestion = checkboxes.find(box => box.checked);
                 let showParentOptionsVal = false;
+                let isCloseOption = false;
 
                 if (hasChildQuestion) {
                     hasChild = true;
                     showChildValue = hasChildQuestion.value;
                 }
-                
+
                 $(this).find('.mt-radio').each(function () {
+                    var foundInput = $(this).find('input[type=radio]');
                     var option = $(this).find('p').html();
-                    var value = $(this).find('input[type=radio]').val();
-                    option_html += '<div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="' + field + '" value="' + value + '">' + value + '</label></div>';
+                    var value = foundInput.val();
+                    var dataField = foundInput.data("opt");
+                    var optionInCloseOptions = currentCloseOptions.find(item => item === String(dataField));
+                    
+                    if (optionInCloseOptions) isCloseOption = true;
+
+                    option_html += '<div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="' + field + '" value="' + value + '" data-is-close-option="' + isCloseOption + '">' + value + '</label></div>';
                 });
 
                 if (checkboxes.length === 0) {

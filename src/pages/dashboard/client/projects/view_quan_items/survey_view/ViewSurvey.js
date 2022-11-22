@@ -1,5 +1,5 @@
 import "../style.css";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import manAndWomanSvg from "../../../../../../assets/man_and_woman_.svg";
 import { Link, useNavigate } from "react-router-dom";
 import { LoadingSpinner } from "../../../../../../components/LoadingSpinner/Spinner";
@@ -7,11 +7,24 @@ import { convertFileObjectToImageStr } from "../../../../../../utils/imageHelper
 import moment from "moment";
 import { toast } from "react-toastify";
 import $ from "jquery";
+import { AiOutlineClose } from "react-icons/ai";
+
+let previousTextPipingValues = [];
 
 const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
 
     const navigate = useNavigate();
-    let previousTextPipingValue = null;
+    const [ closeFormOptionRef, setCloseFormOptionRef ] = useState(null);
+    const [ closeFormTriggered, setCloseFormTriggered ] = useState(false);
+    const [ showCloseFormModal, setShowCloseFormModal ] = useState(false);
+
+    useEffect(() => {
+
+        if (!closeFormTriggered || !closeFormOptionRef) return setShowCloseFormModal(false);
+        
+        setShowCloseFormModal(true);
+
+    }, [closeFormOptionRef, closeFormTriggered])
 
     const handleCreateNewSurvey = (e) => {
         e.preventDefault();
@@ -62,9 +75,21 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
             const insertChildAfterElem = () => {
                 if (e.target.type === "radio" || e.target.type === "checkbox") {
                     e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
-                    childQuestionElem.style.display = "block";
-                    const allElementsWithPiping = Array.from(document.querySelectorAll('[data-has-text-piping=true]'));
                     
+                    if (e.target.type !== "radio") return childQuestionElem.style.display = "block";
+                    
+                    const optionIsCloseOption = e.target.dataset.isCloseOption;
+                    
+                    if (optionIsCloseOption && optionIsCloseOption === "true") {
+                        setCloseFormOptionRef(e.target);
+                        return setCloseFormTriggered(true);
+                    }
+
+                    childQuestionElem.style.display = "block";
+                    setCloseFormOptionRef(null);
+                    setCloseFormTriggered(false);
+
+                    const allElementsWithPiping = Array.from($(document).find(`.child__Question.${childId}[data-has-text-piping=true]`));
                     allElementsWithPiping.forEach(elem => {
                         const jqueryQuestionTextObj = $(elem).find(".mini__Title__Item")
                         const questionTextElem = Array.from(jqueryQuestionTextObj)[0]
@@ -75,13 +100,12 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                         const endIndexOfTextToReplace = originalTextContent.indexOf("}");
                         
                         if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + e.target.value + originalTextContent.slice(endIndexOfTextToReplace + 1);
-                        if (previousTextPipingValue) modifiedTextContent = originalTextContent.replace(previousTextPipingValue, e.target.value);
+                        const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
+                        if (foundPreviousPipedValueForQuestion !== -1) modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
                         
                         questionTextElem.innerText = modifiedTextContent;
                     })
                     
-                    previousTextPipingValue = e.target.value;
-
                     return
                 }
                 e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
@@ -141,6 +165,34 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                 return childQuestionElem.style.display = "none";
             }
         })
+        
+        let newPipingInfo = {
+            value: e.target.value,
+            question: e.target.name,
+        }
+        
+        const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
+        
+        if (foundPreviousPipedValueForQuestion === -1) return previousTextPipingValues.push(newPipingInfo);
+        previousTextPipingValues[foundPreviousPipedValueForQuestion].value = e.target.value;
+
+    }
+
+    const handleConfirmCloseSurvey = () => {
+        if (!closeFormOptionRef) return
+        
+        closeFormOptionRef.checked = false;
+        setCloseFormOptionRef(null);
+        setShowCloseFormModal(false);
+        toast.success("Thank you for participating!");
+    }
+
+    const handleCancelCloseSurvey = () => {
+        if (!closeFormOptionRef) return
+        
+        closeFormOptionRef.checked = false;
+        setCloseFormOptionRef(null);
+        setShowCloseFormModal(false);
     }
 
     return <>
@@ -216,8 +268,8 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                                                             question.showParentOptions ? <></> :
                                                             React.Children.toArray(question.options.map(option => {
                                                                 return <label>
-                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={option}  />
-                                                                    {option}
+                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={typeof option === "object" ? option.optionText : option}  data-is-close-option={typeof option === "object" && option.isCloseOption ? true : false}  />
+                                                                    {typeof option === "object" ? option.optionText : option}
                                                                 </label> 
                                                             }))
                                                         }
@@ -370,8 +422,8 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                                                                 React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} value={option} />
-                                                                            {option}
+                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} data-is-close-option={typeof option === "object" && option.isCloseOption ? true : false} value={typeof option === "object" ? option.optionText : option} />
+                                                                            {typeof option === "object" ? option.optionText : option}
                                                                         </label>
                                                                     </div> 
                                                                 }))
@@ -530,6 +582,21 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
                         </div>
                     </>
                 }))
+            }
+            { 
+                showCloseFormModal && <div className="scratch___Options__Overlay">
+                    <div className="scratch__Options__Container">
+                        <AiOutlineClose className="form__Close__Icon" onClick={handleCancelCloseSurvey}/>
+                        <span className="report_big_txt">Exit survey</span>
+                        <br />
+                        <span className="report_small_txt" style={{ fontSize: "1.4rem" }}>Are you sure you do not want to continue?</span>
+                        <br />
+                        <div className="scratch__Confirmation__Container">
+                            <span className="option confirm" onClick={handleConfirmCloseSurvey}>Yes</span>
+                            <span className="option cancel" onClick={handleCancelCloseSurvey}>No</span>
+                        </div>
+                    </div>
+                </div>
             }
         </div>
     </>

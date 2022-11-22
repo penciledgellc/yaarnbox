@@ -9,17 +9,23 @@ import check from "../../../../../assets/Checkmark.png";
 import { toast } from "react-toastify";
 import { convertFileObjectToImageStr } from "../../../../../utils/imageHelper";
 import $ from "jquery";
+import { AiOutlineClose } from "react-icons/ai";
 
-let previousTextPipingValue = null;
+let previousTextPipingValues = [];
 const randomShuffleNumber = Math.random() - 0.5;
 
 const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
 
     const [ questions, setQuestions ] = useState([]);
     const [ answers, setAnswers ] = useState([]);
+    const [ closeFormOptionRef, setCloseFormOptionRef ] = useState(null);
+    const [ closeFormTriggered, setCloseFormTriggered ] = useState(false);
+    const [ showCloseFormModal, setShowCloseFormModal ] = useState(false);
+    const [ surveyToClose, setSurveyToClose ] = useState(null);
+    const [ indexOfSurveyToClose, setIndexOfSurveyToClose ] = useState(null);
 
-    const handleChange = (e, itemIndexToUpdate, questionIndexToUpdate, value) => {
-        
+    const handleChange = (e, itemIndexToUpdate, questionIndexToUpdate, value, currentItem) => {
+
         const currentSurveyAnswers = answers.slice();
         if (e.target.type === "checkbox") {
             let selectedAnswers;
@@ -31,8 +37,8 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             if (e.target.name.includes("singleGrid") || e.target.name.includes("multiGrid")) {
                 const currentAnswer = currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate];
                 if (e.target.type === "checkbox") return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ")
-                if (currentAnswer.length < 1) return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = value;
-                return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = currentAnswer.concat(`, ${value}`);   
+                if (currentAnswer.length < 1) return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ");
+                return currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = currentAnswer.concat(`, ${selectedAnswers.join(", ")}`);
             }
             currentSurveyAnswers[itemIndexToUpdate][questionIndexToUpdate] = selectedAnswers.join(", ");
         } else{
@@ -93,8 +99,25 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             const insertChildAfterElem = () => {
                 if (e.target.type === "radio" || e.target.type === "checkbox") {
                     e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
+                    
+                    if (e.target.type !== "radio") return childQuestionElem.style.display = "block";
+                    
+                    const optionIsCloseOption = e.target.dataset.isCloseOption;
+                    
+                    if (optionIsCloseOption && optionIsCloseOption === "true") {
+                        setSurveyToClose(currentItem)
+                        setIndexOfSurveyToClose(itemIndexToUpdate);
+                        setCloseFormOptionRef(e.target);
+                        return setCloseFormTriggered(true);
+                    }
+
                     childQuestionElem.style.display = "block";
-                    const allElementsWithPiping = Array.from(document.querySelectorAll('[data-has-text-piping=true]'));
+                    setSurveyToClose(null)
+                    setIndexOfSurveyToClose(null);
+                    setCloseFormOptionRef(null);
+                    setCloseFormTriggered(false);
+
+                    const allElementsWithPiping = Array.from($(document).find(`.child__Question.${childId}[data-has-text-piping=true]`));
                     
                     allElementsWithPiping.forEach(elem => {
                         const jqueryQuestionTextObj = $(elem).find(".mini__Title__Item")
@@ -106,12 +129,11 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                         const endIndexOfTextToReplace = originalTextContent.indexOf("}");
                         
                         if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + value + originalTextContent.slice(endIndexOfTextToReplace + 1);
-                        if (previousTextPipingValue) modifiedTextContent = originalTextContent.replace(previousTextPipingValue, value);
+                        const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
+                        if (foundPreviousPipedValueForQuestion !== -1) modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
                         
                         questionTextElem.innerText = modifiedTextContent;
                     })
-                    
-                    previousTextPipingValue = value;
                     
                     return
                 }
@@ -139,7 +161,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                         let currentItemIndex = itemIndexToUpdate;
                         let currentQuestions = questions.slice();
                         let currentQuestionIndex = currentQuestions[currentItemIndex].findIndex(question => question === e.target.dataset.childIds[currentChildIndex]);
-                        newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentItemIndex, currentQuestionIndex, evt.target.value));
+                        newRadioOption.addEventListener("change", (evt) => handleChange(evt, currentItemIndex, currentQuestionIndex, evt.target.value, currentItem));
                         labelElem.innerText = checkbox.nextSibling.textContent;
                         
                         div.appendChild(newRadioOption);
@@ -176,6 +198,17 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                 return childQuestionElem.style.display = "none";
             }
         })
+
+        let newPipingInfo = {
+            value: e.target.value,
+            question: e.target.name,
+        }
+        
+        const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
+        
+        if (foundPreviousPipedValueForQuestion === -1) return previousTextPipingValues.push(newPipingInfo);
+        previousTextPipingValues[foundPreviousPipedValueForQuestion].value = e.target.value;
+
     }
 
     useEffect(() => {
@@ -188,19 +221,35 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
 
     }, [data])
 
-    const handleSubmitSurvey = (e, currentSurvey, currentSurveyIndexToSubmit) => {
+    useEffect(() => {
+
+        if (!closeFormTriggered || !closeFormOptionRef) return setShowCloseFormModal(false);
         
-        const surveyAnswersToSubmit = answers[currentSurveyIndexToSubmit];
+        setShowCloseFormModal(true);
+
+    }, [closeFormOptionRef, closeFormTriggered])
+
+    const handleSubmitSurvey = (e, currentSurvey, currentSurveyIndexToSubmit, answersPassed) => {
+        
+        let surveyAnswersToSubmit;
+
+        if (answersPassed) {
+            surveyAnswersToSubmit = answersPassed;
+        } else {
+            surveyAnswersToSubmit = answers[currentSurveyIndexToSubmit];
+        }
+
         const surveyQuestionsToSubmit = questions[currentSurveyIndexToSubmit];
-
+        
         if (surveyAnswersToSubmit.every(answer => answer === "")) return toast.info("You have not yet answered any questions");
-
-        e.target.disabled = true;
+        
+        if (e.target) e.target.disabled = true;
+        if (e.tagName && e.childNodes) e.disabled = true;
 
         const fileUploadPresent = surveyAnswersToSubmit.find(item => typeof item === "object");
         const newFormData = new FormData();
 
-        if (!fileUploadPresent || fileUploadPresent === "") {
+        if (!fileUploadPresent) {
             surveyQuestionsToSubmit.forEach(question => newFormData.append("questions[]", question));
             surveyAnswersToSubmit.forEach(answer => newFormData.append("answers[]", answer));
         
@@ -217,6 +266,38 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
         })
 
         handleSubmitBtnClick(currentSurvey, newFormData)
+    }
+
+    const handleConfirmCloseSurvey = () => {
+        if (!closeFormOptionRef || !surveyToClose || !indexOfSurveyToClose) return
+        
+        closeFormOptionRef.checked = false;
+        const currentSurveyIndex = indexOfSurveyToClose;
+        
+        const submitBtn = Array.from($(document).find(`.quan__Submit__Btn.${surveyToClose._id}`))[0];
+        const surveyToCloseCurrentAnswers = answers[currentSurveyIndex];
+        const updatedSurveyToCloseAnswers = surveyToCloseCurrentAnswers.map(answer => {
+            if (answer === "") return "Participant did not continue";
+            return answer;
+        })
+
+        setCloseFormOptionRef(null);
+        setIndexOfSurveyToClose(null);
+        setSurveyToClose(null);
+        setShowCloseFormModal(false);
+        
+        toast.success("Thank you for participating!");
+        handleSubmitSurvey(submitBtn, surveyToClose, currentSurveyIndex, updatedSurveyToCloseAnswers)
+    }
+
+    const handleCancelCloseSurvey = () => {
+        if (!closeFormOptionRef) return
+        
+        closeFormOptionRef.checked = false;
+        setCloseFormOptionRef(null);
+        setSurveyToClose(null);
+        setIndexOfSurveyToClose(null);
+        setShowCloseFormModal(false);
     }
 
     return <>
@@ -249,7 +330,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                 React.Children.toArray(data.map((item, itemIndex) => {
                     if (item.answered) return <div className="research_tools_div">
                         <div className="research_tool_img">
-                            <img src={check} />
+                            <img src={check} alt="questionnaire completed illustration" />
                             <span>Questionnaire completed</span>
                         </div>
                     </div>
@@ -260,14 +341,14 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                             <div className="active__Item">
                                 {
                                     React.Children.toArray(item.questions && item.questions.map((question, questionIndex) => {
-                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`} data-show-parent-options={question.showParentOptions ? true : false}>
+                                        if (question.isChildQuestion) return <div className={`active__Item__Container child__Question ${question._id}`} data-show-parent-options={question.showParentOptions ? true : false} data-has-text-piping={question.hasTextPiping ? true : false}>
                                             {/* <>child</> */}
                                             {
                                                 question.type === "singleOpen" ? <>
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                            <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} />
                                                         </label>
                                                     </div>
                                                 </> :
@@ -276,7 +357,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}></textarea>
+                                                            <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)}></textarea>
                                                         </label>
                                                     </div>
                                                     
@@ -289,8 +370,8 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                             question.showParentOptions ? <></> :
                                                             React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                 return <label>
-                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  />
-                                                                    {option}
+                                                                    <input name={`singleChoice-${question._id}`} type={'radio'} value={typeof option === "object" ? option.optionText : option} onChange={(e) => handleChange(e, itemIndex, questionIndex, typeof option === "object" ? option.optionText : option, item)} data-is-close-option={typeof option === "object" && option.isCloseOption ? true : false}  />
+                                                                    {typeof option === "object" ? option.optionText : option}
                                                                 </label> 
                                                             }))
                                                         }
@@ -304,7 +385,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         {
                                                             React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                 return <label>
-                                                                    <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} />
+                                                                    <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option, item)} />
                                                                     {option}
                                                                 </label>
                                                             }))
@@ -317,7 +398,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input className="rating" onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} type={'range'} />
+                                                            <input className="rating" onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} type={'range'} />
                                                         </label> 
                                                     </div>
                                                     
@@ -351,7 +432,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                         React.Children.toArray(question.columns.map(column => {
                                                                                             return <td className="align_Vert_Middle">
                                                                                                 <div className="table_Cell">
-                                                                                                    <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                                                                    <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} />
                                                                                                 </div>
                                                                                             </td>
                                                                                         }))
@@ -395,7 +476,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                         React.Children.toArray(question.columns.map(column => {
                                                                                             return <td className="align_Vert_Middle">
                                                                                                 <div className="table_Cell">
-                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} />
+                                                                                                    <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} />
                                                                                                 </div>
                                                                                             </td>
                                                                                         }))
@@ -410,7 +491,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     </label>
                                                 </div>
                                                 </> :
-
+                                                
                                                 <></>
                                             }
                                         </div>
@@ -422,7 +503,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                <input type={'text'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                             </label>
                                                         </div>
                                                     </> :
@@ -431,7 +512,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} ></textarea>
+                                                                <textarea onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} ></textarea>
                                                             </label>
                                                         </div>
                                                         
@@ -444,8 +525,8 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                 React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
-                                                                            {option}
+                                                                            <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, typeof option === "object" ? option.optionText : option, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} data-is-close-option={typeof option === "object" && option.isCloseOption ? true : false} value={typeof option === "object" ? option.optionText : option} />
+                                                                            {typeof option === "object" ? option.optionText : option}
                                                                         </label>
                                                                     </div> 
                                                                 }))
@@ -461,7 +542,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                 React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
                                                                     return <div>
                                                                         <label>
-                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                            <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option, item)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                             {option}
                                                                         </label>
                                                                     </div>
@@ -475,7 +556,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                <input className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                             </label> 
                                                         </div>
                                                         
@@ -485,7 +566,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                            <input type={'file'} accept={question.uploadType ? question.uploadType === "image" ? "image/png, image/jpeg, image/jpg" : question.uploadType === "audio" ? ".mp3,audio/*" : question.uploadType === "video" ? ".mp4,video/*" : "" : ""} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
 
                                                             <div className="form_img_container">
                                                                 <span className="mini__Title__Item">Your uploaded image:</span>
@@ -500,10 +581,10 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'number'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                            <input type={'number'} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                         </label> 
                                                     </div> 
-
+                                                    
                                                     </>:
 
                                                     question.type === "singleGrid" ? <>
@@ -534,7 +615,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                             React.Children.toArray(question.columns.map(column => {
                                                                                                 return <td className="align_Vert_Middle">
                                                                                                     <div className="table_Cell">
-                                                                                                        <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                        <input type={"radio"} value={column} name={`singleGrid-${rowIndex}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                                                     </div>
                                                                                                 </td>
                                                                                             }))
@@ -548,7 +629,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                             </div>
                                                         </label>
                                                     </div>
-                                                    </> :   
+                                                    </> :    
 
                                                     question.type === "multiGrid" ? <>
                                                     <div className="form-item">
@@ -578,7 +659,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                                                             React.Children.toArray(question.columns.map(column => {
                                                                                                 return <td className="align_Vert_Middle">
                                                                                                     <div className="table_Cell">
-                                                                                                        <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                                                        <input type={"checkbox"} value={column} name={`multiGrid-${question._id}`} onChange={(e) => handleChange(e, itemIndex, questionIndex, e.target.value, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                                                                     </div>
                                                                                                 </td>
                                                                                             }))
@@ -592,7 +673,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                             </div>
                                                         </label>
                                                     </div>
-                                                    </> : 
+                                                    </> :    
                                                     
                                                     <></>
                                                 }
@@ -601,10 +682,25 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                     }))
                                 }
                             </div>
-                            { participantView && <button className="quan__Submit__Btn" type="submit" onClick={(e) => handleSubmitSurvey(e, item, itemIndex)}>Submit Survey</button> }
+                            { participantView && <button className={`quan__Submit__Btn ${item._id}`} type="submit" onClick={(e) => handleSubmitSurvey(e, item, itemIndex)}>Submit Survey</button> }
                         </div>
                     </>
                 }))
+            }
+            { 
+                showCloseFormModal && <div className="scratch___Options__Overlay">
+                    <div className="scratch__Options__Container">
+                        <AiOutlineClose className="form__Close__Icon" onClick={handleCancelCloseSurvey}/>
+                        <span className="report_big_txt">Exit survey</span>
+                        <br />
+                        <span className="report_small_txt" style={{ fontSize: "1.4rem" }}>Are you sure you do not want to continue?</span>
+                        <br />
+                        <div className="scratch__Confirmation__Container">
+                            <span className="option confirm" onClick={handleConfirmCloseSurvey}>Yes</span>
+                            <span className="option cancel" onClick={handleCancelCloseSurvey}>No</span>
+                        </div>
+                    </div>
+                </div>
             }
         </div>
     </>

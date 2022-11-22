@@ -254,3 +254,24 @@ input[type="range"].rating {
     font-size: 1.25rem;
     background-color: #DDE9F6;
 }
+
+.form_builder_1 .scratch___Options__Overlay .scratch__Options__Container .scratch__Confirmation__Container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8%;
+}
+.form_builder_1 .scratch___Options__Overlay .scratch__Options__Container .scratch__Confirmation__Container .option {
+    padding: 4% 6%;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.form_builder_1 .scratch___Options__Overlay .scratch__Options__Container .scratch__Confirmation__Container .option.confirm {
+    background-color: #0076F7;
+    color: #FFFFFF;
+}
+
+.form_builder_1 .scratch___Options__Overlay .scratch__Options__Container ul li.close_Form_Option_Item.selected {
+    border-color: #0076F7;
+}

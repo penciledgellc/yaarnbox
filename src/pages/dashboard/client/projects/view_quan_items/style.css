@@ -173,6 +173,35 @@
     margin-bottom: 20px;
 }
 
+.view_Quan__Data_Item .scratch___Options__Overlay .scratch__Options__Container .scratch__Confirmation__Container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8%;
+}
+.view_Quan__Data_Item .scratch___Options__Overlay .scratch__Options__Container .scratch__Confirmation__Container .option {
+    padding: 4% 6%;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.view_Quan__Data_Item .scratch___Options__Overlay .scratch__Options__Container .scratch__Confirmation__Container .option.confirm {
+    background-color: #0076F7;
+    color: #FFFFFF;
+}
+.view_Quan__Data_Item .scratch___Options__Overlay .scratch__Options__Container.quant__Reward .scratch__Confirmation__Container .option.cancel {
+    background-color: #DDE9F6;
+}
+.view_Quan__Data_Item .scratch___Options__Overlay .scratch__Options__Container span {
+    color: #000;
+}
+.view_Quan__Data_Item .scratch___Options__Overlay .form__Close__Icon {
+    margin-left: auto;
+    display: block;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
 @media (min-width: 768px) and (max-width: 991.98px) {
     .view_Quan__Data_Item .view__Item__Container {
         padding: 4% 3%;

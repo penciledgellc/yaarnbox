@@ -373,7 +373,16 @@ const CreateProject = () => {
                                 const radioItems = Array.from(isChildQuestionRadio[index].parentElement.childNodes);
                                 const question = radioItems[1].innerText;
                                 const options = Array.from(radioItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
+                                const optionsHasCloseOption = Array.from(radioItems[2].childNodes).map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.dataset.isCloseOption).findIndex(item => item === "true");
                                 
+                                if (optionsHasCloseOption !== -1) {
+                                    let optionObj = {
+                                        isCloseOption: true,
+                                        optionText: options[optionsHasCloseOption],
+                                    }
+                                    options[optionsHasCloseOption] = optionObj;
+                                }
+
                                 if (radioItems[0].dataset.showParentOptions === "true") childQuestionFormat.showParentOptions = true;
                                 if (radioItems[0].dataset.showParentOptions === "false") childQuestionFormat.showParentOptions = false;
                                 if (radioItems[0].dataset.hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
@@ -529,6 +538,16 @@ const CreateProject = () => {
                         const options = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
                         
                         if (isChildQuestion === "true") return;
+
+                        const optionsHasCloseOption = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.dataset.isCloseOption).findIndex(item => item === "true");
+                        
+                        if (optionsHasCloseOption !== -1) {
+                            let optionObj = {
+                                isCloseOption: true,
+                                optionText: options[optionsHasCloseOption],
+                            }
+                            options[optionsHasCloseOption] = optionObj;
+                        }
 
                         questionFormat.text = question;
                         questionFormat.type = "singleChoice";
