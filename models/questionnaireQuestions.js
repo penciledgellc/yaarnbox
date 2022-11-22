@@ -20,6 +20,9 @@ const surveyQuestionnaireSchema = new mongoose.Schema({
     },
     options: {
         type: SchemaTypes.Mixed,
+        isCloseOption: {
+            type: Boolean,
+        }
     },
     showParentOptions: {
         type: Boolean,

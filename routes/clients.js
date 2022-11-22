@@ -580,7 +580,22 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
             options: null,
         });
 
-        if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+        if (question.type === 'singleChoice' || question.type === 'multipleChoice') {
+            newQuestion.options = question.options.map(option => {
+                if (typeof option === "object") return option.optionText;
+                return option
+            });
+            question.options.forEach(option => {
+                if (option.isCloseOption) {
+                    const optionIndex = newQuestion.options.findIndex(opt => opt === option.optionText);
+                    if (optionIndex === -1) return
+                    newQuestion.options[optionIndex] = {
+                        optionText: option.optionText,
+                        isCloseOption: true,
+                    }
+                }
+            })
+        }
         if (question.type === 'singleGrid' || question.type === 'multiGrid') {
             newQuestion.rows = question.rows;
             newQuestion.columns = question.columns;
@@ -601,8 +616,24 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
                 });
     
                 if (childQuestion.type === 'singleChoice' || childQuestion.type === 'multipleChoice') {
-                    newChildQuestion.options = childQuestion.options;
-                    if (childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = childQuestion.showParentOptions;
+                    newChildQuestion.options = childQuestion.options.map(option => {
+                        if (typeof option === "object") return option.optionText;
+                        return option
+                    });
+
+                    if (childQuestion.type === 'singleChoice') {
+                        newChildQuestion.showParentOptions = childQuestion.showParentOptions;
+                        childQuestion.options.forEach(option => { 
+                            if (option.isCloseOption) {
+                                const optionIndex = newChildQuestion.options.findIndex(opt => opt === option.optionText);
+                                if (optionIndex === -1) return
+                                newChildQuestion.options[optionIndex] = {
+                                    optionText: option.optionText,
+                                    isCloseOption: true,
+                                }
+                            }
+                        });
+                    }
                 }
                 if (childQuestion.type === 'singleGrid' || childQuestion.type === 'multiGrid') {
                     newChildQuestion.rows = childQuestion.rows;
@@ -909,8 +940,22 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
             type: question.type,
             options: null,
         });
-
-        if (question.type === 'singleChoice' || question.type === 'multipleChoice') newQuestion.options = question.options;
+        if (question.type === 'singleChoice' || question.type === 'multipleChoice') {
+            newQuestion.options = question.options.map(option => {
+                if (typeof option === "object") return option.optionText;
+                return option
+            });
+            question.options.forEach(option => {
+                if (option.isCloseOption) {
+                    const optionIndex = newQuestion.options.findIndex(opt => opt === option.optionText);
+                    if (optionIndex === -1) return
+                    newQuestion.options[optionIndex] = {
+                        optionText: option.optionText,
+                        isCloseOption: true,
+                    }
+                }
+            })
+        }
         if (question.type === 'singleGrid' || question.type === 'multiGrid') {
             newQuestion.rows = question.rows;
             newQuestion.columns = question.columns;
@@ -932,8 +977,24 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
                 });
 
                 if (childQuestion.type === 'singleChoice' || childQuestion.type === 'multipleChoice') {
-                    newChildQuestion.options = childQuestion.options;
-                    if (childQuestion.type === 'singleChoice') newChildQuestion.showParentOptions = childQuestion.showParentOptions;
+                    newChildQuestion.options = childQuestion.options.map(option => {
+                        if (typeof option === "object") return option.optionText;
+                        return option
+                    });
+
+                    if (childQuestion.type === 'singleChoice') {
+                        newChildQuestion.showParentOptions = childQuestion.showParentOptions;
+                        childQuestion.options.forEach(option => { 
+                            if (option.isCloseOption) {
+                                const optionIndex = newChildQuestion.options.findIndex(opt => opt === option.optionText);
+                                if (optionIndex === -1) return
+                                newChildQuestion.options[optionIndex] = {
+                                    optionText: option.optionText,
+                                    isCloseOption: true,
+                                }
+                            }
+                        });
+                    }
                 }
                 if (childQuestion.type === 'singleGrid' || childQuestion.type === 'multiGrid') {
                     newChildQuestion.rows = childQuestion.rows;
