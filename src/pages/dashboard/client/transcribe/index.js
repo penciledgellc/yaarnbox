@@ -5,17 +5,27 @@ import './styles.css'
 import { useState } from 'react';
 import { trasnscribeAudio } from '../../../../services/userService';
 import { toast } from 'react-toastify';
+import { supportedLanguages } from './utils';
 
 const TrasnscribeAudio = () => {
 
 
 
-    const [file, setFile] = useState({})
+    const [file, setFile] = useState(null)
     const [loading,setLoading] = useState(false)
+    const [languageSelected, setLanguageSelected] = useState(null);
 
     function handleButtonClick() {
+        if (!languageSelected) return toast.info("Please select a language.")
+        if (!file) return toast.info("Please select a file.")
+        
+        const newFormData = new FormData();
+        
+        newFormData.append("file", file);
+        newFormData.append("language", languageSelected);
+        
         setLoading(true)
-        trasnscribeAudio(file).then(res => { 
+        trasnscribeAudio(newFormData).then(res => { 
             setLoading(false)
             if(res.data){
                 toast.success('Transcribed audio successfully!')
@@ -50,8 +60,18 @@ const TrasnscribeAudio = () => {
                                 <div className="analyticsHome_main transcribe_main">
                                     <div className="analyticsHome_main_content">
                                         <div className="analyticsHome_main_top">
-
-
+                                            <div className='language__Selection__Container'>
+                                                <span className='language__Selection__Span'>What language is your audio file in?</span>
+                                                <select className='language__Selection__Select' defaultValue={'default_'} onChange={(e) => setLanguageSelected(e.target.value)}>
+                                                    <option value={'default_'} disabled>Choose language</option>
+                                                    
+                                                    {
+                                                        React.Children.toArray(Object.keys(supportedLanguages).map(language => {
+                                                            return <option value={supportedLanguages[language]}>{language}</option>
+                                                        }))
+                                                    }
+                                                </select>
+                                            </div>
                                         </div>
 
 
@@ -64,10 +84,10 @@ const TrasnscribeAudio = () => {
                                     <input 
                                     disabled={loading}
                                     type='file' className='audio-upload' accept="audio/mp3,.m4a,audio/*;capture=microphone" onChange={e => {
-                                        const audio = e.target.files[0];
-                                        const formData = new FormData
-                                        formData.append("file", audio)
-                                        setFile(formData)
+                                        // const audio = e.target.files[0];
+                                        // const formData = new FormData
+                                        // formData.append("file", audio)
+                                        setFile(e.target.files[0])
                                     }} />
                                 </div>
                                 <div className="create_report_container">
