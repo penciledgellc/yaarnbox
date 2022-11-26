@@ -102,6 +102,7 @@ def transcribe_audio(audio_file, **kwargs):
     response = {
         "text": assembly_ai_transcribe_results["text"],
         "language_used": ASSEMBLY_AI_SUPPORTED_LANGUAGES[assembly_ai_transcribe_results["language_code"]],
+        "accuracy": round(assembly_ai_transcribe_results["confidence"], 3),
     }
 
     return response
