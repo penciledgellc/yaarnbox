@@ -29,7 +29,8 @@ const TrasnscribeAudio = () => {
             setLoading(false)
             if(res.data){
                 toast.success('Transcribed audio successfully!')
-             const url = window.URL.createObjectURL(new Blob([res.data.data.text]))
+                const audioTextResult = `Transcription accuracy: ${res.data.data.accuracy} \n\n${res.data.data.text}`
+             const url = window.URL.createObjectURL(new Blob([audioTextResult]))
              const link = document.createElement('a');
              link.href = url;
              link.setAttribute('download', 'data.txt'); //or any other extension
