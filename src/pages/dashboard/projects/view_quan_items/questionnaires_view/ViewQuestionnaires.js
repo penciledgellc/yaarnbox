@@ -12,7 +12,7 @@ import $ from "jquery";
 import { AiOutlineClose } from "react-icons/ai";
 
 let previousTextPipingValues = [];
-const randomShuffleNumber = Math.random() - 0.5;
+const randomShuffleNumber = Math.abs(Math.random() - 0.5);
 
 const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
 
@@ -23,6 +23,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
     const [ showCloseFormModal, setShowCloseFormModal ] = useState(false);
     const [ surveyToClose, setSurveyToClose ] = useState(null);
     const [ indexOfSurveyToClose, setIndexOfSurveyToClose ] = useState(null);
+    const [ allSurveysData, setAllSurveysData ] = useState([]);
 
     const handleChange = (e, itemIndexToUpdate, questionIndexToUpdate, value, currentItem) => {
 
@@ -218,6 +219,16 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
 
         setAnswers(totalAnswersCount);
         setQuestions(totalQuestions);
+        
+        const shuffledData = data.map(item => {
+            item.questions.map(question => {
+                if (question.type === "singleChoice" || question.type === "multipleChoice") question.options = question.options.sort(() => randomShuffleNumber);
+                return question
+            })
+            return item
+        })
+
+        setAllSurveysData(shuffledData)
 
     }, [data])
 
@@ -318,16 +329,16 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             {
                 dataLoading ? <LoadingSpinner width={'6rem'} height={'6rem'} /> :
 
-                !Array.isArray(data) ? <>Invalid data</> :
+                !Array.isArray(allSurveysData) ? <>Invalid data</> :
 
-                data.length === 0 ? <>
+                allSurveysData.length === 0 ? <>
                     <div className="view__Item__Container empty__Item">
                         <img src={manAndWomanSvg} alt="no research illustration" />
                         <span className="title__Item">{ participantView ? 'No questionnaires yet. Check back later' : 'Questionnaires you create will appear here' }</span> 
                     </div>    
                 </> :
 
-                React.Children.toArray(data.map((item, itemIndex) => {
+                React.Children.toArray(allSurveysData.map((item, itemIndex) => {
                     if (item.answered) return <div className="research_tools_div">
                         <div className="research_tool_img">
                             <img src={check} alt="questionnaire completed illustration" />
@@ -368,7 +379,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
                                                             question.showParentOptions ? <></> :
-                                                            React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
+                                                            React.Children.toArray(question.options.map(option => {
                                                                 return <label>
                                                                     <input name={`singleChoice-${question._id}`} type={'radio'} value={typeof option === "object" ? option.optionText : option} onChange={(e) => handleChange(e, itemIndex, questionIndex, typeof option === "object" ? option.optionText : option, item)} data-is-close-option={typeof option === "object" && option.isCloseOption ? true : false}  />
                                                                     {typeof option === "object" ? option.optionText : option}
@@ -383,7 +394,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                     <div className="form-item">
                                                         <span className="mini__Title__Item">{question.text}</span>
                                                         {
-                                                            React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
+                                                            React.Children.toArray(question.options.map(option => {
                                                                 return <label>
                                                                     <input name={`multipleChoice-${question._id}`} type={'checkbox'} value={option} onChange={(e) => handleChange(e, itemIndex, questionIndex, option, item)} />
                                                                     {option}
@@ -522,7 +533,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
+                                                                React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`single-choice-${question._id}`} type={'radio'} onChange={(e) => handleChange(e, itemIndex, questionIndex, typeof option === "object" ? option.optionText : option, item)} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} data-is-close-option={typeof option === "object" && option.isCloseOption ? true : false} value={typeof option === "object" ? option.optionText : option} />
@@ -539,7 +550,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                                                         <div className="form-item">
                                                             <span className="mini__Title__Item">{question.text}</span>
                                                             {
-                                                                React.Children.toArray(question.options.sort(() => randomShuffleNumber).map(option => {
+                                                                React.Children.toArray(question.options.map(option => {
                                                                     return <div>
                                                                         <label>
                                                                             <input name={`multiple-choice-${question._id}`} type={'checkbox'} onChange={(e) => handleChange(e, itemIndex, questionIndex, option, item)}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
