@@ -73,6 +73,35 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
             console.log(`child number: ${index + 1} ->`, childQuestionElem)
 
             const insertChildAfterElem = () => {
+                const allElementsWithPiping = Array.from($(document).find(`.child__Question.${childId}[data-has-text-piping=true]`));
+                    
+                allElementsWithPiping.forEach(elem => {
+                    const jqueryQuestionTextObj = $(elem).find(".mini__Title__Item")
+                    const questionTextElem = Array.from(jqueryQuestionTextObj)[0]
+                    const originalTextContent = jqueryQuestionTextObj.text();
+                    
+                    let modifiedTextContent = "";
+                    const startIndexOfTextToReplace = originalTextContent.indexOf("$");
+                    const endIndexOfTextToReplace = originalTextContent.indexOf("}");
+                    
+                    if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) {
+                        if (e.target.type !== "checkbox") return modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + e.target.value + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        
+                        const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+                        
+                        modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + checkBoxesContent + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                    }
+                    const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
+                    if (foundPreviousPipedValueForQuestion !== -1) {
+                        if (e.target.type !== "checkbox") return modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
+    
+                        const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+                        modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, checkBoxesContent);
+                    }
+
+                    questionTextElem.innerText = modifiedTextContent;
+                })
+                
                 if (e.target.type === "radio" || e.target.type === "checkbox") {
                     e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
                     
@@ -88,24 +117,6 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                     childQuestionElem.style.display = "block";
                     setCloseFormOptionRef(null);
                     setCloseFormTriggered(false);
-                    
-                    const allElementsWithPiping = Array.from($(document).find(`.child__Question.${childId}[data-has-text-piping=true]`));
-                    
-                    allElementsWithPiping.forEach(elem => {
-                        const jqueryQuestionTextObj = $(elem).find(".mini__Title__Item")
-                        const questionTextElem = Array.from(jqueryQuestionTextObj)[0]
-                        const originalTextContent = jqueryQuestionTextObj.text();
-                        
-                        let modifiedTextContent = "";
-                        const startIndexOfTextToReplace = originalTextContent.indexOf("$");
-                        const endIndexOfTextToReplace = originalTextContent.indexOf("}");
-                        
-                        if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + e.target.value + originalTextContent.slice(endIndexOfTextToReplace + 1);
-                        const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
-                        if (foundPreviousPipedValueForQuestion !== -1) modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
-                        
-                        questionTextElem.innerText = modifiedTextContent;
-                    })
                     
                     return
                 }
@@ -140,6 +151,9 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                         
                     return insertChildAfterElem();
                 }
+                
+                if (activeCheckboxes.length > 0 && childQuestionElem.dataset.showParentOptions === "false") return insertChildAfterElem();
+                
                 return childQuestionElem.style.display = "none";
             }
             
@@ -172,9 +186,14 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
             question: e.target.name,
         }
         
+        if (e.target.type === "checkbox") newPipingInfo.value = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+        
         const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
         
         if (foundPreviousPipedValueForQuestion === -1) return previousTextPipingValues.push(newPipingInfo);
+        
+        if (e.target.type === "checkbox") return previousTextPipingValues[foundPreviousPipedValueForQuestion].value = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+        
         previousTextPipingValues[foundPreviousPipedValueForQuestion].value = e.target.value;
 
     }
@@ -248,7 +267,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'text'} />
+                                                            <input name={`singleOpen-${question._id}`} type={'text'} />
                                                         </label>
                                                     </div>
                                                 </> :
@@ -257,7 +276,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <textarea></textarea>
+                                                            <textarea name={`multipleOpen-${question._id}`}></textarea>
                                                         </label>
                                                     </div>
                                                     
@@ -298,7 +317,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input className="rating" onChange={handleChange} type={'range'} />
+                                                            <input name={`rating_${question._id}`} className="rating" onChange={handleChange} type={'range'} />
                                                         </label> 
                                                     </div>
                                                     
@@ -403,7 +422,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input type={'text'} onChange={handleChange}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                <input name={`single-open-${question._id}`} type={'text'} onChange={handleChange}  data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                             </label>
                                                         </div>
                                                     </> :
@@ -412,7 +431,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <textarea onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} ></textarea>
+                                                                <textarea name={`multiple-open-${question._id}`} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} ></textarea>
                                                             </label>
                                                         </div>
                                                         
@@ -456,7 +475,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                                                         <div className="form-item">
                                                             <label className="full__Width">
                                                                 <span className="mini__Title__Item">{question.text}</span>
-                                                                <input className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                                <input name={`rating-${question._id}`} className="rating" type={'range'} max={'5'} step={'0.5'} value={'0'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                             </label> 
                                                         </div>
                                                         
@@ -481,7 +500,7 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                                                     <div className="form-item">
                                                         <label className="full__Width">
                                                             <span className="mini__Title__Item">{question.text}</span>
-                                                            <input type={'number'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
+                                                            <input name={`number-${question._id}`} type={'number'} onChange={handleChange} data-is-parent={`${question.hasChildQuestion ? true : false}`} data-show-child-if-answered={`${question.showChildIfAnswered ? true : false}`} data-child-ids={question.hasChildQuestion ? question.childQuestionIds : null} />
                                                         </label> 
                                                     </div>
 
