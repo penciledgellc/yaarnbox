@@ -236,6 +236,7 @@ router.get("/projects/:projectId/all-surveys", participantAuth, async (req, res)
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // get the surveys that the participant has already participated in
@@ -276,6 +277,7 @@ router.get("/projects/:projectId/all-questionnaires", participantAuth, async (re
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // get the questionnaires that the participant has already participated in
@@ -315,6 +317,7 @@ router.get("/projects/:projectId/all-polls", participantAuth, async (req, res) =
                 as: "polls",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // get the polls that the participant has already participated in
@@ -358,6 +361,7 @@ router.get("/projects/:projectId/all-trivias", participantAuth, async (req, res)
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // get the trivias that the participant has already participated in

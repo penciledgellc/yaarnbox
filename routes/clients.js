@@ -308,6 +308,7 @@ router.get("/projects/:projectId/all-surveys", clientAuth, async (req, res) => {
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     return res.status(200).send(surveys);
@@ -331,6 +332,7 @@ router.get("/projects/:projectId/all-questionnaires", clientAuth, async (req, re
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     return res.status(200).send(questionnaires);
@@ -354,6 +356,7 @@ router.get("/projects/:projectId/all-polls", clientAuth, async (req, res) => {
                 as: "polls",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     return res.status(200).send(polls);
@@ -377,6 +380,7 @@ router.get("/projects/:projectId/all-trivias", clientAuth, async (req, res) => {
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     return res.status(200).send(trivias);
@@ -1620,6 +1624,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 as: "polls",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // getting all trivia
@@ -1635,6 +1640,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 as: "trivias",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // getting all surveys
@@ -1650,6 +1656,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     // getting all questionnaires
@@ -1665,6 +1672,7 @@ router.get("/projects/:projectId/get-analytics", clientAuth, async (req, res) =>
                 as: "questions",
             }
         },
+        { $sort: { "createdAt": -1 } },
     ]);
 
     function getPollData(data) {
