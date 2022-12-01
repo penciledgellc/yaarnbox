@@ -7,7 +7,7 @@ const data = {
     monthly: [
         {
             type: "Basic",
-            price: "₦24,000",
+            price: "₦1,000",
             desc: [
                 "Create up to 5 Chat room Projects",
                 "Word Cloud",
@@ -24,7 +24,7 @@ const data = {
         },
         {
             type: "Premium",
-            price: "₦24,000",
+            price: "₦2,000",
             desc: [
                 "Create up to 10 Chat room Projects",
                 "Word Cloud Integration",
@@ -41,7 +41,7 @@ const data = {
         },
         {
             type: "Enterprise",
-            price: "Custom",
+            price: "₦3,000",
             desc:  [
                 "Create up to 15 Chat room Projects",
                 "Word Cloud Integration",
@@ -54,13 +54,13 @@ const data = {
                 "Export Report in PDF and Powerpoint,with link to report",
                 "Have Charts"
             ],
-            button: "Contact Sales"
+            button: "Subscribe Now"
         }
     ],
     yearly: [
         {
             type: "Basic",
-            price: "₦24,000",
+            price: "₦1,000",
             desc: [
                 "Create up to 5 Chat room Projects",
                 "Word Cloud",
@@ -77,7 +77,7 @@ const data = {
         },
         {
             type: "Premium",
-            price: "₦24,000",
+            price: "₦2,000",
             desc: [
                 "Create up to 10 Chat room Projects",
                 "Word Cloud Integration",
@@ -94,7 +94,7 @@ const data = {
         },
         {
             type: "Enterprise",
-            price: "Custom",
+            price: "₦3,000",
             desc:  [
                 "Create up to 15 Chat room Projects",
                 "Word Cloud Integration",

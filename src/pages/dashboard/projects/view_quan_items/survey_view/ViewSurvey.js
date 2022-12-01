@@ -22,7 +22,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
     const [ closeFormTriggered, setCloseFormTriggered ] = useState(false);
     const [ showCloseFormModal, setShowCloseFormModal ] = useState(false);
     const [ surveyToClose, setSurveyToClose ] = useState(null);
-    const [ indexOfSurveyToClose, setIndexOfSurveyToClose ] = useState(null);
+    const [ indexOfSurveyToClose, setIndexOfSurveyToClose ] = useState(-1);
     const [ allSurveysData, setAllSurveysData ] = useState([]);
 
     const handleChange = (e, itemIndexToUpdate, questionIndexToUpdate, value, currentItem) => {
@@ -110,18 +110,21 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
                     const endIndexOfTextToReplace = originalTextContent.indexOf("}");
                     
                     if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) {
-                        if (e.target.type !== "checkbox") return modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + value + originalTextContent.slice(endIndexOfTextToReplace + 1);
-                        
-                        const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
-                        
-                        modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + checkBoxesContent + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        if (e.target.type !== "checkbox") {
+                            modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + value + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        } else {
+                            const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+                            modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + checkBoxesContent + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        }
                     }
                     const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
                     if (foundPreviousPipedValueForQuestion !== -1) {
-                        if (e.target.type !== "checkbox") return modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
-    
-                        const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
-                        modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, checkBoxesContent);
+                        if (e.target.type !== "checkbox") {
+                            modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
+                        } else {
+                            const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+                            modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, checkBoxesContent);
+                        }
                     }
 
                     questionTextElem.innerText = modifiedTextContent;
@@ -143,7 +146,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
 
                     childQuestionElem.style.display = "block";
                     setSurveyToClose(null)
-                    setIndexOfSurveyToClose(null);
+                    setIndexOfSurveyToClose(-1);
                     setCloseFormOptionRef(null);
                     setCloseFormTriggered(false);
 
@@ -299,7 +302,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
     }
 
     const handleConfirmCloseSurvey = () => {
-        if (!closeFormOptionRef || !surveyToClose || !indexOfSurveyToClose) return
+        if (!closeFormOptionRef || !surveyToClose || indexOfSurveyToClose === -1) return
         
         closeFormOptionRef.checked = false;
         const currentSurveyIndex = indexOfSurveyToClose;
@@ -312,7 +315,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
         })
 
         setCloseFormOptionRef(null);
-        setIndexOfSurveyToClose(null);
+        setIndexOfSurveyToClose(-1);
         setSurveyToClose(null);
         setShowCloseFormModal(false);
         
@@ -326,7 +329,7 @@ const ViewSurvey = ({ data, participantView, dataLoading, projectId, handleSubmi
         closeFormOptionRef.checked = false;
         setCloseFormOptionRef(null);
         setSurveyToClose(null);
-        setIndexOfSurveyToClose(null);
+        setIndexOfSurveyToClose(-1);
         setShowCloseFormModal(false);
     }
 

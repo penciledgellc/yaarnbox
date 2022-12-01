@@ -85,18 +85,21 @@ const ViewQuestionnaires = ({ data, dataLoading, projectId, endDate }) => {
                     const endIndexOfTextToReplace = originalTextContent.indexOf("}");
                     
                     if (startIndexOfTextToReplace !== -1 && endIndexOfTextToReplace !== -1) {
-                        if (e.target.type !== "checkbox") return modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + e.target.value + originalTextContent.slice(endIndexOfTextToReplace + 1);
-                        
-                        const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
-                        
-                        modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + checkBoxesContent + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        if (e.target.type !== "checkbox") {
+                            modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + e.target.value + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        } else {
+                            const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+                            modifiedTextContent = originalTextContent.slice(0, startIndexOfTextToReplace) + checkBoxesContent + originalTextContent.slice(endIndexOfTextToReplace + 1);
+                        }
                     }
                     const foundPreviousPipedValueForQuestion = previousTextPipingValues.findIndex(item => item.question === e.target.name);
                     if (foundPreviousPipedValueForQuestion !== -1) {
-                        if (e.target.type !== "checkbox") return modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
-    
-                        const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
-                        modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, checkBoxesContent);
+                        if (e.target.type !== "checkbox") {
+                            modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, e.target.value);
+                        } else {
+                            const checkBoxesContent = Array.from(document.querySelectorAll(`input[name=${e.target.name}]:checked`)).map(checkbox => checkbox.nextSibling && checkbox.nextSibling.data).join(",")
+                            modifiedTextContent = originalTextContent.replace(previousTextPipingValues[foundPreviousPipedValueForQuestion].value, checkBoxesContent);
+                        }
                     }
 
                     questionTextElem.innerText = modifiedTextContent;

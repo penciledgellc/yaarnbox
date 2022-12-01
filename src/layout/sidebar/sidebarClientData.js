@@ -26,13 +26,13 @@ const Data = [
         img: analytics
     },
     {
+        text:'Transcribe',link:"/client/dashboard/transcribe",
+        img:transcribe
+    },
+    {
         text: "Settings", link: "/client/dashboard/settings",
         img: settings
     },
-    {
-        text:'Transcribe',link:"/client/dashboard/transcribe",
-        img:transcribe
-    }
 ]
 
 export default Data;

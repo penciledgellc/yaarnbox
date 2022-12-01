@@ -13,7 +13,7 @@ const Pricing = () => {
         <div className="LP_Pricing" id="pricing">
             <div className="LP_Pricing_content">
                 <span className="LP_heading">Our Pricing</span>
-                <div className="LPP_top">
+                {/* <div className="LPP_top">
                     <div className="LPP_top_content">
                         <span
                         style={{color:pricingType==="monthly"?"#0076F7":"black"}}
@@ -32,7 +32,7 @@ const Pricing = () => {
                         style={{marginLeft: "15px",color:pricingType==="yearly"?"#0076F7":"black"}}>
                             Billed Yearly {"(save 15%)"}</span>
                     </div>
-                </div>
+                </div> */}
                 <div className="LPP_main">
                     <ul className="LPP_main_content">
                         {data[pricingType].map((val, idx) => (
@@ -45,7 +45,7 @@ const Pricing = () => {
                                                 {val.price}
                                             </span>
                                             <span className="Pricing_small_txt">
-                                                /{pricingType}
+                                                {/* /{pricingType} */}
                                             </span>
                                         </div>
                                     </div>
