@@ -86,6 +86,20 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
             }
         }
 
+        const optionIsCloseOption = e.target.dataset.isCloseOption;
+        
+        setSurveyToClose(null)
+        setIndexOfSurveyToClose(-1);
+        setCloseFormOptionRef(null);
+        setCloseFormTriggered(false);
+
+        if (optionIsCloseOption && optionIsCloseOption === "true") {
+            setSurveyToClose(currentItem)
+            setIndexOfSurveyToClose(itemIndexToUpdate);
+            setCloseFormOptionRef(e.target);
+            setCloseFormTriggered(true);
+        }
+
         if (e.target.dataset.isParent !== "true") return
         if (e.target.dataset.showChildIfAnswered !== "true") return
         if (e.target.dataset.childIds === "null") return
@@ -132,25 +146,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
                 
                 if (e.target.type === "radio" || e.target.type === "checkbox") {
                     e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
-                    
-                    if (e.target.type !== "radio") return childQuestionElem.style.display = "block";
-                    
-                    const optionIsCloseOption = e.target.dataset.isCloseOption;
-                    
-                    if (optionIsCloseOption && optionIsCloseOption === "true") {
-                        setSurveyToClose(currentItem)
-                        setIndexOfSurveyToClose(itemIndexToUpdate);
-                        setCloseFormOptionRef(e.target);
-                        return setCloseFormTriggered(true);
-                    }
-
-                    childQuestionElem.style.display = "block";
-                    setSurveyToClose(null)
-                    setIndexOfSurveyToClose(-1);
-                    setCloseFormOptionRef(null);
-                    setCloseFormTriggered(false);
-
-                    return
+                    return childQuestionElem.style.display = "block";
                 }
                 e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
                 childQuestionElem.style.display = "block";

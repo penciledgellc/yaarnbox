@@ -61,6 +61,16 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
             }
         }
 
+        const optionIsCloseOption = e.target.dataset.isCloseOption;
+
+        setCloseFormOptionRef(null);
+        setCloseFormTriggered(false);
+            
+        if (optionIsCloseOption && optionIsCloseOption === "true") {
+            setCloseFormOptionRef(e.target);
+            return setCloseFormTriggered(true);
+        }
+        
         if (e.target.dataset.isParent !== "true") return
         if (e.target.dataset.showChildIfAnswered !== "true") return
         if (e.target.dataset.childIds === "null") return
@@ -106,21 +116,7 @@ const ViewSurvey = ({ data, dataLoading, projectId, endDate }) => {
             const insertChildAfterElem = () => {
                 if (e.target.type === "radio" || e.target.type === "checkbox") {
                     e.target.parentNode.parentNode.parentNode.insertBefore(childQuestionElem, e.target.parentNode.parentNode.parentNode.lastChild.nextSibling)
-                    
-                    if (e.target.type !== "radio") return childQuestionElem.style.display = "block";
-                    
-                    const optionIsCloseOption = e.target.dataset.isCloseOption;
-                    
-                    if (optionIsCloseOption && optionIsCloseOption === "true") {
-                        setCloseFormOptionRef(e.target);
-                        return setCloseFormTriggered(true);
-                    }
-
-                    childQuestionElem.style.display = "block";
-                    setCloseFormOptionRef(null);
-                    setCloseFormTriggered(false);
-
-                    return
+                    return childQuestionElem.style.display = "block";
                 }
                 e.target.parentNode.insertBefore(childQuestionElem, e.target.nextSibling)
                 childQuestionElem.style.display = "block";
