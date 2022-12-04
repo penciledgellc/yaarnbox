@@ -386,6 +386,7 @@ const CreateProject = () => {
                                 if (radioItems[0].dataset.showParentOptions === "true") childQuestionFormat.showParentOptions = true;
                                 if (radioItems[0].dataset.showParentOptions === "false") childQuestionFormat.showParentOptions = false;
                                 if (radioItems[0].dataset.hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
+                                if (radioItems[0].dataset.applyRandomisation === "true") childQuestionFormat.applyRandomisation = true;
 
                                 childQuestionFormat.text = question;
                                 childQuestionFormat.type = "singleChoice";
@@ -409,7 +410,7 @@ const CreateProject = () => {
                                 if (whenToShowChildValue === "answered") childQuestionFormat.whenToShow = true;
                                 if (whenToShowChildValue === "not answered") childQuestionFormat.whenToShow = false;
                                 if (checkboxDataset && checkboxDataset.hasTextPiping && checkboxDataset.hasTextPiping === "true") childQuestionFormat.hasTextPiping = true;
-                                
+                                if (checkboxDataset && checkboxDataset.applyRandomisation && checkboxDataset.applyRandomisation === "true") childQuestionFormat.applyRandomisation = true;
                                 childQuestionFormats.push(childQuestionFormat);
                                 childQuestionFormat = {};
                             })
@@ -536,7 +537,8 @@ const CreateProject = () => {
                         const field = hiddenInput.dataset.field;
                         const showChildValue = hiddenInput.dataset.showChildValue;
                         const options = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.value);
-                        
+                        const applyRandomisation = hiddenInput.dataset.applyRandomisation;
+
                         if (isChildQuestion === "true") return;
 
                         const optionsHasCloseOption = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "radio").map(item => item.dataset.isCloseOption).findIndex(item => item === "true");
@@ -552,6 +554,7 @@ const CreateProject = () => {
                         questionFormat.text = question;
                         questionFormat.type = "singleChoice";
                         questionFormat.options = options;
+                        if (applyRandomisation === "true") questionFormat.applyRandomisation = true;
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;
@@ -572,12 +575,14 @@ const CreateProject = () => {
                         const field = hiddenInput.dataset.field;
                         const showChildValue = hiddenInput.dataset.showChildValue;
                         const options = elemNodes.filter(node => node.tagName === "DIV").map(item => Array.from(item.childNodes)).flat().map(item => Array.from(item.childNodes)).flat().filter(item => item.type === "checkbox").map(item => item.value);
-                        
+                        const applyRandomisation = hiddenInput.dataset.applyRandomisation;
+
                         if (isChildQuestion === "true") return;
 
                         questionFormat.text = question;
                         questionFormat.type = "multipleChoice";
                         questionFormat.options = options;
+                        if (applyRandomisation === "true") questionFormat.applyRandomisation = true;
 
                         if (hasChildQuestion === "true") {
                             questionFormat.hasChildQuestion = true;

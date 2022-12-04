@@ -240,7 +240,7 @@ const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, han
         
         const shuffledData = data.map(item => {
             item.questions.map(question => {
-                if (question.type === "singleChoice" || question.type === "multipleChoice") question.options = question.options.sort(() => randomShuffleNumber);
+                if ((question.type === "singleChoice" || question.type === "multipleChoice") && question.applyRandomisation) question.options = question.options.sort(() => randomShuffleNumber);
                 return question
             })
             return item
