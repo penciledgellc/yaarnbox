@@ -60,7 +60,7 @@
     "xlsx": "^0.18.5"
   },
 "engines": {
-    "node": "v6.14.17"
+    "node": "v0.5.1"
   },
   "scripts": {
     "start": "react-scripts --max_old_space_size=8192 start",
