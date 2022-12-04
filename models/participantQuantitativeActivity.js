@@ -32,7 +32,7 @@ const participantActivitySchema = new Schema({
     externalParticipant: {
         type: Boolean,
     }
-})
+}, { timestamps: true })
 
 const ParticipantQuantitativeActivity = mongoose.model("participant-quantitative-activity", participantActivitySchema);
 
