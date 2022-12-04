@@ -60,7 +60,7 @@
     "xlsx": "^0.18.5"
   },
 "engines": {
-         "yarn": "^0.14.0"
+         "node": "16.x"
 },
   "scripts": {
     "start": "react-scripts --max_old_space_size=8192 start",
