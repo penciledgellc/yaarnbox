@@ -53,6 +53,9 @@ const surveyQuestionnaireSchema = new mongoose.Schema({
     hasTextPiping: {
         type: Boolean,
     },
+    applyRandomisation: {
+        type: Boolean,
+    },
 }, {timestamps: true})
 
 const QuestionnaireQuestion = mongoose.model("survey-questionnaire-question", surveyQuestionnaireSchema);

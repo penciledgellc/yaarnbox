@@ -599,6 +599,7 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
                     }
                 }
             })
+            if (question.applyRandomisation) newQuestion.applyRandomisation = true;
         }
         if (question.type === 'singleGrid' || question.type === 'multiGrid') {
             newQuestion.rows = question.rows;
@@ -638,6 +639,7 @@ if(restrict_user) return res.status(400).send("Upgrade your plan!")
                             }
                         });
                     }
+                    if (childQuestion.applyRandomisation) newChildQuestion.applyRandomisation = true;
                 }
                 if (childQuestion.type === 'singleGrid' || childQuestion.type === 'multiGrid') {
                     newChildQuestion.rows = childQuestion.rows;
@@ -959,6 +961,7 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
                     }
                 }
             })
+            if (question.applyRandomisation) newQuestion.applyRandomisation = true;
         }
         if (question.type === 'singleGrid' || question.type === 'multiGrid') {
             newQuestion.rows = question.rows;
@@ -999,6 +1002,7 @@ if(restrict_user) return res.status(400).send('Upgrad your plan!')
                             }
                         });
                     }
+                    if (childQuestion.applyRandomisation) newChildQuestion.applyRandomisation = true;
                 }
                 if (childQuestion.type === 'singleGrid' || childQuestion.type === 'multiGrid') {
                     newChildQuestion.rows = childQuestion.rows;
