@@ -327,7 +327,7 @@ multiStreamRecorder.ondataavailable = e => {
  
   strFile = blobUrl;
   
-  saveAs(blobUrl,"multi-video.mp4")
+  saveAs(blobUrl,"recording.mp4")
  }
 
 // recorder.start(200);
