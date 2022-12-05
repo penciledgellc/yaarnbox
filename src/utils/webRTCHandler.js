@@ -331,7 +331,7 @@ multiStreamRecorder.ondataavailable = e => {
  }
 
 // recorder.start(200);
-multiStreamRecorder.start(200)
+multiStreamRecorder.start(0)
 wss.toggleRecord({roomId, isRecording: true})
 }
 
