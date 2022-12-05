@@ -14,7 +14,7 @@ const CreateSuccess = ({ updateNextRoute }) => {
             <div className="create_success">
                 <div className="create_success_message">
                     <span className="report_big_txt">Big Congrats 🎉</span>
-                    <span className="report_small_txt">Your research work is on it’s way!</span>
+                    <span className="report_small_txt">Your research work is on its way!</span>
                     <img src={create_success} />
                 </div>
             </div>
