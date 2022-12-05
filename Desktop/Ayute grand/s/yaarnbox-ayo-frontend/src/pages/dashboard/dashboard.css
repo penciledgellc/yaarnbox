@@ -1,0 +1,31 @@
+.dashboard {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.dashboard .dashboard_contents {
+    width: 100%;
+    height: calc(100% - 80px);
+    display: flex;
+}
+.big_h1 {
+    margin-top: 25px !important;
+    font-size: 25px !important;
+    line-height: 2rem !important;
+    font-family: Bold !important;
+}
+.big_span {
+    font-size: 18px !important;
+    margin-top: 2px !important;
+    color: #8E8E8E;
+    font-family: Light !important;
+    font-weight: 600 !important;
+    line-height: 2.5rem !important;
+}
+@media screen and (max-width: 400px) {
+    .big_span {
+        font-size: 16px !important;
+    }
+}

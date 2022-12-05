@@ -1,0 +1,58 @@
+import React, { useState, useEffect } from "react";
+import ProgressSidebar from "../../../layout/progress_sidebar/progress_sidebar";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
+import "../dashboard.css";
+import "./projects.css";
+import Views from "./View/View";
+import CreateProject from "./create_projects/create_project";
+import ProjectsView from "./projects_view/Projects";
+import VC from "../videoConferencing/VC";
+import QualView from "./Qualitative_view/qualView";
+
+
+const Projects = ({ full }) => {
+
+    const [state, setState] = useState({});
+    const [viewProgress, setViewProgress] = useState(false);
+    const toggleProgressView = () => {
+        setViewProgress(!viewProgress);
+    }
+    const location = useLocation();
+
+    useEffect(() => {
+
+        if (location.pathname === "/client/dashboard/projects" || location.pathname === "/client/dashboard/projects/") return setViewProgress(false);
+
+        setViewProgress(true);
+
+    }, [location])
+
+    return (
+        <div className={full ? "projects" : "projects_full"}>
+            <Routes>
+                <Route 
+                path="/" 
+                element={<ProjectsView />} 
+                />
+                <Route 
+                path="/create/*" 
+                element={<CreateProject />} 
+                />
+                <Route
+                path="/quantitative-research/*"
+                element={<Views />}
+                />
+                <Route
+                path="/qualitative-research/*"
+                element={<QualView />}
+                />
+                <Route
+                path="/meeting"
+                element={<VC />}
+                />
+            </Routes>
+        </div>
+    )
+}
+
+export default Projects;

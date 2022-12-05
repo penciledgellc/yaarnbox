@@ -1,0 +1,39 @@
+.user_dashboard_contents .Research, .user_dashboard_contents .Research_full {
+    height: 100%;
+    background: #DDE9F6;
+    transition: width 1s ease-in-out;
+    overflow-y: scroll;
+    font-family: Light;
+}
+.Research {
+    width: calc(100% - 250px);
+}
+.Research_full {
+    width: calc(100% - 100px);
+}
+.Research .Research_wrapper, 
+.Research_full .Research_wrapper {
+    width: 100%;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 50px 0px;
+    /* align-items: center; */
+}
+.Research_wrapper .Research_content {
+    width: 90%;
+}
+@media screen and (max-width: 770px) {
+    .user_dashboard_contents .Research, 
+    .user_dashboard_contents .Research_full {
+        transition: display 1s ease-in-out;
+    }
+    .Research {
+        display: none;
+        width: 0%;
+    }
+    .user_dashboard .Research_full {
+        width: 100%;
+    }
+}

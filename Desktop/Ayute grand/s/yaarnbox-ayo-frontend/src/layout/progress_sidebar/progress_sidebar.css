@@ -1,0 +1,165 @@
+.PS_in, .PS_out {
+    width: 320px;
+    /* margin-left: calc(100vw - 400px); */
+    font-family: Light;
+    transition: transform .5s ease-in-out;
+}
+.Presentation_PS_in {
+    width: 350px;
+    font-family: Light;
+    right: 0px;
+    top: 0px;
+    transition: transform .5s ease-in-out;
+}
+.rp__Main .Presentation_PS_in,
+.create_projects .PS_in,
+.createReport .PS_in {
+    height: 100%;
+}
+.Presentation_PS_in {
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 20px 0px;
+    /* transition: width 1s ease-in-out; */
+    background: #0076F7;
+    position: absolute;
+    z-index: 21;
+    /* font-family: 'Fira Sans'; */
+}
+.PS_in, .PS_out {
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 45px 0px;
+    /* transition: width 1s ease-in-out; */
+    background: #0076F7;
+    position: relative;
+    /* font-family: 'Fira Sans'; */
+}
+.Presentation_PS_in .PS_wrapper,
+.PS_in .PS_wrapper,
+.PS_out .PS_wrapper {
+    width: 80%;
+    /* height: 100%; */
+}
+.PS_wrapper .PS_content, .PS_content .PS_progress,
+.PS_progress .PS_progress_tree, .PS_progress_tree .PS_progression {
+    width: 100%;
+    height: auto;
+}
+.PS_content h1, .PS_content span {
+    color: white;
+}
+.PS_content h1 {
+    font-size: 25px;
+    /* font-weight: bold; */
+    line-height: 1rem;
+    font-family: Bold;
+}
+.PS_progress {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+}
+.PS_progress_tree {
+    display: flex;
+    flex-direction: column;
+    align-content: space-around;
+    position: relative;
+    margin-top: 30px;
+}
+.PS_progression {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 10px 0px;
+}
+.PS_progression span, .PS_progression div {
+    margin-left: 10px;
+}
+.PS_progression span {
+    font-size: 14px;
+}
+.PS_progress_info {
+    width: auto;
+    height: auto;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border-radius: 15px;
+    background-color: #fff;
+    color: #2C75D3;
+    font-size: 13px;
+}
+.PS_threads {
+    position: absolute;
+    z-index: 1;
+    background-color: white;
+    height: 63px;
+    width: 1px;
+    top: 28px;
+    left: 5px;
+}
+.PS_base {
+    position: absolute;
+    bottom: 50px;
+    width: 100%;
+    left: 0px;
+    display: flex;
+    justify-content: center;
+}
+.PS_base .PS_base_txt {
+    width: 85%;
+    display: flex;
+}
+.PS_span {
+    font-size: 14px;
+    /* font-family: "Poppins"; */
+    font-family: SemiBold;
+    font-weight: 550;
+    color: white;
+}
+@media screen and (max-width: 770px) {
+    .PS_in, .PS_out {
+        margin-left: 60px;
+        height: 100%;
+    }
+}
+@media screen and (min-width: 461px) and (max-width: 951px) {
+    .PS_in {
+        position: absolute;
+        z-index: 20;
+        /* left: calc(100vw - 400px); */
+        right: 0px;
+    }
+}
+@media screen and (max-width: 460px) {
+    .PS_in {
+        width: calc(100vw - 60px);
+        padding: 20px 0px;
+        position: absolute;
+    }
+}
+@media screen and (max-width: 381px) {
+    .PS_in, .Presentation_PS_in {
+        padding: 20px 0px;
+        /* position: relative; */
+    }
+    .PS_span {
+        font-size: 13px;
+    }
+    .PS_content h1 {
+        font-size: 20px;
+        line-height: 2.5rem;
+    }
+    .PS_progression span, .PS_progress_info {
+        font-size: 13px;
+    }
+}
+@media screen and (max-width: 350px) {
+    
+    .rp__Main .Presentation_PS_in {
+        width: 100%;
+        padding: 20px 0px;
+    }
+}
