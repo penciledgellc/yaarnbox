@@ -908,7 +908,7 @@ router.get("/external/projects/:projectId/:quanType/:itemId", async (req, res) =
     }
 })
 
-router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
+router.post("/external/projects/submit/:quanType/:itemId", upload.fields([{name: 'imageData[]', maxCount: 100}, { name: 'videoData[]', maxCount: 100 }, { name: 'audioData[]', maxCount: 100 }]), async (req, res) => {
     if (!isMongooseIdValid(req.params.itemId)) return res.status(400).send("Invalid research item id provided");
     if (!Object.keys(quantitativeResearchTypes).includes(req.params.quanType)) return res.status(400).send("'quanType' must be one of ('survey', 'trivia', 'questionnaire', 'poll')");
     
@@ -916,9 +916,10 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
 
     if (req.params.quanType === "survey") {
         if (!req.body.questions) return res.status(400).send("'questions' required");
-        if (!req.body.answers) return res.status(400).send("'answers' required");
+        if (!req.body.answers && !req.files) return res.status(400).send("'answers' required");
         if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
         if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+        if ((Object.keys(req.files).length < 1 && !Array.isArray(req.body.answers)) && (!Array.isArray(req.files['imageData[]']) || !Array.isArray(req.files['audioData[]']) || !Array.isArray(req.files['videoData[]']))) return res.status(400).send("'answers' must be an array.");
 
         const existingSurvey = await Survey.findOne({ _id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client" });
         if (!existingSurvey) return res.status(404).send("Survey not found");
@@ -936,7 +937,6 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
 
         const newParticipantActivityObj = {
             questions: req.body.questions,
-            answers: req.body.answers,
             typeOfQuantitativeResearch: quantitativeResearchTypes.survey,
             email: req.body.email,
         }
@@ -944,6 +944,83 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
         const validParticipantActivity = validateExternalParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
         if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
 
+        const passedAnswers = await Promise.all(req.body.answers.map(async (answer, index) => {
+            try {
+                const answerWithFile = JSON.parse(answer);
+                let isAudioFile = false;
+                let isImageFile = false;
+                let isVideoFile = false;
+                
+                if (req.files["audioData[]"]) isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
+                if (req.files["imageData[]"]) isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
+                if (req.files["videoData[]"]) isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
+                
+                if (isAudioFile) {
+                    const { secure_url, public_id } = await uploadFile(isAudioFile.path)
+                    const newFileObj = {
+                        typeOfFile: "audio",
+                        fileName: isAudioFile.filename,
+                        fileId: public_id,
+                        fileUrl: secure_url,
+                        question: req.body.questions[index]
+                    }
+    
+                    const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                    if (newValidParticipantFile.error) return;
+    
+                    await deleteFile(isAudioFile.filename);
+                    const newFile = new ParticipantQuantitativeFile(newFileObj);
+                    await newFile.save();
+    
+                    return newFile._id.toString();
+                }
+                
+                if (isImageFile) {
+                    const { secure_url, public_id } = await uploadFile(isImageFile.path)
+                    const newFileObj = {
+                        typeOfFile: "image",
+                        fileName: isImageFile.filename,
+                        fileId: public_id,
+                        fileUrl: secure_url,
+                        question: req.body.questions[index]
+                    }
+    
+                    const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                    if (newValidParticipantFile.error) return;
+    
+                    await deleteFile(isImageFile.filename);
+                    const newFile = new ParticipantQuantitativeFile(newFileObj);
+                    await newFile.save();
+    
+                    return newFile._id.toString();
+                }
+                
+                if (isVideoFile) {
+                    const { secure_url, public_id } = await uploadFile(isVideoFile.path)
+                    const newFileObj = {
+                        typeOfFile: "video",
+                        fileName: isVideoFile.filename,
+                        fileId: public_id,
+                        fileUrl: secure_url,
+                        question: req.body.questions[index]
+                    }
+    
+                    const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                    if (newValidParticipantFile.error) return;
+    
+                    await deleteFile(isVideoFile.filename);
+                    const newFile = new ParticipantQuantitativeFile(newFileObj);
+                    await newFile.save();
+    
+                    return newFile._id.toString();
+                }
+            } catch (error) {
+                console.log("INFO: Not a file")
+                return answer
+            }
+        }))
+
+        newParticipantActivityObj.answers = passedAnswers;
         newParticipantActivityObj.refToQuestion = existingSurvey._id;
         newParticipantActivityObj.externalParticipant = true;
 
@@ -965,9 +1042,10 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
     }
     if (req.params.quanType === "questionnaire") {
         if (!req.body.questions) return res.status(400).send("'questions' required");
-        if (!req.body.answers) return res.status(400).send("'answers' required");
+        if (!req.body.answers && !req.files) return res.status(400).send("'answers' required");
         if (!Array.isArray(req.body.questions)) return res.status(400).send("'questions' must be an array.");
         if (!Array.isArray(req.body.answers)) return res.status(400).send("'answers' must be an array.");
+        if ((Object.keys(req.files).length < 1 && !Array.isArray(req.body.answers)) && (!Array.isArray(req.files['imageData[]']) || !Array.isArray(req.files['audioData[]']) || !Array.isArray(req.files['videoData[]']))) return res.status(400).send("'answers' must be an array.");
 
         const existingQuestionnaire = await Questionnaire.findOne({ _id: mongoose.Types.ObjectId(req.params.itemId), ownerType: "client"});
         if (!existingQuestionnaire) return res.status(404).send("Questionnaire not found");
@@ -985,14 +1063,90 @@ router.post("/external/projects/submit/:quanType/:itemId", async (req, res) => {
 
         const newParticipantActivityObj = {
             questions: req.body.questions,
-            answers: req.body.answers,
             typeOfQuantitativeResearch: quantitativeResearchTypes.questionnaire,
             email: req.body.email,
         }
 
         const validParticipantActivity = validateExternalParticipantQuantitativeActivity({ activity: newParticipantActivityObj });
         if (validParticipantActivity.error) return res.status(400).send(validParticipantActivity.error.details[0].message);
-
+        
+        const passedAnswers = await Promise.all(req.body.answers.map(async (answer, index) => {
+            try {
+                const answerWithFile = JSON.parse(answer);
+                let isAudioFile = false;
+                let isImageFile = false;
+                let isVideoFile = false;
+                
+                if (req.files["audioData[]"]) isAudioFile = req.files["audioData[]"].find(file => file.originalname === answerWithFile.fileName);
+                if (req.files["imageData[]"]) isImageFile = req.files["imageData[]"].find(file => file.originalname === answerWithFile.fileName);
+                if (req.files["videoData[]"]) isVideoFile = req.files["videoData[]"].find(file => file.originalname === answerWithFile.fileName);
+                
+                if (isAudioFile) {
+                    const { secure_url, public_id } = await uploadFile(isAudioFile.path)
+                    const newFileObj = {
+                        typeOfFile: "audio",
+                        fileName: isAudioFile.filename,
+                        fileId: public_id,
+                        fileUrl: secure_url,
+                        question: req.body.questions[index]
+                    }
+    
+                    const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                    if (newValidParticipantFile.error) return;
+    
+                    await deleteFile(isAudioFile.filename);
+                    const newFile = new ParticipantQuantitativeFile(newFileObj);
+                    await newFile.save();
+    
+                    return newFile._id.toString();
+                }
+                
+                if (isImageFile) {
+                    const { secure_url, public_id } = await uploadFile(isImageFile.path)
+                    const newFileObj = {
+                        typeOfFile: "image",
+                        fileName: isImageFile.filename,
+                        fileId: public_id,
+                        fileUrl: secure_url,
+                        question: req.body.questions[index]
+                    }
+    
+                    const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                    if (newValidParticipantFile.error) return;
+    
+                    await deleteFile(isImageFile.filename);
+                    const newFile = new ParticipantQuantitativeFile(newFileObj);
+                    await newFile.save();
+    
+                    return newFile._id.toString();
+                }
+                
+                if (isVideoFile) {
+                    const { secure_url, public_id } = await uploadFile(isVideoFile.path)
+                    const newFileObj = {
+                        typeOfFile: "video",
+                        fileName: isVideoFile.filename,
+                        fileId: public_id,
+                        fileUrl: secure_url,
+                        question: req.body.questions[index]
+                    }
+    
+                    const newValidParticipantFile = validateNewParticipantQuantitativeFile(newFileObj);
+                    if (newValidParticipantFile.error) return;
+    
+                    await deleteFile(isVideoFile.filename);
+                    const newFile = new ParticipantQuantitativeFile(newFileObj);
+                    await newFile.save();
+    
+                    return newFile._id.toString();
+                }
+            } catch (error) {
+                console.log("INFO: Not a file")
+                return answer
+            }
+        }))
+        
+        newParticipantActivityObj.answers = passedAnswers;
         newParticipantActivityObj.refToQuestion = existingQuestionnaire._id;
         newParticipantActivityObj.externalParticipant = true;
 
