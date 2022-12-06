@@ -12,7 +12,7 @@ import $ from "jquery";
 import { AiOutlineClose } from "react-icons/ai";
 
 let previousTextPipingValues = [];
-const randomShuffleNumber = Math.abs(Math.random() - 0.5);
+const randomShuffleNumber = Math.abs(Math.random() * (100 - 2) + 2);
 
 const ViewQuestionnaires = ({ data, participantView, dataLoading, projectId, handleSubmitBtnClick }) => {
 
