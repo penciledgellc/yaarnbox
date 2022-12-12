@@ -179,16 +179,18 @@ def generate_cross_tabulation_insight(data, first_column_name, other_columns):
                                                                                           list(cross_tab_1.index))
 
 
-def generate_descriptive_statistics(data):
+def generate_descriptive_statistics(data, column_name):
     """Function to get a table showing the descriptive statistics(mean, median, mode, etc) of a set of data"""
-    data_insight = _get_data_insight(data, "descriptive-statistics")
+    data_for_passed_col = [data_item for data_item in data if column_name in data_item]
 
+    data_insight = _get_data_insight(data_for_passed_col, "descriptive-statistics")
     # if there are currently no rows in the data passed
     if data_insight.empty:
         return {}, []
 
     # converting to integers and formatting to 2 decimal places
-    descriptive_stats = _convert_string_values_in_df_to_int(data_insight.describe()).applymap('{:,.2f}'.format)
+    descriptive_stats = _convert_string_values_in_df_to_int(data_insight).describe().applymap(
+        '{:,.2f}'.format)
 
     return descriptive_stats.to_json(orient="records"), list(descriptive_stats.index)
 

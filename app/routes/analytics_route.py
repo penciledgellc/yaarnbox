@@ -91,8 +91,12 @@ def analyze(selection):
 
                 # to get the descriptive statistics
                 if selection == "generate-descriptive-data":
+                    col_to_analyze = request.form.get("col_to_analyze")
+                    if col_to_analyze is None:
+                        return jsonify({"message": "'col_to_analyze' is required."}), 400
                     # generating a table showing the descriptive statistics
-                    new_statistics_data, row_data = insights_tool.generate_descriptive_statistics(data_to_process)
+                    new_statistics_data, row_data = insights_tool.generate_descriptive_statistics(data_to_process,
+                                                                                                  col_to_analyze)
 
                     # returning the table data
                     return jsonify({"table_data": new_statistics_data, "rows_name_data": row_data})
