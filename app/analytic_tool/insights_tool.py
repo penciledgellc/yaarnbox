@@ -189,7 +189,7 @@ def generate_descriptive_statistics(data, column_name):
         return {}, []
 
     # converting to integers and formatting to 2 decimal places
-    descriptive_stats = _convert_string_values_in_df_to_int(data_insight).describe().applymap(
+    descriptive_stats = data_insight.describe().applymap(
         '{:,.2f}'.format)
 
     return descriptive_stats.to_json(orient="records"), list(descriptive_stats.index)
