@@ -188,9 +188,14 @@ def generate_descriptive_statistics(data, column_name):
     if data_insight.empty:
         return {}, []
 
-    # converting to integers and formatting to 2 decimal places
-    descriptive_stats = data_insight.describe().applymap(
-        '{:,.2f}'.format)
+    # try formatting to 2 decimal places for quantitative
+    try:
+        # quantitative
+        descriptive_stats = data_insight.describe().applymap(
+            '{:,.2f}'.format)
+    except ValueError:
+        # qualitative
+        descriptive_stats = data_insight.describe()
 
     return descriptive_stats.to_json(orient="records"), list(descriptive_stats.index)
 
