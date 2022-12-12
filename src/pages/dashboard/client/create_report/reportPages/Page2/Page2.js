@@ -357,6 +357,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
 
         setSelectedData([]);
         setQuestionSelected(null);
+        setInsightToGet(null)
 
     }, [quanItemSelected])
 
@@ -686,7 +687,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             }
         }
         if (insightToGet === "Descriptive Statistics"){
-
+            if (!firstColumnSelected) return toast.info("Please select a question.");
+            
+            newForm.append("col_to_analyze", firstColumnSelected.value);
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
             setInsightsLoading(true);
 
@@ -891,6 +894,18 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                             </div> :
                             insightToGet === "Descriptive Statistics" ? <>
                                 <div className="extra__Insights__Info__Container">
+                                    <div>
+                                        <p>Question to analyze</p>
+                                        <Select
+                                            className="select"
+                                            styles={customStyles}
+                                            options={currentDataColumns.map(_ => ({ label: _, value: _}))}
+                                            isClearable={true}
+                                            isSearchable={true}
+                                            isDisabled={(insightsLoading || disableReportOptions) ? true : false}
+                                            onChange={(val) => handleColumnSelection("first", val)}
+                                        />
+                                    </div>
                                     <button style={{ marginLeft: "0"}} onClick={() => getInsights()}>{insightsLoading ? <LoadingSpinner /> : 'Go'}</button>
                                 </div>
                             </> :
