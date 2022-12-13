@@ -19,13 +19,12 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
             return data[item]
         })
     })
-    const chunkArr = [];
+    const dataArr = [];
     const flatRowArray = rows.flat().filter(item => item);
-
-    const chunks = columns.length;
-    for(var i=0;i< flatRowArray.length; i+=chunks) {
-        chunkArr.push(flatRowArray.slice(i, i+chunks));
-    }
+    // const chunks = columns.length;
+    const rowValues = [];
+    for (let i = 0; i < flatRowArray.length; i+=2) rowValues.push(flatRowArray[i]);
+    for (let j = 0; j < 2; j++) dataArr.push(rowValues);
     
     if (showOnlyTableHtml) return <>
         {
@@ -46,7 +45,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                 </thead>
                 <tbody>
                     {
-                        React.Children.toArray(chunkArr.map((row, index) => {
+                        React.Children.toArray(dataArr.map((row, index) => {
                             return <tr>
                                 <>
                                 <td>
@@ -94,7 +93,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                     </thead>
                     <tbody>
                         {
-                            React.Children.toArray(chunkArr.map((row, index) => {
+                            React.Children.toArray(dataArr.map((row, index) => {
                                 return <tr>
                                     <>
                                     <td>
