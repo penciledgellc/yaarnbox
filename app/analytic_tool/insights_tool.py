@@ -30,7 +30,7 @@ def _get_data_insight(data, analytic_type, **kwargs):
     df = pd.DataFrame(data)
 
     # removing NaN values without deleting the entry
-    clean_df = df.apply(lambda x: pd.Series(x.dropna().values))
+    clean_df = df.apply(lambda x_: pd.Series(x_.dropna().values))
     clean_df.fillna("")
     df = clean_df
 
@@ -95,7 +95,6 @@ def _get_data_insight(data, analytic_type, **kwargs):
                     # in a case where all values are identical
                     slope, intercept, r_squared, p_value, std = 1, 1, 1, 1, 1
 
-                # adding the slope, intercept, r, p and standard deviation values to the regression dataframe
                 regr_df.loc[col] = [round(slope, 3), round(intercept, 3), round(r_squared, 3), round(p_value, 3),
                                     round(std, 3)]
 
@@ -162,7 +161,7 @@ def _get_data_insight(data, analytic_type, **kwargs):
             y_means = k_means.fit_predict(empty_numpy_array)
             return empty_numpy_array, y_means, k_means
 
-        # extracting the values of the data as a numpy array so it can be used with the cluster object
+        # extracting the values of the data as a numpy array, so it can be used with the cluster object
         int_df = _convert_string_values_in_df_to_int(df)
         numpy_variable_values_list = np.array(int_df[variable_to_analyze].tolist())
         numpy_variable_values_list = numpy_variable_values_list.reshape(numpy_variable_values_list.shape[0], -1)
@@ -229,7 +228,7 @@ def generate_cross_tabulation_insight(data, first_column_name, other_columns):
 
 
 def generate_descriptive_statistics(data, column_name):
-    """Function to get a table showing the descriptive statistics(mean, median, mode, etc) of a set of data"""
+    """Function to get a table showing the descriptive statistics(mean, median, mode, etc.) of a set of data"""
     data_for_passed_col = [data_item for data_item in data if column_name in data_item]
 
     data_insight = _get_data_insight(data_for_passed_col, "descriptive-statistics")
