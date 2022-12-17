@@ -14,10 +14,10 @@ def delete_files(files):
         os.remove(file)
 
 
-ANALYTICS_WITHOUT_FILE_INPUT = ["generate-association-data", "generate-cross-tabulation-data",
-                                "generate-conjoint-insight", "generate-cluster", "generate-max-difference-insight",
-                                "generate-descriptive-data", "generate-correspondence-insight",
-                                "generate-turf-insight"]
+ANALYTICS_WITHOUT_FILE_INPUT = ["generate-correlation-data", "generate-regression-data",
+                                "generate-cross-tabulation-data", "generate-conjoint-insight", "generate-cluster",
+                                "generate-max-difference-insight", "generate-descriptive-data",
+                                "generate-correspondence-insight", "generate-turf-insight"]
 
 
 @analytics_blueprint.route("/<selection>", methods=["POST"])
@@ -53,24 +53,25 @@ def analyze(selection):
             except json.JSONDecodeError:
                 return jsonify({"message": 'Please check that you are only using double-quotes(") in your data.'}), 400
             else:
-                # to perform a association(correlation/regression) analysis
-                if selection == "generate-association-data":
-                    first_col, second_col = request.form.get("column_1"), request.form.get("column_2")
+                # to perform a correlation or regression analysis
+                if selection == "generate-correlation-data" or selection == "generate-regression-data":
+                    first_col, other_cols = request.form.get("col_to_analyze"), request.form.getlist("other_columns[]")
                     if first_col is None:
-                        return jsonify({"message": "'column_1' is required."}), 400
-                    if second_col is None:
-                        return jsonify({"message": "'column_2' is required."}), 400
+                        return jsonify({"message": "'col_to_analyze' is required."}), 400
+                    if len(other_cols) == 0:
+                        return jsonify({"message": "'other_columns' list is required."}), 400
 
-                    # generating a new image showing the relationship between the data passed
-                    new_image_name = "association.png"
-                    new_association_image = insights_tool.generate_association(data_to_process, new_image_name,
-                                                                               first_col, second_col)
+                    if selection == "generate-correlation-data":
+                        new_correlation_data, row_data = insights_tool.generate_correlation(data_to_process, first_col,
+                                                                                            other_cols)
 
-                    # deleting the new image generated
-                    delete_files([new_image_name])
+                        # returning the table data
+                        return jsonify({"table_data": new_correlation_data, "rows_name_data": row_data}), 200
 
-                    # returning the image as a bytes array
-                    return jsonify({"image": new_association_image}), 200
+                    new_regression_data, row_data = insights_tool.generate_linear_regression(data_to_process, first_col, other_cols)
+
+                    # returning the image as a bytes array together with the tabular data
+                    return jsonify({"table_data": new_regression_data, "rows_name_data": row_data}), 200
 
                 # to perform a cross-tabulation analysis
                 if selection == "generate-cross-tabulation-data":

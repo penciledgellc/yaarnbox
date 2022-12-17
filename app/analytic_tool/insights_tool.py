@@ -7,6 +7,7 @@ from sklearn.linear_model import LinearRegression
 import statsmodels.api as sm
 from sklearn.cluster import KMeans
 from app.analytic_tool.tool import _generate_image_bytes_array
+from scipy import stats
 
 # To handle the runtime error that comes up between subsequent requests(main thread is not in main loop)
 plt.switch_backend("agg")
@@ -42,9 +43,59 @@ def _get_data_insight(data, analytic_type, **kwargs):
         else:
             df[col] = integer_column
 
-    # association - correlation or regression analysis, cross-tabulation analysis
-    if analytic_type == "association" or analytic_type == "cross-tabulation" or analytic_type == "descriptive-statistics":
+    # cross-tabulation or descriptive statistics analysis
+    if analytic_type == "cross-tabulation" or analytic_type == "descriptive-statistics":
         return df
+
+    # correlation
+    if analytic_type == "correlation":
+        clean_df = _convert_string_values_in_df_to_int(df)
+
+        # getting the dependent variable and independent variables
+        passed_dependent_variable, passed_independent_variables = kwargs.get("dependent_variable"), kwargs.get(
+            "independent_variables")
+
+        # creating a new correlation dataframe
+        corr_df = pd.DataFrame(columns=["r_squared", "p_value"])
+
+        for col in clean_df:
+            # getting numeric columns which is all actually because the non-numeric data has already been sanitized
+            if pd.api.types.is_numeric_dtype(clean_df[col]) and col != passed_dependent_variable:
+                # r_squared, p value using pearson correlation
+                r_squared, p_value = stats.pearsonr(clean_df[passed_dependent_variable], clean_df[col])
+
+                # adding the r and p values to the correlation dataframe
+                corr_df.loc[col] = [round(r_squared, 3), round(p_value, 3)]
+
+        # returning the correlation dataframe
+        return corr_df
+
+    # regression
+    if analytic_type == "regression":
+        clean_df = _convert_string_values_in_df_to_int(df)
+
+        # getting the dependent variable and independent variables
+        passed_dependent_variable, passed_independent_variables = kwargs.get("dependent_variable"), kwargs.get(
+            "independent_variables")
+
+        if passed_dependent_variable is None or passed_independent_variables is None:
+            return pd.DataFrame({})
+
+        # defining a regression dataframe
+        regr_df = pd.DataFrame(columns=["slope", "y_intercept", "r_squared", "p_value", "standard_deviation"])
+
+        for col in clean_df:
+            # getting numeric columns which is all actually because the non-numeric data has already been sanitized
+            if pd.api.types.is_numeric_dtype(clean_df[col]) and col != passed_dependent_variable:
+                # slope, intercept, r_squared, p value and standard deviation
+                slope, intercept, r_squared, p_value, std = stats.linregress(clean_df[passed_dependent_variable],
+                                                                             clean_df[col])
+
+                # adding the slope, intercept, r, p and standard deviation values to the regression dataframe
+                regr_df.loc[col] = [round(slope, 3), round(intercept, 3), round(r_squared, 3), round(p_value, 3),
+                                    round(std, 3)]
+
+        return regr_df
 
     # co-joint analysis
     if analytic_type == "co-joint-analysis":
@@ -128,26 +179,19 @@ def _get_data_insight(data, analytic_type, **kwargs):
         return df[variable_to_analyze].value_counts()
 
 
-def generate_association(data, img_name, first_column_name, second_column_name):
-    """Function to generate an image showing the correlation or regression of data"""
-    data_insight = _get_data_insight(data, "association")
+def generate_linear_regression(data, first_column_name, other_columns):
+    """Function to generate a table showing the linear regression of data"""
+    data_insight = _get_data_insight(data, "regression", dependent_variable=first_column_name, independent_variables=other_columns)
 
-    # creating a new plt reference
-    fig, ax = plt.subplots()
+    return data_insight.to_json(orient="records"), list(data_insight.index)
 
-    # adding a grid background and rotating the labels on the x-axis by 45degrees
-    ax.grid()
-    ax.tick_params(axis='x', labelrotation=45)
 
-    ax.set_title(f"Relationship between '{first_column_name}' and '{second_column_name}'")
-    ax.set_ylabel(f"{second_column_name}")
+def generate_correlation(data, first_column_name, other_columns):
+    """Function to generate a table showing the correlation of data"""
+    data_insight = _get_data_insight(data, "correlation", dependent_variable=first_column_name,
+                                     independent_variables=other_columns)
 
-    corr_image = ax.scatter(data_insight[first_column_name], data_insight[second_column_name], alpha=1, c="green")
-
-    fig.savefig(img_name, bbox_inches="tight", dpi=300)
-    plt.close(fig)
-
-    return _generate_image_bytes_array(image_path=img_name)
+    return data_insight.to_json(orient="records"), list(data_insight.index)
 
 
 def generate_cross_tabulation_insight(data, first_column_name, other_columns):
