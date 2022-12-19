@@ -3,6 +3,8 @@ import pandas as pd
 import os
 from app.routes.analytics_route import delete_files
 import pyreadstat
+import pyspssio
+import numpy as np
 
 
 convert_file_blueprint = Blueprint("convert_route_blueprint", __name__)
@@ -38,8 +40,16 @@ def convert_file(selection):
         except FileNotFoundError:
             pass
 
-        pyreadstat.write_sav(new_df, new_file)
+        for input_col in new_df:
+            if new_df[input_col].dtype != "float64":
+                print("col ->", input_col)
+                new_df[input_col] = np.where(new_df[input_col] != "", 1, 0)
+            else:
+                new_df[input_col] = new_df[input_col]
 
+        print(new_df)
+        # pyspssio.write_sav(new_file, new_df)
+        pyreadstat.write_sav(new_df, new_file)
         # returning the converted file
         return send_file(os.path.join(os.path.dirname(__file__), f"../../{new_file}"))
 

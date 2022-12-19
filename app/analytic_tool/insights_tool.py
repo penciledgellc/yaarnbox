@@ -87,9 +87,13 @@ def _get_data_insight(data, analytic_type, **kwargs):
         for col in clean_df:
             # getting numeric columns which is all actually because the non-numeric data has already been sanitized
             if pd.api.types.is_numeric_dtype(clean_df[col]) and col != passed_dependent_variable:
-                # slope, intercept, r_squared, p value and standard deviation
-                slope, intercept, r_squared, p_value, std = stats.linregress(clean_df[passed_dependent_variable],
-                                                                             clean_df[col])
+                try:
+                    # slope, intercept, r_squared, p value and standard deviation
+                    slope, intercept, r_squared, p_value, std = stats.linregress(clean_df[passed_dependent_variable],
+                                                                                 clean_df[col])
+                except ValueError:
+                    # in a case where all values are identical
+                    slope, intercept, r_squared, p_value, std = 1, 1, 1, 1, 1
 
                 # adding the slope, intercept, r, p and standard deviation values to the regression dataframe
                 regr_df.loc[col] = [round(slope, 3), round(intercept, 3), round(r_squared, 3), round(p_value, 3),
@@ -181,7 +185,8 @@ def _get_data_insight(data, analytic_type, **kwargs):
 
 def generate_linear_regression(data, first_column_name, other_columns):
     """Function to generate a table showing the linear regression of data"""
-    data_insight = _get_data_insight(data, "regression", dependent_variable=first_column_name, independent_variables=other_columns)
+    data_insight = _get_data_insight(data, "regression", dependent_variable=first_column_name,
+                                     independent_variables=other_columns)
 
     return data_insight.to_json(orient="records"), list(data_insight.index)
 
