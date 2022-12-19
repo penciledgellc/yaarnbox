@@ -3,7 +3,7 @@ import pandas as pd
 import os
 from app.routes.analytics_route import delete_files
 import pyreadstat
-import pyspssio
+# import pyspssio
 import numpy as np
 
 
