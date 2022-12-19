@@ -95,6 +95,7 @@ def _get_data_insight(data, analytic_type, **kwargs):
                     # in a case where all values are identical
                     slope, intercept, r_squared, p_value, std = 1, 1, 1, 1, 1
 
+                # adding the slope, intercept, r, p and standard deviation values to the regression dataframe
                 regr_df.loc[col] = [round(slope, 3), round(intercept, 3), round(r_squared, 3), round(p_value, 3),
                                     round(std, 3)]
 
