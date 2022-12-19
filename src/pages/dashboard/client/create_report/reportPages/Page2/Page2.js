@@ -379,9 +379,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
         
-        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Correlation Or Regression" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
+        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Correlation" || item.dataType === "Regression" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
         const currentSelectedArray = selectedData.map(val => (
-            (val.value === "Correlation Or Regression" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
+            (val.value === "Correlation" || val.value === "Regression" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
             {
                 dataType: val.value,
                 data: currentQuestionsData,
@@ -428,6 +428,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         TreemapChart: (values) => <TreemapChart data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
         TablesPlot: (values) => <TablesPlot data={values} addListElementWrapper={true} listElementWrapperClassName={"report__List__Auto__Width report__List__Auto__Height"} />,
         FileData: (values) => <ReportFileContent data={values} />,
+        Correlation: (values) => <ReportJsonTableData data={values} />,
+        Regression: (values) => <ReportJsonTableData data={values} />,
     }
 
     const Data = [
@@ -465,7 +467,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         {label: "Treemap Chart", value: "Treemap Chart"},
         {label: "Tables Plot", value: "Tables Plot"},
         {label: "Text Data", value: "Text Type"},
-        {label: "Correlation Or Regression", value: "Correlation Or Regression"},
+        {label: "Correlation", value: "Correlation"},
+        {label: "Regression", value: "Regression"},
         {label: "Cross Tabulation Data", value: "Cross Tabulation Data"},
         {label: "Descriptive Statistics", value: "Descriptive Statistics"},
         {label: "Cluster Chart", value: "Cluster Chart"},
@@ -475,7 +478,8 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
     ]
 
     const extraInsightOptions = [
-        "Correlation Or Regression",
+        "Correlation",
+        "Regression",
         "Cross Tabulation Data",
         "Descriptive Statistics",
         "Cluster Chart",
@@ -628,9 +632,9 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
             currentQuestionsData = currentDataForCharts.chartData.filter((dataItem, index) => selectedQuestionIndexes.includes(index));
         }
         
-        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Correlation Or Regression" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
+        const currentExtraInsightsSelected = selected.slice().filter(item => item.dataType === "Correlation" || item.dataType === "Regression" || item.dataType === "Cross Tabulation Data" || item.dataType === "Descriptive Statistics" || item.dataType === "Cluster Chart" || item.dataType === "Conjoint Chart" || item.dataType === "Max Difference Chart");
         const currentSelectedArray = selectedData.map(val => (
-            (val.value === "Correlation Or Regression" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
+            (val.value === "Correlation" || val.value === "Regression" || val.value === "Cross Tabulation Data" || val.value === "Descriptive Statistics" || val.value === "Cluster Chart" || val.value === "Conjoint Chart" || val.value === "Max Difference Chart") ? {} :
             {
                 dataType: val.value,
                 data: currentQuestionsData,
@@ -645,19 +649,30 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
         
         let newForm = new FormData();
 
-        if (insightToGet === "Correlation Or Regression") {
+        if (insightToGet === "Correlation" || insightToGet === "Regression") {
             if (!firstColumnSelected) return toast.info("Please select a question.");
             if (!otherColumnSelected) return toast.info("Please select another question.");
 
             currentData.forEach(item => { newForm.append("data[]", JSON.stringify(item)) });
-            newForm.append("column_1", firstColumnSelected.value);
-            newForm.append("column_2", otherColumnSelected.value);
+            newForm.append("col_to_analyze", firstColumnSelected.value);
+            otherColumnSelected.forEach(val => { newForm.append("other_columns[]", val.value) });
             
             setInsightsLoading(true);
 
             try {
-                const data = await (await generateAnalyticalData("association-data", newForm)).data;
-                setSelected((prevData) => { return [ ...prevData,  { dataType: "Correlation Or Regression", imageType: true, imgUrl: data.image }]})
+                let data;
+                if (insightToGet === "Correlation") {
+                    data = await (await generateAnalyticalData("correlation-data", newForm)).data;
+                } else {
+                    data = await (await generateAnalyticalData("regression-data", newForm)).data;
+                }
+                
+                setSelected((prevData) => { return [ ...prevData,  { 
+                    dataType: insightToGet, 
+                    tableType: true, 
+                    tableData: data.table_data, 
+                    rowNameData: data.rows_name_data  
+                }]})
                 // setInsightToGet(null)
                 setInsightsLoading(false);
             } catch (error) {
@@ -836,7 +851,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                     insightToGet && 
                     <div>
                         {
-                            insightToGet === "Correlation Or Regression" ? <div className="extra__Insights__Info__Container">
+                            (insightToGet === "Correlation" || insightToGet === "Regression") ? <div className="extra__Insights__Info__Container">
                                 <div>
                                     <p>First Question</p>
                                     <Select
@@ -851,9 +866,10 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                                     />
                                 </div>
                                 <div>
-                                    <p>Other Question</p>
+                                    <p>Other Question(s)</p>
                                     <Select
                                         className="select"
+                                        isMulti
                                         styles={customStyles}
                                         options={currentDataColumns.map(_ => ({ label: _, value: _}))}
                                         isClearable={true}
