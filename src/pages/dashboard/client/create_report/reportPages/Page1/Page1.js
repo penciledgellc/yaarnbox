@@ -25,7 +25,6 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
     }
 
     const { projects, setProjects } = useProjectsContext();
-    const uploadInputRef = useRef(null);
     const [ uploadedFileName, setUploadedFileName ] = useState(null);
     const selectRef = useRef(null);
     const downloadPreviewOptionsRef = useRef(null);
@@ -33,13 +32,6 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
     const [ params, setParams ] = useSearchParams();
 
     useClickOutside(downloadPreviewOptionsRef, () => setShowDownloadPreviewOptions(false))
-
-    const handleUploadLinkClick = () => {
-        if (!uploadInputRef.current) return
-        if (uploadedFileName) return
-
-        uploadInputRef.current.click();
-    }
 
     const handleFileUpload = (e, saveFileObj) => {
         if (e.target.files.length > 1) return toast.info("You can only upload one file at a time");
@@ -186,8 +178,8 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
                             <br />
                             <div className="optional__Qual__Option">
                                 <span>or</span>
-                                <label onClick={handleUploadLinkClick} style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
-                                    <input type={'file'} ref={uploadInputRef} accept={'.xlsx, .sav, .csv'} onChange={(e) => handleFileUpload(e, true)} />
+                                <label style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
+                                    <input type={'file'} accept={'.xlsx, .sav, .csv'} onChange={(e) => handleFileUpload(e, true)} />
                                     { uploadedFileName ? uploadedFileName : 'Upload data(.xlsx, .sav, .csv)' }
                                 </label>
                             </div>
@@ -198,8 +190,8 @@ const CreateReport1 = ({ createData, setCreateData, updateCreateData, updateNext
                             <br />
                             <div className="optional__Qual__Option">
                                 <span>or</span>
-                                <label onClick={handleUploadLinkClick} style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
-                                    <input type={'file'} ref={uploadInputRef} accept={'.txt, .pdf, .xlsx, .sav, .csv'} onChange={handleFileUpload} />
+                                <label style={{ cursor: uploadedFileName ? "default" : "pointer" }}>
+                                    <input type={'file'} accept={'.txt, .pdf, .xlsx, .sav, .csv'} onChange={handleFileUpload} />
                                     { uploadedFileName ? uploadedFileName : 'Upload data(.txt, .pdf, .xlsx, .sav, .csv)' }
                                 </label>
                             </div>
