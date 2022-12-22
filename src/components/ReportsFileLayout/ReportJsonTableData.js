@@ -9,7 +9,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
     } catch (error) {
         tableData = [];
     }
-    console.log(tableData)
+    // console.log(tableData)
     const columns = [...new Set(tableData.flatMap(Object.keys))];
 
     if (showOnlyTableHtml) return <>
@@ -31,7 +31,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                 </thead>
                 <tbody>
                     {
-                        React.Children.toArray(columns.map((column) => {
+                        React.Children.toArray(columns.slice(0, -1).map((column, index) => {
                             return <tr>
                                 <>
                                 <td>
@@ -47,8 +47,8 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                     }
                                 </td>
                                 {
-                                    React.Children.toArray(tableData.map(dataItem => {
-                                        return <td>{dataItem[column]}</td>
+                                    React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
+                                        return <td>{tableData[index][dataItem]}</td>
                                     }))
                                 }
                                 </>
