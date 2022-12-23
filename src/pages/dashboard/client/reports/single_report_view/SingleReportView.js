@@ -67,6 +67,63 @@ const SingleReportView = () => {
         const foundReport = reports.find(report => report._id === id);
         if (!foundReport) return
 
+        let updatedFormattedData = foundReport.data.map(dataItem => {
+            if (dataItem.tableType){
+                // CROSS TABULATION DATA
+                if (dataItem.multipleTables) {
+                    let currentTableData = dataItem.tableData.map(item => {
+                        const [ columns, newTabularData ] = [ [...new Set(item.flatMap(Object.keys))], [] ];
+                        for (let i = 0; i < columns.length; i++) {
+                            const singleSelectedDataItems = [];
+                            let numOfItems = item.length / columns.length;
+                            let [ newObj, totalObjKey, percentPresent ] = [ {}, "", false ];
+                            
+                            for (let j = i; j < item.length; j += numOfItems) singleSelectedDataItems.push(item[j]);
+                            for (let k = 0; k < singleSelectedDataItems.length; k++ ) Object.assign(newObj, singleSelectedDataItems[k]);
+                            
+                            if (newObj["Total"]) {
+                                delete newObj["Total"];
+                                totalObjKey = "Total";
+                            }
+                            if (newObj["('Total', '')"]) {
+                                delete newObj["('Total', '')"];
+                                totalObjKey = "('Total', '')";
+                            }
+
+                            const newTotalValue = Object.values(newObj || {}).map(val => {
+                                if (val.includes("%")) {
+                                    percentPresent = true;
+                                    return Number(val.slice(0, -1));
+                                }
+                                return Number(val)
+                            }).reduce((a, b) => a + b, 0).toFixed(2);
+
+                            newObj[totalObjKey] = percentPresent ? newTotalValue + "%" : newTotalValue;
+                            newTabularData.push(newObj);
+                        }
+                        return newTabularData
+                    })
+                    dataItem.tableData = currentTableData;
+                    return dataItem
+                }
+                
+                // OTHER TABULAR DATA
+                const [columns, newTabularData] = [ [...new Set(dataItem.tableData.flatMap(Object.keys))], [] ];
+                for (let i = 0; i < columns.length; i++) {
+                    const singleSelectedDataItems = [];
+                    let [ numOfItems, newObj ] = [ dataItem.tableData.length / columns.length , {} ];
+                    
+                    for (let j = i; j < dataItem.tableData.length; j += numOfItems) singleSelectedDataItems.push(dataItem.tableData[j]);
+                    for (let k = 0; k < singleSelectedDataItems.length; k++ ) Object.assign(newObj, singleSelectedDataItems[k]);
+                    
+                    newTabularData.push(newObj);
+                }
+                dataItem.tableData = newTabularData;
+                return dataItem
+            }
+            return dataItem;
+        })
+        foundReport.data = updatedFormattedData;
         setCurrentReport(foundReport);
         setLink(window.location.host + "/research/reports/" + foundReport._id);
 
