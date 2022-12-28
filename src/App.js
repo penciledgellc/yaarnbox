@@ -55,6 +55,7 @@ connectWithSocketIOServer(userTokenDetails?.id)
   },[])
 
 
+  return <></>
 
   return (
     <BrowserRouter>
