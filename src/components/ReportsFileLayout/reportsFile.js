@@ -114,7 +114,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 }
             ]
 
-            if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") return [
+            if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") return [
                 {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
@@ -226,7 +226,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     }
                 ]
     
-                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") return [
+                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") return [
                     {
                         title: dataItem.title ? dataItem.title : dataItem.dataType,
                         displayType: dataItem.dataType,
