@@ -37,13 +37,13 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                 <td>
                                 
                                     {
-                                        column === "std" ? "standard deviation" : 
-                                        column === "50%" ? "median" : 
-                                        column === "25%" ? "first quartile" : 
-                                        column === "75%" ? "third quartile" : 
-                                        column === "max" ? "mode" : 
-                                        typeof column === "number" ? "count" :
-                                        column
+                                        data.rowNameData[index] === "std" ? "standard deviation" : 
+                                        data.rowNameData[index] === "50%" ? "median" : 
+                                        data.rowNameData[index] === "25%" ? "first quartile" : 
+                                        data.rowNameData[index] === "75%" ? "third quartile" : 
+                                        data.rowNameData[index] === "max" ? "mode" : 
+                                        typeof data.rowNameData[index] === "number" ? "count" :
+                                        data.rowNameData[index]
                                     }
                                 </td>
                                 {
@@ -83,18 +83,22 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                             React.Children.toArray(columns.slice(0, -1).map((column, index) => {
                                 return <tr>
                                     <>
+                                    { 
+                                    Object.keys(tableData[index] || {}).length > 0 ? 
                                     <td>
                                     
                                         {
-                                            column === "std" ? "standard deviation" : 
-                                            column === "50%" ? "median" : 
-                                            column === "25%" ? "first quartile" : 
-                                            column === "75%" ? "third quartile" : 
-                                            column === "max" ? "mode" : 
-                                            typeof column === "number" ? "count" :
-                                            column
+                                            data.rowNameData[index] === "std" ? "standard deviation" : 
+                                            data.rowNameData[index] === "50%" ? "median" : 
+                                            data.rowNameData[index] === "25%" ? "first quartile" : 
+                                            data.rowNameData[index] === "75%" ? "third quartile" : 
+                                            data.rowNameData[index] === "max" ? "mode" : 
+                                            typeof data.rowNameData[index] === "number" ? "count" :
+                                            data.rowNameData[index]
                                         }
-                                    </td>
+                                    </td> : 
+                                    <></>
+                                    }
                                     {
                                         React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
                                             return <td>{tableData[index][dataItem]}</td>
