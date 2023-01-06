@@ -34,6 +34,8 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                         React.Children.toArray(columns.slice(0, -1).map((column, index) => {
                             return <tr>
                                 <>
+                                { 
+                                Object.keys(tableData[index] || {}).length > 0 ? 
                                 <td>
                                 
                                     {
@@ -45,7 +47,9 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                         typeof data.rowNameData[index] === "number" ? "count" :
                                         data.rowNameData[index]
                                     }
-                                </td>
+                                </td>: 
+                                <></>
+                                }
                                 {
                                     React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
                                         return <td>{tableData[index][dataItem]}</td>
