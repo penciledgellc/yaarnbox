@@ -1966,7 +1966,7 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
     });
 
     data.forEach(async (dataItem) => {
-        if (dataItem.dataType === "Word Cloud" || dataItem.dataType === "Heat Map" || dataItem.dataType === "Association Chart" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") {
+        if (dataItem.dataType === "Word Cloud" || dataItem.dataType === "Heat Map" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") {
             const newReportData = new ReportData({
                 reportId: newReport._id,
                 dataType: dataItem.dataType,
@@ -2015,7 +2015,7 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                 await newReportData.save();
             })
         }
-        if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
+        if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") {
             let tableData = dataItem.tableData;
             try {
                 tableData = JSON.parse(tableData);
