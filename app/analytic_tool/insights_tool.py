@@ -19,7 +19,13 @@ def _convert_string_values_in_df_to_int(input_df):
     for input_col in input_df:
         if input_df[input_col].dtype != "float64":
             # print("col ->", input_col)
-            output_df[input_col] = np.where(input_df[input_col] != "", 1, 0)
+            start_numeric_val, numeric_val_dict = 1, {}
+
+            for val in set(list(input_df[input_col])):
+                numeric_val_dict[val] = start_numeric_val
+                start_numeric_val += 1
+
+            output_df[input_col] = [numeric_val_dict[str_val] for str_val in list(input_df[input_col])]
         else:
             output_df[input_col] = input_df[input_col]
 
@@ -59,6 +65,10 @@ def _get_data_insight(data, analytic_type, **kwargs):
         corr_df = pd.DataFrame(columns=["r_squared", "p_value"])
 
         for col in clean_df:
+            if col not in passed_independent_variables and col != passed_dependent_variable:
+                clean_df.drop(col, inplace=True, axis=1)
+
+        for col in clean_df:
             # getting numeric columns which is all actually because the non-numeric data has already been sanitized
             if pd.api.types.is_numeric_dtype(clean_df[col]) and col != passed_dependent_variable:
                 # r_squared, p value using pearson correlation
@@ -83,6 +93,10 @@ def _get_data_insight(data, analytic_type, **kwargs):
 
         # defining a regression dataframe
         regr_df = pd.DataFrame(columns=["slope", "y_intercept", "r_squared", "p_value", "standard_deviation"])
+
+        for col in clean_df:
+            if col not in passed_independent_variables and col != passed_dependent_variable:
+                clean_df.drop(col, inplace=True, axis=1)
 
         for col in clean_df:
             # getting numeric columns which is all actually because the non-numeric data has already been sanitized
@@ -187,7 +201,6 @@ def generate_linear_regression(data, first_column_name, other_columns):
     """Function to generate a table showing the linear regression of data"""
     data_insight = _get_data_insight(data, "regression", dependent_variable=first_column_name,
                                      independent_variables=other_columns)
-
     return data_insight.to_json(orient="records"), list(data_insight.index)
 
 
