@@ -25,14 +25,14 @@ const CreateReport3 = ({ updateCreateData, updateNextRoute }) => {
     useEffect(() => {
 
         if (!newReport) return
-        setLink(window.location.host + "/research/reports/" + newReport._id);
+        setLink(window.location.origin + "/research/reports/" + newReport._id);
 
     }, [newReport])
 
     useEffect(() => {
         if (!id) return updateNextRoute(`/client/dashboard/reports`);
 
-        setLink(window.location.host + "/research/reports/" + id);
+        setLink(window.location.origin + "/research/reports/" + id);
         updateNextRoute(`/client/dashboard/reports/${id}`)
 
     }, [id])

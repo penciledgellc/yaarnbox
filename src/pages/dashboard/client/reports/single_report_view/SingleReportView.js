@@ -201,11 +201,11 @@ const SingleReportView = () => {
                                                                 {
                                                                     dataItem.multipleTables ? React.Children.toArray(dataItem.tableData.map((item, index) => {
                                                                         return <>
-                                                                            <ReportJsonTableData data={{rowNameData: dataItem.rowNameData[index], tableData: JSON.stringify(item)}} />
+                                                                            <ReportJsonTableData data={{rowNameData: dataItem.rowNameData[index], tableData: JSON.stringify(item), hideLastColumn: true}} />
                                                                         </>
                                                                     })) :
 
-                                                                    <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData)}} />
+                                                                    <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData), hideLastColumn: true}} />
                                                                 }
                                                             </>
                                                             
@@ -229,8 +229,12 @@ const SingleReportView = () => {
                                                                 <ReportImageContent data={{...dataItem, imgUrl: dataItem.imgStr}} />
                                                             </>
                                                             
-                                                            if (dataItem.dataType === "Association Chart") return <>
-                                                                <ReportImageContent data={{...dataItem, imgUrl: dataItem.imgStr}} />
+                                                            if (dataItem.dataType === "Correlation") return <>
+                                                                <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData)}} />
+                                                            </>
+
+                                                            if (dataItem.dataType === "Regression") return <>
+                                                                <ReportJsonTableData data={{...dataItem, tableData: JSON.stringify(dataItem.tableData)}} />
                                                             </>
                                                             
                                                             if (dataItem.dataType === "Cluster Chart" ) return <>

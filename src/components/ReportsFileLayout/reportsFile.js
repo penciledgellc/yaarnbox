@@ -106,7 +106,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                 }
             ]
 
-            if (dataItem.dataType === "Association Chart" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
+            if (dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
                 {
                     title: dataItem.title ? dataItem.title : dataItem.dataType,
                     displayType: dataItem.dataType,
@@ -120,6 +120,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     displayType: dataItem.dataType,
                     tableData: JSON.stringify(dataItem.tableData),
                     rowNameData: dataItem.rowNameData,
+                    hideLastColumn: dataItem.dataType ===  "Cross Tabulation Data" ? true : false 
                 }
             ]
             
@@ -218,7 +219,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     }
                 ]
     
-                if (dataItem.dataType === "Association Chart" || dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
+                if (dataItem.dataType === "Cluster Chart" || dataItem.dataType === "Conjoint Chart" || dataItem.dataType === "Max Difference Chart") return [
                     {
                         title: dataItem.title ? dataItem.title : dataItem.dataType,
                         displayType: dataItem.dataType,
@@ -226,16 +227,19 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     }
                 ]
     
-                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") return [
+                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") {
+                    console.log(dataItem)
+                    return [
                     {
                         title: dataItem.title ? dataItem.title : dataItem.dataType,
                         displayType: dataItem.dataType,
                         tableData: JSON.stringify(dataItem.tableData),
                         rowNameData: dataItem.rowNameData,
+                        hideLastColumn: dataItem.dataType ===  "Cross Tabulation Data" ? true : false 
                     }
-                ]
+                ]}
 
-                if (!dataItem.data) return []
+                if (!dataItem.datasets) return []
                 
                 return [
                     {
@@ -247,7 +251,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     }
                 ]
             })
-            // console.log(presentationSlideData)
+            console.log(presentationSlideData)
             setSlideData(presentationSlideData);
             // setSlideData(formatDataForPolls(presentationSlideData));
             setReportTitle(res.data.title);

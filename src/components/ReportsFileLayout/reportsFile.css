@@ -370,7 +370,7 @@
     padding: 2% 1%;
 }
 .rp__PageChartCard table thead tr th:first-child {
-    min-width: 11%;
+    min-width: 17%;
 }
 .rp__PageChartCard table td {
     white-space: nowrap;

@@ -1040,7 +1040,7 @@ const CreateReport2 = ({ updateCreateData, updateNextRoute, chartData, title, fi
                                                     
                                                     React.Children.toArray(val.tableData.map((dataItem, index) => {
                                                         return <>
-                                                            {chartsType[val.dataType.split(" ").join("")]({ tableData: dataItem, rowNameData: val.rowNameData[index]})}
+                                                            {chartsType[val.dataType.split(" ").join("")]({ tableData: dataItem, rowNameData: val.rowNameData[index], hideLastColumn: val.dataType === "Cross Tabulation Data" ? true : false})}
                                                         </>
                                                     })) :
                                                     <>

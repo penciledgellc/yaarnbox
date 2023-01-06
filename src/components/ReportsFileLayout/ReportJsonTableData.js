@@ -18,7 +18,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
             
             tableData.length === 0 ? <></> :
             
-            <table style={{ width: "80%", margin: "0 auto" }}>
+            <table style={{ width: "100%", margin: "0 auto" }}>
                 <thead>
                     <tr>
                         <th></th>
@@ -31,7 +31,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                 </thead>
                 <tbody>
                     {
-                        React.Children.toArray(columns.slice(0, -1).map((column, index) => {
+                        React.Children.toArray((data.hideLastColumn ? columns.slice(0, -1) : columns).map((column, index) => {
                             return <tr>
                                 <>
                                 { 
@@ -51,9 +51,12 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                 <></>
                                 }
                                 {
-                                    React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
-                                        return <td>{tableData[index][dataItem]}</td>
+                                    React.Children.toArray(columns.map(column => {
+                                        return <td>{tableData[index][column] ? tableData[index][column] : 0}</td>
                                     }))
+                                    // React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
+                                    //     return <td>{tableData[index][dataItem]}</td>
+                                    // }))
                                 }
                                 </>
                             </tr>
@@ -71,7 +74,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
             tableData.length === 0 ? <></> :
 
             <li className="AMD_li_text">
-                <table style={{ width: "80%", margin: "0 auto" }}>
+                <table style={{ width: "100%", margin: "0 auto" }}>
                     <thead>
                         <tr>
                             <th></th>
@@ -84,7 +87,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                     </thead>
                     <tbody>
                         {
-                            React.Children.toArray(columns.slice(0, -1).map((column, index) => {
+                            React.Children.toArray((data.hideLastColumn ? columns.slice(0, -1) : columns).map((column, index) => {
                                 return <tr>
                                     <>
                                     { 
@@ -104,9 +107,12 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                     <></>
                                     }
                                     {
-                                        React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
-                                            return <td>{tableData[index][dataItem]}</td>
+                                        React.Children.toArray(columns.map(column => {
+                                            return <td>{tableData[index][column] ? tableData[index][column] : 0}</td>
                                         }))
+                                        // React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
+                                        //     return <td>{tableData[index][dataItem] ? tableData[index][dataItem] : 0}</td>
+                                        // }))
                                     }
                                     </>
                                 </tr>
