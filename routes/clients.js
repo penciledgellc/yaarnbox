@@ -1898,7 +1898,7 @@ router.get("/reports/get-reports", clientAuth, async (req, res) => {
                     })
                     return dataItem
                 }
-                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics") {
+                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     let tableData = [];
                     
@@ -2045,7 +2045,7 @@ router.post("/reports/save-report", clientAuth, async (req, res) => {
                         })
                     })
                     await newReportData.save();
-                    
+
                     return
                 }
                 tableData = JSON.parse(tableData);
