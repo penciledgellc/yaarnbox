@@ -227,9 +227,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     }
                 ]
     
-                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") {
-                    console.log(dataItem)
-                    return [
+                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") return [
                     {
                         title: dataItem.title ? dataItem.title : dataItem.dataType,
                         displayType: dataItem.dataType,
@@ -237,7 +235,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                         rowNameData: dataItem.rowNameData,
                         hideLastColumn: dataItem.dataType ===  "Cross Tabulation Data" ? true : false 
                     }
-                ]}
+                ]
 
                 if (!dataItem.datasets) return []
                 
@@ -251,7 +249,7 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     }
                 ]
             })
-            console.log(presentationSlideData)
+            // console.log(presentationSlideData)
             setSlideData(presentationSlideData);
             // setSlideData(formatDataForPolls(presentationSlideData));
             setReportTitle(res.data.title);
