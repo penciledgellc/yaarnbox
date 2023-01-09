@@ -31,7 +31,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                 </thead>
                 <tbody>
                     {
-                        React.Children.toArray((data.hideLastColumn ? columns.slice(0, -1) : columns).map((column, index) => {
+                        React.Children.toArray(columns.slice(0, -1).map((column, index) => {
                             return <tr>
                                 <>
                                 { 
@@ -52,7 +52,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                 }
                                 {
                                     React.Children.toArray(columns.map(column => {
-                                        return <td>{tableData[index][column] ? tableData[index][column] : 0}</td>
+                                        return <td>{tableData[index] && tableData[index][column] ? tableData[index][column] : 0}</td>
                                     }))
                                     // React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
                                     //     return <td>{tableData[index][dataItem]}</td>
@@ -87,7 +87,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                     </thead>
                     <tbody>
                         {
-                            React.Children.toArray((data.hideLastColumn ? columns.slice(0, -1) : columns).map((column, index) => {
+                            React.Children.toArray(columns.slice(0, -1).map((column, index) => {
                                 return <tr>
                                     <>
                                     { 
@@ -108,7 +108,7 @@ export const ReportJsonTableData = ({ data, showOnlyTableHtml }) => {
                                     }
                                     {
                                         React.Children.toArray(columns.map(column => {
-                                            return <td>{tableData[index][column] ? tableData[index][column] : 0}</td>
+                                            return <td>{tableData[index] && tableData[index][column] ? tableData[index][column] : 0}</td>
                                         }))
                                         // React.Children.toArray(Object.keys(tableData[index] || {}).map(dataItem => {
                                         //     return <td>{tableData[index][dataItem] ? tableData[index][dataItem] : 0}</td>
