@@ -227,15 +227,66 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                     }
                 ]
     
-                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") return [
+                if (dataItem.dataType === "Cross Tabulation Data" || dataItem.dataType === "Descriptive Statistics" || dataItem.dataType === "Correlation" || dataItem.dataType === "Regression") {
+                    let [newTabularData, crossTabularData] = [ [], [] ];
+                    
+                    if (dataItem.dataType === "Cross Tabulation Data") {
+                        crossTabularData = dataItem.tableData.map(item => {
+                            const columns = [...new Set(item.flatMap(Object.keys))];
+                            for (let i = 0; i < columns.length; i++) {
+                                const singleSelectedDataItems = [];
+                                let numOfItems = item.length / columns.length;
+                                let [ newObj, totalObjKey, percentPresent ] = [ {}, "", false ];
+                                
+                                for (let j = i; j < item.length; j += numOfItems) singleSelectedDataItems.push(item[j]);
+                                for (let k = 0; k < singleSelectedDataItems.length; k++ ) Object.assign(newObj, singleSelectedDataItems[k]);
+                                
+                                if (newObj["Total"]) {
+                                    delete newObj["Total"];
+                                    totalObjKey = "Total";
+                                }
+                                if (newObj["('Total', '')"]) {
+                                    delete newObj["('Total', '')"];
+                                    totalObjKey = "('Total', '')";
+                                }
+    
+                                const newTotalValue = Object.values(newObj || {}).map(val => {
+                                    if (val.includes("%")) {
+                                        percentPresent = true;
+                                        return Number(val.slice(0, -1));
+                                    }
+                                    return Number(val)
+                                }).reduce((a, b) => a + b, 0).toFixed(2);
+    
+                                newObj[totalObjKey] = percentPresent ? newTotalValue + "%" : newTotalValue;
+                                newTabularData.push(newObj);
+                            }
+                            return newTabularData
+                        })
+                    } else {
+                        const columns = [...new Set(dataItem.tableData.flatMap(Object.keys))]
+                        for (let i = 0; i < columns.length; i++) {
+                            const singleSelectedDataItems = [];
+                            let [ numOfItems, newObj ] = [ dataItem.tableData.length / columns.length , {} ];
+                            
+                            for (let j = i; j < dataItem.tableData.length; j += numOfItems) singleSelectedDataItems.push(dataItem.tableData[j]);
+                            for (let k = 0; k < singleSelectedDataItems.length; k++ ) Object.assign(newObj, singleSelectedDataItems[k]);
+                            
+                            newTabularData.push(newObj);
+                        }
+                    }
+                    
+                    return [
                     {
                         title: dataItem.title ? dataItem.title : dataItem.dataType,
                         displayType: dataItem.dataType,
-                        tableData: JSON.stringify(dataItem.tableData),
+                        tableData: JSON.stringify(dataItem.dataType ===  "Cross Tabulation Data" ? crossTabularData : newTabularData),
                         rowNameData: dataItem.rowNameData,
-                        hideLastColumn: dataItem.dataType ===  "Cross Tabulation Data" ? true : false 
+                        hideLastColumn: dataItem.dataType ===  "Cross Tabulation Data" ? true : false,
+                        fromBackend: true,
+                        multipleTables: dataItem.multipleTables,
                     }
-                ]
+                ]}
 
                 if (!dataItem.datasets) return []
                 
@@ -451,6 +502,16 @@ const ReportsPresentation = ({ full, hidePublishButton }) => {
                                                                     chart.tableData ?
                                                                     <>
                                                                         {
+                                                                            chart.fromBackend ? <>
+                                                                                {
+                                                                                    chart.multipleTables ? React.Children.toArray(JSON.parse(chart.tableData).map((item, index) => {
+                                                                                        return <>
+                                                                                            <ReportJsonTableData data={{rowNameData: chart.rowNameData[index], tableData: JSON.stringify(item), hideLastColumn: true}} />
+                                                                                        </>
+                                                                                    })) : <ReportJsonTableData data={chart} showOnlyTableHtml={true} />
+                                                                                }
+                                                                            </> :
+
                                                                             Array.isArray(JSON.parse(chart.tableData)) ?
                                                                             
                                                                             React.Children.toArray(JSON.parse(chart.tableData).map((dataItem, index) => {
