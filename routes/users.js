@@ -248,6 +248,22 @@ router.get("/external-user/reports/get-report/:reportId", async (req, res) => {
                     const subData = await ReportSubData.find({ reportDataId: dataItem._id });
                     let tableData = [];
 
+                    if (dataItem.multipleTables) {
+                        for (let i = 1; i <= dataItem.numberOfTables; i++) {
+                            const singleTable = subData.filter(data => data.tableNumber === i);
+                            let miniDataTable = [];
+
+                            singleTable.forEach(tableData => {
+                                let tableObj = {};
+        
+                                tableObj[tableData.tableColumnKey] = tableData.tableColumnValue;
+                                miniDataTable.push(tableObj);
+                            });
+                            tableData.push(miniDataTable)
+                        }
+                        dataItem["tableData"] = tableData;
+                        return dataItem
+                    }
                     subData.forEach(subDataItem => {
                         let tableObj = {};
 
