@@ -125,7 +125,7 @@ const SingleReportView = () => {
         })
         foundReport.data = updatedFormattedData;
         setCurrentReport(foundReport);
-        setLink(window.location.host + "/research/reports/" + foundReport._id);
+        setLink(window.location.origin + "/research/reports/" + foundReport._id);
 
     }, [id, reports])
 
