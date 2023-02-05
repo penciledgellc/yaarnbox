@@ -6,6 +6,7 @@ import {login} from "../../services/userService";
 import {UserContext, USER_TOKEN, yaarnBoxMaxToken} from "../../context/UserContext"
 import { toast } from "react-toastify";
 import logo from "../../assets/yaarnbox-dark.png";
+import { useMediaQuery } from "react-responsive";
 
 const Login = () => {
 
@@ -22,6 +23,7 @@ const {search} = useLocation()
 const meetId = new URLSearchParams(search).get("meetId");
 
 const {userTokenDetails,userTokenDetailsDispatch} = useContext(UserContext)
+const isMobile = useMediaQuery({ query: "(max-width: 767px)" })
 
 useEffect(()=>{
 if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/client/dashboard")
@@ -146,6 +148,18 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
                             Terms and condition
                         </Link>
                     </div> */}
+                    {
+                        isMobile && <div className="banner_top" style={{ marginTop: "15px"}}>
+                            <div className="banner_top_texts">
+                                <span className="med_light">
+                                    {"Don't have an account?"}</span>
+                                <Link to={"/signup"} className="med_light" 
+                                style={{color: "#0076F7", marginLeft: "5px", textDecoration: "none"}}>
+                                    {"Sign Up"}
+                                </Link>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
         </div>

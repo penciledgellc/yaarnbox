@@ -7,12 +7,13 @@ import ProjectsComponent from "../../../components/projects_component/ProjectsCo
 import LineChart from "../../../components/LineChart";
 import { useContext } from "react";
 import { UserContext, yaarnBoxMaxToken } from "../../../context/UserContext";
-import { getAllProjects, participantJoinProject } from "../../../services/userService";
+import { getAllProjects, getParticipantEarningsHistory, participantJoinProject } from "../../../services/userService";
 import { useProjectsContext } from "../../../context/ProjectsContext";
 import data from "../Research/ViewResearch/data"
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../components/LoadingSpinner/Spinner";
+import manSearching2 from "../../../assets/searching.png";
 
 const UserDashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -29,6 +30,8 @@ const UserDashboardHome = ({ full }) => {
     const [ loading, setLoading ] = useState(false);
     const Data = data.slice(0, 6);
     const { projectId } = useParams();
+    const [ walletHistoryLoading, setWalletHistoryLoading ] = useState(false);
+    const [ walletHistoryData, setWalletHistoryData ] = useState(null);
     
     const Bardata = {
         labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
@@ -59,6 +62,7 @@ const UserDashboardHome = ({ full }) => {
         if (!token) return;
 
         setLoading(true);
+        setWalletHistoryLoading(true);
 
         getAllProjects(token, userTokenDetails.accountType === "participant" ? "participants" : "").then(res => {
             setProjects(res.data);
@@ -66,6 +70,17 @@ const UserDashboardHome = ({ full }) => {
         }).catch(err => {
             console.log(err)
             setLoading(false);
+            toast.error(err.response.data ? err.response.data : err.message);
+        })
+
+        getParticipantEarningsHistory(token).then(res => {
+            // console.log(res.data);
+            setWalletHistoryLoading(false);
+            if (res.data.message) return
+            setWalletHistoryData(res.data);
+        }).catch(err => {
+            console.log(err);
+            setWalletHistoryLoading(false);
             toast.error(err.response.data ? err.response.data : err.message);
         })
     }, [])
@@ -138,9 +153,16 @@ const UserDashboardHome = ({ full }) => {
                                                 Total points earned
                                             </span>
                                         </div>
-                                        <div className="user_dash_chart">
-                                            <LineChart type="line" data={Bardata} />
-                                        </div>
+                                        {
+                                            walletHistoryLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                                            !walletHistoryData ? <div className="user_dash_no_earnings">
+                                                <img src={manSearching2} alt="no earnings illustration"/>
+                                                <p>You have not yet earned any points this year.</p>
+                                            </div> :
+                                            <div className="user_dash_chart">
+                                                <LineChart type="line" data={walletHistoryData} />
+                                            </div>
+                                        }
                                     </div>
                                 </div>
                             }

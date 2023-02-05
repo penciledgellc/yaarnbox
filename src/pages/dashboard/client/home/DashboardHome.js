@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import ClientDashboardLayout from "../../../../components/client/ClientDashboardLayout";
 import { toast } from "react-toastify";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/Spinner";
+import manAndWomanSvg from "../../../../assets/man_and_woman_.svg";
 
 const DashboardHome = ({ full }) => {
     const val = ["morning","afternoon","evening","night"];
@@ -27,6 +28,7 @@ const DashboardHome = ({ full }) => {
     const { projects, setProjects } = useProjectsContext();
     const [ analyticsDataLoading , setAnalyticsDataLoading ] = useState(false);
     const [ analyticsData, setAnalyticsData ] = useState(null);
+    const [ lastQuantitativeProject, setLastQuantitativeProject ] = useState("");
     
     // const Data = [
     //     {
@@ -74,6 +76,7 @@ const DashboardHome = ({ full }) => {
         if (quantitativeProjectData.length === 0) return
         
         setAnalyticsDataLoading(true);
+        setLastQuantitativeProject(quantitativeProjectData[0])
         // console.log(quantitativeProjectData[0])
         getClientAnalytics(token, "clients", quantitativeProjectData[0]._id).then(res => {
             // console.log(res.data)
@@ -140,6 +143,10 @@ const DashboardHome = ({ full }) => {
                                     </div>
                                     {
                                         analyticsDataLoading ? <LoadingSpinner width={"6rem"} height={"6rem"} /> :
+                                            !analyticsData ? <div className="dash_home_no_analytics">
+                                                <img src={manAndWomanSvg} alt="no data illustration" />
+                                                <p>No participants have submitted any data yet in <b>{lastQuantitativeProject.title}</b>.</p>
+                                            </div> :
                                             <div className="dash_home_charts_main">
                                             <div className="charts_card">
                                             {/* style={{width: "300px", height: "300px", margin: "0px auto"}}> */}

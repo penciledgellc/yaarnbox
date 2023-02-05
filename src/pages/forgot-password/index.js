@@ -9,6 +9,7 @@ import { resetPassword, verifyAccount } from "../../services/userService";
 import { toast } from "react-toastify";
 import logo from "../../assets/yaarnbox-dark.png";
 import { UserContext,USER_TOKEN } from "../../context/UserContext";
+import { IoMdArrowBack } from 'react-icons/io';
 
 const ForgotPassword = () => {
 const [detail,setDetails] = useState("")
@@ -67,7 +68,10 @@ resetPassword(detail,"password&Token",resetToken).then(res=>{
                 </div>
             </div>
             <div className="email_contents">
-
+                <Link to={-1} style={{ width: "500px", margin: "0 auto"}}>
+                    <IoMdArrowBack />
+                    <span>Go back</span>
+                </Link>
                {!resetToken&&!userId&&<div className="email_main">
                     <h1>Forgot Password</h1>
                     <br/>

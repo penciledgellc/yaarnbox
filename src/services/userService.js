@@ -209,3 +209,5 @@ export const generateTextAnalyticalData = async (textContent) => {
 }
 
 export const getProjectById = async (token, accountType, projectId) => await http.get(`/users/${accountType}s/projects/${projectId}`, headers(token))
+
+export const getParticipantEarningsHistory = async (token) => await http.get('/users/participants/earnings-history', headers(token))

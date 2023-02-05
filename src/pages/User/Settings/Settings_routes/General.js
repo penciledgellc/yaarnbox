@@ -100,7 +100,7 @@ setSettingsData({
                     <img src={image?URL.createObjectURL(image):user?.image&&user?.image} alt=""/>
                     </div> :
                     <label htmlFor="input" className="relative_label">
-                        <span>Change Logo</span>
+                        <span>Change Profile</span>
                     </label>
                 }
                 <label htmlFor="input2" className="absolute_label">

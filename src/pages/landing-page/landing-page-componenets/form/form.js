@@ -97,7 +97,7 @@ const LandingPageForm = () => {
                         type="number"
                         name="phone"
                         value={data.phone}
-                        placeholder="Phone Number (with daily code)" 
+                        placeholder="Phone Number (with dailing code)" 
                         onChange={handleChange}
                         required
                         />

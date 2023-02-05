@@ -6,6 +6,7 @@ import logo from "../../assets/yaarnbox-dark.png";
 import "./signup.css";
 import {register} from "../../services/userService";
 import { toast } from "react-toastify";
+import { useMediaQuery } from "react-responsive";
 // import logo from "../../assets/logo.png";
 
 const Signup = () => {
@@ -29,6 +30,7 @@ const {name,email,password} = user;
     }
 
     const {search} = useLocation()
+    const isMobile = useMediaQuery({ query: "(max-width: 767px)" })
 
     const handleSubmit = (e) => {
         const meetId = new URLSearchParams(search).get("meetId");
@@ -121,6 +123,18 @@ const {name,email,password} = user;
                             <input type="submit" title="Sign up" value={"Submit"} />
                         </div>
                     </form>
+                    {
+                        isMobile && <div className="banner_top" style={{ marginTop: "15px"}}>
+                            <div className="banner_top_texts">
+                                <span className="med_light">
+                                    {"Already have an account?"}</span>
+                                <Link to={"/login"} className="med_light" 
+                                style={{color: "#0076F7", marginLeft: "5px", textDecoration: "none"}}>
+                                    {"Sign in"}
+                                </Link>
+                            </div>
+                        </div>
+                    }
                     <div className="signup_bottom">
                         <span className="small_light">By registering you agree with</span>
                         <Link to="#" className="small_light"

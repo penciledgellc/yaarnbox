@@ -203,6 +203,13 @@
     /* height: 100% !important; */
     object-fit: contain;
 }
+.user_dash_no_earnings {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding-top: 3%;
+}
 @media screen and (max-width: 770px) {
     .user_dash_home {
         display: none;
