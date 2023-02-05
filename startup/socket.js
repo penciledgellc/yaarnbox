@@ -13,7 +13,8 @@ const path = require("path");
 const { Project } = require("../models/project");
 const moment = require('moment');
 const Users = require("../models/user");
-const Admin = require("../models/admin")
+const Admin = require("../models/admin");
+const { ParticipantEarningHistory } = require("../models/participantEarningHistory");
 
 module.exports = async function (io) {
 
@@ -386,7 +387,14 @@ let timeSpent = 0;
 
 async function updateParticipantProject(points_earned){
   const participant_user = await Participant.findOne({user:candidate._id});
-  await ParticipantProjects.findOneAndUpdate({room:roomId,participant:participant_user._id},{rewardsEarned:points_earned},{new:true})
+  const participantProject = await ParticipantProjects.findOne({room:roomId,participant:participant_user._id});
+  if (participantProject) {
+    await ParticipantEarningHistory.create({participant: participant_user._id, project: participantProject.project, rewardEarned: points_earned});
+    
+    participantProject.rewardsEarned = points_earned;
+    await participantProject.save()
+  }
+  // await ParticipantProjects.findOneAndUpdate({room:roomId,participant:participant_user._id},{rewardsEarned:points_earned},{new:true})
 }
 
 //1 points equals 5 naira

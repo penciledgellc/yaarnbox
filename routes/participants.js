@@ -27,6 +27,7 @@ const { validateNewClient, User: Client } = require("../models/client");
 const redeemHistory = require("../models/redeemHistory");
 const Admin = require("../models/admin");
 const { ParticipantQuantitativeFile, validateNewParticipantQuantitativeFile } = require("../models/participantQuantitativeFile");
+const { ParticipantEarningHistory } = require("../models/participantEarningHistory");
 
 //accessible only to newly created user
 router.post("/signup", userAuth, async(req, res) => {
@@ -439,6 +440,14 @@ router.post("/projects/submit-poll/:pollId", participantAuth, async (req, res) =
         if (participantProject) {
             participantProject.rewardsEarned += existingPoll.rewards;
             await participantProject.save();
+
+            const newParticipantEarning = new ParticipantEarningHistory({
+                participant: req.user._id,
+                project: participantProject.project,
+                rewardEarned: totalRewardsEarned,
+            })
+
+            await newParticipantEarning.save();
         }
     }
 
@@ -513,6 +522,14 @@ router.post("/projects/submit-trivia/:triviaId", participantAuth, async (req, re
         if (participantProject) {
             participantProject.rewardsEarned += totalRewardsEarned;
             await participantProject.save();
+
+            const newParticipantEarning = new ParticipantEarningHistory({
+                participant: req.user._id,
+                project: participantProject.project,
+                rewardEarned: totalRewardsEarned,
+            })
+
+            await newParticipantEarning.save();
         }
     }
 
@@ -668,6 +685,14 @@ router.post("/projects/submit-questionnaire/:questionnaireId", [participantAuth,
         if (participantProject) {
             participantProject.rewardsEarned += totalRewardsEarned;
             await participantProject.save();
+
+            const newParticipantEarning = new ParticipantEarningHistory({
+                participant: req.user._id,
+                project: participantProject.project,
+                rewardEarned: totalRewardsEarned,
+            })
+
+            await newParticipantEarning.save();
         }
     }
 
@@ -823,6 +848,14 @@ router.post("/projects/submit-survey/:surveyId", [participantAuth, upload.fields
         if (participantProject) {
             participantProject.rewardsEarned += totalRewardsEarned;
             await participantProject.save();
+
+            const newParticipantEarning = new ParticipantEarningHistory({
+                participant: req.user._id,
+                project: participantProject.project,
+                rewardEarned: totalRewardsEarned,
+            })
+
+            await newParticipantEarning.save();
         }
     }
 
@@ -1315,4 +1348,32 @@ router.get("/redeem-history",participantAuth,async(req,res)=>{
     if(redeemHistories) return res.status(200).send(redeemHistories)
     else return res.status(200).send([])
 })
+
+router.get("/earnings-history", participantAuth, async(req, res) => {
+    const participantEarnings = await ParticipantEarningHistory.find({ participant: req.user._id });
+
+    const earningsInCurrentYear = participantEarnings.filter(earning => new Date(earning.createdAt).getFullYear() === new Date().getFullYear())
+    
+    if (earningsInCurrentYear.length < 1) return res.status(200).send({
+        message: "No data yet"
+    })
+
+    const [ labelsForData, outputData ] = [ ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], [] ];
+
+    labelsForData.forEach((month, index) => {
+        const dateOfEarningMatchingCurrentMonth = earningsInCurrentYear.filter(earning => new Date(earning.createdAt).getMonth() === index);
+
+        if (dateOfEarningMatchingCurrentMonth.length < 1) return outputData.push(0);
+
+        const totalEarningsForCurrentMonth = dateOfEarningMatchingCurrentMonth.reduce((a, b) => a + b.rewardEarned, 0);
+        outputData.push(totalEarningsForCurrentMonth);
+    })
+
+    return res.status(200).send({
+        label: "Earnings",
+        data: outputData,
+        labels: labelsForData,
+    })
+})
+
 module.exports = router;
