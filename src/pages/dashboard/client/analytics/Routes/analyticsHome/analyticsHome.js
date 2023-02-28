@@ -215,6 +215,7 @@ const ClientAnalyticsHome = () => {
                 const dataFile = new File([testFileBlob], 'data.txt', { type: testFileBlob.type });
                 
                 newFormData.append("file", dataFile);
+                newFormData.append("single_wordcloud_image", true)
 
                 try {
                     const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.images[0]?.image;
