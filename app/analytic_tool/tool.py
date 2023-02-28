@@ -139,12 +139,12 @@ def generate_wordcloud(file_contents, img_name, excluded_words):
 
     new_img = ax.imshow(myimage, interpolation='nearest')
     ax.axis('off')
-    fig.savefig(img_name + ".png", dpi=600)
+    fig.savefig(img_name + ".png", dpi=300)
 
     for index, img in enumerate(other_images):
         ax.imshow(img, interpolation='nearest')
         ax.axis('off')
-        fig.savefig(f"{img_name}{str(index)}.png", dpi=600)
+        fig.savefig(f"{img_name}{str(index)}.png", dpi=300)
     plt.close(fig)
 
     output_image_bytes_arr = [
