@@ -64,7 +64,6 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
         mask = np.array(Image.open(os.path.join(os.path.dirname(__file__), "../../static/mask.png")))
         cloud = wordcloud.WordCloud(background_color="white", max_words=1000, mask=mask)
         dict_of_word_count = extract_dict_of_words_frequency("\n")
-        print(dict_of_word_count)
 
         # other image shapes
         other_clouds = []
