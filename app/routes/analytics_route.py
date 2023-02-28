@@ -231,17 +231,22 @@ def analyze(selection):
             # to perform a wordcloud analysis
             if selection == "generate-wordcloud":
                 # generating a new wordcloud image
-                new_image_name = "wordcloud.png"
-                new_wordcloud_image = tool.generate_wordcloud(contents, new_image_name, words_to_be_excluded)
+                new_image_str_name = "wordcloud"
+                new_wordcloud_images = tool.generate_wordcloud(contents, new_image_str_name, words_to_be_excluded)
 
-                # deleting the file passed as well as the new image generated
-                delete_files([uploaded_file.filename, new_image_name])
+                new_images_to_delete = []
+                for image in new_wordcloud_images:
+                    new_images_to_delete.append(image["path"])
+                    del image["path"]
+
+                # deleting the file passed as well as the new images generated
+                delete_files([uploaded_file.filename, *new_images_to_delete])
 
                 if new_text_file is not None:
                     delete_files([new_text_file])
 
-                # returning the image as a bytes array
-                return jsonify({"image": new_wordcloud_image}), 200
+                # returning the images as a list of bytes array
+                return jsonify({"images": new_wordcloud_images}), 200
 
             # to perform a heatmap analysis
             if selection == "generate-heatmap":

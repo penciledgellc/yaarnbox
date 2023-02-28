@@ -12,6 +12,14 @@ from collections import Counter
 # To handle the runtime error that comes up between subsequent requests(main thread is not in main loop)
 plt.switch_backend("agg")
 
+# path to other image shapes
+OTHER_WORDCLOUD_IMAGES = [
+    {"shape": "person", "path": "../../static/person.jpg"},
+    {"shape": "bird", "path": "../../static/bird.png"},
+    {"shape": "naira", "path": "../../static/naira.png"},
+    {"shape": "bulb", "path": "../../static/bulb.png"},
+]
+
 
 def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_to_ignore):
     """Function to get the frequencies of words in a string."""
@@ -49,8 +57,18 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
     if analytic_type == "wordcloud":
         mask = np.array(Image.open(os.path.join(os.path.dirname(__file__), "../../static/mask.png")))
         cloud = wordcloud.WordCloud(background_color="white", max_words=1000, mask=mask)
+
+        # other image shapes
+        other_clouds = []
+        for image in OTHER_WORDCLOUD_IMAGES:
+            image_mask = np.array(Image.open(os.path.join(os.path.dirname(__file__), image["path"])))
+            image_cloud = wordcloud.WordCloud(background_color="white", max_words=1000, mask=image_mask)
+            other_clouds.append(image_cloud)
+
         try:
             cloud.generate_from_frequencies(dict_of_word_count)
+            other_cloud_arrays = [cloud_.generate_from_frequencies(dict_of_word_count).to_array() for cloud_ in
+                                  other_clouds]
 
         # in case there are no words that repeat themselves
         except ZeroDivisionError:
@@ -63,13 +81,15 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
 
             try:
                 cloud.generate_from_frequencies(most_common_words)
+                other_cloud_arrays = [cloud_.generate_from_frequencies(most_common_words).to_array() for cloud_ in
+                                      other_clouds]
             except ValueError:
                 return np.zeros((2, 2))
             else:
-                return cloud.to_array()
+                return cloud.to_array(), other_cloud_arrays
 
         else:
-            return cloud.to_array()
+            return cloud.to_array(), other_cloud_arrays
 
     # heatmap
     if analytic_type == "heatmap":
@@ -91,16 +111,28 @@ def _generate_image_bytes_array(image_path):
 
 def generate_wordcloud(file_contents, img_name, excluded_words):
     """Function to generate the wordcloud image"""
-    myimage = _calculate_frequencies(file_contents, "wordcloud", excluded_words)
+    myimage, other_images = _calculate_frequencies(file_contents, "wordcloud", excluded_words)
 
     fig, ax = plt.subplots()
 
     new_img = ax.imshow(myimage, interpolation='nearest')
+    for index, img in enumerate(other_images):
+        ax.imshow(img, interpolation='nearest')
+        fig.savefig(f"{img_name}{str(index)}.png", dpi=300)
     ax.axis('off')
-    fig.savefig(img_name, dpi=300)
+    fig.savefig(img_name + ".png", dpi=300)
     plt.close(fig)
 
-    return _generate_image_bytes_array(image_path=img_name)
+    output_image_bytes_arr = [
+        {"image": _generate_image_bytes_array(image_path=f"{img_name}.png"), "path": f"{img_name}.png",
+         "shape": "default"}]
+
+    for index in range(len(other_images)):
+        output_image_bytes_arr.append(
+            {"image": _generate_image_bytes_array(image_path=f"{img_name}{str(index)}.png"),
+             "path": f"{img_name}{str(index)}.png", "shape": OTHER_WORDCLOUD_IMAGES[index]["shape"]})
+
+    return output_image_bytes_arr
 
 
 def generate_heatmap(file_contents, img_name, excluded_words):
