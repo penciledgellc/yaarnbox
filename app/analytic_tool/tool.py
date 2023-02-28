@@ -14,11 +14,16 @@ plt.switch_backend("agg")
 
 # path to other image shapes
 OTHER_WORDCLOUD_IMAGES = [
-    {"shape": "person", "path": "../../static/person.jpg"},
-    {"shape": "heart", "path": "../../static/heart.jpg"},
-    {"shape": "naira", "path": "../../static/naira.jpg"},
-    {"shape": "bulb", "path": "../../static/bulb.jpg"},
-    {"shape": "star", "path": "../../static/star.jpg"},
+    {"shape": "person", "path": "../../static/person.png"},
+    {"shape": "heart", "path": "../../static/heart.png"},
+    {"shape": "apple", "path": "../../static/apple.png"},
+    {"shape": "bulb", "path": "../../static/bulb.png"},
+    {"shape": "star", "path": "../../static/star.png"},
+    {"shape": "bird", "path": "../../static/bird.png"},
+    {"shape": "chat", "path": "../../static/chat.png"},
+    {"shape": "nigeria", "path": "../../static/nigeria.png"},
+    {"shape": "moon", "path": "../../static/moon.png"},
+    {"shape": "checkmark", "path": "../../static/checkmark.png"},
 ]
 
 
@@ -134,12 +139,12 @@ def generate_wordcloud(file_contents, img_name, excluded_words):
 
     new_img = ax.imshow(myimage, interpolation='nearest')
     ax.axis('off')
-    fig.savefig(img_name + ".png", dpi=300)
+    fig.savefig(img_name + ".png", dpi=600)
 
     for index, img in enumerate(other_images):
         ax.imshow(img, interpolation='nearest')
         ax.axis('off')
-        fig.savefig(f"{img_name}{str(index)}.png", dpi=300)
+        fig.savefig(f"{img_name}{str(index)}.png", dpi=600)
     plt.close(fig)
 
     output_image_bytes_arr = [
