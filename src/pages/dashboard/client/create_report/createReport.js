@@ -268,6 +268,7 @@ const CreateReport = ({ full }) => {
                                 return word
                             });
                         }).flat().join("\n");
+                        let textAnalysisMessageContents = messages.map(messageItem => messageItem.content).flat().join("\n");
                         
                         let newFormData = new FormData();
                         let testFileBlob = new Blob([messageContents], { type: "text/plain:charset=utf-8" });
@@ -279,7 +280,7 @@ const CreateReport = ({ full }) => {
 
                         const wordcloudImgs = await (await generateAnalyticalData("wordcloud", newFormData)).data.images;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
-                        const textAnalysisData = await (await generateTextAnalyticalData(messageContents)).data;
+                        const textAnalysisData = await (await generateTextAnalyticalData(textAnalysisMessageContents)).data;
 
                         updateCreateData("generatedData", {
                             wordcloud: wordcloudImgs,
