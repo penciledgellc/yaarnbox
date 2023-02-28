@@ -15,6 +15,8 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
     const [ selected, setSelected ] = useState([]);
     const dropdownRef = useRef(null);
     const [showDropdown, setShowDropdown] = useState(false);
+    const [ showWordCloudShapesDropdown, setShowWordcloudShapesDropdown ] = useState(false);
+    const [ wordcloudShapes, setWordCloudShapes ] = useState([]);
 
     useEffect(() => {
         updateNextRoute("/client/dashboard/reports/create/preview-report");
@@ -27,6 +29,9 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
             toast.info("Please select a project or upload a file to continue");
             return navigate("/client/dashboard/reports/")
         }
+        setWordCloudShapes(reportData.wordcloud.map(item => { 
+            return { label: item.shape.slice(0, 1).toLocaleUpperCase() + item.shape.slice(1).toLocaleLowerCase(), value: item.shape }
+        }));
 
     }, [reportData])
 
@@ -92,6 +97,11 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
     );
 
     const handleMultiSelect = (values) => {
+        if (values[values.length - 1]?.value === "Word Cloud") {
+            setShowWordcloudShapesDropdown(true)
+        } else {
+            setShowWordcloudShapesDropdown(false)
+        }
 
         const newArray = values.map(val => {
             if (val.value === "Text Analysis Data") {
@@ -111,6 +121,12 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
                     datasetData: true,
                 }
             }
+            if (val.value === "Word Cloud") {
+                return {
+                    dataType: val.value,
+                    imgStr: "pending",
+                }
+            }
             return {
                 dataType: val.value,
                 imgStr: reportData[val.value.toLocaleLowerCase().split(" ").join("")],
@@ -120,6 +136,31 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
         console.log(newArray);
         updateCreateData("presentationData", newArray);
         setSelected(newArray);
+    }
+
+    const handleMultiSelect2 = (val) => {
+        const currentSelectedVals = selected.slice();
+        
+        if (!val) {
+            return setSelected(currentSelectedVals.map(item => {
+                if (item.dataType === "Word Cloud") {
+                    item.imgStr = "pending"
+                    return item
+                }
+                return item
+            }))
+        }
+
+        const matchingImageItem = reportData.wordcloud.find(item => item.shape === val.value);
+        if (!matchingImageItem) return
+
+        setSelected(currentSelectedVals.map(item => {
+            if (item.dataType === "Word Cloud") {
+                item.imgStr = matchingImageItem.image
+                return item
+            }
+            return item
+        }))
     }
 
     const handleCreate = (val) => {
@@ -161,6 +202,23 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
                         onChange={(val) => handleMultiSelect(val)}
                     />
                 </div>
+                {
+                    showWordCloudShapesDropdown ? <>
+                        <br />
+                        <p>Select wordcloud shape</p>
+                        <div className="CR2_multi">
+                            <Select
+                                className="select"
+                                styles={customStyles}
+                                options={wordcloudShapes}
+                                formatOptionLabel={CustomOption}
+                                isClearable={true}
+                                isSearchable={true}
+                                onChange={(val) => handleMultiSelect2(val)}
+                            />
+                        </div>
+                    </> : <></>
+                }
                 <div className="CR2_top">
                     <div className="CR2_multi" style={{padding:"0px",background:"none"}}>
                         {/* <Select
@@ -197,6 +255,7 @@ const CreateQualitativeReportPage2 = ({ reportData, updateCreateData, updateNext
                 <ul>
                     {
                         React.Children.toArray(selected.map((item, index) => {
+                            if (item.imgStr === "pending") return <></>
                             return <>
                                 <li>
                                     <div className="notes__Container">

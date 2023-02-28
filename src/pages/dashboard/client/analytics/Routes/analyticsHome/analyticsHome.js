@@ -167,6 +167,17 @@ const ClientAnalyticsHome = () => {
 
         getAllProjects(token, "clients").then(res => {
             setProjects(res.data);
+            
+            const passedProjectId = params.get('projectId');
+            
+            if (passedProjectId) {
+                const foundProject = res.data.find(project => project._id === passedProjectId);
+                
+                if (!foundProject) return setCurrentProjectSelected(res.data[0]);
+
+                return setCurrentProjectSelected(foundProject);
+            }
+
             setCurrentProjectSelected(res.data[0]);
         }).catch(err => {
             console.log(err)
@@ -192,8 +203,12 @@ const ClientAnalyticsHome = () => {
 
                 if (messages.length < 1) return setAnalyticsDataLoading(false);
 
-                let messageContents = messages.map(messageItem => messageItem.content).flat().join("\n");
-                        
+                let messageContents = messages.map(messageItem => {
+                    const messageContentsSplitByWords = messageItem.content.split(" ")
+                    return messageContentsSplitByWords.map(word => {
+                        return word
+                    });
+                }).flat().join("\n")
                 let newFormData = new FormData();
                 let testFileBlob = new Blob([messageContents], { type: "text/plain:charset=utf-8" });
                 
@@ -202,7 +217,7 @@ const ClientAnalyticsHome = () => {
                 newFormData.append("file", dataFile);
 
                 try {
-                    const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.image;
+                    const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.images[0]?.image;
                     const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
     
                     let qualitativeData = {

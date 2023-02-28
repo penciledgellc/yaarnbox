@@ -24,6 +24,7 @@ const meetId = new URLSearchParams(search).get("meetId");
 
 const {userTokenDetails,userTokenDetailsDispatch} = useContext(UserContext)
 const isMobile = useMediaQuery({ query: "(max-width: 767px)" })
+const [ loading, setLoading ] = useState(false);
 
 useEffect(()=>{
 if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="client") return navigate("/client/dashboard")
@@ -38,11 +39,12 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
 
     function handleFormSubmit(e){    
         e.preventDefault()
-      
+        if (loading) return
         // return toast.info("Still in development")
+        setLoading(true);
         login(user).then(res=>{
             console.log(res)
-
+            setLoading(false);
             userTokenDetailsDispatch({
                 type:USER_TOKEN,
                 payload:res.headers["auth-token"]
@@ -68,6 +70,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
             }
         }).catch(err=>{
             console.log(err)
+            setLoading(false);
             toast.error(err.response.data)
         })
        
@@ -136,7 +139,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
                             </div>
                         </div>
                         <div className="signup_button">
-                            <input type="submit" title="Log in" value={"Login"} />
+                            <input type="submit" title="Log in" value={loading ? "Please wait..." : "Login"} />
                         </div>
                         <br/>
                         <Link to="/forgot-password" style={{color:"#0060FF;"}}>Forgotten password?</Link>

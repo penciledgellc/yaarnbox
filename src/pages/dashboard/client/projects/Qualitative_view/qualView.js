@@ -152,7 +152,7 @@ const QualView = () => {
             formData.append("file", file)
             generateAnalyticalData("wordcloud", formData).then(res => {
                 console.log(res)
-                setImgCloudData(res.data.image)
+                setImgCloudData(res.data.images[0]?.image)
             }).catch(err => {
                 console.log(err)
             })

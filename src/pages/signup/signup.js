@@ -31,13 +31,16 @@ const {name,email,password} = user;
 
     const {search} = useLocation()
     const isMobile = useMediaQuery({ query: "(max-width: 767px)" })
+    const [ loading, setLoading ] = useState(false);
 
     const handleSubmit = (e) => {
         const meetId = new URLSearchParams(search).get("meetId");
         e.preventDefault();
+        setLoading(true)
         // return toast.info("Still in development")
         register({...details,meetId:meetId?meetId:""}).then(res=>{
             console.log(res)
+            setLoading(false)
             toast.success("Account successfully created!")
 
             if(meetId){
@@ -47,6 +50,7 @@ const {name,email,password} = user;
             }
         }).catch(err=>{
             console.log(err)
+            setLoading(false)
             toast.error(err.response.data ?  err.response.data : err.message)
         })
     }
@@ -120,7 +124,7 @@ const {name,email,password} = user;
                             </div>
                         </div>
                         <div className="signup_button">
-                            <input type="submit" title="Sign up" value={"Submit"} />
+                            <input type="submit" title="Sign up" value={loading ? "Please wait..." : "Sign up"} />
                         </div>
                     </form>
                     {

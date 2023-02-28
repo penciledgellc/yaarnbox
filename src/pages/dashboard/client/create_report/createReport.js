@@ -262,7 +262,12 @@ const CreateReport = ({ full }) => {
                             return setDataLoading(false);
                         }
                         
-                        let messageContents = messages.map(messageItem => messageItem.content).flat().join("\n");
+                        let messageContents = messages.map(messageItem => {
+                            const messageContentsSplitByWords = messageItem.content.split(" ")
+                            return messageContentsSplitByWords.map(word => {
+                                return word
+                            });
+                        }).flat().join("\n");
                         
                         let newFormData = new FormData();
                         let testFileBlob = new Blob([messageContents], { type: "text/plain:charset=utf-8" });
@@ -272,12 +277,12 @@ const CreateReport = ({ full }) => {
                         newFormData.append("file", dataFile);
                         if (createData.ignoredWords) createData.ignoredWords.forEach(word => newFormData.append("ignored_words[]", word));
 
-                        const wordcloudImg = await (await generateAnalyticalData("wordcloud", newFormData)).data.image;
+                        const wordcloudImgs = await (await generateAnalyticalData("wordcloud", newFormData)).data.images;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", newFormData)).data.image;
                         const textAnalysisData = await (await generateTextAnalyticalData(messageContents)).data;
 
                         updateCreateData("generatedData", {
-                            wordcloud: wordcloudImg,
+                            wordcloud: wordcloudImgs,
                             heatmap: heatmapImg,
                             textanalysisdata: textAnalysisData,
                         });
@@ -298,11 +303,11 @@ const CreateReport = ({ full }) => {
                     try {
 
                         if (createData.ignoredWords) createData.ignoredWords.forEach(word => createData.uploadedFileData.append("ignored_words[]", word));
-                        const wordcloudImg = await (await generateAnalyticalData("wordcloud", createData.uploadedFileData)).data.image;
+                        const wordcloudImgs = await (await generateAnalyticalData("wordcloud", createData.uploadedFileData)).data.images;
                         const heatmapImg = await (await generateAnalyticalData("heatmap", createData.uploadedFileData)).data.image;
 
                         updateCreateData("generatedData", {
-                            wordcloud: wordcloudImg,
+                            wordcloud: wordcloudImgs,
                             heatmap: heatmapImg,
                         });
 
