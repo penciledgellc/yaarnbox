@@ -15,9 +15,10 @@ plt.switch_backend("agg")
 # path to other image shapes
 OTHER_WORDCLOUD_IMAGES = [
     {"shape": "person", "path": "../../static/person.jpg"},
-    {"shape": "bird", "path": "../../static/bird.png"},
-    {"shape": "naira", "path": "../../static/naira.png"},
-    {"shape": "bulb", "path": "../../static/bulb.png"},
+    {"shape": "heart", "path": "../../static/heart.jpg"},
+    {"shape": "naira", "path": "../../static/naira.jpg"},
+    {"shape": "bulb", "path": "../../static/bulb.jpg"},
+    {"shape": "star", "path": "../../static/star.jpg"},
 ]
 
 
@@ -132,12 +133,13 @@ def generate_wordcloud(file_contents, img_name, excluded_words):
     fig, ax = plt.subplots()
 
     new_img = ax.imshow(myimage, interpolation='nearest')
+    ax.axis('off')
+    fig.savefig(img_name + ".png", dpi=300)
+
     for index, img in enumerate(other_images):
         ax.imshow(img, interpolation='nearest')
         ax.axis('off')
         fig.savefig(f"{img_name}{str(index)}.png", dpi=300)
-    ax.axis('off')
-    fig.savefig(img_name + ".png", dpi=300)
     plt.close(fig)
 
     output_image_bytes_arr = [
