@@ -19,11 +19,11 @@ OTHER_WORDCLOUD_IMAGES = [
     {"shape": "apple", "path": "../../static/apple.png"},
     {"shape": "bulb", "path": "../../static/bulb.png"},
     {"shape": "star", "path": "../../static/star.png"},
-    # {"shape": "bird", "path": "../../static/bird.png"},
-    # {"shape": "chat", "path": "../../static/chat.png"},
-    # {"shape": "nigeria", "path": "../../static/nigeria.png"},
+    {"shape": "bird", "path": "../../static/bird.png"},
+    {"shape": "chat", "path": "../../static/chat.png"},
+    {"shape": "nigeria", "path": "../../static/nigeria.png"},
     {"shape": "moon", "path": "../../static/moon.png"},
-    # {"shape": "checkmark", "path": "../../static/checkmark.png"},
+    {"shape": "checkmark", "path": "../../static/checkmark.png"},
 ]
 
 
