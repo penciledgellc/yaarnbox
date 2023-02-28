@@ -16,19 +16,21 @@ plt.switch_backend("agg")
 OTHER_WORDCLOUD_IMAGES = [
     {"shape": "person", "path": "../../static/person.png"},
     {"shape": "heart", "path": "../../static/heart.png"},
-    {"shape": "apple", "path": "../../static/apple.png"},
+    # {"shape": "apple", "path": "../../static/apple.png"},
     {"shape": "bulb", "path": "../../static/bulb.png"},
     {"shape": "star", "path": "../../static/star.png"},
-    {"shape": "bird", "path": "../../static/bird.png"},
-    {"shape": "chat", "path": "../../static/chat.png"},
+    # {"shape": "bird", "path": "../../static/bird.png"},
+    # {"shape": "chat", "path": "../../static/chat.png"},
     {"shape": "nigeria", "path": "../../static/nigeria.png"},
-    {"shape": "moon", "path": "../../static/moon.png"},
-    {"shape": "checkmark", "path": "../../static/checkmark.png"},
+    # {"shape": "moon", "path": "../../static/moon.png"},
+    # {"shape": "checkmark", "path": "../../static/checkmark.png"},
 ]
 
 
-def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_to_ignore):
+def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_to_ignore,
+                           single_wordcloud_to_be_generated=False):
     """Function to get the frequencies of words in a string."""
+
     def extract_dict_of_words_frequency(split_seperator, contents=file_contents):
         # List of punctuations and common words used to process text
         punctuations = r'''! ( ) - [ ] { } ; : ' " \ , < > . / ? @ # $ % ^ & * _ ~ | \n , ●'''
@@ -72,16 +74,19 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
         dict_of_word_count = extract_dict_of_words_frequency("\n")
 
         # other image shapes
-        other_clouds = []
-        for image in OTHER_WORDCLOUD_IMAGES:
-            image_mask = np.array(Image.open(os.path.join(os.path.dirname(__file__), image["path"])))
-            image_cloud = wordcloud.WordCloud(background_color="white", max_words=1000, mask=image_mask)
-            other_clouds.append(image_cloud)
+        other_clouds, other_cloud_arrays = [], []
+
+        if not single_wordcloud_to_be_generated:
+            for image in OTHER_WORDCLOUD_IMAGES:
+                image_mask = np.array(Image.open(os.path.join(os.path.dirname(__file__), image["path"])))
+                image_cloud = wordcloud.WordCloud(background_color="white", max_words=1000, mask=image_mask)
+                other_clouds.append(image_cloud)
 
         try:
             cloud.generate_from_frequencies(dict_of_word_count)
-            other_cloud_arrays = [cloud_.generate_from_frequencies(dict_of_word_count).to_array() for cloud_ in
-                                  other_clouds]
+            if not single_wordcloud_to_be_generated:
+                other_cloud_arrays = [cloud_.generate_from_frequencies(dict_of_word_count).to_array() for cloud_ in
+                                      other_clouds]
 
         # in case there are no words that repeat themselves
         except ZeroDivisionError:
@@ -94,8 +99,9 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
 
             try:
                 cloud.generate_from_frequencies(most_common_words)
-                other_cloud_arrays = [cloud_.generate_from_frequencies(most_common_words).to_array() for cloud_ in
-                                      other_clouds]
+                if not single_wordcloud_to_be_generated:
+                    other_cloud_arrays = [cloud_.generate_from_frequencies(most_common_words).to_array() for cloud_ in
+                                          other_clouds]
             except ValueError:
                 return np.zeros((2, 2)), [np.zeros((2, 2))]
             else:
@@ -131,9 +137,10 @@ def _generate_image_bytes_array(image_path):
     return encoded_str.decode("utf-8")
 
 
-def generate_wordcloud(file_contents, img_name, excluded_words):
+def generate_wordcloud(file_contents, img_name, excluded_words, single_wordcloud=False):
     """Function to generate the wordcloud image"""
-    myimage, other_images = _calculate_frequencies(file_contents, "wordcloud", excluded_words)
+    myimage, other_images = _calculate_frequencies(file_contents, "wordcloud", excluded_words,
+                                                   single_wordcloud_to_be_generated=single_wordcloud)
 
     fig, ax = plt.subplots()
 
@@ -144,6 +151,11 @@ def generate_wordcloud(file_contents, img_name, excluded_words):
     output_image_bytes_arr = [
         {"image": _generate_image_bytes_array(image_path=f"{img_name}.png"), "path": f"{img_name}.png",
          "shape": "default"}]
+
+    if single_wordcloud:
+        plt.close(fig)
+
+        return output_image_bytes_arr
 
     for index, img in enumerate(other_images):
         ax.imshow(img, interpolation='nearest')

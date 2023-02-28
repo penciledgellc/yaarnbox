@@ -68,7 +68,8 @@ def analyze(selection):
                         # returning the table data
                         return jsonify({"table_data": new_correlation_data, "rows_name_data": row_data}), 200
 
-                    new_regression_data, row_data = insights_tool.generate_linear_regression(data_to_process, first_col, other_cols)
+                    new_regression_data, row_data = insights_tool.generate_linear_regression(data_to_process, first_col,
+                                                                                             other_cols)
 
                     # returning the image as a bytes array together with the tabular data
                     return jsonify({"table_data": new_regression_data, "rows_name_data": row_data}), 200
@@ -228,11 +229,17 @@ def analyze(selection):
             # getting a list of words from the request body to be excluded from the analysis
             words_to_be_excluded = request.form.getlist("ignored_words[]")
 
+            # single wordcloud image needed
+            single_wordcloud_needed = False
+            if request.form.get("single_wordcloud_image") is not None:
+                single_wordcloud_needed = True
+
             # to perform a wordcloud analysis
             if selection == "generate-wordcloud":
                 # generating a new wordcloud image
                 new_image_str_name = "wordcloud"
-                new_wordcloud_images = tool.generate_wordcloud(contents, new_image_str_name, words_to_be_excluded)
+                new_wordcloud_images = tool.generate_wordcloud(contents, new_image_str_name, words_to_be_excluded,
+                                                               single_wordcloud=single_wordcloud_needed)
 
                 new_images_to_delete = []
                 for image in new_wordcloud_images:
