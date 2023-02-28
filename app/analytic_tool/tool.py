@@ -33,7 +33,7 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
                        "no", "nor", "too", "very", "can", "will", "just", "NaN", ""]
     dict_of_word_count = {}
 
-    for word in file_contents.split(" "):
+    for word in file_contents.split("\n"):
         if word in punctuations.split() or word in words_to_ignore or word.lower() in words_to_ignore or word in \
                 external_list_of_words_to_ignore or word == '\n' or word == '\n●':
             pass
@@ -72,7 +72,7 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
 
         # in case there are no words that repeat themselves
         except ZeroDivisionError:
-            return np.zeros((2, 2))
+            return np.zeros((2, 2)), [np.zeros((2, 2))]
 
         # in case of a file with a lot of words
         except ValueError:
@@ -84,7 +84,7 @@ def _calculate_frequencies(file_contents, analytic_type, external_list_of_words_
                 other_cloud_arrays = [cloud_.generate_from_frequencies(most_common_words).to_array() for cloud_ in
                                       other_clouds]
             except ValueError:
-                return np.zeros((2, 2))
+                return np.zeros((2, 2)), [np.zeros((2, 2))]
             else:
                 return cloud.to_array(), other_cloud_arrays
 
