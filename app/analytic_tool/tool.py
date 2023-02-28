@@ -141,20 +141,20 @@ def generate_wordcloud(file_contents, img_name, excluded_words):
     ax.axis('off')
     fig.savefig(img_name + ".png", dpi=300)
 
-    for index, img in enumerate(other_images):
-        ax.imshow(img, interpolation='nearest')
-        ax.axis('off')
-        fig.savefig(f"{img_name}{str(index)}.png", dpi=300)
-    plt.close(fig)
-
     output_image_bytes_arr = [
         {"image": _generate_image_bytes_array(image_path=f"{img_name}.png"), "path": f"{img_name}.png",
          "shape": "default"}]
 
-    for index in range(len(other_images)):
+    for index, img in enumerate(other_images):
+        ax.imshow(img, interpolation='nearest')
+        ax.axis('off')
+        fig.savefig(f"{img_name}{str(index)}.png", dpi=300)
+
         output_image_bytes_arr.append(
             {"image": _generate_image_bytes_array(image_path=f"{img_name}{str(index)}.png"),
              "path": f"{img_name}{str(index)}.png", "shape": OTHER_WORDCLOUD_IMAGES[index]["shape"]})
+
+    plt.close(fig)
 
     return output_image_bytes_arr
 
