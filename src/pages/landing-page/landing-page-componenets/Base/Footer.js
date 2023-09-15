@@ -6,6 +6,7 @@ import logo from "../../../../assets/yaarnbox-light.png";
 import google from "../../../../assets/Google.png";
 import apple from "../../../../assets/Apple.png";
 import penciledgeLogo from "../../../../assets/mobile-logo-penciledge.png";
+import insightlicsLogo from "../../../../assets/Insightlics.svg";
 
 const Footer = () => {
 
@@ -15,7 +16,7 @@ const Footer = () => {
                 <div className="LP_Footer_main_content">
                     <div className="LP_Footer_divs">
                         <div className="LP_Footer_img">
-                            <img src={penciledgeLogo} style={{ objectFit: 'contain', width: '20rem' }} />
+                            <img src={insightlicsLogo} style={{ objectFit: 'contain', width: '20rem' }} />
                         </div>
                         <span className="LP_small_thin">
                             insightlics is a market research platform with 

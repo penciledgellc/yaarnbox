@@ -32,26 +32,26 @@ const Testimonials = () => {
         nigerianBreweries,
     ]
     const list = [
-        {
-            text: "Pierrine Consulting is truly an effective partner helping us develop our innovation strategy. They are professional, creative, and always go beyond the call of duty.",
-            name: "Client",
-            job: "- ARLA"
-        },
+        // {
+        //     text: "Pierrine Consulting is truly an effective partner helping us develop our innovation strategy. They are professional, creative, and always go beyond the call of duty.",
+        //     name: "Client",
+        //     job: "- ARLA"
+        // },
         {
             text: "A highly qualified, tech-savvy and professional team that consistently displays innovative thinking and creativity in solving our business issues.",
             name: "Client",
             job: "- Godrej"
         },
-        {
-            text: "Pierrine Consulting is a versatile business development company with a good understanding of the Nigerian business environment. They supported us with their expertise when we started the Road Segment and they have been giving us business development support when we need it.",
-            name: "Client",
-            job: "- Lafarge Africa"
-        },
-        {
-            text: "Pierrine Consulting is engaging, creative and cutting edge. It has been a pleasure working with them, they always deliver excellent actionable insights.",
-            name: "Client",
-            job: "- Nigerian Breweries"
-        },
+        // {
+        //     text: "Pierrine Consulting is a versatile business development company with a good understanding of the Nigerian business environment. They supported us with their expertise when we started the Road Segment and they have been giving us business development support when we need it.",
+        //     name: "Client",
+        //     job: "- Lafarge Africa"
+        // },
+        // {
+        //     text: "Pierrine Consulting is engaging, creative and cutting edge. It has been a pleasure working with them, they always deliver excellent actionable insights.",
+        //     name: "Client",
+        //     job: "- Nigerian Breweries"
+        // },
     ]
 
     const settings = {

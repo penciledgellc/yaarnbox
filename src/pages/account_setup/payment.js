@@ -9,6 +9,7 @@ import { makeSubscription,subscribeStatus } from "../../services/userService";
 import { toast } from "react-toastify";
 import iconPay from "../../assets/icon-pay.png"
 import penciledgeLogo from "../../assets/mobile-logo-penciledge.png";
+import insightlicsLogo from "../../assets/Insightlics.svg";
 
 const OnboardBilling = ({ handleChange }) => {
 
@@ -155,7 +156,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
        
             {/* <h2>Billing information</h2> */}
             <div className="onboarding-payment-header">
-                    <img src={penciledgeLogo} style={{ width: '18rem' }} />
+                    <img src={insightlicsLogo} style={{ width: '18rem' }} />
                     <img className="profile-img-2" src={image2} />
             </div>
         <div className="Billing onboarding-payment">

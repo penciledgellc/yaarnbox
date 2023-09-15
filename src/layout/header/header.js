@@ -9,6 +9,7 @@ import logo from "../../assets/yaarnbox-dark.png";
 import { getNotifications, readNotification } from "../../services/userService";
 import { update } from "plotly.js";
 import penciledgeLogo from "../../assets/mobile-logo-penciledge.png";
+import insightlicsLogo from "../../assets/Insightlics.svg";
 
 const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
 
@@ -152,7 +153,7 @@ const Header = ({ toggleSidebar, full, nonLoggedInUserView }) => {
                                 <path d="M25.7074 36.4105C33.2954 36.4105 37.0904 36.4105 39.4466 33.838C41.8049 31.2677 41.8049 27.1281 41.8049 18.8509C41.8049 10.5738 41.8049 6.43413 39.4466 3.86386C37.0904 1.29138 33.2954 1.29138 25.7074 1.29138H17.6586C10.0706 1.29138 6.27561 1.29138 3.91933 3.86386C1.56103 6.43413 1.56104 10.5738 1.56104 18.8509C1.56104 27.1281 1.56103 31.2677 3.91933 33.838C5.23329 35.2735 6.99396 35.9078 9.60982 36.1866" 
                                 stroke="#0076F7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg> */}
-                            <img src={penciledgeLogo} style={{ width: '14rem'}} />
+                            <img src={insightlicsLogo} style={{ width: '14rem'}} />
                         </div>
                         {!nonLoggedInUserView && <div className="hamburger">
                             {/* style="enable-background:new 0 0 512 512;" */}

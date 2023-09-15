@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { useMediaQuery } from "react-responsive";
 // import logo from "../../assets/logo.png";
 import penciledgeLogo from "../../assets/mobile-logo-penciledge.png";
+import insightlicsLogo from "../../assets/Insightlics.svg";
 
 const Signup = () => {
 
@@ -62,7 +63,7 @@ const {name,email,password} = user;
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <img src={penciledgeLogo} style={{ width: '20rem' }} />
+                        <img src={insightlicsLogo} style={{ width: '20rem' }} />
                     </div>
                     <h2>Create an account</h2>
                     <span className="small_light"

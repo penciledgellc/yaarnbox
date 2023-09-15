@@ -4,6 +4,7 @@ import "../LandingPage.css";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/yaarnbox-dark.png";
 import penciledgeLogo from '../../../assets/mobile-logo-penciledge.png';
+import insightlicsLogo from '../../../assets/Insightlics.svg';
 
 const Navbar = ({ full, toggleNav }) => {
     // const [products, setProducts] = useState(false);
@@ -28,7 +29,7 @@ const Navbar = ({ full, toggleNav }) => {
         <div className="LP_Nav">
             <div className="LP_Nav_content">
                 <div className="yaarnlogo">
-                    <Link to="/" className="logo_route"><img src={penciledgeLogo} style={{ objectFit: 'contain' }} /></Link>
+                    <Link to="/" className="logo_route"><img src={insightlicsLogo} style={{ objectFit: 'contain' }} /></Link>
                     <div className="LP_hamburger">
                     {!full ?
                             <svg width="28" height="20" viewBox="0 0 28 20" fill="none" 
