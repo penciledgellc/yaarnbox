@@ -390,7 +390,7 @@ router.post("/project-survey/:projectId", clientAuth, async (req, res) => {
     const { title, ownerType, duration, numberOfParticipantsRequired } = req.body;
 async function restrictUser(isPaid,paymentPlan){
 const surveys = await Survey.find({}).populate("project")
-const user_surveys = surveys.find(survey=>survey.project.owner===req.user._id)
+const user_surveys = surveys.find(survey=>survey?.project?.owner===req.user._id)
 if(!user_surveys || user_surveys.length===0) return false;
 
 if(!isPaid || !plans.includes(paymentPlan) ||

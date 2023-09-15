@@ -77,7 +77,7 @@ function returnContent(){
     });
 
   const mailOptions = {
-    from: `Yaarnbox Max <dev@penciledge.net>`,
+    from: `insightlics <dev@penciledge.net>`,
     to: email,
     subject: content.subject,
     html: htmlToSend,
