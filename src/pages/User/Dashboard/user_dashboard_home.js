@@ -91,7 +91,7 @@ const UserDashboardHome = ({ full }) => {
                 <div className="user_dash_home_content">
                     <h1>Hi, {user.user?user.user.name:""} 👋🏼</h1>
                     <span className="big" style={{marginTop: "15px", color: "#8E8E8E"}}>
-                        Good {greeting}, Welcome to Yaarnbox Max
+                        Good {greeting}, Welcome to insightlics
                     </span>
                     <div className="user_dash_home_nocontent">
                         <div className="user_dash_main_contents">

@@ -933,12 +933,12 @@ const CreateProject = () => {
                                 } 
                             />
                             <Route 
-                                path="/yaarnbox-max-poll-form" 
+                                path="/insightlics-poll-form" 
                                 element={
                                     <FormTemplate 
                                     updateCreateData={updateCreateData}
                                     updateNextRoute={updateNextRoute}  
-                                    type={"yaarnbox-max-poll-form"}
+                                    type={"insightlics-poll-form"}
                                     />
                                 } 
                             />
@@ -959,22 +959,22 @@ const CreateProject = () => {
                                 />} 
                             />
                             <Route 
-                                path="/yaarnbox-max-questionaire-form" 
+                                path="/insightlics-questionaire-form" 
                                 element={
                                     <FormTemplate 
                                     updateCreateData={updateCreateData}
                                     updateNextRoute={updateNextRoute} 
-                                    type={"yaarnbox-max-questionaire-form"} 
+                                    type={"insightlics-questionaire-form"} 
                                     />
                                 } 
                             />
                             <Route 
-                                path="/yaarnbox-max-trivia-form" 
+                                path="/insightlics-trivia-form" 
                                 element={
                                     <FormTemplate 
                                     updateCreateData={updateCreateData}
                                     updateNextRoute={updateNextRoute} 
-                                    type={"yaarnbox-max-trivia-form"} 
+                                    type={"insightlics-trivia-form"} 
                                     />
                                 } 
                             />

@@ -6,8 +6,8 @@ const CreatePage3 = ({ updateCreateData, updateNextRoute }) => {
 
     const [listSelect, setListSelect] = useState(null);
     const routeIdx = [
-        "customer-survey-form","yaarnbox-max-poll-form",
-        "yaarnbox-max-questionaire-form","yaarnbox-max-trivia-form"
+        "customer-survey-form","insightlics-poll-form",
+        "insightlics-questionaire-form","insightlics-trivia-form"
     ]
     useEffect(() => {
         updateNextRoute(`/client/dashboard/projects/create/${routeIdx[0]}`);
@@ -20,8 +20,8 @@ const CreatePage3 = ({ updateCreateData, updateNextRoute }) => {
     }
 
     const Res = [
-        "Customer Survey", "Yaarnbox Max poll",
-        "Yaarnbox Max Questionaire", "Yaarnbox Max Trivia"
+        "Customer Survey", "insightlics poll",
+        "insightlics Questionaire", "insightlics Trivia"
     ]
 
     const handleClick = (itemIndex, item) => {

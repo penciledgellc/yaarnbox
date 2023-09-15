@@ -12,11 +12,11 @@ const BaseTwo = () => {
                 <div className="Base_two_left">
                     <div className="LP_Base_txt">
                         <span className="LP_heading">
-                            Bring your market research to light with Yaarnbox Max
+                            Bring your market research to light with insightlics
                         </span>
                         <span className="LP_small_thin"
                         style={{marginTop: "30px"}}>
-                            Yaarnbox max is avaible in web application and 
+                            insightlics is available in web application and 
                             mobile apps on Google play and Apple stores respectively. 
                         </span>
                         <Link to="/signup" className="get_started"

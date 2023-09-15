@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { makeSubscription,subscribeStatus } from "../../services/userService";
 import { toast } from "react-toastify";
 import iconPay from "../../assets/icon-pay.png"
+import penciledgeLogo from "../../assets/mobile-logo-penciledge.png";
 
 const OnboardBilling = ({ handleChange }) => {
 
@@ -108,7 +109,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
           name:userInfo?.user?.name,
         },
         customizations: {
-          title: 'Subscription to yaarnbox',
+          title: 'Subscription to insightlics',
           logo: iconPay,
         },
       };
@@ -154,7 +155,7 @@ subscribeStatus(userTokenDetails?.token).then(res=>{
        
             {/* <h2>Billing information</h2> */}
             <div className="onboarding-payment-header">
-                    <img src={logo} />
+                    <img src={penciledgeLogo} style={{ width: '18rem' }} />
                     <img className="profile-img-2" src={image2} />
             </div>
         <div className="Billing onboarding-payment">

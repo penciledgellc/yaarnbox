@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import "./Presentation.css";
 import logo from "../../assets/yaarnbox-dark.png";
+import penciledgeLogo from "../../assets/mobile-logo-penciledge.png";
 import ReportsPresentation from "../../components/ReportsFileLayout/reportsFile";
 
 const Presentation = () => {
@@ -27,7 +28,7 @@ const Presentation = () => {
         <div className="Presentation" ref={screenRef}>
             <div className="Presentation_top">
                 <div className="message">
-                    <img src={logo} />
+                    <img src={penciledgeLogo} style={{ width: '18rem' }} />
                 </div>
                 <div className="avatar">
                     <span>Full Screen</span>

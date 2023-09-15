@@ -118,7 +118,7 @@ const Billing = ({ handleChange }) => {
             name: userInfo?.user?.name,
         },
         customizations: {
-            title: 'Subscription to yaarnbox',
+            title: 'Subscription to insightlics',
             logo: 'https://netgro.co/img/yaarnbox-logo.png',
         },
     };

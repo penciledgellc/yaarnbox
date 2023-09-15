@@ -7,6 +7,7 @@ import {UserContext, USER_TOKEN, yaarnBoxMaxToken} from "../../context/UserConte
 import { toast } from "react-toastify";
 import logo from "../../assets/yaarnbox-dark.png";
 import { useMediaQuery } from "react-responsive";
+import penciledgeLogo from "../../assets/mobile-logo-penciledge.png";
 
 const Login = () => {
 
@@ -82,7 +83,7 @@ if(userTokenDetails?.accountType&&userTokenDetails?.accountType==="participant")
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <img src={logo} />
+                        <img src={penciledgeLogo} style={{ width: '20rem' }} />
                     </div>
                     <h2>Login to your account</h2>
                     <span className="small_light"

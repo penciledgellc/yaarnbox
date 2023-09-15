@@ -33,7 +33,7 @@ const Views = () => {
     const [currentIdx, setCurrentIdx] = useState(0);
     const images = new Array(30).fill({
         img: image2,
-        name: "Yaarnbox Participant"
+        name: "insightlics Participant"
     });
 
     const updater = (arr, inc) => {

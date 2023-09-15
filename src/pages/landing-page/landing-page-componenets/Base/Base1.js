@@ -22,7 +22,7 @@ const BaseOne = () => {
                         </span>
                         <span className="LP_small_thin"
                         style={{marginTop: "25px"}}>
-                            Join research project  remotely on Yaarnbox Max and earn income 
+                            Join research project  remotely on insightlics and earn income 
                             as a market research participant with points you can convert to cash.
                         </span>
                         <div className="LP_buttons" 

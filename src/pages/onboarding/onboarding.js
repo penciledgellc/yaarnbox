@@ -7,6 +7,8 @@ import image2 from "../../assets/Ellipse 5.png";
 import {UserContext} from "../../context/UserContext";
 import { toast } from "react-toastify";
 import {useNavigate,useLocation} from "react-router-dom";
+import penciledgeLogo from "../../assets/mobile-logo-penciledge.png";
+
 
 const Onboarding = () => {
     const [selected, setSelected] = useState(null);
@@ -55,7 +57,7 @@ const Onboarding = () => {
                         <path d="M25.7074 36.4105C33.2954 36.4105 37.0904 36.4105 39.4466 33.838C41.8049 31.2677 41.8049 27.1281 41.8049 18.8509C41.8049 10.5738 41.8049 6.43413 39.4466 3.86386C37.0904 1.29138 33.2954 1.29138 25.7074 1.29138H17.6586C10.0706 1.29138 6.27561 1.29138 3.91933 3.86386C1.56103 6.43413 1.56104 10.5738 1.56104 18.8509C1.56104 27.1281 1.56103 31.2677 3.91933 33.838C5.23329 35.2735 6.99396 35.9078 9.60982 36.1866" 
                         stroke="#0076F7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg> */}
-                    <img src={logo} />
+                    <img src={penciledgeLogo} style={{ width: '20rem'}} />
                 </div>
                 <div className="avatar">
                     <img src={image2} />
@@ -64,7 +66,7 @@ const Onboarding = () => {
             <div className="onboarding_contents">
                 <div className="onboarding_main">
                     <h1>Hi {userDetails.user?userDetails.user.name:""},</h1>
-                    <h1>How would you love to use yaarnbox?</h1>
+                    <h1>How would you love to use insightlics?</h1>
                     <div className="onboarding_main_contents">
                         <div className="sections" onClick={() => setSelected("worker")} ref={ref1}
                         style={{border: selected==="worker"?"1px solid blue":"1px solid #8E8E8E"}}>

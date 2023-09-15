@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import logo from "../../../../assets/yaarnbox-light.png";
 import google from "../../../../assets/Google.png";
 import apple from "../../../../assets/Apple.png";
+import penciledgeLogo from "../../../../assets/mobile-logo-penciledge.png";
 
 const Footer = () => {
 
@@ -14,10 +15,10 @@ const Footer = () => {
                 <div className="LP_Footer_main_content">
                     <div className="LP_Footer_divs">
                         <div className="LP_Footer_img">
-                            <img src={logo} />
+                            <img src={penciledgeLogo} style={{ objectFit: 'contain', width: '20rem' }} />
                         </div>
                         <span className="LP_small_thin">
-                            Yaarnbox Max is a market research platform with 
+                            insightlics is a market research platform with 
                             automations, data mining tools, chats, analytics, reporting and more 
                         </span>
                         <div className="mobile_apps">
@@ -53,15 +54,15 @@ const Footer = () => {
             <div className="LP_Footer_Base">
                 <div className="LP_Footer_Base_left">
                     <span className="LP_small_thin">
-                        {new Date().getFullYear()} YaarnBox Max. All rights reserved.  - 
+                        {new Date().getFullYear()} insightlics. All rights reserved.  - 
                     </span>
                     <Link to="#" className="LP_Footer_link">Terms of Service</Link>
                 </div>
-                <div className="LP_Footer_Base_right">
+                {/* <div className="LP_Footer_Base_right">
                     <span className="LP_small_thin">
                         By Pierrine Consulting Limited 
                     </span>
-                </div>
+                </div> */}
             </div>
         </div>
     )

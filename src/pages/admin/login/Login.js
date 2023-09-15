@@ -5,6 +5,7 @@ import logo from "../../../assets/yaarnbox-dark.png";
 import Banner from "../../../components/Banner/Banner";
 import { UserContext,USER_TOKEN } from "../../../context/UserContext";
 import { adminLogin } from "../../../services/adminService";
+import penciledgeLogo from "../../../assets/mobile-logo-penciledge.png";
 
 const Login = () => {
 
@@ -43,7 +44,7 @@ const handleFormSubmit = e => {
             <div className="signup_fields">
                 <div className="signup_fields_contents">
                     <div className="logo_brand">
-                        <img src={logo} />
+                        <img src={penciledgeLogo} style={{ width: '18rem' }} />
                     </div>
                     <h2>Admin, login to your account!</h2>
                     <span className="small_light"

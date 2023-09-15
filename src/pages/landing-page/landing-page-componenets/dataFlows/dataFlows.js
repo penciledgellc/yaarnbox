@@ -47,7 +47,7 @@ const DataFlow = () => {
             <path d="M21.4965 27.276V18.1357" stroke="#0060FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>,
             heading: "Report",
-            text: "Provide actionable insights for your brand. Yaarnbox Max has easy to use features that provides clear insights in data and storytelling your findings."
+            text: "Provide actionable insights for your brand. insightlics has easy to use features that provides clear insights in data and storytelling your findings."
         }
     ];
 
